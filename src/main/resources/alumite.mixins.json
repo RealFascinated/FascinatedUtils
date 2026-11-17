@@ -81,6 +81,7 @@
     "render.GlyphRenderStateMixin",
     "turboentities.MapRendererBackCullingMixin",
     "turboentities.SignBackCullingMixin",
+    "turboparticles.ClientLevelSoundMixin",
     "turboparticles.ParticleEngineAccessor",
     "turboparticles.ParticleEngineMixin",
     "turboparticles.QuadParticleGroupCullMixin",

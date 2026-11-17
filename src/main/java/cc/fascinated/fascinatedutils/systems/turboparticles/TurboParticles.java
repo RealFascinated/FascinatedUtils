@@ -7,6 +7,7 @@ import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 
 /**
@@ -22,6 +23,8 @@ public class TurboParticles {
     private int tickCounter;
     private int snapshotTick = -1;
     private int captureTickCounter;
+    @Getter
+    private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
     private final CullThreadLifecycle<ParticleCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboParticles().isEnabled(), () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling()), "FascinatedUtils-ParticleCulling", () -> {
         snapshotTick = -1;
         captureTickCounter = 0;
