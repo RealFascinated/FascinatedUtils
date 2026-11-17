@@ -23,7 +23,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.function.DoubleFunction;
 
@@ -37,12 +39,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     private static final String PAUSED = "§ePaused";
     private static final String NO_WORLD = "§7Not in world";
 
-    private static final ValueSmoother HUD_CPU_MS = new ValueSmoother(500);
-    private static final ValueSmoother HUD_GPU_MS = new ValueSmoother(500);
-    private static final ValueSmoother ENTITY_PASS_MS = new ValueSmoother(500);
-    private static final ValueSmoother ENTITY_SNAPSHOT_MS = new ValueSmoother(500);
-    private static final ValueSmoother PARTICLE_PASS_MS = new ValueSmoother(500);
-    private static final ValueSmoother PARTICLE_TICK_MS = new ValueSmoother(500);
+    private static final Map<String, ValueSmoother> SMOOTHERS = new HashMap<>();
 
     private final DoubleFunction<List<String>> lineBuilder;
     private long lastDisplayNanos = System.nanoTime();
@@ -67,12 +64,32 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         return numerator + "/" + denominator;
     }
 
+    private static double smooth(String key, double value, double deltaSeconds) {
+        return SMOOTHERS.computeIfAbsent(key, ignored -> new ValueSmoother(500)).smooth(value, deltaSeconds);
+    }
+
+    private static long smoothCount(String key, double value, double deltaSeconds) {
+        return Math.round(smooth(key, value, deltaSeconds));
+    }
+
+    private static int smoothInt(String key, int value, double deltaSeconds) {
+        return (int) smoothCount(key, value, deltaSeconds);
+    }
+
+    private static String smoothStat(String key, int numerator, int denominator, double deltaSeconds) {
+        return formatStat(smoothInt(key + ".num", numerator, deltaSeconds), smoothInt(key + ".den", denominator, deltaSeconds));
+    }
+
+    private static void resetSmoothers(String prefix) {
+        SMOOTHERS.entrySet().removeIf(entry -> entry.getKey().startsWith(prefix));
+    }
+
     private static List<String> hudLines(double deltaSeconds) {
         HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
-        double cpuMs = HUD_CPU_MS.smooth((profiler.getLastBuildNanos() + profiler.getLastGuiPassNanos()) / 1_000_000.0, deltaSeconds);
+        double cpuMs = smooth("hud.cpu", (profiler.getLastBuildNanos() + profiler.getLastGuiPassNanos()) / 1_000_000.0, deltaSeconds);
         String gpu = "n/a";
         if (profiler.isGpuSupported() && profiler.getLastGpuNanos() >= 0L) {
-            gpu = String.format(Locale.ENGLISH, "%.2f ms", HUD_GPU_MS.smooth(profiler.getLastGpuNanos() / 1_000_000.0, deltaSeconds));
+            gpu = String.format(Locale.ENGLISH, "%.2f ms", smooth("hud.gpu", profiler.getLastGpuNanos() / 1_000_000.0, deltaSeconds));
         }
         // The HUD is hidden while the overlay is open, so its figures are the last ones measured before it opened.
         String stale = Minecraft.getInstance().debugEntries.isOverlayVisible() ? " (last)" : "";
@@ -83,8 +100,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         TurboEntities turboEntities = Client.TURBO_ENTITIES;
         EntitiesCullTask cullTask = turboEntities.getCullTask();
         if (cullTask == null) {
-            ENTITY_PASS_MS.reset();
-            ENTITY_SNAPSHOT_MS.reset();
+            resetSmoothers("entities.");
             return List.of(PREFIX + "Turbo Entities " + inactiveStatus(Settings.INSTANCE.getTurboEntities().isEnabled()));
         }
         int consideredBlockEntities = cullTask.getConsideredBlockEntityCount();
@@ -95,10 +111,10 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         int consideredSigns = turboEntities.signCounters.getLastConsidered();
         int skipped = turboEntities.getLastSkippedEntityTicks();
         int total = turboEntities.getLastTickedEntities() + skipped;
-        double passMs = ENTITY_PASS_MS.smooth(cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
-        double snapshotMs = ENTITY_SNAPSHOT_MS.smooth(turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(PREFIX + "Turbo Entities E " + formatStat(visibleEntities, consideredEntities) + " BE " + formatStat(visibleBlockEntities, consideredBlockEntities) + " Frames " + formatStat(consideredFrames - turboEntities.itemFrameCounters.getLastCulled(), consideredFrames) + " Signs " + formatStat(consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns),
-                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Models %d Pass %.2f ms Snapshot %.2f ms %s", formatStat(total - skipped, total), turboEntities.getBlockModelCache().size(), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
+        double passMs = smooth("entities.pass", cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
+        double snapshotMs = smooth("entities.snapshot", turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
+        return List.of(PREFIX + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Frames " + smoothStat("entities.frames", consideredFrames - turboEntities.itemFrameCounters.getLastCulled(), consideredFrames, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
+                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Models %d Pass %.2f ms Snapshot %.2f ms %s", smoothStat("entities.tick", total - skipped, total, deltaSeconds), smoothCount("entities.models", turboEntities.getBlockModelCache().size(), deltaSeconds), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
     }
 
     private static String threadStatus(boolean alive) {
@@ -116,30 +132,32 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         TurboParticles particles = Client.TURBO_PARTICLES;
         ParticleCullTask particleCullTask = particles.getCullTask();
         if (particleCullTask == null) {
-            PARTICLE_PASS_MS.reset();
-            PARTICLE_TICK_MS.reset();
+            resetSmoothers("particles.");
             return List.of(PREFIX + "Turbo Particles " + inactiveStatus(Settings.INSTANCE.getTurboParticles().isEnabled()));
         }
         int consideredParticles = particleCullTask.getConsideredParticleCount();
         int visibleParticles = consideredParticles - particleCullTask.getCulledParticleCount();
-        double passMs = PARTICLE_PASS_MS.smooth(particleCullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
-        double tickMs = PARTICLE_TICK_MS.smooth(particles.getAsyncTicker().getLastTickNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(String.format(Locale.ENGLISH, PREFIX + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", formatStat(visibleParticles, consideredParticles), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
+        double passMs = smooth("particles.pass", particleCullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
+        double tickMs = smooth("particles.tick", particles.getAsyncTicker().getLastTickNanos() / 1_000_000.0, deltaSeconds);
+        return List.of(String.format(Locale.ENGLISH, PREFIX + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", smoothStat("particles.count", visibleParticles, consideredParticles, deltaSeconds), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
     }
 
     private static List<String> turboWeatherLines(double deltaSeconds) {
         TurboWeather weather = Client.TURBO_WEATHER;
         if (!weather.isEnabled()) {
+            resetSmoothers("weather.");
             return List.of(PREFIX + "Turbo Weather " + inactiveStatus(Settings.INSTANCE.getTurboWeather().isEnabled()));
         }
         TurboWeather.ColumnTable heights = weather.heights();
         TurboWeather.ColumnTable precipitations = weather.precipitations();
         TurboWeather.ColumnTable lights = weather.lights();
-        return List.of(PREFIX + "Turbo Weather Height " + formatStat(heights.getLastHits(), heights.getLastLookups()) + " Precip " + formatStat(precipitations.getLastHits(), precipitations.getLastLookups()) + " Light " + formatStat(lights.getLastHits(), lights.getLastLookups()));
+        return List.of(PREFIX + "Turbo Weather Height " + smoothStat("weather.height", heights.getLastHits(), heights.getLastLookups(), deltaSeconds) + " Precip " + smoothStat("weather.precip", precipitations.getLastHits(), precipitations.getLastLookups(), deltaSeconds) + " Light " + smoothStat("weather.light", lights.getLastHits(), lights.getLastLookups(), deltaSeconds));
     }
 
     private static List<String> textureLines(double deltaSeconds) {
-        return List.of(PREFIX + "Cached Textures " + TextureManager.INSTANCE.loadedTextures() + " (" + ByteUtils.formatBytes(TextureManager.INSTANCE.loadedTextureTotalSize(), 2) + ")");
+        long textureCount = smoothCount("textures.count", TextureManager.INSTANCE.loadedTextures(), deltaSeconds);
+        long textureBytes = smoothCount("textures.bytes", TextureManager.INSTANCE.loadedTextureTotalSize(), deltaSeconds);
+        return List.of(PREFIX + "Cached Textures " + textureCount + " (" + ByteUtils.formatBytes(textureBytes, 2) + ")");
     }
 
     @Override
