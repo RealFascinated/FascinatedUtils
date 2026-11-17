@@ -27,6 +27,7 @@ public class WawlaHudPanel extends HudPanel {
     private static final int LINE_GAP = 1;
     private static final int BREAK_BAR_HEIGHT = 2;
     private static final float BREAK_BAR_LERP_SPEED = 14f;
+    private static final float HIDE_DELAY_SECONDS = 0.2f;
 
     private static final int TITLE_COLOR = UiColor.argb("#f2f6ff");
     private static final int SOURCE_COLOR = UiColor.argb("#4a5cd3");
@@ -43,6 +44,7 @@ public class WawlaHudPanel extends HudPanel {
     @Nullable
     private CrosshairTarget lastCrosshairTarget;
     private float smoothedBreakProgress;
+    private float secondsWithoutTarget;
 
     public WawlaHudPanel(WawlaWidget wawlaWidget) {
         super(wawlaWidget, "wawla", 0f);
@@ -58,10 +60,15 @@ public class WawlaHudPanel extends HudPanel {
         breakBarAnim.tick(deltaSeconds);
         if (displayTarget != null) {
             lastCrosshairTarget = displayTarget;
+            secondsWithoutTarget = 0f;
             fadeAnim.show();
         }
         else {
-            fadeAnim.hide();
+            // Breaking blocks briefly clears the target between blocks, so only fade out after a short grace period.
+            secondsWithoutTarget += deltaSeconds;
+            if (secondsWithoutTarget >= HIDE_DELAY_SECONDS) {
+                fadeAnim.hide();
+            }
         }
         if (!fadeAnim.isVisible()) {
             return null;
