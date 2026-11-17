@@ -2,12 +2,14 @@ package cc.fascinated.fascinatedutils.common.culling;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.client.Minecraft;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * Mirrors a turbo setting and starts or stops its daemon cull thread when the setting changes.
+ * Mirrors a turbo setting and starts or stops its daemon cull thread when the setting changes or the client
+ * enters or leaves a world.
  *
  * @param <T> the cull task type run on the thread
  */
@@ -41,8 +43,12 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
         return task != null && thread != null && thread.isAlive();
     }
 
+    private boolean shouldRun() {
+        return settingEnabled.getAsBoolean() && Minecraft.getInstance().level != null;
+    }
+
     public void onClientStarted() {
-        previousEnabledState = settingEnabled.getAsBoolean();
+        previousEnabledState = shouldRun();
         enabled = previousEnabledState;
         if (previousEnabledState && !startThread()) {
             previousEnabledState = false;
@@ -50,7 +56,7 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
     }
 
     public void onClientTick() {
-        boolean nowEnabled = settingEnabled.getAsBoolean();
+        boolean nowEnabled = shouldRun();
         enabled = nowEnabled;
         if (nowEnabled == previousEnabledState) {
             if (nowEnabled && task != null && thread != null && !thread.isAlive()) {

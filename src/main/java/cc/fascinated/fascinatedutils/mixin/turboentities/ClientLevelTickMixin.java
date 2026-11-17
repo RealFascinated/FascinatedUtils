@@ -42,8 +42,9 @@ public class ClientLevelTickMixin {
 
         // Only living entities get the minimal tick: anything else (projectiles, items, vehicles) must keep simulating
         // or it jumps when revealed. Living entities still take a full tick now and then so head turn, swim and elytra
-        // animation state catch up instead of snapping.
-        if (!(entity instanceof LivingEntity) || entity.tickCount % FULL_TICK_INTERVAL == 0) {
+        // animation state catch up instead of snapping. The interval is offset by entity id so entities that spawned
+        // together don't all take their full tick on the same game tick.
+        if (!(entity instanceof LivingEntity) || (entity.tickCount + entity.getId()) % FULL_TICK_INTERVAL == 0) {
             Client.TURBO_ENTITIES.incrementTickedEntities();
             return;
         }

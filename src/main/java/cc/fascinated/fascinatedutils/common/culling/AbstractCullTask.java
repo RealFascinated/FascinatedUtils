@@ -90,7 +90,8 @@ public abstract class AbstractCullTask implements Runnable {
                 if (Thread.currentThread().isInterrupted()) {
                     break;
                 }
-                if (!inGame) {
+                // While the game is paused nothing moves, so keep the last culled flags instead of re-running passes.
+                if (!inGame || Minecraft.getInstance().isPaused()) {
                     continue;
                 }
 

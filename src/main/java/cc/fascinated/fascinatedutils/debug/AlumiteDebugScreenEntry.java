@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.timing.ValueSmoother;
 import cc.fascinated.fascinatedutils.mixin.accessor.DebugScreenEntriesInvokerMixin;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
@@ -33,12 +34,15 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     private static final String PREFIX = "§7[Alumite]§r ";
     private static final String DISABLED = "§7Disabled";
     private static final String STOPPED = "§cStopped";
+    private static final String PAUSED = "§ePaused";
+    private static final String NO_WORLD = "§7Not in world";
 
     private static final ValueSmoother HUD_CPU_MS = new ValueSmoother(500);
     private static final ValueSmoother HUD_GPU_MS = new ValueSmoother(500);
     private static final ValueSmoother ENTITY_PASS_MS = new ValueSmoother(500);
     private static final ValueSmoother ENTITY_SNAPSHOT_MS = new ValueSmoother(500);
     private static final ValueSmoother PARTICLE_PASS_MS = new ValueSmoother(500);
+    private static final ValueSmoother PARTICLE_TICK_MS = new ValueSmoother(500);
 
     private final DoubleFunction<List<String>> lineBuilder;
     private long lastDisplayNanos = System.nanoTime();
@@ -81,7 +85,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         if (cullTask == null) {
             ENTITY_PASS_MS.reset();
             ENTITY_SNAPSHOT_MS.reset();
-            return List.of(PREFIX + "Turbo Entities " + DISABLED);
+            return List.of(PREFIX + "Turbo Entities " + inactiveStatus(Settings.INSTANCE.getTurboEntities().isEnabled()));
         }
         int consideredBlockEntities = cullTask.getConsideredBlockEntityCount();
         int visibleBlockEntities = consideredBlockEntities - cullTask.getCulledBlockEntityCount();
@@ -94,7 +98,18 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         double passMs = ENTITY_PASS_MS.smooth(cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double snapshotMs = ENTITY_SNAPSHOT_MS.smooth(turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
         return List.of(PREFIX + "Turbo Entities E " + formatStat(visibleEntities, consideredEntities) + " BE " + formatStat(visibleBlockEntities, consideredBlockEntities) + " Frames " + formatStat(consideredFrames - turboEntities.itemFrameCounters.getLastCulled(), consideredFrames) + " Signs " + formatStat(consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns),
-                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Models %d Pass %.2f ms Snapshot %.2f ms %s", formatStat(total - skipped, total), turboEntities.getBlockModelCache().size(), passMs, snapshotMs, turboEntities.isCullThreadAlive() ? "§aOK" : STOPPED));
+                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Models %d Pass %.2f ms Snapshot %.2f ms %s", formatStat(total - skipped, total), turboEntities.getBlockModelCache().size(), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
+    }
+
+    private static String threadStatus(boolean alive) {
+        if (Minecraft.getInstance().isPaused()) {
+            return PAUSED;
+        }
+        return alive ? "" : STOPPED;
+    }
+
+    private static String inactiveStatus(boolean settingEnabled) {
+        return settingEnabled ? NO_WORLD : DISABLED;
     }
 
     private static List<String> turboParticlesLines(double deltaSeconds) {
@@ -102,18 +117,20 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         ParticleCullTask particleCullTask = particles.getCullTask();
         if (particleCullTask == null) {
             PARTICLE_PASS_MS.reset();
-            return List.of(PREFIX + "Turbo Particles " + DISABLED);
+            PARTICLE_TICK_MS.reset();
+            return List.of(PREFIX + "Turbo Particles " + inactiveStatus(Settings.INSTANCE.getTurboParticles().isEnabled()));
         }
         int consideredParticles = particleCullTask.getConsideredParticleCount();
         int visibleParticles = consideredParticles - particleCullTask.getCulledParticleCount();
         double passMs = PARTICLE_PASS_MS.smooth(particleCullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(String.format(Locale.ENGLISH, PREFIX + "Turbo Particles %s Pass %.2f ms %s", formatStat(visibleParticles, consideredParticles), passMs, particles.isCullThreadAlive() ? "§aOK" : STOPPED));
+        double tickMs = PARTICLE_TICK_MS.smooth(particles.getAsyncTicker().getLastTickNanos() / 1_000_000.0, deltaSeconds);
+        return List.of(String.format(Locale.ENGLISH, PREFIX + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", formatStat(visibleParticles, consideredParticles), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
     }
 
     private static List<String> turboWeatherLines(double deltaSeconds) {
         TurboWeather weather = Client.TURBO_WEATHER;
         if (!weather.isEnabled()) {
-            return List.of(PREFIX + "Turbo Weather " + DISABLED);
+            return List.of(PREFIX + "Turbo Weather " + inactiveStatus(Settings.INSTANCE.getTurboWeather().isEnabled()));
         }
         TurboWeather.ColumnTable heights = weather.heights();
         TurboWeather.ColumnTable precipitations = weather.precipitations();
