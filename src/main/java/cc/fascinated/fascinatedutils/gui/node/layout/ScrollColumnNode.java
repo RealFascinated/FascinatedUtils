@@ -221,13 +221,13 @@ public class ScrollColumnNode extends UiNode {
 
     @Override
     public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button == 0 && isOverThumb(pointerX, pointerY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && isOverThumb(pointerX, pointerY)) {
             scrollbarDragging = true;
             scrollbarDragStartY = pointerY;
             scrollbarDragStartOffset = scrollOffset;
             return true;
         }
-        if (button == 0 && isOverTrack(pointerX)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && isOverTrack(pointerX)) {
             int pageDistance = Math.max(1, Math.round(bounds().height() * PAGE_SCROLL_FRACTION));
             int trackY = bounds().positionY() + SCROLLBAR_VERTICAL_PADDING;
             int trackH = bounds().height() - 2 * SCROLLBAR_VERTICAL_PADDING;

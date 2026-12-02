@@ -81,7 +81,7 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
 
     @Override
     public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != 0) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         pressStartedOutside = !isInPopup(pointerX, pointerY);
@@ -90,7 +90,7 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
 
     @Override
     public boolean onClick(float pointerX, float pointerY, int button) {
-        boolean dismissed = button == 0 && pressStartedOutside && !isInPopup(pointerX, pointerY);
+        boolean dismissed = button == InputConstants.MOUSE_BUTTON_LEFT && pressStartedOutside && !isInPopup(pointerX, pointerY);
         pressStartedOutside = false;
         if (dismissed) {
             onDismiss.run();

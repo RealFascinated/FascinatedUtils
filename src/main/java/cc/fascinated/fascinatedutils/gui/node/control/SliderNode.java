@@ -96,7 +96,7 @@ public class SliderNode extends InteractiveNode<SliderNode> {
 
     @Override
     public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != 0 || isDisabled()) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || isDisabled()) {
             return false;
         }
         applyPointer(pointerX);
@@ -114,7 +114,7 @@ public class SliderNode extends InteractiveNode<SliderNode> {
 
     @Override
     public boolean onPointerRelease(float pointerX, float pointerY, int button) {
-        if (button == 0 && isPressed()) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && isPressed()) {
             onCommit.run();
         }
         return false;

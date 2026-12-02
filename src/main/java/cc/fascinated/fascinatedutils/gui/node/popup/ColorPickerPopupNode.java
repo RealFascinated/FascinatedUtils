@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.control.CheckboxNode;
 
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
@@ -258,7 +259,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
 
         @Override
         public boolean onPointerPress(float pointerX, float pointerY, int button) {
-            if (button != 0) {
+            if (button != InputConstants.MOUSE_BUTTON_LEFT) {
                 return false;
             }
             updateFromPointer(pointerX, pointerY);
@@ -314,7 +315,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
 
         @Override
         public boolean onPointerPress(float pointerX, float pointerY, int button) {
-            if (button != 0) {
+            if (button != InputConstants.MOUSE_BUTTON_LEFT) {
                 return false;
             }
             updateFromPointer(pointerX);

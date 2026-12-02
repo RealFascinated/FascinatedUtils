@@ -188,6 +188,6 @@ public abstract class AbstractContainerScreenMixin {
 
     @Unique
     private static boolean alumite$isLeftButton(MouseButtonEvent event) {
-        return event.button() == 0;
+        return event.button() == InputConstants.MOUSE_BUTTON_LEFT;
     }
 }

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
@@ -108,7 +109,7 @@ public class HudEditorPanelNode extends UiNode {
 
     @Override
     public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != 0) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         session.beginDrag(panel, pointerX, pointerY);
@@ -126,7 +127,7 @@ public class HudEditorPanelNode extends UiNode {
 
     @Override
     public boolean onPointerRelease(float pointerX, float pointerY, int button) {
-        if (button != 0 || session.dragging() != panel) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || session.dragging() != panel) {
             return false;
         }
         session.endInteraction();

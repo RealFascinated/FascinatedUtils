@@ -63,7 +63,7 @@ public class KeybindNode extends ButtonNode {
 
     @Override
     public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (!listening || button == 0) {
+        if (!listening || button == InputConstants.MOUSE_BUTTON_LEFT) {
             return super.onPointerPress(pointerX, pointerY, button);
         }
         listening = false;

@@ -189,7 +189,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
 
     @Override
     public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != 0 || !contains(pointerX, pointerY)) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !contains(pointerX, pointerY)) {
             return false;
         }
         touch();
@@ -209,7 +209,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
 
     @Override
     public boolean onPointerRelease(float pointerX, float pointerY, int button) {
-        if (button != 0 || !handler.mouseSelecting()) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !handler.mouseSelecting()) {
             return false;
         }
         handler.endDrag();

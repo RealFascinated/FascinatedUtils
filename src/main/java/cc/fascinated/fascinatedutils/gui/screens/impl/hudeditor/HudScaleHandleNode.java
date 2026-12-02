@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
@@ -36,7 +37,7 @@ public class HudScaleHandleNode extends PositionedNode<HudScaleHandleNode> {
 
     @Override
     public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != 0) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         session.beginScale(panel, pointerX, pointerY);
@@ -54,7 +55,7 @@ public class HudScaleHandleNode extends PositionedNode<HudScaleHandleNode> {
 
     @Override
     public boolean onPointerRelease(float pointerX, float pointerY, int button) {
-        if (button != 0 || session.scalingWidget() != panel) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || session.scalingWidget() != panel) {
             return false;
         }
         session.endInteraction();
