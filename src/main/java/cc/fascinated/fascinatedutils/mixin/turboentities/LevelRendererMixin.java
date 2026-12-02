@@ -66,6 +66,7 @@ public class LevelRendererMixin {
         }
 
         TurboEntities module = Client.TURBO_ENTITIES;
+        module.setViewFrustum(frustum);
         EntitiesCullTask cullTask = module.getCullTask();
         if (cullTask == null) {
             return;

@@ -8,6 +8,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.Particl
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleType;
@@ -82,7 +83,9 @@ public class ClientLevelMixin {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        boolean culled = entity instanceof Cullable cullable && cullable.alumite$isCulled();
+        Frustum viewFrustum = Client.TURBO_ENTITIES.getViewFrustum();
+        boolean culled = entity instanceof Cullable cullable && cullable.alumite$isCulled()
+                || viewFrustum != null && !viewFrustum.isVisible(entity.getBoundingBox().inflate(1.0));
         if (entity == minecraft.player || entity == minecraft.getCameraEntity() || entity.isVehicle() || entity.isPassenger() || !culled) {
             Client.TURBO_ENTITIES.incrementTickedEntities();
             return;

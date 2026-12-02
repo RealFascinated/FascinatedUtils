@@ -30,6 +30,8 @@ public abstract class BlockModelRenderStateMixin implements BlockModelRenderStat
     private IntList tintLayers;
     @Shadow
     private RandomSource randomSource;
+    @Shadow
+    public int blockLightCoords;
 
     @Override
     public void alumite$copyFrom(BlockModelRenderState source) {
@@ -42,5 +44,6 @@ public abstract class BlockModelRenderStateMixin implements BlockModelRenderStat
         // Own copy: vanilla clears a state's tint list in place, which would wipe the cached entry for every display.
         tintLayers = other.tintLayers == null ? null : new IntArrayList(other.tintLayers);
         randomSource = other.randomSource;
+        blockLightCoords = other.blockLightCoords;
     }
 }

@@ -10,8 +10,10 @@ import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.Getter;
+import lombok.Setter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -60,6 +62,14 @@ public class TurboEntities {
 
     public final CullCounters itemFrameCounters = new CullCounters();
     public final CullCounters signCounters = new CullCounters();
+
+    /**
+     * Frustum of the latest extracted frame. Only the client thread reads and writes it, so a culled entity can skip
+     * ticks while it is outside the view without waiting on the cull thread, which does not frustum-test entities.
+     */
+    @Getter
+    @Setter
+    private Frustum viewFrustum;
 
     private int cullSnapshotTickCounter;
     private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboEntities().isEnabled(), () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling()), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
