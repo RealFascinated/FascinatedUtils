@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.16.1'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
 version = project.mod_version
@@ -44,7 +44,7 @@ dependencies {
     
     compileOnly "org.projectlombok:lombok:${project.lombok_version}"
     annotationProcessor "org.projectlombok:lombok:${project.lombok_version}"
-    compileOnly files('libs/iris-fabric-1.10.9+mc26.1.1.jar')
+    compileOnly files('libs/iris-fabric-1.11.7+mc26.3.jar')
 }
 
 processResources {
