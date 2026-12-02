@@ -69,7 +69,7 @@ public abstract class PerfScene {
     /**
      * The inventory ids this scene really drives, as checked by {@link PerfCoverage}.
      *
-     * @return coverage ids such as {@code mixin:zoom.CameraMixin} or {@code module:zoom}
+     * @return coverage ids such as {@code mixin:camera.CameraMixin} or {@code module:zoom}
      */
     public List<String> covers() {
         return List.of();

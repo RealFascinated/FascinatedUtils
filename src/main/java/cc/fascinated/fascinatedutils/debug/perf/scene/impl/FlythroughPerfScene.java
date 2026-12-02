@@ -37,6 +37,6 @@ public class FlythroughPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.system("turboentities"), PerfCoverage.mixin("turboentities.ClientLevelTickMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.mixin("turboentities.BlockEntityRenderDispatcherMixin"));
+        return List.of(PerfCoverage.system("turboentities"), PerfCoverage.mixin("clientlevel.ClientLevelMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.mixin("turboentities.BlockEntityRenderDispatcherMixin"));
     }
 }

@@ -7,12 +7,12 @@ import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(LevelRenderer.class)
+@Mixin(LevelExtractor.class)
 public class LevelRendererMixin {
     // Shared by every culled entity: nothing writes to a state after extraction, and an invisible interaction draws nothing.
     @Unique
@@ -41,7 +41,7 @@ public class LevelRendererMixin {
         if (maxDistSq != null) {
             Vec3 cameraPos = alumite$frameCameraPos;
             if (cameraPos == null) {
-                cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+                cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().position();
             }
             if (entity.distanceToSqr(cameraPos.x, cameraPos.y, cameraPos.z) > maxDistSq) {
                 info.setReturnValue(ALUMITE$INVISIBLE_STATE);
@@ -81,7 +81,7 @@ public class LevelRendererMixin {
     @Unique
     private static EntityRenderState alumite$createInvisibleState() {
         EntityRenderState state = new EntityRenderState();
-        state.entityType = EntityType.INTERACTION;
+        state.entityType = EntityTypes.INTERACTION;
         state.isInvisible = true;
         return state;
     }

@@ -1,20 +1,20 @@
 package cc.fascinated.fascinatedutils.renderer.pipeline;
 
 import cc.fascinated.fascinatedutils.AlumiteMod;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import lombok.experimental.UtilityClass;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
 
 /**
  * Pipelines and vertex formats for the mod's custom GUI shapes. Plain fills, gradients and glyph quads use the vanilla
- * {@link RenderPipelines#GUI} and {@link RenderPipelines#GUI_TEXTURED} pipelines so they batch with vanilla elements;
+ * {@code RenderPipelines.GUI} and {@code RenderPipelines.GUI_TEXTURED} pipelines so they batch with vanilla elements;
  * only rounded rectangles need a custom shader.
  */
 @UtilityClass
@@ -29,7 +29,7 @@ public class FascinatedUiPipelines {
      *     <li>{@code UV2}: x is the corner mask, y is the ring stroke in 1/64 local unit steps</li>
      * </ul>
      */
-    public static final VertexFormat ROUNDED_RECT_FORMAT = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).add("UV0", VertexFormatElement.UV0).add("Color", VertexFormatElement.COLOR).add("UV1", VertexFormatElement.UV1).add("UV2", VertexFormatElement.UV2).build();
+    public static final VertexFormat ROUNDED_RECT_FORMAT = VertexFormat.builder(0).addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT).addAttribute(DefaultVertexFormat.UV0_SEMANTIC_NAME, GpuFormat.RG32_FLOAT).addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM).addAttribute(DefaultVertexFormat.UV1_SEMANTIC_NAME, GpuFormat.RG16_SINT).addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT).build();
 
     /**
      * Rounded fill or ring with per-vertex color (solid or vertical gradient).
@@ -42,10 +42,10 @@ public class FascinatedUiPipelines {
     public static final RenderPipeline ROUNDED_RECT_TEXTURED = register("pipeline/rounded_rect_textured", true);
 
     private static RenderPipeline register(String pipelinePath, boolean textured) {
-        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET).withLocation(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "core/fui_rounded_rect")).withVertexFormat(ROUNDED_RECT_FORMAT, VertexFormat.Mode.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false)).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+        RenderPipeline.Builder builder = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withLocation(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "core/fui_rounded_rect")).withVertexBinding(0, ROUNDED_RECT_FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
         if (textured) {
-            builder.withShaderDefine("TEXTURED").withSampler("Sampler0");
+            builder.withShaderDefine("TEXTURED").withBindGroupLayout(BindGroupLayouts.SAMPLER0);
         }
-        return RenderPipelines.register(builder.build());
+        return builder.build();
     }
 }

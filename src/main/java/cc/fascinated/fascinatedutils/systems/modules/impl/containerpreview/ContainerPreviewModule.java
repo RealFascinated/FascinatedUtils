@@ -84,7 +84,7 @@ public class ContainerPreviewModule extends Module {
         }
         BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null && !bundle.isEmpty()) {
-            return bundle.itemCopyStream().toList();
+            return bundle.itemCopies().toList();
         }
         return null;
     }

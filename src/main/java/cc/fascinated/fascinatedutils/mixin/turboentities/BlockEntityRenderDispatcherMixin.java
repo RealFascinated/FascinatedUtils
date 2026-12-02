@@ -20,7 +20,7 @@ public abstract class BlockEntityRenderDispatcherMixin {
     public abstract <E extends BlockEntity> BlockEntityRenderer<? super E, ?> getRenderer(E blockEntity);
 
     @Inject(method = "tryExtractRenderState", at = @At("HEAD"), cancellable = true)
-    private void alumite$tryExtractRenderState(BlockEntity blockEntity, float partialTicks, CrumblingOverlay breakProgress, CallbackInfoReturnable<BlockEntityRenderState> info) {
+    private void alumite$tryExtractRenderState(BlockEntity blockEntity, float partialTicks, CrumblingOverlay breakProgress, boolean isGloballyRendered, CallbackInfoReturnable<BlockEntityRenderState> info) {
         if (!Client.TURBO_ENTITIES.isEnabled()) {
             return;
         }

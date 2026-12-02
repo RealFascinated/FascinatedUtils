@@ -29,7 +29,7 @@ public class EntityCullPassPerfTest extends PerfTest {
         cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling());
         cullTask.publishEntityCullSnapshotFromWorld(minecraft);
         cullTask.publishBlockEntityCullSnapshotFromWorld(minecraft, TurboEntities.BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP);
-        cameraPosition = minecraft.gameRenderer.getMainCamera().position();
+        cameraPosition = minecraft.gameRenderer.mainCamera().position();
     }
 
     @Override

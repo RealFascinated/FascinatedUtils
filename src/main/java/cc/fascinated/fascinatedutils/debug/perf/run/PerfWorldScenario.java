@@ -27,6 +27,7 @@ import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.world.Difficulty;
@@ -165,9 +166,9 @@ public class PerfWorldScenario {
                 PerfScreenshots.INSTANCE.applyWindowSize(minecraft);
                 optionsApplied = true;
             }
-            if (minecraft.level != null && minecraft.screen instanceof PauseScreen && (context == null || !context.ownsScreen())) {
+            if (minecraft.level != null && minecraft.gui.screen() instanceof PauseScreen && (context == null || !context.ownsScreen())) {
                 // A pause screen stops the game ticking; only a scene that opened it on purpose keeps it.
-                minecraft.setScreen(null);
+                minecraft.gui.setScreen(null);
             }
             keepFlying(minecraft);
             if (context != null) {
@@ -199,7 +200,7 @@ public class PerfWorldScenario {
             fail(minecraft, "timed out waiting for the title screen");
             return;
         }
-        if (minecraft.getOverlay() != null || !(minecraft.screen instanceof TitleScreen)) {
+        if (minecraft.gui.overlay() != null || !(minecraft.gui.screen() instanceof TitleScreen)) {
             return;
         }
         PerfStartup.INSTANCE.markClientReady();
@@ -220,7 +221,7 @@ public class PerfWorldScenario {
             LevelSettings settings = new LevelSettings(worldName, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
             WorldOptions options = new WorldOptions(scenario.seed(), false, false);
             if (scenario.worldType() == PerfScenario.WorldType.FLAT) {
-                minecraft.createWorldOpenFlows().createFreshLevel(worldName, settings, options, WorldPresets::createFlatWorldDimensions, new TitleScreen());
+                minecraft.createWorldOpenFlows().createFreshLevel(worldName, settings, options, lookup -> lookup.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT_ALL_DIMENSIONS).value().createWorldDimensions(), new TitleScreen());
             } else {
                 minecraft.createWorldOpenFlows().createFreshLevel(worldName, settings, options, WorldPresets::createNormalWorldDimensions, new TitleScreen());
             }
@@ -250,7 +251,7 @@ public class PerfWorldScenario {
             worldJoined = true;
             recordOneOff("world_join", System.nanoTime() - worldOpenStartNanos);
         }
-        boolean loaded = minecraft.level != null && minecraft.player != null && minecraft.screen == null && minecraft.player.tickCount > WORLD_SETTLE_TICKS && minecraft.levelRenderer.hasRenderedAllSections();
+        boolean loaded = minecraft.level != null && minecraft.player != null && minecraft.gui.screen() == null && minecraft.player.tickCount > WORLD_SETTLE_TICKS && minecraft.levelRenderer.hasRenderedAllSections();
         if (!loaded) {
             return;
         }

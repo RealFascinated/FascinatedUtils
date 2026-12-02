@@ -2,7 +2,7 @@ package cc.fascinated.fascinatedutils.renderer.state;
 
 import cc.fascinated.fascinatedutils.renderer.pipeline.FascinatedUiPipelines;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;

@@ -4,7 +4,7 @@ import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.ParticlesPerfScene;
-import cc.fascinated.fascinatedutils.mixin.turboparticles.ParticleEngineAccessor;
+import cc.fascinated.fascinatedutils.mixininterface.ParticleEngineAccess;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class ParticleCullPassPerfTest extends PerfTest {
     private ParticleCullTask cullTask;
-    private ParticleEngineAccessor particleEngine;
+    private ParticleEngineAccess particleEngine;
     private Vec3 cameraPosition;
 
     public ParticleCullPassPerfTest() {
@@ -28,8 +28,8 @@ public class ParticleCullPassPerfTest extends PerfTest {
     public void setup() {
         Minecraft minecraft = Minecraft.getInstance();
         cullTask = new ParticleCullTask(AbstractCullTask.createOcclusionCulling());
-        particleEngine = (ParticleEngineAccessor) minecraft.particleEngine;
-        cameraPosition = minecraft.gameRenderer.getMainCamera().position();
+        particleEngine = (ParticleEngineAccess) minecraft.particleEngine;
+        cameraPosition = minecraft.gameRenderer.mainCamera().position();
     }
 
     @Override
@@ -51,6 +51,6 @@ public class ParticleCullPassPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.system("turboparticles"), PerfCoverage.mixin("turboparticles.ParticleEngineAccessor"));
+        return List.of(PerfCoverage.system("turboparticles"), PerfCoverage.mixin("particleengine.ParticleEngineMixin"));
     }
 }

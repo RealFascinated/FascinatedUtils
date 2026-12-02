@@ -1,16 +1,16 @@
 package cc.fascinated.fascinatedutils.common.util;
 
-import cc.fascinated.fascinatedutils.mixin.accessor.KeyBindingAccessorMixin;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.movement.MovementModule;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import lombok.experimental.UtilityClass;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
-import org.lwjgl.glfw.GLFW;
+import java.nio.FloatBuffer;
+import org.lwjgl.sdl.SDLMouse;
 
 import java.util.Optional;
 
@@ -64,11 +64,10 @@ public class PlayerUtils {
             return false;
         }
         KeyMapping sprintBinding = minecraftClient.options.keySprint;
-        Window window = minecraftClient.getWindow();
-        InputConstants.Key boundKey = ((KeyBindingAccessorMixin) sprintBinding).getKey();
+        InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(sprintBinding);
         return switch (boundKey.getType()) {
-            case KEYSYM, SCANCODE -> InputConstants.isKeyDown(window, boundKey.getValue());
-            case MOUSE -> GLFW.glfwGetMouseButton(window.handle(), boundKey.getValue()) == GLFW.GLFW_PRESS;
+            case KEYBOARD -> InputConstants.isKeyDown(boundKey.getValue());
+            case MOUSE -> (SDLMouse.SDL_GetMouseState((FloatBuffer) null, null) & (1 << (boundKey.getValue() - 1))) != 0;
         };
     }
 

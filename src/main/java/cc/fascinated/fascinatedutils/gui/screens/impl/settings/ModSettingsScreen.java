@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModBranding;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.CloseButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
@@ -21,9 +21,9 @@ import cc.fascinated.fascinatedutils.systems.modules.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Mod settings shell: a sidebar of tabs around a module grid with per-module detail pages, a profile manager and the
@@ -140,7 +140,7 @@ public class ModSettingsScreen extends RootScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_F && (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0 && settingsState.tab().get().equals(TAB_MODULES)) {
+        if (event.key() == InputConstants.KEY_F && (event.modifiers() & InputConstants.MOD_CONTROL) != 0 && settingsState.tab().get().equals(TAB_MODULES)) {
             stateStore.requestFocus(settingsState.openModule().get() == null ? ModuleGridTab.SEARCH_NODE_ID : ModuleDetailTab.SEARCH_NODE_ID);
             return true;
         }
@@ -165,7 +165,7 @@ public class ModSettingsScreen extends RootScreen {
             rail.addChild(navButton("alumite.setting.shell.tab_profiles", TAB_PROFILES, ModUiTextures.EDIT.getId()));
             rail.addChild(navButton("alumite.setting.shell.tab_settings", TAB_SETTINGS, ModUiTextures.SETTINGS.getId()));
         });
-        ButtonNode hudEditor = new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.edit_hud_layout"))
+        ButtonNode hudEditor = new ButtonNode(() -> I18n.get("alumite.setting.shell.edit_hud_layout"))
                 .setVariant(ButtonNode.ButtonVariant.DEFAULT)
                 .setOnPress(() -> leaveShell(() -> HudManager.INSTANCE.setEditMode(true)));
         hudEditor.left(SIDEBAR_PADDING).right(SIDEBAR_PADDING).bottom(SIDEBAR_PADDING).height(SettingsLayout.CONTROL_HEIGHT);
@@ -174,7 +174,7 @@ public class ModSettingsScreen extends RootScreen {
     }
 
     private ButtonNode navButton(String translationKey, String tabKey, Identifier icon) {
-        ButtonNode button = new ButtonNode(() -> UiTranslations.INSTANCE.get(translationKey))
+        ButtonNode button = new ButtonNode(() -> I18n.get(translationKey))
                 .setLeftIcon(icon)
                 .setVariant(() -> settingsState.tab().get().equals(tabKey) ? ButtonNode.ButtonVariant.PRIMARY : ButtonNode.ButtonVariant.GHOST)
                 .setOnPress(() -> {
@@ -187,7 +187,7 @@ public class ModSettingsScreen extends RootScreen {
     }
 
     private void closeShell() {
-        leaveShell(() -> Minecraft.getInstance().setScreen(null));
+        leaveShell(() -> Minecraft.getInstance().gui.setScreen(null));
     }
 
     /**
@@ -198,7 +198,7 @@ public class ModSettingsScreen extends RootScreen {
     private void leaveShell(Runnable whenStandalone) {
         if (returnToScreen != null) {
             HudManager.INSTANCE.markEditModeActive();
-            Minecraft.getInstance().setScreen(returnToScreen);
+            Minecraft.getInstance().gui.setScreen(returnToScreen);
         }
         else {
             whenStandalone.run();

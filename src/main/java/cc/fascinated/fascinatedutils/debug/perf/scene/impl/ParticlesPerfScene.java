@@ -56,6 +56,6 @@ public class ParticlesPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("turboparticles.ParticleEngineAccessor"), PerfCoverage.mixin("turboparticles.ParticleEngineMixin"), PerfCoverage.mixin("turboparticles.SingleQuadParticleMixin"), PerfCoverage.mixin("particlefilter.ParticleEngineMixin"), PerfCoverage.mixin("particlefilter.ClientLevelParticleMixin"), PerfCoverage.module(ParticleFilterModule.class), PerfCoverage.system("turboparticles"), PerfCoverage.listener(TurboParticles.class));
+        return List.of(PerfCoverage.mixin("particleengine.ParticleEngineMixin"), PerfCoverage.mixin("turboparticles.SingleQuadParticleMixin"), PerfCoverage.mixin("clientlevel.ClientLevelMixin"), PerfCoverage.module(ParticleFilterModule.class), PerfCoverage.system("turboparticles"), PerfCoverage.listener(TurboParticles.class));
     }
 }

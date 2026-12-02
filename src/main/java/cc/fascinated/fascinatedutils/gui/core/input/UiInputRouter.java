@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.core.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.core.UiTooltips;
 
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -7,7 +8,6 @@ import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Map;
@@ -133,7 +133,7 @@ public class UiInputRouter {
         if (trap != null && keyboardEvent && !focusManager.isWithin(trap)) {
             focusManager.focusFirst(trap);
             boolean typingEvent = event instanceof UiEvent.CharType
-                    || event instanceof UiEvent.KeyPress keyPress && keyPress.keyCode() != GLFW.GLFW_KEY_ESCAPE;
+                    || event instanceof UiEvent.KeyPress keyPress && keyPress.keyCode() != InputConstants.KEY_ESCAPE;
             if (typingEvent) {
                 return true;
             }
@@ -237,12 +237,12 @@ public class UiInputRouter {
     private boolean handleKeyPress(UiNode scopeRoot, UiEvent.KeyPress keyPress) {
         UiNode focusedNode = focusManager.focusedNode();
         focusManager.showFocusVisible();
-        if (keyPress.keyCode() == GLFW.GLFW_KEY_TAB) {
+        if (keyPress.keyCode() == InputConstants.KEY_TAB) {
             // The focused node may use Tab itself (for example to insert indentation) before navigation takes over.
             if (focusedNode != null && focusedNode.onKeyPress(keyPress.keyCode(), keyPress.modifiers())) {
                 return true;
             }
-            boolean backwards = (keyPress.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
+            boolean backwards = (keyPress.modifiers() & InputConstants.MOD_SHIFT) != 0;
             return backwards ? focusManager.focusPrevious(scopeRoot) : focusManager.focusNext(scopeRoot);
         }
         for (UiNode node = focusedNode; node != null; node = parentWithinBoundary(node)) {

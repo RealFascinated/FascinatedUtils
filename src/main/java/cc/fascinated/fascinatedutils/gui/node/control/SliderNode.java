@@ -1,13 +1,13 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 
-import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
@@ -78,13 +78,13 @@ public class SliderNode extends InteractiveNode<SliderNode> {
         if (isDisabled()) {
             return false;
         }
-        double multiplier = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? SHIFT_STEP_MULTIPLIER : 1.0;
+        double multiplier = (modifiers & InputConstants.MOD_SHIFT) != 0 ? SHIFT_STEP_MULTIPLIER : 1.0;
         double nextValue;
         switch (keyCode) {
-            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_DOWN -> nextValue = valueSupplier.getAsDouble() - step * multiplier;
-            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP -> nextValue = valueSupplier.getAsDouble() + step * multiplier;
-            case GLFW.GLFW_KEY_HOME -> nextValue = min;
-            case GLFW.GLFW_KEY_END -> nextValue = max;
+            case InputConstants.KEY_LEFT, InputConstants.KEY_DOWN -> nextValue = valueSupplier.getAsDouble() - step * multiplier;
+            case InputConstants.KEY_RIGHT, InputConstants.KEY_UP -> nextValue = valueSupplier.getAsDouble() + step * multiplier;
+            case InputConstants.KEY_HOME -> nextValue = min;
+            case InputConstants.KEY_END -> nextValue = max;
             default -> {
                 return false;
             }
@@ -131,8 +131,8 @@ public class SliderNode extends InteractiveNode<SliderNode> {
      * never accumulate floating point error.
      */
     private double snap(double rawValue) {
-        double steps = Math.round((Math.min(max, Math.max(min, rawValue)) - min) / step);
-        return Math.min(max, Math.max(min, min + steps * step));
+        double steps = Math.round((Mth.clamp(rawValue, min, max) - min) / step);
+        return Mth.clamp(min + steps * step, min, max);
     }
 
     @Override
@@ -156,7 +156,7 @@ public class SliderNode extends InteractiveNode<SliderNode> {
         activeAnim.target((isPressed() || isHovered()) && !disabled ? 1f : 0f);
         activeAnim.tick(deltaSeconds);
         float active = activeAnim.value();
-        int thumbColor = Colors.mixArgb(active, renderFrame.theme().textPrimary(), renderFrame.theme().buttonBorderHover());
+        int thumbColor = ARGB.srgbLerp(active, renderFrame.theme().textPrimary(), renderFrame.theme().buttonBorderHover());
         float thumbSize = THUMB_SIZE + 3f * active + (isPressed() ? 1f : 0f);
         float thumbOffset = (THUMB_SIZE - thumbSize) / 2f;
         drawFocusRing(renderFrame, positionX, positionY, width, height, height / 2f);

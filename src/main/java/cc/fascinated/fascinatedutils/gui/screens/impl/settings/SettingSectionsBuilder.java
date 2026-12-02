@@ -8,7 +8,6 @@ import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
@@ -21,7 +20,6 @@ import cc.fascinated.fascinatedutils.gui.node.control.SliderNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import net.minecraft.client.resources.language.I18n;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +30,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.client.resources.language.I18n;
 
 /**
  * Builds the scrollable list of setting rows (top-level settings followed by category sections) used by the
@@ -215,7 +214,7 @@ public class SettingSectionsBuilder {
         if (setting.isLocked()) {
             Supplier<String> lockedReason = setting.getLockedReason();
             String reason = lockedReason != null ? lockedReason.get() : null;
-            return reason != null && !reason.isBlank() ? reason : UiTranslations.INSTANCE.get("alumite.setting.ui.lock_reason.default");
+            return reason != null && !reason.isBlank() ? reason : I18n.get("alumite.setting.ui.lock_reason.default");
         }
         return setting.getTooltipProvider().get();
     }

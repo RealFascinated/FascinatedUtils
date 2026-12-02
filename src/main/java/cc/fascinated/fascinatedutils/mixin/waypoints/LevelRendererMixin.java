@@ -8,10 +8,9 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointsModule;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,14 +36,10 @@ public class LevelRendererMixin {
     @Unique
     private static final double BEAM_ALPHA_RAMP_DISTANCE = 100.0;
 
-    @Inject(method = "renderBlockOutline", at = @At("RETURN"))
-    private void alumite$renderWaypointBeams(MultiBufferSource.BufferSource bufferSource, PoseStack poseStack, boolean onlyTranslucentBlocks, LevelRenderState levelRenderState, CallbackInfo ci) {
+    @Inject(method = "submitBlockOutline", at = @At("RETURN"))
+    private void alumite$renderWaypointBeams(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LevelRenderState levelRenderState, CallbackInfo ci) {
         long start = ALUMITE$BEAMS.begin();
         try {
-            if (!onlyTranslucentBlocks) {
-                return;
-            }
-
             Optional<WaypointsModule> opt = ModuleRegistry.INSTANCE.getModule(WaypointsModule.class);
             if (opt.isEmpty() || !opt.get().isEnabled() || !opt.get().getShowBeam().isEnabled()) {
                 return;
@@ -64,9 +59,6 @@ public class LevelRendererMixin {
             Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
             double playerX = minecraft.player.getX();
             double playerZ = minecraft.player.getZ();
-
-            VertexConsumer beamConsumer = bufferSource.getBuffer(FascinatedWorldRenderTypes.WORLD_BEAM);
-            PoseStack.Pose rootPose = poseStack.last();
 
             for (Waypoint waypoint : waypoints) {
                 if (!waypoint.isVisible() || !waypoint.isShowBeam() || !waypoint.getDimension().equals(dimension)) {
@@ -97,10 +89,8 @@ public class LevelRendererMixin {
                 float minY = (float) (waypoint.getY() - cameraPos.y);
                 float maxY = (float) (BEAM_TOP_Y - cameraPos.y);
 
-                WorldBoxFaces.emitBoxFaces(beamConsumer, rootPose, minX, minY, minZ, maxX, maxY, maxZ, beamArgb, false);
+                submitNodeCollector.submitCustomGeometry(poseStack, FascinatedWorldRenderTypes.WORLD_BEAM, (pose, beamConsumer) -> WorldBoxFaces.emitBoxFaces(beamConsumer, pose, minX, minY, minZ, maxX, maxY, maxZ, beamArgb, false));
             }
-
-            bufferSource.endBatch(FascinatedWorldRenderTypes.WORLD_BEAM);
         } finally {
             ALUMITE$BEAMS.end(start);
         }

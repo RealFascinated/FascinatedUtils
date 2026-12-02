@@ -10,7 +10,6 @@ import cc.fascinated.fascinatedutils.gui.node.display.SpriteNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.gui.theme.UiThemeRepository;
 
 /**
  * The card of one {@link Toast}: a rounded surface with a type icon, a bold title and a wrapped message. Hovering
@@ -41,7 +40,7 @@ public class ToastNode extends RectNode {
     public ToastNode(Toast toast, Runnable dismissAction) {
         this.dismissAction = dismissAction;
         setCornerRadius(UiMetrics.TOAST_RADIUS);
-        setFillSupplier(() -> isHovered() ? UiThemeRepository.get().surfaceActive() : UiThemeRepository.get().surfaceRaised());
+        setFillSupplier(() -> isHovered() ? UiTheme.get().surfaceActive() : UiTheme.get().surfaceRaised());
         setBorderResolver(UiTheme::borderSubtle);
         width(TOAST_WIDTH).columnGap(0);
 

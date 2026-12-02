@@ -57,7 +57,7 @@ public class BigScoreboardPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("scoreboard.GuiMixin"), PerfCoverage.mixin("scoreboard.GuiScoreDisplayOrderAccessor"), PerfCoverage.module(ScoreboardModule.class));
+        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.mixin("scoreboard.GuiScoreDisplayOrderAccessor"), PerfCoverage.module(ScoreboardModule.class));
     }
 
     private static String teamName(int index) {

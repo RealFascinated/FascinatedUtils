@@ -14,7 +14,7 @@ public abstract class EntityRendererMixin<T extends Entity> implements EntityRen
     protected abstract boolean affectedByCulling(T entity);
 
     @Shadow
-    protected abstract AABB getBoundingBoxForCulling(T entity);
+    protected abstract AABB getBoundingBoxForCulling(T entity, float partialTicks);
 
     @Override
     @SuppressWarnings("unchecked")
@@ -25,6 +25,6 @@ public abstract class EntityRendererMixin<T extends Entity> implements EntityRen
     @Override
     @SuppressWarnings("unchecked")
     public AABB alumite$getCullingBox(Entity entity) {
-        return getBoundingBoxForCulling((T) entity);
+        return getBoundingBoxForCulling((T) entity, 1.0F);
     }
 }

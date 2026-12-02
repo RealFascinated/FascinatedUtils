@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
@@ -14,7 +15,6 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -47,12 +47,12 @@ public class InventoryPerfScene extends PerfScene {
         Minecraft minecraft = context.getMinecraft();
         ItemStack heldStack = minecraft.player.getInventory().getItem(0);
         lastTooltip = heldStack.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL);
-        Screen screen = minecraft.screen;
+        Screen screen = minecraft.gui.screen();
         if (screen != null && tick % INPUT_EVERY_TICKS == 0) {
             double centerX = screen.width / 2.0;
             double centerY = screen.height / 2.0;
             screen.mouseScrolled(centerX, centerY, 0.0, tick % 2 == 0 ? 1.0 : -1.0);
-            MouseButtonEvent click = new MouseButtonEvent(centerX, centerY, new MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0));
+            MouseButtonEvent click = new MouseButtonEvent(centerX, centerY, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
             screen.mouseClicked(click, false);
             screen.mouseReleased(click);
         }
@@ -70,6 +70,6 @@ public class InventoryPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("inventorytweaks.AbstractContainerScreenDragMoveMixin"), PerfCoverage.mixin("inventorytweaks.InventoryItemBreakMixin"), PerfCoverage.mixin("itemtooltip.ItemStackTooltipMixin"), PerfCoverage.mixin("ContainerEventHandlerMixin"), PerfCoverage.mixin("blur.ScreenMixin"), PerfCoverage.mixin("blur.OptionsMixin"), PerfCoverage.module(InventoryTweaksModule.class), PerfCoverage.module(ItemTooltipModule.class), PerfCoverage.module(BlurModule.class));
+        return List.of(PerfCoverage.mixin("inventorytweaks.AbstractContainerScreenMixin"), PerfCoverage.mixin("inventorytweaks.InventoryItemBreakMixin"), PerfCoverage.mixin("ContainerEventHandlerMixin"), PerfCoverage.mixin("blur.ScreenMixin"), PerfCoverage.mixin("blur.OptionsMixin"), PerfCoverage.module(InventoryTweaksModule.class), PerfCoverage.module(ItemTooltipModule.class), PerfCoverage.module(BlurModule.class));
     }
 }

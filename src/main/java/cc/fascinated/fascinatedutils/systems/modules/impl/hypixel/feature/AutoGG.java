@@ -2,8 +2,6 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.feature;
 
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.client.Client;
-import cc.fascinated.fascinatedutils.common.text.PatternHandler;
-import cc.fascinated.fascinatedutils.common.text.PlaceholderAPI;
 import cc.fascinated.fascinatedutils.common.util.PlayerUtils;
 import cc.fascinated.fascinatedutils.common.util.StringUtils;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -16,24 +14,31 @@ import net.minecraft.client.Minecraft;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 public class AutoGG extends Feature<HypixelModule> {
 
     private static final String AUTOGG_TRIGGERS_RESOURCE = "/modules/hypixel/autogg.yml";
     private static final List<String> PRIMARY_ANTI_GG_STRINGS = List.of("gg", "GG", "gf", "Good Game", "Good Fight", "Good Round! :D");
     private static final List<String> SECONDARY_ANTI_GG_STRINGS = List.of("Have a good day!", "<3", "AutoGG By Sk1er!", "gf", "Good Fight", "Good Round", ":D", "Well played!", "wp");
+    private static final String ANTIGG_STRING_GROUP = buildAntiGGStringGroup();
+    private static final Map<String, Pattern> COMPILED_TRIGGER_PATTERNS = new HashMap<>();
     private static final List<AutoGGTrigger> TRIGGERS = loadTriggersFromResource();
     private long lastAutoGG;
 
     public AutoGG(HypixelModule module) {
         super(module);
-
-        Set<String> antiGGStrings = new LinkedHashSet<>();
-        antiGGStrings.addAll(PRIMARY_ANTI_GG_STRINGS);
-        antiGGStrings.addAll(SECONDARY_ANTI_GG_STRINGS);
-        PlaceholderAPI.INSTANCE.registerPlaceHolder("antigg_strings", String.join("|", antiGGStrings));
-
         FascinatedEventBus.INSTANCE.subscribe(this);
+    }
+
+    private static String buildAntiGGStringGroup() {
+        Set<String> antiGGStrings = new LinkedHashSet<>(PRIMARY_ANTI_GG_STRINGS);
+        antiGGStrings.addAll(SECONDARY_ANTI_GG_STRINGS);
+        return String.join("|", antiGGStrings);
+    }
+
+    private static Pattern triggerPattern(String pattern) {
+        return COMPILED_TRIGGER_PATTERNS.computeIfAbsent(pattern, rawPattern -> Pattern.compile(rawPattern.replace("${antigg_strings}", ANTIGG_STRING_GROUP)));
     }
 
     private static List<AutoGGTrigger> loadTriggersFromResource() {
@@ -88,13 +93,13 @@ public class AutoGG extends Feature<HypixelModule> {
         for (AutoGGTrigger trigger : TRIGGERS) {
             switch (trigger.type) {
                 case ANTI_GG, ANTI_KARMA -> {
-                    if (PatternHandler.INSTANCE.getPattern(trigger.pattern).matcher(message).matches()) {
+                    if (triggerPattern(trigger.pattern).matcher(message).matches()) {
                         event.setCancelled(true);
                         return;
                     }
                 }
                 case NORMAL, CASUAL -> {
-                    if (!onCooldown && PatternHandler.INSTANCE.getPattern(trigger.pattern).matcher(message).matches()) {
+                    if (!onCooldown && triggerPattern(trigger.pattern).matcher(message).matches()) {
                         lastAutoGG = System.currentTimeMillis();
                         // Hop back to the main thread: sending a command touches connection state.
                         Constants.SCHEDULED_POOL.schedule(() -> Minecraft.getInstance().execute(() -> PlayerUtils.runCommand("ac gg")), 1, TimeUnit.SECONDS);

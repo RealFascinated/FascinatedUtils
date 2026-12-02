@@ -109,7 +109,7 @@ public class ChatHistory {
         if (moduleOptional.isEmpty() || !moduleOptional.get().isEnabled() || !moduleOptional.get().getSaveHistory().isEnabled() || entries.isEmpty()) {
             return;
         }
-        ChatComponentAccess chat = (ChatComponentAccess) minecraft.gui.getChat();
+        ChatComponentAccess chat = (ChatComponentAccess) minecraft.gui.hud.getChat();
         List<Component> snapshot = List.copyOf(entries);
         replaying = true;
         try {

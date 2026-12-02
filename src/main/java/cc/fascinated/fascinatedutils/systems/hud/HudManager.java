@@ -120,12 +120,12 @@ public class HudManager {
         Minecraft client = Minecraft.getInstance();
         if (editMode) {
             editSessionSignature = layoutSignature();
-            client.setScreen(new HudEditorScreen());
+            client.gui.setScreen(new HudEditorScreen());
         }
         else {
             saveIfEditorChangedLayout();
-            if (client.screen instanceof HudEditorScreen) {
-                client.setScreen(null);
+            if (client.gui.screen() instanceof HudEditorScreen) {
+                client.gui.setScreen(null);
             }
         }
     }

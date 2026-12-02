@@ -62,6 +62,6 @@ public class HudOverlaysPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("ChatComponentMixin"), PerfCoverage.mixin("title.GuiMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayEventsAccessor"), PerfCoverage.mixin("scoreboard.GuiMixin"), PerfCoverage.mixin("scoreboard.GuiScoreDisplayOrderAccessor"), PerfCoverage.mixin("statuseffects.GuiMixin"), PerfCoverage.mixin("tab.PlayerListHudMixin"), PerfCoverage.mixin("tab.PlayerTabOverlayMixin"), PerfCoverage.module(ScoreboardModule.class), PerfCoverage.module(BossbarModule.class), PerfCoverage.module(StatusEffectsModule.class), PerfCoverage.module(TitlesModule.class), PerfCoverage.module(TabModule.class), PerfCoverage.module(ArmorModule.class), PerfCoverage.common("DateUtils"));
+        return List.of(PerfCoverage.mixin("ChatComponentMixin"), PerfCoverage.mixin("HudMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayEventsAccessor"), PerfCoverage.mixin("scoreboard.GuiScoreDisplayOrderAccessor"), PerfCoverage.mixin("tab.PlayerTabOverlayMixin"), PerfCoverage.module(ScoreboardModule.class), PerfCoverage.module(BossbarModule.class), PerfCoverage.module(StatusEffectsModule.class), PerfCoverage.module(TitlesModule.class), PerfCoverage.module(TabModule.class), PerfCoverage.module(ArmorModule.class));
     }
 }

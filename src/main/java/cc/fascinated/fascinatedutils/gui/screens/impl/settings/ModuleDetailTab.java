@@ -5,7 +5,6 @@ import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
 import cc.fascinated.fascinatedutils.gui.components.BackButton;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
@@ -22,6 +21,7 @@ import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ public class ModuleDetailTab implements SettingsTab {
         SettingsState state = context.getState();
         UiState<String> search = state.detailSearch();
         TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
-                .setPlaceholder(UiTranslations.INSTANCE.get("alumite.setting.shell.search_settings"))
+                .setPlaceholder(I18n.get("alumite.setting.shell.search_settings"))
                 .setOnChange(search::set)
                 .setValue(search.get());
         searchInput.setNodeId(SEARCH_NODE_ID);
@@ -56,7 +56,7 @@ public class ModuleDetailTab implements SettingsTab {
         SwitchNode enabledSwitch = new SwitchNode().setChecked(module.isEnabled());
         enabledSwitch.alignY(0.5f);
         enabledSwitch.setOnChange(checked -> {
-            ModuleRegistry.INSTANCE.setModuleEnabled(module, checked);
+            module.setEnabled(checked);
             module.markUsed();
             ModConfig.profiles().saveModule(module);
         });
@@ -69,7 +69,7 @@ public class ModuleDetailTab implements SettingsTab {
                 .setVariant(ButtonNode.ButtonVariant.GHOST)
                 .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
                 .setOnPress(() -> state.moduleReset().set(true))
-                .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.setting.ui.reset.tooltip")));
+                .setTooltip(() -> I18n.get("alumite.setting.ui.reset.tooltip")));
     }
 
     @Override
@@ -97,7 +97,7 @@ public class ModuleDetailTab implements SettingsTab {
         PositionedNode<?> sectionsNode = sections.build(topLevel, categories);
 
         ScrollColumnNode list = new ScrollColumnNode().setGap(SettingsLayout.GAP).persistScroll("module.detail." + module.getModuleKey());
-        list.addChild(sectionsNode != null ? sectionsNode : new TextNode(() -> UiTranslations.INSTANCE.get(module.getAllSettings().isEmpty()
+        list.addChild(sectionsNode != null ? sectionsNode : new TextNode(() -> I18n.get(module.getAllSettings().isEmpty()
                 ? "alumite.setting.shell.no_settings" : "alumite.setting.shell.no_matching_settings")).setColorResolver(UiTheme::textMuted));
         contents.addChild(new ScrollHost(list, context.getLayout().getContentHeight()));
     }
@@ -109,9 +109,9 @@ public class ModuleDetailTab implements SettingsTab {
             return;
         }
         root.addChild(new ConfirmPopupNode()
-                .setTitle(UiTranslations.INSTANCE.get("alumite.setting.shell.module_reset_popup_title"))
+                .setTitle(I18n.get("alumite.setting.shell.module_reset_popup_title"))
                 .setDescription(Component.translatable("alumite.setting.shell.module_reset_popup_message", module.getDisplayName()).getString())
-                .setConfirmLabel(UiTranslations.INSTANCE.get("alumite.setting.shell.module_reset_popup_confirm"))
+                .setConfirmLabel(I18n.get("alumite.setting.shell.module_reset_popup_confirm"))
                 .setConfirmLabelColorResolver(UiTheme::danger)
                 .setOnCancel(() -> resetOpen.set(false))
                 .setOnConfirm(() -> {

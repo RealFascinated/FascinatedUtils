@@ -172,8 +172,4 @@ public class ModuleRegistry {
         Optional<? extends Module> module = getModule(moduleClass);
         return module.isPresent() && module.get().isEnabled();
     }
-
-    public void setModuleEnabled(Module module, boolean enabled) {
-        module.setEnabled(enabled);
-    }
 }

@@ -46,7 +46,7 @@ public class CullCorrectnessPerfTest extends PerfTest {
         cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling());
         cullTask.publishEntityCullSnapshotFromWorld(minecraft);
         cullTask.publishBlockEntityCullSnapshotFromWorld(minecraft, TurboEntities.BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP);
-        Camera camera = minecraft.gameRenderer.getMainCamera();
+        Camera camera = minecraft.gameRenderer.mainCamera();
         cameraPosition = camera.position();
         Vec3 forward = Vec3.directionFromRotation(camera.xRot(), camera.yRot());
 

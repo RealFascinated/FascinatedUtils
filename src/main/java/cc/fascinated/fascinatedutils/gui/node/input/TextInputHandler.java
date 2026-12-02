@@ -1,9 +1,10 @@
 package cc.fascinated.fascinatedutils.gui.node.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.util.Mth;
 
 import java.util.ArrayDeque;
 import java.util.function.Consumer;
@@ -231,7 +232,7 @@ public class TextInputHandler {
      */
     public void moveCaret(int newIndex, boolean extending) {
         inTypingRun = false;
-        int clamped = Math.max(0, Math.min(newIndex, buffer.length()));
+        int clamped = Mth.clamp(newIndex, 0, buffer.length());
         if (extending) {
             if (selectionAnchor == -1) {
                 selectionAnchor = caretIndex;
@@ -321,27 +322,27 @@ public class TextInputHandler {
      * @return {@code true} if the key was consumed
      */
     public boolean handleShortcutKeyPress(int keyCode, int modifiers) {
-        boolean shift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
+        boolean shift = (modifiers & InputConstants.MOD_SHIFT) != 0;
         switch (keyCode) {
-            case GLFW.GLFW_KEY_Z -> {
+            case InputConstants.KEY_Z -> {
                 return shift ? redo() : undo();
             }
-            case GLFW.GLFW_KEY_Y -> {
+            case InputConstants.KEY_Y -> {
                 return redo();
             }
-            case GLFW.GLFW_KEY_A -> {
+            case InputConstants.KEY_A -> {
                 inTypingRun = false;
                 selectionAnchor = 0;
                 caretIndex = buffer.length();
                 return true;
             }
-            case GLFW.GLFW_KEY_C -> {
+            case InputConstants.KEY_C -> {
                 if (hasSelection()) {
                     Minecraft.getInstance().keyboardHandler.setClipboard(buffer.substring(selectStart(), selectEnd()));
                 }
                 return true;
             }
-            case GLFW.GLFW_KEY_X -> {
+            case InputConstants.KEY_X -> {
                 if (hasSelection()) {
                     inTypingRun = false;
                     saveUndoSnapshot();
@@ -350,22 +351,22 @@ public class TextInputHandler {
                 }
                 return true;
             }
-            case GLFW.GLFW_KEY_V -> {
+            case InputConstants.KEY_V -> {
                 paste(Minecraft.getInstance().keyboardHandler.getClipboard());
                 return true;
             }
-            case GLFW.GLFW_KEY_LEFT -> {
+            case InputConstants.KEY_LEFT -> {
                 moveCaret(wordLeft(caretIndex), shift);
                 return true;
             }
-            case GLFW.GLFW_KEY_RIGHT -> {
+            case InputConstants.KEY_RIGHT -> {
                 moveCaret(wordRight(caretIndex), shift);
                 return true;
             }
-            case GLFW.GLFW_KEY_BACKSPACE -> {
+            case InputConstants.KEY_BACKSPACE -> {
                 return deleteBackward(true);
             }
-            case GLFW.GLFW_KEY_DELETE -> {
+            case InputConstants.KEY_DELETE -> {
                 return deleteForward(true);
             }
         }
@@ -382,22 +383,22 @@ public class TextInputHandler {
      * @return {@code true} if the key was consumed
      */
     public boolean handleBasicKeyPress(int keyCode, int modifiers) {
-        boolean shift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
+        boolean shift = (modifiers & InputConstants.MOD_SHIFT) != 0;
         switch (keyCode) {
-            case GLFW.GLFW_KEY_ESCAPE -> {
+            case InputConstants.KEY_ESCAPE -> {
                 if (onCancel == null) {
                     return false;
                 }
                 onCancel.run();
                 return true;
             }
-            case GLFW.GLFW_KEY_BACKSPACE -> {
+            case InputConstants.KEY_BACKSPACE -> {
                 return deleteBackward(false);
             }
-            case GLFW.GLFW_KEY_DELETE -> {
+            case InputConstants.KEY_DELETE -> {
                 return deleteForward(false);
             }
-            case GLFW.GLFW_KEY_LEFT -> {
+            case InputConstants.KEY_LEFT -> {
                 if (!shift && hasSelection()) {
                     moveCaret(selectStart(), false);
                 } else {
@@ -405,7 +406,7 @@ public class TextInputHandler {
                 }
                 return true;
             }
-            case GLFW.GLFW_KEY_RIGHT -> {
+            case InputConstants.KEY_RIGHT -> {
                 if (!shift && hasSelection()) {
                     moveCaret(selectEnd(), false);
                 } else {

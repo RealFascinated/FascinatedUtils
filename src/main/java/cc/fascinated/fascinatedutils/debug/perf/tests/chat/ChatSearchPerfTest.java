@@ -42,7 +42,7 @@ public class ChatSearchPerfTest extends PerfTest {
 
     @Override
     public void setup() {
-        chat = Minecraft.getInstance().gui.getChat();
+        chat = Minecraft.getInstance().gui.hud.getChat();
         ChatComponentAccess access = (ChatComponentAccess) chat;
         List<GuiMessage> messages = access.alumite$getAllMessages();
         originalMessages = List.copyOf(messages);

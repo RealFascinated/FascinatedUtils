@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
 import cc.fascinated.fascinatedutils.gui.components.SurfaceCard;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
@@ -20,6 +19,7 @@ import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.config.impl.profiles.Profile;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -40,9 +40,9 @@ public class ProfilesTab implements SettingsTab {
     @Override
     public void buildHeader(PositionedNode<?> header) {
         SettingsState state = context.getState();
-        header.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.tab_profiles")).setBold(true).alignY(0.5f));
+        header.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.tab_profiles")).setBold(true).alignY(0.5f));
         header.addChild(new SpacerNode());
-        header.addChild(new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.new_profile_button"))
+        header.addChild(new ButtonNode(() -> I18n.get("alumite.setting.shell.new_profile_button"))
                 .setLeftIcon(ModUiTextures.ADD.getId())
                 .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                 .height(SettingsLayout.CONTROL_HEIGHT)
@@ -59,7 +59,7 @@ public class ProfilesTab implements SettingsTab {
 
         ScrollColumnNode list = new ScrollColumnNode().setGap(SettingsLayout.GAP).persistScroll("profiles.list");
         if (profiles.isEmpty()) {
-            list.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.profiles_empty")).setColorResolver(UiTheme::textMuted));
+            list.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.profiles_empty")).setColorResolver(UiTheme::textMuted));
         }
         for (Profile profile : profiles) {
             UUID profileId = profile.getProfileId();
@@ -72,12 +72,12 @@ public class ProfilesTab implements SettingsTab {
                 row.left(UiMetrics.SPACE_MD).right(UiMetrics.SPACE_SM);
                 row.addChild(new TextNode(profile::getProfileName).setBold(true).alignY(0.5f));
                 if (active) {
-                    row.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_active"))
+                    row.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.profile_active"))
                             .setColorResolver(UiTheme::success).alignY(0.5f));
                 }
                 row.addChild(new SpacerNode());
                 if (!active) {
-                    row.addChild(new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_use"))
+                    row.addChild(new ButtonNode(() -> I18n.get("alumite.setting.shell.profile_use"))
                             .height(SettingsLayout.CONTROL_HEIGHT)
                             .alignY(0.5f)
                             .setOnPress(() -> {
@@ -92,14 +92,14 @@ public class ProfilesTab implements SettingsTab {
                             .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
                             .alignY(0.5f)
                             .setOnPress(() -> openNamePrompt(open -> state.profileRename().set(open ? profileId : null), profile.getProfileName()))
-                            .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_rename_tooltip")));
+                            .setTooltip(() -> I18n.get("alumite.setting.shell.profile_rename_tooltip")));
                     row.addChild(new ButtonNode()
                             .setIconCenter(ModUiTextures.TRASH.getId())
                             .setVariant(ButtonNode.ButtonVariant.DANGER)
                             .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
                             .alignY(0.5f)
                             .setOnPress(() -> state.profileDelete().set(profileId))
-                            .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_delete_button")));
+                            .setTooltip(() -> I18n.get("alumite.setting.shell.profile_delete_button")));
                 }
             });
             list.addChild(profileCard);
@@ -113,12 +113,12 @@ public class ProfilesTab implements SettingsTab {
         UiState<String> profileName = state.profileName();
         if (state.profileCreate().get()) {
             root.addChild(new TextPromptPopupNode(
-                    () -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_popup_title"),
+                    () -> I18n.get("alumite.setting.shell.profile_popup_title"),
                     nameInput(profileName),
-                    () -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_popup_create"),
+                    () -> I18n.get("alumite.setting.shell.profile_popup_create"),
                     () -> profileName.get().isBlank() || ModConfig.profiles().profileNameExists(profileName.get()))
                     .setErrorSupplier(() -> !profileName.get().isBlank() && ModConfig.profiles().profileNameExists(profileName.get())
-                            ? UiTranslations.INSTANCE.get("alumite.setting.shell.profile_name_error_duplicate_create") : null)
+                            ? I18n.get("alumite.setting.shell.profile_name_error_duplicate_create") : null)
                     .setOnCancel(() -> state.profileCreate().set(false))
                     .setOnConfirm(() -> {
                         String requestedName = profileName.get().trim();
@@ -134,16 +134,16 @@ public class ProfilesTab implements SettingsTab {
         if (renaming != null) {
             String currentName = profileNameOf(renaming);
             root.addChild(new TextPromptPopupNode(
-                    () -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_rename_popup_title"),
+                    () -> I18n.get("alumite.setting.shell.profile_rename_popup_title"),
                     nameInput(profileName),
-                    () -> UiTranslations.INSTANCE.get("alumite.setting.shell.profile_rename_popup_confirm"),
+                    () -> I18n.get("alumite.setting.shell.profile_rename_popup_confirm"),
                     () -> profileName.get().isBlank() || ModConfig.profiles().profileNameExists(profileName.get()))
                     .setErrorSupplier(() -> {
                         if (profileName.get().isBlank()) {
-                            return UiTranslations.INSTANCE.get("alumite.setting.shell.profile_name_error_empty");
+                            return I18n.get("alumite.setting.shell.profile_name_error_empty");
                         }
                         if (!profileName.get().trim().equalsIgnoreCase(currentName.trim()) && ModConfig.profiles().profileNameExists(profileName.get())) {
-                            return UiTranslations.INSTANCE.get("alumite.setting.shell.profile_name_error_duplicate_rename");
+                            return I18n.get("alumite.setting.shell.profile_name_error_duplicate_rename");
                         }
                         return null;
                     })
@@ -158,9 +158,9 @@ public class ProfilesTab implements SettingsTab {
         UUID deleting = state.profileDelete().get();
         if (deleting != null) {
             root.addChild(new ConfirmPopupNode()
-                    .setTitle(UiTranslations.INSTANCE.get("alumite.setting.shell.profile_delete_popup_title"))
+                    .setTitle(I18n.get("alumite.setting.shell.profile_delete_popup_title"))
                     .setDescription(Component.translatable("alumite.setting.shell.profile_delete_popup_message", profileNameOf(deleting)).getString())
-                    .setConfirmLabel(UiTranslations.INSTANCE.get("alumite.setting.shell.profile_delete_button"))
+                    .setConfirmLabel(I18n.get("alumite.setting.shell.profile_delete_button"))
                     .setConfirmLabelColorResolver(UiTheme::danger)
                     .setOnCancel(() -> state.profileDelete().set(null))
                     .setOnConfirm(() -> {
@@ -180,7 +180,7 @@ public class ProfilesTab implements SettingsTab {
 
     private TextInputNode<String> nameInput(UiState<String> profileName) {
         TextInputNode<String> input = new TextInputNode<>(TextParser.STRING)
-                .setPlaceholder(UiTranslations.INSTANCE.get("alumite.setting.shell.profile_name_placeholder"))
+                .setPlaceholder(I18n.get("alumite.setting.shell.profile_name_placeholder"))
                 .setOnChange(profileName::set)
                 .setValue(profileName.get());
         input.setNodeId(NAME_NODE_ID);

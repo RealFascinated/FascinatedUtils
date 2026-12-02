@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.bossbar;
 
 import net.minecraft.client.gui.components.BossHealthOverlay;
-import net.minecraft.world.BossEvent;
+import net.minecraft.client.gui.components.LerpingBossEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -12,5 +12,5 @@ import java.util.UUID;
 public interface BossHealthOverlayEventsAccessor {
 
     @Accessor("events")
-    Map<UUID, BossEvent> getEvents();
+    Map<UUID, LerpingBossEvent> getEvents();
 }

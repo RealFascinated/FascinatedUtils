@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The scale decision that the title GuiMixin runs for the title and the subtitle: the module lookup and enabled gate,
+ * The scale decision that HudMixin runs for the title and the subtitle: the module lookup and enabled gate,
  * then the scale slider, multiplied into the vanilla scale when it is not at its default. The slider is set to a
  * non-default value during setup so the scaling branch runs. The mixin's Args reads and writes are not included.
  */
@@ -24,7 +24,7 @@ public class TitleRenderPerfTest extends PerfTest {
     private float lastScale;
 
     public TitleRenderPerfTest() {
-        super("hook.title.render", "TitlesModule scale decision as run by the title GuiMixin for the title and subtitle", 50, 20_000);
+        super("hook.title.render", "TitlesModule scale decision as run by HudMixin for the title and subtitle", 50, 20_000);
     }
 
     @Override
@@ -57,6 +57,6 @@ public class TitleRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("title.GuiMixin"), PerfCoverage.module(TitlesModule.class));
+        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(TitlesModule.class));
     }
 }

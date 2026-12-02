@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.systems.hud.editor.HudEditorSnap;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
@@ -8,7 +9,6 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Selection, drag, scale and snap-guide state for the HUD editor. The editor node tree is rebuilt every frame, so this
@@ -188,14 +188,14 @@ public class HudEditorPointerSession {
         if (selected == null || !HudEditorChrome.visibleLayoutWidgets(HudManager.INSTANCE.getWidgets()).contains(selected)) {
             return false;
         }
-        float nudgeDistance = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? 5f : 1f;
+        float nudgeDistance = (modifiers & InputConstants.MOD_SHIFT) != 0 ? 5f : 1f;
         float newX = selected.getHudState().getPositionX();
         float newY = selected.getHudState().getPositionY();
         switch (keyCode) {
-            case GLFW.GLFW_KEY_LEFT -> newX -= nudgeDistance;
-            case GLFW.GLFW_KEY_RIGHT -> newX += nudgeDistance;
-            case GLFW.GLFW_KEY_UP -> newY -= nudgeDistance;
-            case GLFW.GLFW_KEY_DOWN -> newY += nudgeDistance;
+            case InputConstants.KEY_LEFT -> newX -= nudgeDistance;
+            case InputConstants.KEY_RIGHT -> newX += nudgeDistance;
+            case InputConstants.KEY_UP -> newY -= nudgeDistance;
+            case InputConstants.KEY_DOWN -> newY += nudgeDistance;
             default -> {
                 return false;
             }

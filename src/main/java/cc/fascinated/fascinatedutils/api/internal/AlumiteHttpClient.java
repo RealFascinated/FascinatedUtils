@@ -3,13 +3,14 @@ package cc.fascinated.fascinatedutils.api.internal;
 import cc.fascinated.fascinatedutils.api.AlumiteApiException;
 import cc.fascinated.fascinatedutils.api.Errors;
 import cc.fascinated.fascinatedutils.common.AlumiteEnvironment;
-import cc.fascinated.fascinatedutils.common.util.JsonUtils;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 
 import java.io.IOException;
 import java.net.URI;
@@ -123,7 +124,7 @@ public final class AlumiteHttpClient {
                 return 0L;
             }
         }).orElse(0L);
-        return Math.min(MAX_RETRY_DELAY_MS, Math.max(backoffMs, retryAfterMs));
+        return Mth.clamp(retryAfterMs, backoffMs, MAX_RETRY_DELAY_MS);
     }
 
     private void sleepBeforeRetry(long delayMs) {
@@ -161,11 +162,11 @@ public final class AlumiteHttpClient {
         String responseBody = response.body();
         try {
             JsonObject root = gson.fromJson(responseBody, JsonObject.class);
-            Errors error = Errors.fromCode(JsonUtils.stringMember(root, "error"));
+            Errors error = Errors.fromCode(GsonHelper.getAsString(root, "error", null));
             if (error == null) {
-                error = Errors.fromCode(JsonUtils.stringMember(root, "code"));
+                error = Errors.fromCode(GsonHelper.getAsString(root, "code", null));
             }
-            String message = JsonUtils.stringMember(root, "message");
+            String message = GsonHelper.getAsString(root, "message", null);
             if ((message == null || message.isBlank()) && error != null) {
                 message = error.getDisplayText();
             }

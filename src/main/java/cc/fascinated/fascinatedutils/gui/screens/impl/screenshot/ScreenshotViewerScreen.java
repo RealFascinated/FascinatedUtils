@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.screenshot;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.layout.StackNode;
@@ -20,9 +20,9 @@ import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -112,17 +112,17 @@ public class ScreenshotViewerScreen extends RootScreen {
                 .topRel(0.5f, 0, 0.5f)
                 .height(BUTTON_HEIGHT)
                 .rowGap(4);
-        barRow.addChild(new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.screenshot.viewer.back"))
+        barRow.addChild(new ButtonNode(() -> I18n.get("alumite.screenshot.viewer.back"))
                 .height(BUTTON_HEIGHT)
                 .setLeftIcon(ModUiTextures.BACK.getId())
                 .setOnPress(() -> super.onEscapePressed())
                 );
-        barRow.addChild(new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.screenshot.viewer.copy"))
+        barRow.addChild(new ButtonNode(() -> I18n.get("alumite.screenshot.viewer.copy"))
                 .height(BUTTON_HEIGHT)
                 .setLeftIcon(ModUiTextures.COPY.getId())
                 .setOnPress(screenshot::copyToClipboard)
                 );
-        barRow.addChild(new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.screenshot.viewer.delete"))
+        barRow.addChild(new ButtonNode(() -> I18n.get("alumite.screenshot.viewer.delete"))
                 .height(BUTTON_HEIGHT)
                 .setLeftIcon(ModUiTextures.TRASH.getId())
                 .setVariant(ButtonNode.ButtonVariant.DANGER)
@@ -136,14 +136,14 @@ public class ScreenshotViewerScreen extends RootScreen {
                 .setIconCenter(ModUiTextures.CHEVRON_LEFT.getId())
                 .setDisabled(() -> !canNavigate(-1))
                 .setOnPress(() -> navigate(-1))
-                .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.screenshot.viewer.previous"))
+                .setTooltip(() -> I18n.get("alumite.screenshot.viewer.previous"))
                 );
         barRow.addChild(new ButtonNode()
                 .height(BUTTON_HEIGHT).width(NAV_BUTTON_WIDTH)
                 .setIconCenter(ModUiTextures.CHEVRON_RIGHT.getId())
                 .setDisabled(() -> !canNavigate(1))
                 .setOnPress(() -> navigate(1))
-                .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.screenshot.viewer.next"))
+                .setTooltip(() -> I18n.get("alumite.screenshot.viewer.next"))
                 );
 
         PanelNode bottomBar = new PanelNode()
@@ -158,9 +158,9 @@ public class ScreenshotViewerScreen extends RootScreen {
 
         if (confirmDelete.get()) {
             root.addChild(new ConfirmPopupNode()
-                    .setTitle(UiTranslations.INSTANCE.get("alumite.screenshot.delete_popup.title"))
+                    .setTitle(I18n.get("alumite.screenshot.delete_popup.title"))
                     .setDescription(Component.translatable("alumite.screenshot.delete_popup.message_fmt", screenshot.getName()).getString())
-                    .setConfirmLabel(UiTranslations.INSTANCE.get("alumite.screenshot.delete_popup.confirm"))
+                    .setConfirmLabel(I18n.get("alumite.screenshot.delete_popup.confirm"))
                     .setOnCancel(() -> confirmDelete.set(false))
                     .setOnConfirm(() -> {
                         confirmDelete.set(false);
@@ -202,11 +202,11 @@ public class ScreenshotViewerScreen extends RootScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_LEFT) {
+        if (event.key() == InputConstants.KEY_LEFT) {
             navigate(-1);
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_RIGHT) {
+        if (event.key() == InputConstants.KEY_RIGHT) {
             navigate(1);
             return true;
         }

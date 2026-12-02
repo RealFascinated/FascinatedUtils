@@ -3,11 +3,11 @@ package cc.fascinated.fascinatedutils.gui.node.control;
 import cc.fascinated.fascinatedutils.gui.node.base.ToggleNode;
 
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
-import cc.fascinated.fascinatedutils.common.color.Colors;
-import cc.fascinated.fascinatedutils.gui.anim.Easing;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Ease;
 
 import java.util.function.Supplier;
 
@@ -52,16 +52,16 @@ public class CheckboxNode extends ToggleNode<CheckboxNode> {
         float hover = tickHover(deltaSeconds);
         float check = tickChecked(deltaSeconds, CHECK_SPEED);
 
-        int borderColor = disabled ? theme.borderSubtle() : Colors.mixArgb(hover, theme.borderStrong(), theme.buttonBorderHover());
+        int borderColor = disabled ? theme.borderSubtle() : ARGB.srgbLerp(hover, theme.borderStrong(), theme.buttonBorderHover());
         renderFrame.drawRoundedRectFrame(boxX, boxY, BOX_SIZE, BOX_SIZE, UiMetrics.CHECKBOX_RADIUS, borderColor, theme.inputFill(), 1);
         if (check > 0.01f) {
-            float fillSize = BOX_SIZE * Easing.easeOutCubic(check);
+            float fillSize = BOX_SIZE * Ease.outCubic(check);
             float fillOffset = (BOX_SIZE - fillSize) / 2f;
-            int fillColor = disabled ? theme.textSubtle() : Colors.mixArgb(hover, theme.accent(), theme.accentHover());
+            int fillColor = disabled ? theme.textSubtle() : ARGB.srgbLerp(hover, theme.accent(), theme.accentHover());
             renderFrame.drawRoundedRect(boxX + fillOffset, boxY + fillOffset, fillSize, fillSize, UiMetrics.CHECKBOX_RADIUS * check, fillColor);
-            float checkSize = (BOX_SIZE - 2) * Easing.easeOutBack(check);
+            float checkSize = (BOX_SIZE - 2) * Ease.outBack(check);
             float checkOffset = (BOX_SIZE - checkSize) / 2f;
-            int checkColor = Colors.mixArgb(check, theme.onAccent() & 0x00FFFFFF, theme.onAccent());
+            int checkColor = ARGB.srgbLerp(check, theme.onAccent() & 0x00FFFFFF, theme.onAccent());
             renderFrame.drawTexture(ModUiTextures.CHECK.getId(), boxX + checkOffset, boxY + checkOffset, checkSize, checkSize, checkColor);
         }
         drawFocusRing(renderFrame, boxX, boxY, BOX_SIZE, BOX_SIZE, UiMetrics.CHECKBOX_RADIUS);

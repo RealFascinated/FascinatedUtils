@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks;
 
-import cc.fascinated.fascinatedutils.mixin.accessor.InventorySelectedAccessorMixin;
 import cc.fascinated.fascinatedutils.systems.modules.Feature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -46,13 +45,12 @@ public class AutoSwapTool extends Feature<InventoryTweaksModule> {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen != null) {
+        if (mc.gui.screen() != null) {
             return;
         }
 
         Inventory inventory = player.getInventory();
-        InventorySelectedAccessorMixin accessor = (InventorySelectedAccessorMixin) inventory;
-        int currentSlot = accessor.alumite$getSelected();
+        int currentSlot = inventory.getSelectedSlot();
 
         for (int slot = 0; slot < 36; slot++) {
             if (slot == currentSlot) {
@@ -64,7 +62,7 @@ public class AutoSwapTool extends Feature<InventoryTweaksModule> {
             }
 
             if (slot < Inventory.getSelectionSize()) {
-                accessor.alumite$setSelected(slot);
+                inventory.setSelectedSlot(slot);
                 player.connection.send(new ServerboundSetCarriedItemPacket(slot));
             }
             else {

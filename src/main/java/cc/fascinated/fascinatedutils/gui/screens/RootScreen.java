@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.core.UiHost;
@@ -7,9 +8,6 @@ import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.gui.theme.UiThemeRepository;
-import cc.fascinated.fascinatedutils.gui.theme.impl.DefaultUiTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,7 +17,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public abstract class RootScreen extends WidgetScreen {
 
@@ -98,10 +95,6 @@ public abstract class RootScreen extends WidgetScreen {
         return usesHudCanvas() ? UiScale.uiPointerY() : UiScale.screenPointerY();
     }
 
-    protected UiTheme uiTheme() {
-        return DefaultUiTheme.INSTANCE;
-    }
-
     private void ensureInitialized() {
         if (initialized) {
             return;
@@ -114,7 +107,6 @@ public abstract class RootScreen extends WidgetScreen {
     @Override
     public void renderCustom(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
         ensureInitialized();
-        UiThemeRepository.set(uiTheme());
         float uiWidth = canvasWidth();
         float uiHeight = canvasHeight();
         float pointerX = canvasPointerX();
@@ -169,7 +161,7 @@ public abstract class RootScreen extends WidgetScreen {
         if (host.dispatch(new UiEvent.KeyPress(event.key(), event.modifiers()))) {
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             onEscapePressed();
             return true;
         }
@@ -181,7 +173,7 @@ public abstract class RootScreen extends WidgetScreen {
      * otherwise closes the screen.
      */
     protected void onEscapePressed() {
-        Minecraft.getInstance().setScreen(parentScreen);
+        Minecraft.getInstance().gui.setScreen(parentScreen);
     }
 
     @Override

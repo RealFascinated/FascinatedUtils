@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.gui.theme.UiColor;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu.SystemCpuUsageWidget;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 import java.util.List;
@@ -24,7 +25,7 @@ public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
     }
 
     private static float clampPercent(float cpuPercent) {
-        return Math.clamp(cpuPercent, 0f, 100f);
+        return Mth.clamp(cpuPercent, 0f, 100f);
     }
 
     private static int cpuColorArgb(float cpuPercent) {
@@ -33,10 +34,10 @@ public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
         }
         if (cpuPercent <= 85f) {
             float transition = smoothstep((cpuPercent - 60f) / 25f);
-            return Colors.mixArgb(transition, CPU_COLOR_GREEN, CPU_COLOR_AMBER);
+            return ARGB.srgbLerp(transition, CPU_COLOR_GREEN, CPU_COLOR_AMBER);
         }
         float transition = smoothstep((cpuPercent - 85f) / 15f);
-        return Colors.mixArgb(transition, CPU_COLOR_AMBER, CPU_COLOR_RED);
+        return ARGB.srgbLerp(transition, CPU_COLOR_AMBER, CPU_COLOR_RED);
     }
 
     private static float smoothstep(float value) {

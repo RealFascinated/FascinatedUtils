@@ -54,7 +54,7 @@ public abstract class ChatScreenMixin extends Screen {
         searchBox.setHint(Component.translatable("alumite.module.chat.search_hint").withStyle(ChatFormatting.DARK_GRAY));
         searchBox.setMaxLength(64);
         searchBox.setValue(ChatSearch.INSTANCE.getQuery());
-        searchBox.setResponder(query -> ChatSearch.INSTANCE.apply(minecraft.gui.getChat(), query));
+        searchBox.setResponder(query -> ChatSearch.INSTANCE.apply(minecraft.gui.hud.getChat(), query));
         addRenderableWidget(searchBox);
         alumite$searchBox = searchBox;
     }
@@ -108,7 +108,7 @@ public abstract class ChatScreenMixin extends Screen {
     @Inject(method = "removed", at = @At("HEAD"))
     private void alumite$clearSearch(CallbackInfo ci) {
         if (ChatSearch.INSTANCE.isActive()) {
-            ChatSearch.INSTANCE.apply(minecraft.gui.getChat(), "");
+            ChatSearch.INSTANCE.apply(minecraft.gui.hud.getChat(), "");
         }
     }
 }

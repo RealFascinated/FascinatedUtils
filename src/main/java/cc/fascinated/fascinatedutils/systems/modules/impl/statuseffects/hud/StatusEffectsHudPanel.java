@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.hud;
 
-import cc.fascinated.fascinatedutils.common.util.DateUtils;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
@@ -14,12 +13,10 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEf
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule.DisplayMode;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule.SortMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.core.Holder;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.effect.MobEffect;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.jspecify.annotations.Nullable;
 
@@ -43,10 +40,6 @@ public class StatusEffectsHudPanel extends HudPanel {
     public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule) {
         super(statusEffectsModule, "status_effects", 56f);
         this.statusEffectsModule = statusEffectsModule;
-    }
-
-    private static Identifier spriteForMobEffect(Holder<MobEffect> effect) {
-        return effect.unwrapKey().map(ResourceKey::identifier).map(identifier -> identifier.withPrefix("mob_effect/")).orElseGet(MissingTextureAtlasSprite::getLocation);
     }
 
     private static String formatEffectNameWithAmplifier(MobEffectInstance effectInstance, boolean includeAmplifier) {
@@ -153,8 +146,8 @@ public class StatusEffectsHudPanel extends HudPanel {
             List<EffectRow> newRows = new ArrayList<>(activeEffects.size());
             for (MobEffectInstance effectInstance : activeEffects) {
                 String effectName = formatEffectNameWithAmplifier(effectInstance, includeAmplifier);
-                String durationText = effectInstance.isInfiniteDuration() ? Component.translatable("effect.duration.infinite").getString() : DateUtils.formatDuration(effectInstance.getDuration());
-                newRows.add(new EffectRow(spriteForMobEffect(effectInstance.getEffect()), effectName, durationText, durationFlashAlpha(effectInstance)));
+                String durationText = effectInstance.isInfiniteDuration() ? Component.translatable("effect.duration.infinite").getString() : StringUtil.formatTickDuration(effectInstance.getDuration(), 20f);
+                newRows.add(new EffectRow(Hud.getMobEffectSprite(effectInstance.getEffect()), effectName, durationText, durationFlashAlpha(effectInstance)));
             }
             if (!newRows.isEmpty()) {
                 return newRows;

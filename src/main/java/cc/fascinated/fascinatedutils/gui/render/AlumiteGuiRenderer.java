@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.gui.render;
 
 import cc.fascinated.fascinatedutils.gui.core.TextLineLayout;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.gui.theme.UiThemeRepository;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -80,7 +79,7 @@ public class AlumiteGuiRenderer {
      * @return the active UI theme
      */
     public UiTheme theme() {
-        return UiThemeRepository.get();
+        return UiTheme.get();
     }
 
     /**

@@ -9,13 +9,14 @@ import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 import java.util.Locale;
@@ -80,7 +81,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         this.editingColor = currentColor.copy();
         this.onApply = onApply;
 
-        titleNode = new TextNode(() -> UiTranslations.INSTANCE.get("alumite.color_picker.title"));
+        titleNode = new TextNode(() -> I18n.get("alumite.color_picker.title"));
         svArea = new SvAreaNode();
         hueBar = new HueBarNode();
         hashNode = new TextNode(() -> "#");
@@ -96,10 +97,10 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
                 .setFillSupplier(editingColor::getResolvedArgb)
                 .setBorderResolver(theme -> theme.inputBorder());
         rainbowCheckbox = new CheckboxNode()
-                .setLabel(() -> UiTranslations.INSTANCE.get("alumite.color_picker.rainbow"))
+                .setLabel(() -> I18n.get("alumite.color_picker.rainbow"))
                 .setOnChange(editingColor::setRainbow);
-        applyButton = new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.color_picker.apply")).setOnPress(this::applyAndClose);
-        cancelButton = new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.common.cancel")).setOnPress(onCancel);
+        applyButton = new ButtonNode(() -> I18n.get("alumite.color_picker.apply")).setOnPress(this::applyAndClose);
+        cancelButton = new ButtonNode(() -> I18n.get("alumite.common.cancel")).setOnPress(onCancel);
 
         for (UiNode childNode : new UiNode[]{titleNode, svArea, hueBar, hashNode, hexWrapper, previewRect, rainbowCheckbox, cancelButton, applyButton}) {
             addChild(childNode);
@@ -191,9 +192,9 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
      */
     private void syncColor() {
         int rgb = Mth.hsvToRgb(hue / DEGREES, saturation, value);
-        editingColor.setRed((rgb >> 16) & 0xFF);
-        editingColor.setGreen((rgb >> 8) & 0xFF);
-        editingColor.setBlue(rgb & 0xFF);
+        editingColor.setRed(ARGB.red(rgb));
+        editingColor.setGreen(ARGB.green(rgb));
+        editingColor.setBlue(ARGB.blue(rgb));
         // Rewriting the field would reset the caret and undo history of text being typed in it.
         if (!hexInput.isFocused()) {
             refreshHexInput();
@@ -230,9 +231,9 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
     }
 
     private void applyHex(int rgb) {
-        editingColor.setRed((rgb >> 16) & 0xFF);
-        editingColor.setGreen((rgb >> 8) & 0xFF);
-        editingColor.setBlue(rgb & 0xFF);
+        editingColor.setRed(ARGB.red(rgb));
+        editingColor.setGreen(ARGB.green(rgb));
+        editingColor.setBlue(ARGB.blue(rgb));
         editingColor.setRainbow(false);
         float[] hsv = editingColor.toHsv();
         hue = hsv[0];

@@ -4,12 +4,13 @@ import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.util.Mth;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -33,7 +34,7 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
     private static final int MAX_WIDTH = 320;
 
     private Supplier<String> titleSupplier = () -> "";
-    private Supplier<String> confirmLabelSupplier = () -> UiTranslations.INSTANCE.get("alumite.common.confirm");
+    private Supplier<String> confirmLabelSupplier = () -> I18n.get("alumite.common.confirm");
     private Runnable onCancel = () -> {};
     private Runnable onConfirm = () -> {};
 
@@ -48,7 +49,7 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
         body.addChild(titleNode);
         addChild(body);
 
-        ButtonNode cancelButton = new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.common.cancel")).setOnPress(() -> onCancel.run());
+        ButtonNode cancelButton = new ButtonNode(() -> I18n.get("alumite.common.cancel")).setOnPress(() -> onCancel.run());
         cancelButton.size(UiMetrics.DIALOG_BUTTON_WIDTH, UiMetrics.CONTROL_HEIGHT);
         confirmButton = new ButtonNode(() -> confirmLabelSupplier.get()).setOnPress(() -> onConfirm.run());
         confirmButton.size(UiMetrics.DIALOG_BUTTON_WIDTH, UiMetrics.CONTROL_HEIGHT);
@@ -88,7 +89,7 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
      * @return this popup
      */
     public T setConfirmLabel(Supplier<String> confirmLabelSupplier) {
-        this.confirmLabelSupplier = confirmLabelSupplier == null ? () -> UiTranslations.INSTANCE.get("alumite.common.confirm") : confirmLabelSupplier;
+        this.confirmLabelSupplier = confirmLabelSupplier == null ? () -> I18n.get("alumite.common.confirm") : confirmLabelSupplier;
         return self();
     }
 
@@ -167,7 +168,7 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
 
     @Override
     protected void configurePopup(AlumiteGuiRenderer renderFrame, int availableWidth, int availableHeight) {
-        int width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, preferredContentWidth(renderFrame) + PAD_SIDE * 2));
+        int width = Mth.clamp(preferredContentWidth(renderFrame) + PAD_SIDE * 2, MIN_WIDTH, MAX_WIDTH);
         if (availableWidth > 0) {
             width = Math.min(width, availableWidth);
         }

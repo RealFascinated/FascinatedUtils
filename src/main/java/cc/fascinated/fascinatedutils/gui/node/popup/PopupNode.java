@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.display.CardNode;
 
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
@@ -10,7 +11,6 @@ import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * A modal panel centred over a dimmed backdrop. Children added with {@link #addChild} are laid out inside the panel,
@@ -100,7 +100,7 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
 
     @Override
     public boolean onKeyPress(int keyCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             onDismiss.run();
             return true;
         }

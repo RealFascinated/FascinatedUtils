@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.renderer.world;
 import lombok.experimental.UtilityClass;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.ARGB;
 
 @UtilityClass
 public class WorldBoxFaces {
@@ -22,10 +23,10 @@ public class WorldBoxFaces {
      * @param includeCaps whether to emit the bottom and top faces as well as the four sides
      */
     public static void emitBoxFaces(VertexConsumer consumer, PoseStack.Pose pose, float minX, float minY, float minZ, float maxX, float maxY, float maxZ, int argb, boolean includeCaps) {
-        int red = (argb >> 16) & 0xFF;
-        int green = (argb >> 8) & 0xFF;
-        int blue = argb & 0xFF;
-        int alpha = (argb >> 24) & 0xFF;
+        int red = ARGB.red(argb);
+        int green = ARGB.green(argb);
+        int blue = ARGB.blue(argb);
+        int alpha = ARGB.alpha(argb);
 
         if (includeCaps) {
             // -Y (bottom)

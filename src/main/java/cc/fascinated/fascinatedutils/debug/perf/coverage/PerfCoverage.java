@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.debug.perf.coverage;
 
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.client.Client;
-import cc.fascinated.fascinatedutils.client.command.annotation.ClientCommand;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.debug.perf.PerfIds;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
@@ -53,7 +52,7 @@ import java.util.stream.Stream;
  * what every {@link PerfTest} and {@link PerfScene} declares in {@code covers()} plus the explicit {@link #EXCLUSIONS}.
  * Anything left over is uncovered; the goal is an empty list.
  *
- * <p>Inventory ids are {@code <area>:<name>}, for example {@code mixin:zoom.CameraMixin} or {@code module:zoom}.
+ * <p>Inventory ids are {@code <area>:<name>}, for example {@code mixin:camera.CameraMixin} or {@code module:zoom}.
  */
 public class PerfCoverage {
     public static final PerfCoverage INSTANCE = new PerfCoverage();
@@ -62,6 +61,7 @@ public class PerfCoverage {
     private static final String MIXIN_PACKAGE = ROOT_PACKAGE + ".mixin";
     private static final String MIXIN_CONFIG = "/alumite.mixins.json";
     private static final String CLASS_SUFFIX = ".class";
+    private static final Set<String> COMMAND_ROOTS = Set.of("perf");
 
     /**
      * The only place an inventory id may be skipped, each with the reason it cannot be measured headlessly.
@@ -75,15 +75,10 @@ public class PerfCoverage {
             Map.entry(mixin("screenshot.ScreenshotMixin"), "taking a screenshot writes a file into the user's screenshots folder"),
             Map.entry(screen("ScreenshotViewerScreen"), "needs an existing screenshot file to open"),
             Map.entry(mixin("turboentities.MapRendererBackCullingMixin"), "needs server-side map data for a filled map in an item frame"),
-            Map.entry(mixin("InventorySelectedAccessorMixin"), "only read when a held tool breaks in survival (auto swap tool)"),
             Map.entry(module(McUtilsModule.class), "sends player names to the mcutils web API"),
             Map.entry(module(HypixelModule.class), "only active on the Hypixel server"),
-            Map.entry(common("PatternHandler"), "only used by the Hypixel module"),
-            Map.entry(common("PlaceholderAPI"), "only used by the Hypixel module"),
             Map.entry(common("ClientUtils"), "only used for macOS checks"),
             Map.entry(common("AlumiteEnvironment"), "only used by the updater and texture downloads"),
-            Map.entry(common("SystemUtils"), "only used by the updater"),
-            Map.entry(common("TimeUtils"), "not referenced anywhere in the mod"),
             Map.entry(system("updater"), "checks and downloads releases over the network at exit"),
             Map.entry(listener("ModConfig"), "only handles ClientStoppingEvent, once per launch"),
             Map.entry(listener("HudManager"), "only handles ClientStarted/ClientStopping events, once per launch"),
@@ -303,6 +298,7 @@ public class PerfCoverage {
                 inventory.add(keybind(keyMapping.getName()));
             }
         }
+        COMMAND_ROOTS.forEach(name -> inventory.add(command(name)));
         for (String className : modClassNames()) {
             addFromPackageLayout(inventory, className);
             if (className.startsWith(MIXIN_PACKAGE + ".")) {
@@ -357,10 +353,6 @@ public class PerfCoverage {
             }
             if (Screen.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()) && !className.contains("$")) {
                 inventory.add(screen(type.getSimpleName()));
-            }
-            ClientCommand clientCommand = type.getAnnotation(ClientCommand.class);
-            if (clientCommand != null) {
-                inventory.add(command(clientCommand.value()));
             }
         } catch (LinkageError exception) {
             Client.LOG.debug("[perf] coverage skipped {}: {}", className, exception.toString());

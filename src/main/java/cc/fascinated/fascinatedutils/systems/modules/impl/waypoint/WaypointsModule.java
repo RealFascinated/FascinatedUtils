@@ -15,19 +15,18 @@ import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 @Getter
 public class WaypointsModule extends Module {
 
     private final KeybindSetting waypointsKeybind = new KeybindSetting("waypoints_keybind", () -> KeybindsWrapper.registerCallbackKeybind(
             "key.alumite.waypoints_keybind",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_M,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_M,
             KeybindsWrapper.CATEGORY,
             () -> {
                 if (isEnabled()) {
-                    Minecraft.getInstance().setScreen(new WaypointsScreen());
+                    Minecraft.getInstance().gui.setScreen(new WaypointsScreen());
                 }
             }
     ));

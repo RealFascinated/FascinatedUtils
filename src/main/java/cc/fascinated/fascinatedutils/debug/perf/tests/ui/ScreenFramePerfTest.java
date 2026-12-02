@@ -24,7 +24,7 @@ public class ScreenFramePerfTest extends PerfTest {
 
     @Override
     public void setup() {
-        screen = Minecraft.getInstance().screen instanceof RootScreen rootScreen ? rootScreen : null;
+        screen = Minecraft.getInstance().gui.screen() instanceof RootScreen rootScreen ? rootScreen : null;
     }
 
     @Override

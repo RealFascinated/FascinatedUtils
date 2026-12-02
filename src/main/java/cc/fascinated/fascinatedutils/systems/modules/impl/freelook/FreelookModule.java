@@ -12,13 +12,12 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 @Getter
 public class FreelookModule extends Module {
     private static final float MAX_PITCH = 90f;
 
-    private final KeyMapping freelookKeyBinding = KeybindsWrapper.registerKeybind("key.alumite.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, KeybindsWrapper.CATEGORY);
+    private final KeyMapping freelookKeyBinding = KeybindsWrapper.registerKeybind("key.alumite.freelook", InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, KeybindsWrapper.CATEGORY);
     private final KeybindSetting freelookKeySetting = KeybindSetting.builder().id("freelook_key").defaultValue("").keyBindingSupplier(() -> freelookKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();
 
     private float freelookYaw = 0f;

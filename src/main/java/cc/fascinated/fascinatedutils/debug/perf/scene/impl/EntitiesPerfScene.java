@@ -77,6 +77,6 @@ public class EntitiesPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("turboentities.BlockEntityRenderDispatcherMixin"), PerfCoverage.mixin("turboentities.ClientLevelTickMixin"), PerfCoverage.mixin("turboentities.CullableMixin"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.ItemFrameBackCullingMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.mixin("turboentities.SignBackCullingMixin"), PerfCoverage.mixin("LivingEntityRendererMixin"), PerfCoverage.system("turboentities"), PerfCoverage.listener(TurboEntities.class), PerfCoverage.common("culling"));
+        return List.of(PerfCoverage.mixin("turboentities.BlockEntityRenderDispatcherMixin"), PerfCoverage.mixin("clientlevel.ClientLevelMixin"), PerfCoverage.mixin("turboentities.CullableMixin"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.ItemFrameBackCullingMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.mixin("turboentities.SignBackCullingMixin"), PerfCoverage.mixin("LivingEntityRendererMixin"), PerfCoverage.system("turboentities"), PerfCoverage.listener(TurboEntities.class), PerfCoverage.common("culling"));
     }
 }

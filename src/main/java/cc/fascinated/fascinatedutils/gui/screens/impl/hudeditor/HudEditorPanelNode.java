@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
@@ -12,6 +11,7 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 
 import java.util.function.Supplier;
 
@@ -54,15 +54,15 @@ public class HudEditorPanelNode extends UiNode {
         settingsButton = new ButtonNode()
                 .setIconCenter(ModUiTextures.SETTINGS.getId())
                 .setIconSize(ACTION_ICON_SIZE)
-                .setOnPress(() -> Minecraft.getInstance().setScreen(new ModSettingsScreen(panel.hudSettingsNavigationTarget(), returnScreen)))
-                .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.hud_editor.panel_settings"));
+                .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(panel.hudSettingsNavigationTarget(), returnScreen)))
+                .setTooltip(() -> I18n.get("alumite.hud_editor.panel_settings"));
         settingsButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         closeButton = new ButtonNode()
                 .setIconCenter(ModUiTextures.CLOSE.getId())
                 .setIconSize(ACTION_ICON_SIZE)
                 .setVariant(ButtonNode.ButtonVariant.DANGER)
                 .setOnPress(() -> session.disable(panel))
-                .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.hud_editor.panel_disable"));
+                .setTooltip(() -> I18n.get("alumite.hud_editor.panel_disable"));
         closeButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         addChild(panelNode);
         addChild(settingsButton);

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.gui.core;
 import com.mojang.blaze3d.platform.Window;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 
 @UtilityClass
 public class UiScale {
@@ -47,7 +48,7 @@ public class UiScale {
         int snapped = Math.round(Math.max(legibleMinimum, guiScale * GUI_SCALE_FRACTION));
         snapped = Math.max(windowHeight >= MIN_ROOMY_HEIGHT ? 2 : 1, snapped);
         // Never draw bigger than vanilla text: one vanilla font pixel is guiScale framebuffer pixels. This cap wins over the floor.
-        return Math.min(snapped, Math.max(1, guiScale));
+        return Mth.clamp(snapped, 1, guiScale);
     }
 
     /**

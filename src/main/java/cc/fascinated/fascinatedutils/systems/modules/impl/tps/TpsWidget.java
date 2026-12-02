@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tps;
 
-import cc.fascinated.fascinatedutils.common.util.IntegratedServerUtils;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -9,6 +8,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.tps.hud.TpsHudPanel;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.MinecraftServer;
 
 @Getter
 public class TpsWidget extends HudHostModule {
@@ -53,12 +53,15 @@ public class TpsWidget extends HudHostModule {
             resetSamples();
             return;
         }
-        float integratedServerMspt = IntegratedServerUtils.sampleAverageMspt(minecraftClient);
-        if (Float.isFinite(integratedServerMspt) && integratedServerMspt > 0f) {
-            lastKnownMspt = integratedServerMspt;
-            lastKnownTps = Math.min(MAX_TPS, 1000f / integratedServerMspt);
-            lastSampleIntegratedServer = true;
-            return;
+        MinecraftServer integratedServer = minecraftClient.getSingleplayerServer();
+        if (integratedServer != null) {
+            float integratedServerMspt = integratedServer.getAverageTickTimeNanos() / 1_000_000f;
+            if (integratedServerMspt > 0f) {
+                lastKnownMspt = integratedServerMspt;
+                lastKnownTps = Math.min(MAX_TPS, 1000f / integratedServerMspt);
+                lastSampleIntegratedServer = true;
+                return;
+            }
         }
         lastSampleIntegratedServer = false;
         long currentWorldTime = minecraftClient.level.getGameTime();

@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.gui.node.control;
 
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 
-import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
@@ -10,6 +9,7 @@ import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -175,17 +175,17 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
             }
         } else if (variant == ButtonVariant.GHOST) {
             if (hover > 0.01f) {
-                renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Colors.mixArgb(hover, theme.surfaceRaised() & 0x00FFFFFF, theme.surfaceRaised()), cornerMask);
+                renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, ARGB.srgbLerp(hover, theme.surfaceRaised() & 0x00FFFFFF, theme.surfaceRaised()), cornerMask);
             }
         } else if (variant == ButtonVariant.PRIMARY) {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Colors.mixArgb(hover, theme.accent(), theme.accentHover()), cornerMask);
+            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, ARGB.srgbLerp(hover, theme.accent(), theme.accentHover()), cornerMask);
         } else if (variant == ButtonVariant.SUCCESS) {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Colors.mixArgb(hover, theme.successFill(), theme.successFillHover()), cornerMask);
+            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, ARGB.srgbLerp(hover, theme.successFill(), theme.successFillHover()), cornerMask);
         } else if (variant == ButtonVariant.DANGER) {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Colors.mixArgb(hover, theme.dangerFill(), theme.dangerFillHover()), cornerMask);
+            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, ARGB.srgbLerp(hover, theme.dangerFill(), theme.dangerFillHover()), cornerMask);
         } else {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Colors.mixArgb(hover, theme.buttonFill(), theme.buttonFillHover()), cornerMask);
-            renderFrame.fillRoundedRectFrame(positionX, positionY, width, height, cornerRadius, Colors.mixArgb(hover, theme.buttonBorder(), theme.buttonBorderHover()), 0, 1, 1, cornerMask);
+            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, ARGB.srgbLerp(hover, theme.buttonFill(), theme.buttonFillHover()), cornerMask);
+            renderFrame.fillRoundedRectFrame(positionX, positionY, width, height, cornerRadius, ARGB.srgbLerp(hover, theme.buttonBorder(), theme.buttonBorderHover()), 0, 1, 1, cornerMask);
         }
         drawFocusRing(renderFrame, positionX, positionY, width, height, cornerRadius);
 

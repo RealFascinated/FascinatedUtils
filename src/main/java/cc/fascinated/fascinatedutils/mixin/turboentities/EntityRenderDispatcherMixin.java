@@ -18,7 +18,7 @@ public class EntityRenderDispatcherMixin {
     // the section lookup, the render state extraction and the submit that would otherwise run for something that draws nothing.
     // Entities on their first tick are left alone so vanilla still seeds their previous position.
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private <E extends Entity> void alumite$skipCulledEntity(E entity, Frustum culler, double camX, double camY, double camZ, CallbackInfoReturnable<Boolean> info) {
+    private <E extends Entity> void alumite$skipCulledEntity(E entity, Frustum culler, double camX, double camY, double camZ, float partialTicks, CallbackInfoReturnable<Boolean> info) {
         if (!Client.TURBO_ENTITIES.isEnabled() || entity.tickCount == 0) {
             return;
         }

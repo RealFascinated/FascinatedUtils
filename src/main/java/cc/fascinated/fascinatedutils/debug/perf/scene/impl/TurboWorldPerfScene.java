@@ -66,6 +66,6 @@ public class TurboWorldPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("turboweather.WeatherEffectRendererMixin"), PerfCoverage.mixin("perf.WeatherPerfMixin"), PerfCoverage.system("turboweather"), PerfCoverage.system("turboentities"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"));
+        return List.of(PerfCoverage.mixin("weather.WeatherEffectRendererMixin"), PerfCoverage.system("turboweather"), PerfCoverage.system("turboentities"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"));
     }
 }

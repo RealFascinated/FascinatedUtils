@@ -5,14 +5,13 @@ import cc.fascinated.fascinatedutils.gui.core.input.UiKeys;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * A button that rebinds a key mapping. While listening, the next key or non-primary mouse button becomes the
  * binding, Delete or Backspace clears it and Escape cancels.
  */
 public class KeybindNode extends ButtonNode {
-    private static final int NO_KEY = GLFW.GLFW_KEY_UNKNOWN;
+    private static final int NO_KEY = InputConstants.UNKNOWN.getValue();
 
     private final KeybindSetting keybindSetting;
     private boolean listening;
@@ -51,10 +50,10 @@ public class KeybindNode extends ButtonNode {
             return true;
         }
         listening = false;
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_DELETE || keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+        if (keyCode == InputConstants.KEY_DELETE || keyCode == InputConstants.KEY_BACKSPACE) {
             keybindSetting.applyBinding(InputConstants.UNKNOWN);
             return true;
         }

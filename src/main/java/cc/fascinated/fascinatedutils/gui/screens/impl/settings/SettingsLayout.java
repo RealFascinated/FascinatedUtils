@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import net.minecraft.util.Mth;
 import lombok.Getter;
 
 /**
@@ -35,8 +36,8 @@ public class SettingsLayout {
      * Computes the geometry from the current screen size.
      */
     public SettingsLayout() {
-        windowWidth = (int) Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, UiScale.screenWidth() - 2 * SCREEN_MARGIN));
-        windowHeight = (int) Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, UiScale.screenHeight() - 2 * SCREEN_MARGIN));
+        windowWidth = (int) Mth.clamp(UiScale.screenWidth() - 2 * SCREEN_MARGIN, MIN_WIDTH, MAX_WIDTH);
+        windowHeight = (int) Mth.clamp(UiScale.screenHeight() - 2 * SCREEN_MARGIN, MIN_HEIGHT, MAX_HEIGHT);
         mainWidth = windowWidth - 3 * WINDOW_PADDING - SIDEBAR_WIDTH;
         contentHeight = windowHeight - 2 * WINDOW_PADDING - CONTROL_HEIGHT - GAP;
         int baseColumns = Math.max(2, (mainWidth - SCROLLBAR_RESERVE + GAP) / (MIN_TILE_WIDTH + GAP));

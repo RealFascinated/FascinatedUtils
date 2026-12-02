@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.settings;
 
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
-import cc.fascinated.fascinatedutils.common.util.ClientUtils;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
@@ -13,7 +12,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,17 +29,17 @@ public class Settings {
 
     private final KeybindSetting shellOpenKeybind = new KeybindSetting("settings_keybind", () -> KeybindsWrapper.registerCallbackKeybind(
             "key.alumite.settings_keybind",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_RIGHT_SHIFT,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_RSHIFT,
             KeybindsWrapper.CATEGORY,
             () -> HudManager.INSTANCE.setEditMode(!HudManager.INSTANCE.isEditMode())
     ));
     private final KeybindSetting screenshotsKeybind = new KeybindSetting("screenshots_keybind", () -> KeybindsWrapper.registerCallbackKeybind(
             "key.alumite.screenshots_keybind",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_U,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_U,
             KeybindsWrapper.CATEGORY,
-            () -> Minecraft.getInstance().setScreen(new ScreenshotScreen())
+            () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen())
     ));
 
     private final BooleanSetting showSelfNameplate = BooleanSetting.builder().id("show_self_nameplate")
@@ -65,7 +64,7 @@ public class Settings {
 
     private final BooleanSetting reduceMacOSResolution = BooleanSetting.builder().id("reduce_mac_os_resolution")
             .defaultValue(false)
-            .locked(() -> !ClientUtils.isMacOS())
+            .locked(() -> Util.getPlatform() != Util.OS.OSX)
             .lockedReason(() -> I18n.get("alumite.setting.lock_reason.requires_mac_os"))
             .categoryDisplayKey(CATEGORY_PERFORMANCE)
             .build();
@@ -103,7 +102,7 @@ public class Settings {
         addSetting(turboWeather);
         addSetting(moduleSort);
 
-        if (!ClientUtils.isMacOS() && reduceMacOSResolution.isEnabled()) {
+        if (Util.getPlatform() != Util.OS.OSX && reduceMacOSResolution.isEnabled()) {
             reduceMacOSResolution.setValue(false);
         }
     }

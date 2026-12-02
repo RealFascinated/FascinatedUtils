@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.gui.screens.impl;
 
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.core.UiHost;
@@ -17,6 +16,7 @@ import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
@@ -38,13 +38,13 @@ public class ActionsOverlay {
                     "hud-editor",
                     "alumite.actions.hud_editor",
                     ModUiTextures.SETTINGS.getId(),
-                    () -> Minecraft.getInstance().setScreen(new HudEditorScreen())
+                    () -> Minecraft.getInstance().gui.setScreen(new HudEditorScreen())
             ),
             new Action(
                     "screenshots",
                     "alumite.actions.screenshots",
                     ModUiTextures.IMAGE.getId(),
-                    () -> Minecraft.getInstance().setScreen(new ScreenshotScreen())
+                    () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen())
             )
     );
 
@@ -70,7 +70,7 @@ public class ActionsOverlay {
             group.margin(PANEL_PADDING);
             group.columnGap(BUTTON_GAP);
             for (Action action : ACTIONS) {
-                ButtonNode node = new ButtonNode(() -> UiTranslations.INSTANCE.get(action.translationKey()));
+                ButtonNode node = new ButtonNode(() -> I18n.get(action.translationKey()));
                 node.setNodeId(action.id());
                 node.size(BUTTON_WIDTH, BUTTON_HEIGHT);
                 node.setLeftIcon(action.icon());

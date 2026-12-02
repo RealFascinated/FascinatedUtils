@@ -1,20 +1,14 @@
 package cc.fascinated.fascinatedutils.mixin.gui;
 
 import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
+import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.mixininterface.GuiItemRenderStateAlpha;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import java.nio.ByteBuffer;
 import java.util.List;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
@@ -22,7 +16,6 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.gui.render.GuiItemAtlas;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import net.minecraft.util.Mth;
-import org.lwjgl.system.MemoryUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -34,29 +27,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiRenderer.class)
 public abstract class GuiRendererMixin {
     @Unique
+    private static final PerfProbe.Section ALUMITE$PREPARE_SECTION = PerfProbe.INSTANCE.section("gui.prepare");
+    @Unique
+    private long alumite$prepareToken;
+    @Unique
     private boolean alumite$currentMeshHud;
     @Unique
     private int alumite$uploadIndex;
     @Unique
-    private long alumite$elementStart;
+    private long alumite$hudRunStart;
     @Unique
     private long alumite$stateStart;
     @Unique
     private long alumite$meshStart;
 
     @Shadow
-    private BufferBuilder bufferBuilder;
+    private StagedVertexBuffer.Draw previousDraw;
     @Shadow
-    private RenderPipeline previousPipeline;
-    @Shadow
-    private TextureSetup previousTextureSetup;
-    @Shadow
-    private ScreenRectangle previousScissorArea;
-    @Shadow
-    private List<?> meshesToDraw;
-
-    @Shadow
-    protected abstract void recordMesh(BufferBuilder builder, RenderPipeline pipeline, TextureSetup textureSetup, ScreenRectangle scissorArea);
+    private List<?> draws;
 
     /**
      * Replaces the hardcoded white tint on item atlas blits with the alpha captured at submit time, so item icons fade
@@ -66,7 +54,7 @@ public abstract class GuiRendererMixin {
      * @param itemState the item being blitted
      * @return the premultiplied tint for the item's alpha
      */
-    @ModifyArg(method = "submitBlitFromItemAtlas", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/BlitRenderState;<init>(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/gui/render/TextureSetup;Lorg/joml/Matrix3x2f;IIIIFFFFILnet/minecraft/client/gui/navigation/ScreenRectangle;Lnet/minecraft/client/gui/navigation/ScreenRectangle;)V"), index = 11)
+    @ModifyArg(method = "submitBlitFromItemAtlas", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/BlitRenderState;<init>(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/gui/render/TextureSetup;Lorg/joml/Matrix3x2fc;IIIIFFFFILnet/minecraft/client/gui/navigation/ScreenRectangle;Lnet/minecraft/client/gui/navigation/ScreenRectangle;)V"), index = 11)
     private int alumite$fadeItemAtlasBlit(int color, @Local(argsOnly = true) GuiItemRenderState itemState) {
         float alpha = ((GuiItemRenderStateAlpha) (Object) itemState).alumite$getAlpha();
         if (alpha >= 1f) {
@@ -78,7 +66,13 @@ public abstract class GuiRendererMixin {
 
     @Inject(method = "prepare", at = @At("HEAD"))
     private void alumite$beginHudPrepare(CallbackInfo callbackInfo) {
+        alumite$prepareToken = ALUMITE$PREPARE_SECTION.begin();
         HudFrameProfiler.INSTANCE.beginPrepare();
+    }
+
+    @Inject(method = "prepare", at = @At("RETURN"))
+    private void alumite$endPrepare(CallbackInfo callbackInfo) {
+        ALUMITE$PREPARE_SECTION.end(alumite$prepareToken);
     }
 
     @Inject(method = "addElementsToMeshes", at = @At("HEAD"))
@@ -88,7 +82,8 @@ public abstract class GuiRendererMixin {
 
     /**
      * While the HUD is profiled, keeps HUD elements and vanilla elements in separate meshes so the HUD's draws can be
-     * told apart, and starts timing the work spent on a HUD element.
+     * told apart. The HUD owns its strata, so its elements are contiguous: the clock only runs from the first element of
+     * a HUD run to the first vanilla element after it (or the end of the pass), never once per element.
      *
      * @param elementState the element about to be turned into vertices
      * @param callbackInfo mixin callback
@@ -96,45 +91,32 @@ public abstract class GuiRendererMixin {
     @Inject(method = "addElementToMesh", at = @At("HEAD"))
     private void alumite$beginHudElement(GuiElementRenderState elementState, CallbackInfo callbackInfo) {
         HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
-        alumite$elementStart = 0L;
         if (!profiler.isMeasuring()) {
             return;
         }
         boolean hudElement = profiler.isHudElement(elementState);
         if (hudElement != alumite$currentMeshHud) {
-            if (bufferBuilder != null) {
-                recordMesh(bufferBuilder, previousPipeline, previousTextureSetup, previousScissorArea);
-                bufferBuilder = null;
-                previousPipeline = null;
-                previousTextureSetup = null;
-                previousScissorArea = null;
-            }
+            previousDraw = null;
             alumite$currentMeshHud = hudElement;
+            if (!hudElement) {
+                alumite$endHudRun();
+            }
         }
-        if (hudElement) {
-            alumite$elementStart = System.nanoTime();
-        }
-    }
-
-    @Inject(method = "addElementToMesh", at = @At("RETURN"))
-    private void alumite$endHudElement(GuiElementRenderState elementState, CallbackInfo callbackInfo) {
-        if (alumite$elementStart != 0L) {
-            HudFrameProfiler.INSTANCE.addGuiPassNanos(System.nanoTime() - alumite$elementStart);
-            alumite$elementStart = 0L;
+        if (hudElement && alumite$hudRunStart == 0L) {
+            alumite$hudRunStart = System.nanoTime();
         }
     }
 
-    @Inject(method = "recordMesh", at = @At("HEAD"))
-    private void alumite$beginMeshTiming(CallbackInfo callbackInfo) {
-        // Skipped inside an element, whose own timing already covers the mesh it flushes.
-        alumite$meshStart = HudFrameProfiler.INSTANCE.isMeasuring() && alumite$currentMeshHud && alumite$elementStart == 0L ? System.nanoTime() : 0L;
+    @Inject(method = "addElementsToMeshes", at = @At("RETURN"))
+    private void alumite$endHudElements(CallbackInfo callbackInfo) {
+        alumite$endHudRun();
     }
 
-    @Inject(method = "recordMesh", at = @At("RETURN"))
-    private void alumite$endMeshTiming(CallbackInfo callbackInfo) {
-        if (alumite$meshStart != 0L) {
-            HudFrameProfiler.INSTANCE.addGuiPassNanos(System.nanoTime() - alumite$meshStart);
-            alumite$meshStart = 0L;
+    @Unique
+    private void alumite$endHudRun() {
+        if (alumite$hudRunStart != 0L) {
+            HudFrameProfiler.INSTANCE.addGuiPassNanos(System.nanoTime() - alumite$hudRunStart);
+            alumite$hudRunStart = 0L;
         }
     }
 
@@ -182,59 +164,29 @@ public abstract class GuiRendererMixin {
         alumite$stateStart = 0L;
     }
 
-    @Inject(method = "recordMesh", at = @At("RETURN"))
-    private void alumite$noteMeshOwner(CallbackInfo callbackInfo) {
+    @Inject(method = "addElementToMesh", at = @At("RETURN"))
+    private void alumite$noteDrawOwner(GuiElementRenderState elementState, CallbackInfo callbackInfo) {
         HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
         if (profiler.isMeasuring()) {
-            profiler.onMeshRecorded(meshesToDraw.size(), alumite$currentMeshHud);
+            profiler.onMeshRecorded(draws.size(), alumite$currentMeshHud);
         }
     }
 
-    @Inject(method = "recordDraws", at = @At("HEAD"))
-    private void alumite$beginUploads(CallbackInfo callbackInfo) {
-        alumite$uploadIndex = 0;
-    }
-
-    @Inject(method = "recordDraws", at = @At("RETURN"))
-    private void alumite$endUploads(CallbackInfo callbackInfo) {
+    @Inject(method = "prepare", at = @At("RETURN"))
+    private void alumite$endDrawRecording(CallbackInfo callbackInfo) {
         if (HudFrameProfiler.INSTANCE.isMeasuring()) {
             HudFrameProfiler.INSTANCE.onDrawsRecorded();
         }
     }
 
-    @WrapOperation(method = "recordDraws", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;mapBuffer(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;ZZ)Lcom/mojang/blaze3d/buffers/GpuBuffer$MappedView;"))
-    private GpuBuffer.MappedView alumite$timeHudBufferMap(CommandEncoder commandEncoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
-        HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
-        int meshIndex = alumite$uploadIndex++;
-        if (!profiler.isMeasuring() || !profiler.isHudMesh(meshIndex)) {
-            return original.call(commandEncoder, slice, read, write);
-        }
-        long start = System.nanoTime();
-        GpuBuffer.MappedView view = original.call(commandEncoder, slice, read, write);
-        profiler.addGuiPassNanos(System.nanoTime() - start);
-        return view;
-    }
-
-    @WrapOperation(method = "recordDraws", at = @At(value = "INVOKE", target = "Lorg/lwjgl/system/MemoryUtil;memCopy(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)V"))
-    private void alumite$timeHudUpload(ByteBuffer source, ByteBuffer target, Operation<Void> original) {
-        HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
-        if (!profiler.isMeasuring() || !profiler.isHudMesh(alumite$uploadIndex - 1)) {
-            original.call(source, target);
-            return;
-        }
-        long start = System.nanoTime();
-        original.call(source, target);
-        profiler.addGuiPassNanos(System.nanoTime() - start);
-    }
-
-    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;executeDraw(Lnet/minecraft/client/gui/render/GuiRenderer$Draw;Lcom/mojang/blaze3d/systems/RenderPass;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/vertex/VertexFormat$IndexType;)V"))
+    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;executeDraw(Lnet/minecraft/client/gui/render/GuiRenderer$Draw;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
     private void alumite$beforeDraw(CallbackInfo callbackInfo, @Local(ordinal = 2) int drawIndex) {
         if (HudFrameProfiler.INSTANCE.isMeasuring()) {
             HudFrameProfiler.INSTANCE.onDrawStart(drawIndex);
         }
     }
 
-    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;executeDraw(Lnet/minecraft/client/gui/render/GuiRenderer$Draw;Lcom/mojang/blaze3d/systems/RenderPass;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/vertex/VertexFormat$IndexType;)V", shift = At.Shift.AFTER))
+    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;executeDraw(Lnet/minecraft/client/gui/render/GuiRenderer$Draw;Lcom/mojang/renderpearl/api/commands/RenderPass;)V", shift = At.Shift.AFTER))
     private void alumite$afterDraw(CallbackInfo callbackInfo, @Local(ordinal = 2) int drawIndex) {
         if (HudFrameProfiler.INSTANCE.isMeasuring()) {
             HudFrameProfiler.INSTANCE.onDrawEnd(drawIndex);

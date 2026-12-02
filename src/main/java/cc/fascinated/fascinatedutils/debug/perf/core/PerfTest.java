@@ -63,7 +63,7 @@ public abstract class PerfTest {
     /**
      * The inventory ids this test really drives, as checked by {@link PerfCoverage}.
      *
-     * @return coverage ids such as {@code mixin:itemtooltip.ItemStackTooltipMixin}
+     * @return coverage ids such as {@code mixin:tab.PlayerTabOverlayMixin}
      */
     public List<String> covers() {
         return List.of();

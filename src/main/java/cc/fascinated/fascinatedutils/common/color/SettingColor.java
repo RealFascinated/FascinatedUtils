@@ -5,6 +5,8 @@ import java.util.concurrent.ThreadLocalRandom;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 
 @Getter
 @Setter
@@ -55,40 +57,8 @@ public class SettingColor {
      * @return a new SettingColor
      */
     public static SettingColor fromHsv(float hue, float saturation, float value) {
-        float chroma = value * saturation;
-        float hueSegment = hue / 60f;
-        float intermediate = chroma * (1f - Math.abs(hueSegment % 2f - 1f));
-        float red = 0f;
-        float green = 0f;
-        float blue = 0f;
-
-        if (hueSegment <= 1f) {
-            red = chroma;
-            green = intermediate;
-        }
-        else if (hueSegment <= 2f) {
-            red = intermediate;
-            green = chroma;
-        }
-        else if (hueSegment <= 3f) {
-            green = chroma;
-            blue = intermediate;
-        }
-        else if (hueSegment <= 4f) {
-            green = intermediate;
-            blue = chroma;
-        }
-        else if (hueSegment <= 5f) {
-            red = intermediate;
-            blue = chroma;
-        }
-        else {
-            red = chroma;
-            blue = intermediate;
-        }
-
-        float lightnessAdjust = value - chroma;
-        return new SettingColor(Math.round((red + lightnessAdjust) * 255f), Math.round((green + lightnessAdjust) * 255f), Math.round((blue + lightnessAdjust) * 255f), 255);
+        int argb = Mth.hsvToRgb((hue % 360f) / 360f, saturation, value);
+        return new SettingColor(ARGB.red(argb), ARGB.green(argb), ARGB.blue(argb), 255);
     }
 
     /**
@@ -102,7 +72,7 @@ public class SettingColor {
     }
 
     private static int clampChannel(int channel) {
-        return Math.max(0, Math.min(255, channel));
+        return Mth.clamp(channel, 0, 255);
     }
 
     /**
@@ -113,7 +83,7 @@ public class SettingColor {
     public int getResolvedArgb() {
         if (rainbow) {
             SettingColor rainbowColor = RainbowColors.currentColor();
-            return ((alpha & 0xFF) << 24) | ((rainbowColor.red & 0xFF) << 16) | ((rainbowColor.green & 0xFF) << 8) | (rainbowColor.blue & 0xFF);
+            return ARGB.color(alpha, rainbowColor.red, rainbowColor.green, rainbowColor.blue);
         }
         return getPackedArgb();
     }
@@ -124,7 +94,7 @@ public class SettingColor {
      * @return packed ARGB integer
      */
     public int getPackedArgb() {
-        return ((alpha & 0xFF) << 24) | ((red & 0xFF) << 16) | ((green & 0xFF) << 8) | (blue & 0xFF);
+        return ARGB.color(alpha, red, green, blue);
     }
 
     /**

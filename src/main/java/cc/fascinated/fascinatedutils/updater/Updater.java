@@ -3,11 +3,11 @@ package cc.fascinated.fascinatedutils.updater;
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.AlumiteEnvironment;
-import cc.fascinated.fascinatedutils.common.util.SystemUtils;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.util.Util;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,7 +43,7 @@ public class Updater {
     private static final String STAGED_SUFFIX = ".staged";
     private static final String DOWNLOAD_PREFIX = "FascinatedUtils-download-";
     private static final String DOWNLOAD_SUFFIX = ".part";
-    private static final Set<String> TRUSTED_DOWNLOAD_HOSTS = Set.of("github.com");
+    private static final Set<String> TRUSTED_DOWNLOAD_HOSTS = Set.of("github.com", "release-assets.githubusercontent.com");
 
     @Getter private volatile boolean hasUpdate = false;
     private final HttpClient client;
@@ -318,7 +318,7 @@ public class Updater {
             return;
         }
 
-        if (SystemUtils.isWindows()) {
+        if (Util.getPlatform() == Util.OS.WINDOWS) {
             runWindowsUpdater(staged, current);
             return;
         }

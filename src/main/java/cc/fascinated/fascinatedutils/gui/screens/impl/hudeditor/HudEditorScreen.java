@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.anim.FadeInAnim;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
@@ -24,12 +24,13 @@ import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.updater.Updater;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -170,19 +171,19 @@ public class HudEditorScreen extends RootScreen {
         card.setContents(contents -> {
             contents.margin(BRANDING_PADDING);
             contents.columnGap(BRANDING_GAP);
-            contents.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.hud_editor.branding.title"))
+            contents.addChild(new TextNode(() -> I18n.get("alumite.setting.hud_editor.branding.title"))
                     .setBold(true)
                     .setTextAlign(0.5f, 0.5f)
                     .fullWidth()
                     .height(TITLE_HEIGHT));
-            contents.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.hud_editor.branding.hint"))
+            contents.addChild(new TextNode(() -> I18n.get("alumite.setting.hud_editor.branding.hint"))
                     .setColorResolver(UiTheme::textMuted)
                     .setTextAlign(0.5f, 0.5f)
                     .fullWidth()
                     .height(LABEL_HEIGHT));
-            ButtonNode modsButton = new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.setting.hud_editor.branding.mods_button"))
+            ButtonNode modsButton = new ButtonNode(() -> I18n.get("alumite.setting.hud_editor.branding.mods_button"))
                     .setVariant(ButtonNode.ButtonVariant.PRIMARY)
-                    .setOnPress(() -> Minecraft.getInstance().setScreen(new ModSettingsScreen(null, this)));
+                    .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(null, this)));
             modsButton.fullWidth().height(MODS_BUTTON_HEIGHT);
             contents.addChild(modsButton);
         });
@@ -194,7 +195,7 @@ public class HudEditorScreen extends RootScreen {
         ButtonNode closeButton = new ButtonNode()
                 .setIconCenter(ModUiTextures.CLOSE.getId())
                 .setIconSize(16)
-                .setOnPress(() -> Minecraft.getInstance().setScreen(null));
+                .setOnPress(() -> Minecraft.getInstance().gui.setScreen(null));
         closeButton.size(CLOSE_EDITOR_SIZE).right(CORNER_MARGIN).top(CORNER_MARGIN);
         return closeButton;
     }
@@ -207,17 +208,17 @@ public class HudEditorScreen extends RootScreen {
                 .size(BRANDING_WIDTH, LABEL_HEIGHT * lineCount)
                 .columnGap(0);
         if (hasUpdate) {
-            labels.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.hud_editor.branding.update_available"))
+            labels.addChild(new TextNode(() -> I18n.get("alumite.setting.hud_editor.branding.update_available"))
                     .setColorArgb(0xFF55FF55).setTextAlign(0f, 0.5f).fullWidth().height(LABEL_HEIGHT));
         }
-        labels.addChild(new TextNode(() -> Component.translatable("alumite.setting.hud_editor.branding.version_label", Constants.GAME_VERSION, Constants.MOD_VERSION).getString())
+        labels.addChild(new TextNode(() -> Component.translatable("alumite.setting.hud_editor.branding.version_label", SharedConstants.getCurrentVersion().name(), Constants.MOD_VERSION).getString())
                 .setColorArgb(0x80FFFFFF).setTextAlign(0f, 0.5f).fullWidth().height(LABEL_HEIGHT));
         return labels;
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() != GLFW.GLFW_KEY_ESCAPE && pointerSession.nudgeSelected(event.key(), event.modifiers())) {
+        if (event.key() != InputConstants.KEY_ESCAPE && pointerSession.nudgeSelected(event.key(), event.modifiers())) {
             return true;
         }
         return super.keyPressed(event);
@@ -226,7 +227,7 @@ public class HudEditorScreen extends RootScreen {
     @Override
     protected void onEscapePressed() {
         HudManager.INSTANCE.setEditMode(false);
-        Minecraft.getInstance().setScreen(null);
+        Minecraft.getInstance().gui.setScreen(null);
     }
 
     @Override

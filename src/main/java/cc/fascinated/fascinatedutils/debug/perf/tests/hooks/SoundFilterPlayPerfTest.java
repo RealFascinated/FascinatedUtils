@@ -72,6 +72,6 @@ public class SoundFilterPlayPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("soundfilter.SoundEngineMixin"), PerfCoverage.module(SoundFilterModule.class));
+        return List.of(PerfCoverage.mixin("soundengine.SoundEngineMixin"), PerfCoverage.module(SoundFilterModule.class));
     }
 }

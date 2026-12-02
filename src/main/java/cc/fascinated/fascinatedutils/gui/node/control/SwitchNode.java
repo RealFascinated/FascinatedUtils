@@ -2,9 +2,9 @@ package cc.fascinated.fascinatedutils.gui.node.control;
 
 import cc.fascinated.fascinatedutils.gui.node.base.ToggleNode;
 
-import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
+import net.minecraft.util.ARGB;
 
 /**
  * An on/off switch for settings that take effect immediately. Use {@link CheckboxNode} for choices that are only
@@ -38,11 +38,11 @@ public class SwitchNode extends ToggleNode<SwitchNode> {
         int trackX = bounds().positionX() + (bounds().width() - TRACK_WIDTH) / 2;
         int trackY = bounds().positionY() + (bounds().height() - TRACK_HEIGHT) / 2;
         int radius = TRACK_HEIGHT / 2;
-        int offTrack = Colors.mixArgb(hover, theme.surfaceRaised(), theme.surfaceActive());
-        int onTrack = disabled ? theme.textSubtle() : Colors.mixArgb(hover, theme.accent(), theme.accentHover());
-        renderFrame.drawRoundedRect(trackX, trackY, TRACK_WIDTH, TRACK_HEIGHT, radius, Colors.mixArgb(knobProgress, offTrack, onTrack));
+        int offTrack = ARGB.srgbLerp(hover, theme.surfaceRaised(), theme.surfaceActive());
+        int onTrack = disabled ? theme.textSubtle() : ARGB.srgbLerp(hover, theme.accent(), theme.accentHover());
+        renderFrame.drawRoundedRect(trackX, trackY, TRACK_WIDTH, TRACK_HEIGHT, radius, ARGB.srgbLerp(knobProgress, offTrack, onTrack));
         if (knobProgress < 1f) {
-            int borderColor = Colors.mixArgb(knobProgress, theme.borderStrong(), theme.borderStrong() & 0x00FFFFFF);
+            int borderColor = ARGB.srgbLerp(knobProgress, theme.borderStrong(), theme.borderStrong() & 0x00FFFFFF);
             renderFrame.drawRoundedRectFrame(trackX, trackY, TRACK_WIDTH, TRACK_HEIGHT, radius, borderColor, 0, 1);
         }
         int knobSize = TRACK_HEIGHT - KNOB_INSET * 2;
@@ -50,7 +50,7 @@ public class SwitchNode extends ToggleNode<SwitchNode> {
         float knobTravel = TRACK_WIDTH - KNOB_INSET * 2 - knobSize;
         float knobX = trackX + KNOB_INSET + (knobTravel - (knobWidth - knobSize)) * knobProgress;
         float knobY = trackY + (TRACK_HEIGHT - knobSize) / 2f;
-        renderFrame.drawRoundedRect(knobX, knobY, knobWidth, knobSize, knobSize / 2f, Colors.mixArgb(knobProgress, theme.textMuted(), theme.onAccent()));
+        renderFrame.drawRoundedRect(knobX, knobY, knobWidth, knobSize, knobSize / 2f, ARGB.srgbLerp(knobProgress, theme.textMuted(), theme.onAccent()));
         drawFocusRing(renderFrame, trackX, trackY, TRACK_WIDTH, TRACK_HEIGHT, radius);
     }
 }

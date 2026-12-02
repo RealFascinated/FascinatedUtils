@@ -1,17 +1,23 @@
 package cc.fascinated.fascinatedutils.mixin.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseClickEvent;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseScrollEvent;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
+import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.modules.impl.freelook.FreelookModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.zoom.ZoomModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MouseHandler.class)
@@ -23,7 +29,7 @@ public abstract class MouseHandlerMixin {
             return;
         }
         // Overlays sit above the game and every screen, so they see the button first.
-        if ((action == GLFW.GLFW_PRESS || action == GLFW.GLFW_RELEASE) && UiOverlays.INSTANCE.dispatchMouseButton(rawButtonInfo.button(), action == GLFW.GLFW_PRESS)) {
+        if ((action == InputConstants.PRESS || action == InputConstants.RELEASE) && UiOverlays.INSTANCE.dispatchMouseButton(rawButtonInfo.button(), action == InputConstants.PRESS)) {
             callbackInfo.cancel();
             return;
         }
@@ -48,6 +54,27 @@ public abstract class MouseHandlerMixin {
         if (event.isCancelled()) {
             callbackInfo.cancel();
         }
+    }
+
+    /**
+     * Applies freelook first so it records the raw mouse delta, then zoom scales whatever is left for the player look.
+     */
+    @ModifyArgs(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
+    private void alumite$modifyTurn(Args args) {
+        FreelookModule freelookModule = ModuleRegistry.INSTANCE.getModule(FreelookModule.class).filter(Module::isEnabled).filter(FreelookModule::isFreelookActive).orElse(null);
+        if (freelookModule != null) {
+            double deltaX = args.get(0);
+            double deltaY = args.get(1);
+            freelookModule.addMouseDelta(deltaX, deltaY);
+            args.set(0, 0.0);
+            args.set(1, 0.0);
+        }
+        float zoomFactor = ModuleRegistry.INSTANCE.getModule(ZoomModule.class).filter(Module::isEnabled).map(ZoomModule::zoomMouseLookScale).orElse(1f);
+        if (zoomFactor >= 1f - 1e-4f) {
+            return;
+        }
+        args.set(0, (Double) args.get(0) * zoomFactor);
+        args.set(1, (Double) args.get(1) * zoomFactor);
     }
 
     @Unique

@@ -1,26 +1,27 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Can't moj_import in things used during startup, when resource packs don't exist.
 // This is a copy of dynamictransforms.glsl
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
+    mat4 TextureMat;
     vec4 ColorModulator;
     vec3 ModelOffset;
-    mat4 TextureMat;
 };
 
 #ifdef TEXTURED
 uniform sampler2D Sampler0;
 #endif
 
-in vec2 localPos;
-in vec4 vertexColor;
-flat in vec2 halfSize;
-flat in vec4 cornerRadii;
-flat in float ringStroke;
-in vec2 texCoord;
+layout(location = 0) in vec2 localPos;
+layout(location = 1) in vec4 vertexColor;
+layout(location = 2) flat in vec2 halfSize;
+layout(location = 3) flat in vec4 cornerRadii;
+layout(location = 4) flat in float ringStroke;
+layout(location = 5) in vec2 texCoord;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 // Signed distance to a rectangle with independent corner radii (top left, top right, bottom right, bottom left);
 // GUI y is down, so the top is negative y from the centre.

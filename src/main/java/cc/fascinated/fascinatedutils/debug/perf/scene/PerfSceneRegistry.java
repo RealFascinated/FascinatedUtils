@@ -96,7 +96,7 @@ public class PerfSceneRegistry {
         register(new TurboOffPerfScene(new TurboWorldPerfScene(TurboWorldPerfScene.RAIN, "Rain over the default terrain, to time weather extraction")));
         register(new TurboOffPerfScene(new ParticlesPerfScene()));
         register(new TurboOffPerfScene(new WorstCasePerfScene()));
-        register(new ScreenPerfScene("pause", "Vanilla pause menu with the mod's buttons and actions overlay", () -> new PauseScreen(true), List.of(PerfCoverage.mixin("GameMenuScreenMixin"), PerfCoverage.mixin("confirmdisconnect.GameMenuScreenMixin"))));
+        register(new ScreenPerfScene("pause", "Vanilla pause menu with the mod's buttons and actions overlay", () -> new PauseScreen(true), List.of(PerfCoverage.mixin("PauseScreenMixin"))));
         register(new ScreenPerfScene("settings", "Mod settings screen", () -> new ModSettingsScreen(null, null), List.of(PerfCoverage.screen(ModSettingsScreen.class), PerfCoverage.gui("node"), PerfCoverage.gui("layout"), PerfCoverage.gui("core"), PerfCoverage.common("setting"), PerfCoverage.common("EnumUtils"))));
         register(new ScreenPerfScene("settings_detail", "Module settings page", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_MODULES);

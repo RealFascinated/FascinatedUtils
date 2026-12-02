@@ -4,7 +4,6 @@ import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
 import cc.fascinated.fascinatedutils.gui.components.CloseButton;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.input.UiKeys;
@@ -23,8 +22,9 @@ import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
+import com.mojang.blaze3d.Blaze3D;
 
 import java.nio.file.Paths;
 import java.util.List;
@@ -54,17 +54,17 @@ public class ScreenshotScreen extends RootScreen {
                 .setTitleHeader(() -> Component.translatable("alumite.screenshot.screen.title_fmt", NumberUtils.formatWithCommas(screenshots.size())).getString(),
                         header -> {
                             header.addChild(new ButtonNode()
-                                    .setLabel(UiTranslations.INSTANCE.get("alumite.screenshot.screen.open_folder"))
+                                    .setLabel(I18n.get("alumite.screenshot.screen.open_folder"))
                                     .setLeftIcon(ModUiTextures.IMAGE.getId())
-                                    .setOnPress(() -> Util.getPlatform().openFile(Paths.get(mc.gameDirectory.getAbsolutePath(), "screenshots").toFile())));
-                            header.addChild(new CloseButton(() -> mc.setScreen(null)));
+                                    .setOnPress(() -> Blaze3D.openPath(Paths.get(mc.gameDirectory.getAbsolutePath(), "screenshots"))));
+                            header.addChild(new CloseButton(() -> mc.gui.setScreen(null)));
                         })
                 .full()
                 .setContents(contents -> {
                     contents.margin(GRID_PADDING);
                     ScrollColumnNode scrollColumn = new ScrollColumnNode().persistScroll("screenshot.list");
                     if (screenshots.isEmpty()) {
-                        scrollColumn.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.screenshot.screen.empty")).full());
+                        scrollColumn.addChild(new TextNode(() -> I18n.get("alumite.screenshot.screen.empty")).full());
                     } else {
                         GridNode grid = new GridNode()
                                 .setMinCellWidth(MIN_CELL_WIDTH)
@@ -80,13 +80,13 @@ public class ScreenshotScreen extends RootScreen {
                                     .fullWidth().height(CELL_BTN_HEIGHT).bottom(4).left(4)
                                     .rowGap(4);
                             buttonRow.setVisible(false);
-                            Runnable openViewer = () -> Minecraft.getInstance().setScreen(new ScreenshotViewerScreen(viewerIndex, this));
+                            Runnable openViewer = () -> Minecraft.getInstance().gui.setScreen(new ScreenshotViewerScreen(viewerIndex, this));
 
                             buttonRow.addChild(new ButtonNode()
                                     .size(BUTTON_SIZE, CELL_BTN_HEIGHT)
                                     .setIconCenter(ModUiTextures.COPY.getId())
                                     .setOnPress(screenshot::copyToClipboard)
-                                    .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.screenshot.viewer.copy"))
+                                    .setTooltip(() -> I18n.get("alumite.screenshot.viewer.copy"))
                                     );
 
                             buttonRow.addChild(new ButtonNode()
@@ -94,7 +94,7 @@ public class ScreenshotScreen extends RootScreen {
                                     .setIconCenter(ModUiTextures.TRASH.getId())
                                     .setVariant(ButtonNode.ButtonVariant.DANGER)
                                     .setOnPress(() -> confirmDeleteIndex.set(viewerIndex))
-                                    .setTooltip(() -> UiTranslations.INSTANCE.get("alumite.screenshot.viewer.delete"))
+                                    .setTooltip(() -> I18n.get("alumite.screenshot.viewer.delete"))
                                     );
 
                             TextureNode texture = new TextureNode()
@@ -141,9 +141,9 @@ public class ScreenshotScreen extends RootScreen {
         if (deleteIdx >= 0 && deleteIdx < screenshots.size()) {
             Screenshot toDelete = screenshots.get(deleteIdx);
             root.addChild(new ConfirmPopupNode()
-                    .setTitle(UiTranslations.INSTANCE.get("alumite.screenshot.delete_popup.title"))
+                    .setTitle(I18n.get("alumite.screenshot.delete_popup.title"))
                     .setDescription(Component.translatable("alumite.screenshot.delete_popup.message_fmt", toDelete.getName()).getString())
-                    .setConfirmLabel(UiTranslations.INSTANCE.get("alumite.screenshot.delete_popup.confirm"))
+                    .setConfirmLabel(I18n.get("alumite.screenshot.delete_popup.confirm"))
                     .setOnCancel(() -> confirmDeleteIndex.set(-1))
                     .setOnConfirm(() -> {
                         confirmDeleteIndex.set(-1);

@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
 import cc.fascinated.fascinatedutils.gui.components.SurfaceCard;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
@@ -25,6 +24,7 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleIcons;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -60,13 +60,13 @@ public class ModuleGridTab implements SettingsTab {
         UiState<String> search = state.moduleSearch();
         UiState<ModuleCategory> filter = state.moduleFilter();
         TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
-                .setPlaceholder(UiTranslations.INSTANCE.get("alumite.setting.shell.search_modules"))
+                .setPlaceholder(I18n.get("alumite.setting.shell.search_modules"))
                 .setOnChange(search::set)
                 .setValue(search.get());
         searchInput.setNodeId(SEARCH_NODE_ID);
         header.addChild(new InputHost(searchInput, SEARCH_WIDTH));
         PositionedNode<?> chips = new PositionedNode<>().height(SettingsLayout.CONTROL_HEIGHT).rowGap(UiMetrics.SPACE_XS);
-        chips.addChild(filterButton(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.filter_all"), null, filter));
+        chips.addChild(filterButton(() -> I18n.get("alumite.setting.shell.filter_all"), null, filter));
         for (ModuleCategory category : ModuleCategory.values()) {
             chips.addChild(filterButton(category::getDisplayName, category, filter));
         }
@@ -127,13 +127,13 @@ public class ModuleGridTab implements SettingsTab {
     private PositionedNode<?> noResultsState(UiState<String> search, UiState<ModuleCategory> filter) {
         PositionedNode<?> state = new PositionedNode<>().fullWidth().columnGap(UiMetrics.SPACE_SM);
         state.addChild(new PositionedNode<>().fullWidth().height(EMPTY_STATE_TOP));
-        state.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.no_results_title"))
+        state.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.no_results_title"))
                 .setBold(true)
                 .alignX(0.5f));
-        state.addChild(new TextNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.no_results_hint"))
+        state.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.no_results_hint"))
                 .setColorResolver(UiTheme::textMuted)
                 .alignX(0.5f));
-        state.addChild(new ButtonNode(() -> UiTranslations.INSTANCE.get("alumite.setting.shell.clear_filters"))
+        state.addChild(new ButtonNode(() -> I18n.get("alumite.setting.shell.clear_filters"))
                 .alignX(0.5f)
                 .setOnPress(() -> {
                     search.set("");
@@ -164,19 +164,19 @@ public class ModuleGridTab implements SettingsTab {
                     .fullWidth().height(TILE_NAME_HEIGHT)
                     .top(TILE_ICON_TOP + TILE_ICON_SIZE + TILE_NAME_GAP));
 
-            ButtonNode options = new ButtonNode(() -> UiTranslations.INSTANCE.getUpper("alumite.setting.shell.module_options"))
+            ButtonNode options = new ButtonNode(() -> I18n.get("alumite.setting.shell.module_options").toUpperCase(Locale.ROOT))
                     .setCornerMask(RectCornerRoundMask.TOP)
                     .setOnPress(() -> openModuleDetail(module));
             options.size(tileWidth, SettingsLayout.CONTROL_HEIGHT).left(0).bottom(SettingsLayout.CONTROL_HEIGHT);
             content.addChild(options);
 
             // Enabled is a solid green bar, disabled a solid red one.
-            ButtonNode status = new ButtonNode(() -> UiTranslations.INSTANCE.getUpper(module.isEnabled()
-                    ? "alumite.setting.shell.widget_state.enabled" : "alumite.setting.shell.widget_state.disabled"))
+            ButtonNode status = new ButtonNode(() -> I18n.get(module.isEnabled()
+                    ? "alumite.setting.shell.widget_state.enabled" : "alumite.setting.shell.widget_state.disabled").toUpperCase(Locale.ROOT))
                     .setCornerMask(RectCornerRoundMask.BOTTOM)
                     .setVariant(() -> module.isEnabled() ? ButtonNode.ButtonVariant.SUCCESS : ButtonNode.ButtonVariant.DANGER)
                     .setOnPress(() -> {
-                        ModuleRegistry.INSTANCE.setModuleEnabled(module, !module.isEnabled());
+                        module.setEnabled(!module.isEnabled());
                         module.markUsed();
                         ModConfig.profiles().saveModule(module);
                     });

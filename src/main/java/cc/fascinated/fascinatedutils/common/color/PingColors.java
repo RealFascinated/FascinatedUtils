@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.common.color;
 
 import lombok.experimental.UtilityClass;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 @UtilityClass
@@ -28,9 +29,9 @@ public class PingColors {
             return Colors.GREY_COLOR;
         }
         if (latencyMs < PING_MID) {
-            return Colors.mixArgb(computeOffset(PING_START, PING_MID, latencyMs), ALPHA_MASK | Colors.GOOD_COLOR, ALPHA_MASK | Colors.WARNING_COLOR);
+            return ARGB.srgbLerp(computeOffset(PING_START, PING_MID, latencyMs), ALPHA_MASK | Colors.GOOD_COLOR, ALPHA_MASK | Colors.WARNING_COLOR);
         }
-        return Colors.mixArgb(computeOffset(PING_MID, PING_END, Math.min(latencyMs, PING_END)), ALPHA_MASK | Colors.WARNING_COLOR, ALPHA_MASK | Colors.BAD_COLOR);
+        return ARGB.srgbLerp(computeOffset(PING_MID, PING_END, Math.min(latencyMs, PING_END)), ALPHA_MASK | Colors.WARNING_COLOR, ALPHA_MASK | Colors.BAD_COLOR);
     }
 
     private static float computeOffset(int rangeStart, int rangeEnd, int value) {

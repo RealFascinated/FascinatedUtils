@@ -2,10 +2,9 @@ package cc.fascinated.fascinatedutils.mixin.blur;
 
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blur.BlurModule;
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GlobalSettingsUniform;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -32,7 +31,7 @@ public abstract class GlobalSettingsUniformMixin {
      * identical to vanilla when the module is off.
      */
     @Inject(method = "update", at = @At("HEAD"), cancellable = true)
-    private void alumite$writeFloatBlurRadius(int width, int height, double glintAlpha, long gameTime, DeltaTracker deltaTracker, int menuBlurRadius, Vec3 cameraPos, boolean useRgss, CallbackInfo ci) {
+    private void alumite$writeFloatBlurRadius(int width, int height, double glintAlpha, long gameTime, float worldPartialTicks, int menuBlurRadius, Vec3 cameraPos, boolean useRgss, CallbackInfo ci) {
         BlurModule module = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
         float floatRadius = (module != null && module.isEnabled()) ? module.getBlurStrength().getValue().floatValue() * module.getProgress() : (float) menuBlurRadius;
 
@@ -40,7 +39,7 @@ public abstract class GlobalSettingsUniformMixin {
             int cameraX = Mth.floor(cameraPos.x);
             int cameraY = Mth.floor(cameraPos.y);
             int cameraZ = Mth.floor(cameraPos.z);
-            ByteBuffer data = Std140Builder.onStack(stack, GlobalSettingsUniform.UBO_SIZE).putIVec3(cameraX, cameraY, cameraZ).putVec3((float) ((double) cameraX - cameraPos.x), (float) ((double) cameraY - cameraPos.y), (float) ((double) cameraZ - cameraPos.z)).putVec2(width, height).putFloat((float) glintAlpha).putFloat(((float) (gameTime % 24000L) + deltaTracker.getGameTimeDeltaPartialTick(false)) / 24000.0f).putFloat(floatRadius).putInt(useRgss ? 1 : 0).get();
+            ByteBuffer data = Std140Builder.onStack(stack, GlobalSettingsUniform.UBO_SIZE).putIVec3(cameraX, cameraY, cameraZ).putFloat((float) glintAlpha).putVec3((float) ((double) cameraX - cameraPos.x), (float) ((double) cameraY - cameraPos.y), (float) ((double) cameraZ - cameraPos.z)).putFloat(((float) (gameTime % 24000L) + worldPartialTicks) / 24000.0f).putVec2(width, height).putFloat(floatRadius).putInt(useRgss ? 1 : 0).get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), data);
         }
         RenderSystem.setGlobalSettingsUniform(this.buffer);

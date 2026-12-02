@@ -23,7 +23,7 @@ public class HudModuleWidgetsElement implements HudElement {
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, @NonNull DeltaTracker tickCounter) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof DebugOptionsScreen) {
+        if (minecraft.gui.screen() instanceof DebugOptionsScreen) {
             return;
         }
 

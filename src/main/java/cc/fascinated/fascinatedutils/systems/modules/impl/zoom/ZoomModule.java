@@ -16,7 +16,6 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 @Getter
 public class ZoomModule extends Module {
@@ -28,7 +27,7 @@ public class ZoomModule extends Module {
     // Wheel zoom multiplies mag per notch so each step stays noticeable at high zoom (FOV ~ 1/mag).
     private static final float SCROLL_ZOOM_MAG_RATIO_PER_NOTCH = 1.12f;
     private static final float ZOOM_MOUSE_LOOK_SCALE_MIN = 0.02f;
-    private final KeyMapping zoomKeyBinding = KeybindsWrapper.registerKeybind("key.alumite.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, KeybindsWrapper.CATEGORY);
+    private final KeyMapping zoomKeyBinding = KeybindsWrapper.registerKeybind("key.alumite.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, KeybindsWrapper.CATEGORY);
     private final KeybindSetting zoomKeySetting = KeybindSetting.builder().id("zoom_key").defaultValue("").keyBindingSupplier(() -> zoomKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();
     private final SliderSetting zoomLevel = SliderSetting.builder().id("zoom_level").defaultValue(5f).minValue(1f).maxValue(ZOOM_MAX_MAGNIFICATION).step(1f).build();
     private final BooleanSetting scrollToZoom = BooleanSetting.builder().id("scroll_to_zoom").defaultValue(true).build();
@@ -118,7 +117,7 @@ public class ZoomModule extends Module {
             return false;
         }
         Minecraft minecraftClient = Minecraft.getInstance();
-        if (minecraftClient == null || minecraftClient.screen != null) {
+        if (minecraftClient == null || minecraftClient.gui.screen() != null) {
             return false;
         }
         if (zoomKeyBinding.isDown()) {
@@ -137,7 +136,7 @@ public class ZoomModule extends Module {
             return;
         }
         Minecraft minecraftClient = Minecraft.getInstance();
-        if (minecraftClient == null || minecraftClient.screen != null) {
+        if (minecraftClient == null || minecraftClient.gui.screen() != null) {
             return;
         }
         if (!zoomKeyBinding.isDown()) {

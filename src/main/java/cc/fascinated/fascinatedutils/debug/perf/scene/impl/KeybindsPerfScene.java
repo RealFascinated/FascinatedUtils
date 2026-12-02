@@ -43,7 +43,7 @@ public class KeybindsPerfScene extends PerfScene {
         if (HudManager.INSTANCE.isEditMode()) {
             HudManager.INSTANCE.setEditMode(false);
         }
-        minecraft.setScreen(null);
+        minecraft.gui.setScreen(null);
     }
 
     @Override

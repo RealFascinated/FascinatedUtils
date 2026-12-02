@@ -43,7 +43,7 @@ public class ChatDuplicateStackPerfTest extends PerfTest {
         chatModule.getStackDuplicates().setValue(true);
         chatModule.getSaveHistory().setValue(false);
 
-        chat = Minecraft.getInstance().gui.getChat();
+        chat = Minecraft.getInstance().gui.hud.getChat();
         ChatComponentAccess access = (ChatComponentAccess) chat;
         List<GuiMessage> messages = access.alumite$getAllMessages();
         originalMessages = List.copyOf(messages);

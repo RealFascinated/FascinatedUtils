@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.gui.node.display;
 
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import net.minecraft.util.Mth;
 
 public class LoadingSpinnerNode extends UiNode {
 
@@ -15,7 +16,7 @@ public class LoadingSpinnerNode extends UiNode {
         int centerX = bounds().positionX() + bounds().width() / 2;
         int centerY = bounds().positionY() + bounds().height() / 2;
         // The ring fills the smaller side of the bounds, up to the default size, so it never spills out of a small slot.
-        int radius = Math.max(1, Math.min(DEFAULT_RADIUS, (Math.min(bounds().width(), bounds().height()) - DOT_SIZE) / 2));
+        int radius = Mth.clamp((Math.min(bounds().width(), bounds().height()) - DOT_SIZE) / 2, 1, DEFAULT_RADIUS);
         float progress = (System.nanoTime() % ROTATION_PERIOD_NANOS) / (float) ROTATION_PERIOD_NANOS;
         for (int dot = 0; dot < DOT_COUNT; dot++) {
             double angle = 2 * Math.PI * dot / DOT_COUNT - Math.PI / 2;

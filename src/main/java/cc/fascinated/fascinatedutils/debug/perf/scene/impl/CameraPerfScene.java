@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
@@ -11,7 +12,6 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.cps.CpsWidget;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -47,17 +47,17 @@ public class CameraPerfScene extends PerfScene {
         mouseHandler.alumite$setAccumulatedDY(MOUSE_DELTA * direction);
         mouseHandler.alumite$turnPlayer(MOVEMENT_TIME);
         if (tick % SCROLL_EVERY_TICKS == 0) {
-            mouseHandler.alumite$onScroll(windowHandle, 0.0, direction);
+            minecraft.mouseHandler.onScroll(windowHandle, 0.0, direction);
         }
         if (tick % CLICK_EVERY_TICKS == 0) {
-            MouseButtonInfo rightButton = new MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_RIGHT, 0);
-            mouseHandler.alumite$onButton(windowHandle, rightButton, GLFW.GLFW_PRESS);
-            mouseHandler.alumite$onButton(windowHandle, rightButton, GLFW.GLFW_RELEASE);
+            MouseButtonInfo rightButton = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, 0);
+            minecraft.mouseHandler.onButton(windowHandle, rightButton, InputConstants.PRESS);
+            minecraft.mouseHandler.onButton(windowHandle, rightButton, InputConstants.RELEASE);
         }
     }
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("MouseHandlerMixin"), PerfCoverage.mixin("zoom.MouseHandlerMixin"), PerfCoverage.mixin("freelook.MouseHandlerFreelookMixin"), PerfCoverage.mixin("zoom.CameraMixin"), PerfCoverage.mixin("freelook.CameraFreelookMixin"), PerfCoverage.mixin("perf.MouseHandlerPerfInvoker"), PerfCoverage.mixin("KeyBindingAccessorMixin"), PerfCoverage.module(ZoomModule.class), PerfCoverage.module(FreelookModule.class), PerfCoverage.module(CpsWidget.class), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(MouseClickRateTracker.class), PerfCoverage.gui("input"), PerfCoverage.keybind(ZOOM_KEY), PerfCoverage.keybind(FREELOOK_KEY));
+        return List.of(PerfCoverage.mixin("MouseHandlerMixin"), PerfCoverage.mixin("camera.CameraMixin"), PerfCoverage.mixin("perf.MouseHandlerPerfInvoker"), PerfCoverage.module(ZoomModule.class), PerfCoverage.module(FreelookModule.class), PerfCoverage.module(CpsWidget.class), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(MouseClickRateTracker.class), PerfCoverage.gui("input"), PerfCoverage.keybind(ZOOM_KEY), PerfCoverage.keybind(FREELOOK_KEY));
     }
 }

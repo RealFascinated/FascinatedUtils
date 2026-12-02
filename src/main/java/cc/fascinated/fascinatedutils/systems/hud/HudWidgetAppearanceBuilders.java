@@ -7,6 +7,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -20,7 +21,7 @@ public class HudWidgetAppearanceBuilders {
     private static Supplier<@Nullable String> tooltip(String key) {
         return () -> {
             String desc = key + ".description";
-            return I18n.exists(desc) ? I18n.get(desc) : null;
+            return Language.getInstance().has(desc) ? I18n.get(desc) : null;
         };
     }
 

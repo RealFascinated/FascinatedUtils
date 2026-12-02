@@ -6,7 +6,6 @@ import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.gui.components.BackButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
-import cc.fascinated.fascinatedutils.gui.components.UiTranslations;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -28,6 +27,7 @@ import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
@@ -101,7 +101,7 @@ public class CreateEditWaypointScreen extends RootScreen {
     @Override
     public void tick() {
         if (Minecraft.getInstance().player == null) {
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().gui.setScreen(null);
         }
     }
 
@@ -150,7 +150,7 @@ public class CreateEditWaypointScreen extends RootScreen {
                 .setOnPress(() -> colorPicker.open(colorState.get(), colorState::set)));
 
         CardNode card = new PanelCard()
-                .setTitleHeader(() -> UiTranslations.INSTANCE.get(type.getTitleKey()),
+                .setTitleHeader(() -> I18n.get(type.getTitleKey()),
                         header -> header.addChild(new BackButton(this::returnToParent)))
                 .width(WIDTH)
                 .height(HEIGHT)
@@ -174,7 +174,7 @@ public class CreateEditWaypointScreen extends RootScreen {
                     footer.addChild(new SpacerNode());
                     footer.addChild(new ButtonNode()
                             .setLeftIcon(ModUiTextures.SAVE.getId())
-                            .setLabel(UiTranslations.INSTANCE.get("alumite.waypoints.save"))
+                            .setLabel(I18n.get("alumite.waypoints.save"))
                             .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                             .setDisabled(() -> !isSavable(nameState.get(), xState.get(), zState.get()))
                             .setOnPress(() -> save(player, nameState.get().trim(), xState.get(), Mth.clamp(yState.get(), minY, maxY), zState.get(), colorState.get())));
@@ -215,10 +215,10 @@ public class CreateEditWaypointScreen extends RootScreen {
 
     private static String validationMessage(String name, double x, double y, double z, int minY, int maxY) {
         if (name.isBlank()) {
-            return UiTranslations.INSTANCE.get("alumite.waypoints.error.name_required");
+            return I18n.get("alumite.waypoints.error.name_required");
         }
         if (!Double.isFinite(x) || !Double.isFinite(z)) {
-            return UiTranslations.INSTANCE.get("alumite.waypoints.error.coordinates");
+            return I18n.get("alumite.waypoints.error.coordinates");
         }
         if (y < minY || y > maxY) {
             return Component.translatable("alumite.waypoints.error.y_range", minY, maxY).getString();
@@ -228,7 +228,7 @@ public class CreateEditWaypointScreen extends RootScreen {
 
     private PositionedNode<?> field(String labelKey, PositionedNode<?> control, int width) {
         PositionedNode<?> column = new PositionedNode<>().width(width).height(FIELD_HEIGHT).columnGap(UiMetrics.SPACE_XS);
-        column.addChild(new TextNode(() -> UiTranslations.INSTANCE.get(labelKey))
+        column.addChild(new TextNode(() -> I18n.get(labelKey))
                 .setColorResolver(UiTheme::textMuted)
                 .setTextAlign(0f, 0.5f)
                 .fullWidth().height(LABEL_HEIGHT));

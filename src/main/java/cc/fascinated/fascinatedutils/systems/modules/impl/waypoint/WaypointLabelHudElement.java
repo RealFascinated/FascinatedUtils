@@ -93,7 +93,7 @@ public class WaypointLabelHudElement implements HudElement {
     private void projectLabels(Minecraft minecraft, WaypointsModule module, List<Waypoint> waypoints) {
         labels.clear();
         String dimension = minecraft.level.dimension().identifier().toString();
-        Camera camera = minecraft.gameRenderer.getMainCamera();
+        Camera camera = minecraft.gameRenderer.mainCamera();
         Vec3 cameraPosition = camera.position();
         double playerX = minecraft.player.getX();
         double playerY = minecraft.player.getY();

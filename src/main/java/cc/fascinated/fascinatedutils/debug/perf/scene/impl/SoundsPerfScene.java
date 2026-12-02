@@ -29,6 +29,6 @@ public class SoundsPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("soundfilter.SoundEngineMixin"), PerfCoverage.mixin("music.MusicSoundEngineMixin"), PerfCoverage.module(SoundFilterModule.class), PerfCoverage.module(MusicModule.class));
+        return List.of(PerfCoverage.mixin("soundengine.SoundEngineMixin"), PerfCoverage.module(SoundFilterModule.class), PerfCoverage.module(MusicModule.class));
     }
 }

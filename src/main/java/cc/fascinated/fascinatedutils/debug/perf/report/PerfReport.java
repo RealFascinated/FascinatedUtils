@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.Constants;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.SharedConstants;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
@@ -57,7 +58,7 @@ public record PerfReport(String label, long timestampMillis, String modVersion, 
         meta.put("jvmArgs", String.join(" ", ManagementFactory.getRuntimeMXBean().getInputArguments()));
         meta.put("os", System.getProperty("os.name") + " " + System.getProperty("os.arch"));
         meta.putAll(extraMeta);
-        return new PerfReport(label, System.currentTimeMillis(), Constants.MOD_VERSION, Constants.GAME_VERSION, System.getProperty("java.version"), meta, results);
+        return new PerfReport(label, System.currentTimeMillis(), Constants.MOD_VERSION, SharedConstants.getCurrentVersion().name(), System.getProperty("java.version"), meta, results);
     }
 
     /**

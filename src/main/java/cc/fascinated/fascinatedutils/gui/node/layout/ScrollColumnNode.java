@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.layout;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.core.UiComposeContext;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiScrollState;
@@ -7,9 +8,9 @@ import cc.fascinated.fascinatedutils.gui.layout.Axis;
 import cc.fascinated.fascinatedutils.gui.layout.AxisConstraints;
 import cc.fascinated.fascinatedutils.gui.layout.MeasuredSize;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import net.minecraft.util.Mth;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,10 +130,10 @@ public class ScrollColumnNode extends UiNode {
         int pageDistance = Math.max(1, Math.round(viewportHeight * PAGE_SCROLL_FRACTION));
         int targetOffset;
         switch (keyCode) {
-            case GLFW.GLFW_KEY_PAGE_UP -> targetOffset = scrollOffset - pageDistance;
-            case GLFW.GLFW_KEY_PAGE_DOWN -> targetOffset = scrollOffset + pageDistance;
-            case GLFW.GLFW_KEY_HOME -> targetOffset = 0;
-            case GLFW.GLFW_KEY_END -> targetOffset = maxScrollOffset();
+            case InputConstants.KEY_PAGEUP -> targetOffset = scrollOffset - pageDistance;
+            case InputConstants.KEY_PAGEDOWN -> targetOffset = scrollOffset + pageDistance;
+            case InputConstants.KEY_HOME -> targetOffset = 0;
+            case InputConstants.KEY_END -> targetOffset = maxScrollOffset();
             default -> {
                 return false;
             }
@@ -155,7 +156,7 @@ public class ScrollColumnNode extends UiNode {
     }
 
     private boolean scrollTo(int targetOffset) {
-        int clampedOffset = Math.max(0, Math.min(maxScrollOffset(), targetOffset));
+        int clampedOffset = Mth.clamp(targetOffset, 0, maxScrollOffset());
         if (clampedOffset == scrollOffset) {
             return false;
         }
@@ -328,10 +329,10 @@ public class ScrollColumnNode extends UiNode {
      */
     private void advanceVisualOffset(int maxScroll) {
         int nowMicros = (int) (System.nanoTime() / 1000L);
-        float frameSeconds = hasLastLayout ? Math.min(MAX_FRAME_SECONDS, Math.max(0, nowMicros - lastLayoutMicros) / 1_000_000f) : 1f / 60f;
+        float frameSeconds = hasLastLayout ? Mth.clamp((nowMicros - lastLayoutMicros) / 1_000_000f, 0f, MAX_FRAME_SECONDS) : 1f / 60f;
         lastLayoutMicros = nowMicros;
         hasLastLayout = true;
-        visualOffset = Math.max(0f, Math.min(maxScroll, visualOffset));
+        visualOffset = Mth.clamp(visualOffset, 0f, maxScroll);
         float distance = scrollOffset - visualOffset;
         if (scrollbarDragging || Math.abs(distance) < 0.5f) {
             visualOffset = scrollOffset;

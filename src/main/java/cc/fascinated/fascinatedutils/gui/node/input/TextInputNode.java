@@ -1,12 +1,13 @@
 package cc.fascinated.fascinatedutils.gui.node.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.ClipRegion;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -133,7 +134,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         }
         // Shorter text must not leave the view scrolled past its end.
         int maxScroll = Math.max(0, renderFrame.measureTextWidth(text, false) - textAreaWidth);
-        scrollOffsetX = Math.max(0, Math.min(scrollOffsetX, maxScroll));
+        scrollOffsetX = Mth.clamp(scrollOffsetX, 0, maxScroll);
 
         lastLineHeight = lineHeight;
         lastTextAreaWidth = textAreaWidth;
@@ -219,7 +220,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
      * Whether the platform's shortcut modifier is held: Control, or Command on macOS.
      */
     private static boolean isShortcutDown(int modifiers) {
-        return (modifiers & GLFW.GLFW_MOD_CONTROL) != 0 || Util.getPlatform() == Util.OS.OSX && (modifiers & GLFW.GLFW_MOD_SUPER) != 0;
+        return (modifiers & InputConstants.MOD_CONTROL) != 0 || Util.getPlatform() == Util.OS.OSX && (modifiers & InputConstants.MOD_SUPER) != 0;
     }
 
     @Override
@@ -228,17 +229,17 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
             return false;
         }
         touch();
-        boolean shift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
+        boolean shift = (modifiers & InputConstants.MOD_SHIFT) != 0;
 
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
             handler.submit();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_HOME) {
+        if (keyCode == InputConstants.KEY_HOME) {
             handler.moveCaret(0, shift);
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_END) {
+        if (keyCode == InputConstants.KEY_END) {
             handler.moveCaret(handler.length(), shift);
             return true;
         }
@@ -289,8 +290,8 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         frame.pushClip(new ClipRegion(posX + UiMetrics.INPUT_PAD_X, posY + 1, lastTextAreaWidth, height - 2));
 
         if (focused && handler.hasSelection()) {
-            int selectionStart = Math.max(0, Math.min(handler.selectStart(), text.length()));
-            int selectionEnd = Math.max(0, Math.min(handler.selectEnd(), text.length()));
+            int selectionStart = Mth.clamp(handler.selectStart(), 0, text.length());
+            int selectionEnd = Mth.clamp(handler.selectEnd(), 0, text.length());
             int startPixels = frame.measureTextWidth(text.substring(0, selectionStart), false);
             int endPixels = frame.measureTextWidth(text.substring(0, selectionEnd), false);
             if (endPixels > startPixels) {

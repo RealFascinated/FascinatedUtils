@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.stb.STBTTPackContext;
 import org.lwjgl.stb.STBTTPackedchar;
@@ -190,7 +191,7 @@ public class GlyphAtlas {
                 for (int pixelX = 0; pixelX < ATLAS_SIZE; pixelX++) {
                     double coverage = (bitmap.get(pixelY * ATLAS_SIZE + pixelX) & 0xFF) / 255.0;
                     int alpha = (int) Math.round(Math.pow(coverage, COVERAGE_GAMMA) * 255.0);
-                    image.setPixel(pixelX, pixelY, (alpha << 24) | 0x00FFFFFF);
+                    image.setPixel(pixelX, pixelY, ARGB.white(alpha));
                 }
             }
             String textureName = resourcePath;

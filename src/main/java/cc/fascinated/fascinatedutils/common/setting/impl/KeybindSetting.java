@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.common.setting.impl;
 
 import cc.fascinated.fascinatedutils.common.setting.Setting;
-import cc.fascinated.fascinatedutils.mixin.accessor.KeyBindingAccessorMixin;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -26,23 +25,16 @@ public class KeybindSetting extends Setting<String> {
     }
 
     public String currentBindingLabel() {
-        if (this.keyMapping == null) {
-            return "...";
-        }
-        return this.keyMapping .getTranslatedKeyMessage().getString();
+        return this.keyMapping.getTranslatedKeyMessage().getString();
     }
 
     @Override
     public boolean isAtDefault() {
-        if (this.keyMapping == null) {
-            return true;
-        }
-        InputConstants.Key currentKey = ((KeyBindingAccessorMixin) this.keyMapping).getKey();
-        return currentKey.equals(this.keyMapping.getDefaultKey());
+        return this.keyMapping.isDefault();
     }
 
     public void applyBinding(InputConstants.Key nextKey) {
-        if (this.keyMapping == null || nextKey == null) {
+        if (nextKey == null) {
             return;
         }
         this.keyMapping.setKey(nextKey);
@@ -54,10 +46,8 @@ public class KeybindSetting extends Setting<String> {
      */
     @Override
     public void resetToDefault() {
-        if (this.keyMapping != null) {
-            this.keyMapping.setKey(this.keyMapping.getDefaultKey());
-            saveBinding();
-        }
+        this.keyMapping.setKey(this.keyMapping.getDefaultKey());
+        saveBinding();
         super.resetToDefault();
     }
 

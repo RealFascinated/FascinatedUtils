@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.core.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.experimental.UtilityClass;
-import org.lwjgl.glfw.GLFW;
 
 @UtilityClass
 public class UiKeys {
@@ -13,6 +13,6 @@ public class UiKeys {
      * @return true for Enter, keypad Enter or Space
      */
     public static boolean isActivationKey(int keyCode) {
-        return keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_SPACE;
+        return keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER || keyCode == InputConstants.KEY_SPACE;
     }
 }

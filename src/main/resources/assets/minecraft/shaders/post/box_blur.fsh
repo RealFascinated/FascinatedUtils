@@ -1,22 +1,23 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:globals.glsl>
+#include <minecraft:globals.glsl>
 
 uniform sampler2D InSampler;
 
-layout (std140) uniform SamplerInfo {
+layout(std140) uniform SamplerInfo {
 vec2 OutSize;
 vec2 InSize;
 };
 
-layout (std140) uniform BlurConfig {
+layout(std140) uniform BlurConfig {
 vec2 BlurDir;
 float Radius;
 };
 
-in vec2 texCoord;
+layout(location = 0) in vec2 texCoord;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 // Modified by FascinatedUtils: replaced the vanilla one-sided bilinear loop with a
 // symmetric integer-offset loop. The vanilla loop (a = -r+0.5 to r, step 2) assumes

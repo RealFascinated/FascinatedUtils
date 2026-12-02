@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene;
 
-import cc.fascinated.fascinatedutils.mixin.accessor.KeyBindingAccessorMixin;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -67,7 +67,7 @@ public class PerfSceneContext {
      * @param keyMapping the key to tap
      */
     public void clickKey(KeyMapping keyMapping) {
-        KeyMapping.click(((KeyBindingAccessorMixin) keyMapping).getKey());
+        KeyMapping.click(KeyMappingHelper.getBoundKeyOf(keyMapping));
     }
 
     /**
@@ -77,7 +77,7 @@ public class PerfSceneContext {
      */
     public void keepScreenOpen(Supplier<Screen> factory) {
         this.screenFactory = factory;
-        minecraft.setScreen(factory.get());
+        minecraft.gui.setScreen(factory.get());
     }
 
     /**
@@ -120,8 +120,8 @@ public class PerfSceneContext {
      * Reopens the scene's screen if something closed it. Called by the runner each tick.
      */
     public void reopenScreenIfClosed() {
-        if (screenFactory != null && minecraft.screen == null) {
-            minecraft.setScreen(screenFactory.get());
+        if (screenFactory != null && minecraft.gui.screen() == null) {
+            minecraft.gui.setScreen(screenFactory.get());
         }
     }
 
@@ -135,7 +135,7 @@ public class PerfSceneContext {
         heldKeys.clear();
         if (screenFactory != null) {
             screenFactory = null;
-            minecraft.setScreen(null);
+            minecraft.gui.setScreen(null);
         }
     }
 }

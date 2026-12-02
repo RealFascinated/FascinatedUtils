@@ -15,11 +15,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 
 import java.util.Map;
 
 public class TurboEntities {
-    public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(EntityType.ITEM, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityType.EXPERIENCE_ORB, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityType.ARMOR_STAND, CullDistances.DECORATION_RENDER_DISTANCE_SQ, EntityType.ITEM_DISPLAY, CullDistances.DECORATION_RENDER_DISTANCE_SQ);
+    public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(EntityTypes.ITEM, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.EXPERIENCE_ORB, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.ARMOR_STAND, CullDistances.DECORATION_RENDER_DISTANCE_SQ, EntityTypes.ITEM_DISPLAY, CullDistances.DECORATION_RENDER_DISTANCE_SQ);
 
     /**
      * Returns the render distance cap for an entity, or null when it is uncapped.

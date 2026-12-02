@@ -1,8 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.wawla;
 
-import cc.fascinated.fascinatedutils.common.util.StringUtils;
 import cc.fascinated.fascinatedutils.gui.node.display.ItemStackNode;
-import cc.fascinated.fascinatedutils.mixin.accessor.ClientPlayerInteractionManagerAccessorMixin;
+import cc.fascinated.fascinatedutils.mixininterface.MultiPlayerGameModeAccess;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.BeehiveExtension;
@@ -19,6 +18,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.Sculk
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.SweetBerryExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.TargetExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.hud.WawlaHudPanel;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -60,7 +60,7 @@ public class WawlaWidget extends HudHostModule {
         registerBlockExtension(new BeehiveExtension((BeehiveBlock) Blocks.BEEHIVE));
         registerBlockExtension(new BeehiveExtension((BeehiveBlock) Blocks.BEE_NEST));
         registerBlockExtension(new RepeaterExtension((RepeaterBlock) Blocks.REPEATER));
-        registerBlockExtension(new RedstoneWireExtension((RedStoneWireBlock) Blocks.REDSTONE_WIRE));
+        registerBlockExtension(new RedstoneWireExtension((RedstoneWireBlock) Blocks.REDSTONE_WIRE));
         registerBlockExtension(new ComparatorExtension((ComparatorBlock) Blocks.COMPARATOR));
         registerBlockExtension(new DaylightDetectorExtension((DaylightDetectorBlock) Blocks.DAYLIGHT_DETECTOR));
         registerBlockExtension(new TargetExtension((TargetBlock) Blocks.TARGET));
@@ -86,30 +86,24 @@ public class WawlaWidget extends HudHostModule {
     }
 
     private static String formatSourceName(String namespace) {
-        if (namespace == null || namespace.isBlank()) {
+        if (namespace == null || namespace.isBlank() || namespace.equals("minecraft")) {
             return "Minecraft";
         }
-        String[] words = namespace.replace('_', ' ').toLowerCase(Locale.ROOT).split(" ");
-        StringBuilder builder = new StringBuilder();
-        for (int i = 0; i < words.length; i++) {
-            if (i > 0) {
-                builder.append(' ');
-            }
-            builder.append(StringUtils.capitalize(words[i]));
-        }
-        return builder.toString();
+        return FabricLoader.getInstance().getModContainer(namespace)
+                .map(modContainer -> modContainer.getMetadata().getName())
+                .orElse(namespace);
     }
 
     private static float resolveBreakProgress(Minecraft mc, BlockPos blockPos) {
         if (mc.gameMode == null || !mc.gameMode.isDestroying()) {
             return 0f;
         }
-        ClientPlayerInteractionManagerAccessorMixin accessor = (ClientPlayerInteractionManagerAccessorMixin) mc.gameMode;
+        MultiPlayerGameModeAccess accessor = (MultiPlayerGameModeAccess) mc.gameMode;
         BlockPos currentBreakingPos = accessor.alumite$getCurrentBreakingPos();
         if (currentBreakingPos == null || !currentBreakingPos.equals(blockPos)) {
             return 0f;
         }
-        return Mth.clamp(accessor.alumite$getCurrentBreakingProgress(), 0f, 1f);
+        return Mth.clamp(mc.gameMode.getDestroyStage() / 10f, 0f, 1f);
     }
 
     public @Nullable CrosshairTarget resolveCrosshairTarget(boolean editorMode) {

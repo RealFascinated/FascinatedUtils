@@ -10,6 +10,7 @@ import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.BossbarModule;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.BossEvent;
@@ -70,7 +71,7 @@ public class BossbarHudPanel extends HudPanel {
 
     private List<BossRow> resolveRows(boolean editorMode) {
         Minecraft minecraft = Minecraft.getInstance();
-        Map<UUID, BossEvent> events = ((BossHealthOverlayEventsAccessor) minecraft.gui.getBossOverlay()).getEvents();
+        Map<UUID, LerpingBossEvent> events = ((BossHealthOverlayEventsAccessor) minecraft.gui.hud.getBossOverlay()).getEvents();
         if (events.isEmpty()) {
             if (editorMode) {
                 return List.of(new BossRow(Component.literal(hudText("preview_name")), PREVIEW_PROGRESS, BossEvent.BossBarColor.PURPLE.ordinal(), BossEvent.BossBarOverlay.PROGRESS.ordinal()));

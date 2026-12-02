@@ -96,8 +96,8 @@ public class Renderer2D {
         if (factor >= 0.999f) {
             return color;
         }
-        int scaledAlpha = Mth.clamp(Math.round(((color >>> 24) & 0xFF) * factor), 0, 255);
-        return (scaledAlpha << 24) | (color & 0xFFFFFF);
+        int scaledAlpha = Mth.clamp(Math.round(ARGB.alpha(color) * factor), 0, 255);
+        return ARGB.color(scaledAlpha, ARGB.red(color), ARGB.green(color), ARGB.blue(color));
     }
 
     /**
@@ -105,10 +105,6 @@ public class Renderer2D {
      */
     private static boolean isTextInvisible(int argb) {
         return (argb & 0xFC000000) == 0;
-    }
-
-    private static boolean isInvisible(int argb) {
-        return (argb >>> 24) == 0;
     }
 
     /**
@@ -150,10 +146,10 @@ public class Renderer2D {
      */
     public void drawRect(float positionX, float positionY, float width, float height, int color) {
         int argb = withAlpha(color);
-        if (width < 1e-3f || height < 1e-3f || isInvisible(argb)) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(argb) == 0) {
             return;
         }
-        mesh.fillRect(positionX, positionY, width, height, argb, argb, argb, argb);
+        mesh.fillRect(positionX, positionY, width, height, argb, argb);
     }
 
     /**
@@ -167,7 +163,7 @@ public class Renderer2D {
      */
     public void drawDottedOutline(float width, float height, float dotSize, float step, int color) {
         int argb = withAlpha(color);
-        if (isInvisible(argb)) {
+        if (ARGB.alpha(argb) == 0) {
             return;
         }
         mesh.dottedOutline(width, height, dotSize, step, argb);
@@ -186,10 +182,10 @@ public class Renderer2D {
     public void fillGradientVertical(float positionX, float positionY, float width, float height, int colorTop, int colorBottom) {
         int top = withAlpha(colorTop);
         int bottom = withAlpha(colorBottom);
-        if (width < 1e-3f || height < 1e-3f || (isInvisible(top) && isInvisible(bottom))) {
+        if (width < 1e-3f || height < 1e-3f || (ARGB.alpha(top) == 0 && ARGB.alpha(bottom) == 0)) {
             return;
         }
-        mesh.fillRect(positionX, positionY, width, height, top, bottom, bottom, top);
+        mesh.fillRect(positionX, positionY, width, height, top, bottom);
     }
 
     /**
@@ -204,7 +200,7 @@ public class Renderer2D {
      */
     public void drawBorder(float positionX, float positionY, float width, float height, float thickness, int color) {
         int argb = withAlpha(color);
-        if (width < 1e-3f || height < 1e-3f || isInvisible(argb)) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(argb) == 0) {
             return;
         }
         mesh.border(positionX, positionY, width, height, thickness, argb);
@@ -223,7 +219,7 @@ public class Renderer2D {
      */
     public void fillRoundedRect(float positionX, float positionY, float width, float height, float cornerRadius, int fillArgb, int cornerRoundMask) {
         int argb = withAlpha(fillArgb);
-        if (width < 1e-3f || height < 1e-3f || isInvisible(argb)) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(argb) == 0) {
             return;
         }
         mesh.roundedRect(positionX, positionY, width, height, cornerRadius, argb, argb, cornerRoundMask, 0f);
@@ -244,7 +240,7 @@ public class Renderer2D {
      */
     public void fillRoundedRectBorderRing(float positionX, float positionY, float width, float height, float cornerRadius, float ringStroke, int borderArgb, int cornerRoundMask) {
         int argb = withAlpha(borderArgb);
-        if (width < 1e-3f || height < 1e-3f || ringStroke <= 0f || isInvisible(argb)) {
+        if (width < 1e-3f || height < 1e-3f || ringStroke <= 0f || ARGB.alpha(argb) == 0) {
             return;
         }
         mesh.roundedRect(positionX, positionY, width, height, cornerRadius, argb, argb, cornerRoundMask, ringStroke);
@@ -271,12 +267,12 @@ public class Renderer2D {
         float thickness = roundedRectFrameBorderThickness(borderThicknessX, borderThicknessY);
         int border = withAlpha(borderArgb);
         int fill = withAlpha(fillArgb);
-        if (!isInvisible(border)) {
+        if (ARGB.alpha(border) != 0) {
             mesh.roundedRect(positionX, positionY, width, height, cornerRadius, border, border, cornerRoundMask, 0f);
         }
         float innerWidth = width - 2f * thickness;
         float innerHeight = height - 2f * thickness;
-        if (innerWidth > 0.5f && innerHeight > 0.5f && !isInvisible(fill)) {
+        if (innerWidth > 0.5f && innerHeight > 0.5f && ARGB.alpha(fill) != 0) {
             mesh.roundedRect(positionX + thickness, positionY + thickness, innerWidth, innerHeight, Math.max(0f, cornerRadius - thickness), fill, fill, cornerRoundMask, 0f);
         }
     }
@@ -508,7 +504,7 @@ public class Renderer2D {
      */
     public void drawTexture(Identifier texture, float positionX, float positionY, float width, float height, int tintArgb) {
         int tint = withAlpha(tintArgb);
-        if (width < 1e-3f || height < 1e-3f || isInvisible(tint)) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
         mesh.texturedRect(MeshRenderer.linearTextureSetup(lookupTexture(texture)), positionX, positionY, width, height, tint);
@@ -533,7 +529,7 @@ public class Renderer2D {
      */
     public void drawRoundedTexture(Identifier texture, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
         int tint = withAlpha(tintArgb);
-        if (width < 1e-3f || height < 1e-3f || isInvisible(tint)) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
         mesh.roundedTexturedRect(MeshRenderer.linearTextureSetup(lookupTexture(texture)), positionX, positionY, width, height, cornerRadius, tint, textureU0, textureV0, textureU1, textureV1);
@@ -551,7 +547,7 @@ public class Renderer2D {
      */
     public void drawSprite(Identifier spriteId, float positionX, float positionY, float width, float height, int tintArgb) {
         int tint = withAlpha(tintArgb);
-        if (width < 1e-3f || height < 1e-3f || isInvisible(tint)) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
         graphics.pose().pushMatrix();

@@ -4,8 +4,8 @@ import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndLightGetter;
 import org.spongepowered.asm.mixin.Mixin;
@@ -39,7 +39,7 @@ public class ParticleLightCoordsMixin {
 
     // Hundreds of particles share a block, and light only changes between frames, so resolve the block state and both
     // light layers once per block position instead of once per particle.
-    @Redirect(method = "getLightCoords", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;getLightCoords(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/core/BlockPos;)I"))
+    @Redirect(method = "getLightCoords", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/LightCoordsUtil;getLightCoords(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/core/BlockPos;)I"))
     private static int alumite$cachedLightCoords(BlockAndLightGetter level, BlockPos pos) {
         long frame = Minecraft.getInstance().getFrameTimeNs();
         if (frame != alumite$cachedFrame || level != alumite$cachedLevel.get()) {
@@ -55,7 +55,7 @@ public class ParticleLightCoordsMixin {
             return cached;
         }
 
-        int light = LevelRenderer.getLightCoords(level, pos);
+        int light = LightCoordsUtil.getLightCoords(level, pos);
         alumite$lightKeys[slot] = key;
         alumite$lightValues[slot] = light;
         return light;

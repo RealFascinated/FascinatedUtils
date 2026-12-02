@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,7 +58,7 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
 
     private @Nullable String resolveTranslatedTooltip() {
         String key = translationKeyPrefix + "." + settingKey + ".description";
-        if (!I18n.exists(key)) {
+        if (!Language.getInstance().has(key)) {
             return null;
         }
         String translated = I18n.get(key);

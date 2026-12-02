@@ -2,21 +2,21 @@ package cc.fascinated.fascinatedutils.renderer;
 
 import cc.fascinated.fascinatedutils.renderer.pipeline.FascinatedUiPipelines;
 import cc.fascinated.fascinatedutils.renderer.state.RoundedRectRenderState;
-import cc.fascinated.fascinatedutils.renderer.state.QuadRenderState;
 import cc.fascinated.fascinatedutils.renderer.state.GlyphRunRenderState;
 import cc.fascinated.fascinatedutils.renderer.state.FrameRenderState;
 import cc.fascinated.fascinatedutils.renderer.state.DottedOutlineRenderState;
 import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.joml.Matrix3x2f;
-import org.joml.Matrix3x2fc;
 
 /**
  * Submits GUI geometry straight into the active {@code GuiRenderState}, one element per call, with the pose and scissor
@@ -74,7 +74,7 @@ public class MeshRenderer {
      *
      * @return the shared pose copy; never mutate it
      */
-    public Matrix3x2fc pose() {
+    public Matrix3x2f pose() {
         Matrix3x2f live = graphics.pose();
         Matrix3x2f cached = sharedPose;
         if (cached == null || cached.m00() != live.m00() || cached.m01() != live.m01() || cached.m10() != live.m10() || cached.m11() != live.m11() || cached.m20() != live.m20() || cached.m21() != live.m21()) {
@@ -94,23 +94,21 @@ public class MeshRenderer {
     }
 
     /**
-     * Fills a rectangle with per-corner colors.
+     * Fills a rectangle with a vertical gradient.
      *
-     * @param positionX       local left
-     * @param positionY       local top
-     * @param width           local width
-     * @param height          local height
-     * @param colorTopLeft    packed ARGB
-     * @param colorBottomLeft packed ARGB
-     * @param colorBottomRight packed ARGB
-     * @param colorTopRight   packed ARGB
+     * @param positionX   local left
+     * @param positionY   local top
+     * @param width       local width
+     * @param height      local height
+     * @param colorTop    packed ARGB at the top edge
+     * @param colorBottom packed ARGB at the bottom edge
      */
-    public void fillRect(float positionX, float positionY, float width, float height, int colorTopLeft, int colorBottomLeft, int colorBottomRight, int colorTopRight) {
+    public void fillRect(float positionX, float positionY, float width, float height, int colorTop, int colorBottom) {
         int left = Math.round(positionX);
         int top = Math.round(positionY);
         int right = Math.max(left + 1, Math.round(positionX + width));
         int bottom = Math.max(top + 1, Math.round(positionY + height));
-        submit(new QuadRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), pose(), left, top, right, bottom, 0f, 0f, 1f, 1f, colorTopLeft, colorBottomLeft, colorBottomRight, colorTopRight, scissor()));
+        submit(new ColoredRectangleRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), pose(), left, top, right, bottom, colorTop, colorBottom, scissor()));
     }
 
     /**
@@ -163,7 +161,7 @@ public class MeshRenderer {
                 border(positionX, positionY, width, height, ringStroke, colorTop);
             }
             else {
-                fillRect(positionX, positionY, width, height, colorTop, colorBottom, colorBottom, colorTop);
+                fillRect(positionX, positionY, width, height, colorTop, colorBottom);
             }
             return;
         }
@@ -186,7 +184,7 @@ public class MeshRenderer {
         int top = Math.round(positionY);
         int right = Math.max(left + 1, Math.round(positionX + width));
         int bottom = Math.max(top + 1, Math.round(positionY + height));
-        submit(new QuadRenderState(RenderPipelines.GUI_TEXTURED, textureSetup, pose(), left, top, right, bottom, 0f, 0f, 1f, 1f, tint, tint, tint, tint, scissor()));
+        submit(new BlitRenderState(RenderPipelines.GUI_TEXTURED, textureSetup, pose(), left, top, right, bottom, 0f, 1f, 0f, 1f, tint, scissor()));
     }
 
     /**

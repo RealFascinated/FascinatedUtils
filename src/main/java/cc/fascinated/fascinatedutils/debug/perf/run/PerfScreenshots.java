@@ -71,7 +71,7 @@ public class PerfScreenshots {
      */
     public void capture(Minecraft minecraft, String sceneId, Runnable onSaved, Consumer<String> onFailure) {
         Path file = Path.of(System.getProperty(PerfProperties.SHOTS)).toAbsolutePath().resolve(sceneId + ".png");
-        Screenshot.takeScreenshot(minecraft.getMainRenderTarget(), image -> {
+        Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), image -> {
             try (image) {
                 Files.createDirectories(file.getParent());
                 image.writeToFile(file);

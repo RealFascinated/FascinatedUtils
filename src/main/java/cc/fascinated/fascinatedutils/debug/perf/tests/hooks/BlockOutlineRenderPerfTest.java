@@ -88,6 +88,11 @@ public class BlockOutlineRenderPerfTest extends PerfTest {
         }
 
         @Override
+        public VertexConsumer setUv3(float firstCoordinate, float secondCoordinate) {
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv1(int firstCoordinate, int secondCoordinate) {
             return this;
         }

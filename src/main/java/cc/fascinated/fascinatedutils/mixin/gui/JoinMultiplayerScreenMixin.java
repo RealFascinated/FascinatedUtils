@@ -13,7 +13,7 @@ public class JoinMultiplayerScreenMixin {
     private void alumite$redirectToTitleOnDisconnect(CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
-            minecraft.setScreen(null);
+            minecraft.gui.setScreen(null);
             ci.cancel();
         }
     }

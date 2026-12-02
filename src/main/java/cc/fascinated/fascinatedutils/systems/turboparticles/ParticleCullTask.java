@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.common.culling.CullSnapshotBuffers;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
+import cc.fascinated.fascinatedutils.mixin.turboparticles.ParticleGroupAccessor;
 import lombok.Getter;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleGroup;
@@ -89,7 +90,7 @@ public class ParticleCullTask extends AbstractCullTask {
         ArrayList<Particle> snapshot = particleSnapshots.beginPublish();
         for (ParticleGroup<?> group : groups) {
             try {
-                collectCullable(group.getAll(), snapshot);
+                collectCullable(((ParticleGroupAccessor<?>) group).getParticles(), snapshot);
             } catch (Exception exception) {
                 logFailureOnce("Particle group", exception);
             }
