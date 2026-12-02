@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.mixin.chat;
 import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -26,9 +27,6 @@ public abstract class ChatScreenMixin extends Screen {
     private static final int SEARCH_BOX_WIDTH = 150;
     private static final int SEARCH_BOX_HEIGHT = 14;
     private static final int SEARCH_BOX_BOTTOM_PADDING = 6;
-    private static final int ESCAPE_KEY = 256;
-    private static final int DOWN_KEY = 264;
-    private static final int UP_KEY = 265;
 
     @Shadow
     protected EditBox input;
@@ -89,16 +87,16 @@ public abstract class ChatScreenMixin extends Screen {
             return;
         }
         boolean searchFocused = alumite$searchBox.visible && alumite$searchBox.isFocused();
-        if (!searchFocused && (event.key() == UP_KEY || event.key() == DOWN_KEY)) {
+        if (!searchFocused && (event.key() == InputConstants.KEY_UP || event.key() == InputConstants.KEY_DOWN)) {
             // Screen arrow navigation would otherwise move focus to the search box instead of browsing history
             if (!input.isFocused()) {
                 setFocused(input);
             }
-            moveInHistory(event.key() == UP_KEY ? -1 : 1);
+            moveInHistory(event.key() == InputConstants.KEY_UP ? -1 : 1);
             cir.setReturnValue(true);
             return;
         }
-        if (!searchFocused || event.key() == ESCAPE_KEY) {
+        if (!searchFocused || event.key() == InputConstants.KEY_ESCAPE) {
             return;
         }
         alumite$searchBox.keyPressed(event);
