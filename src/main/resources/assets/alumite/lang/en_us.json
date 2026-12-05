@@ -81,6 +81,8 @@
   "alumite.module.hud_border_color.description": "The outline color of HUD panels.",
   "alumite.module.hud_padding.display_name": "Padding",
   "alumite.module.hud_padding.description": "The spacing between a HUD panel's edge and its content.",
+  "alumite.setting.hud_scale.display_name": "HUD Scale",
+  "alumite.setting.hud_scale.description": "Scales every HUD widget by this multiplier. 1× keeps the default size.",
   "alumite.setting.seamless_panels.display_name": "Seamless Panels",
   "alumite.setting.seamless_panels.description": "Joins HUD panels that touch into one continuous shape, squaring the touching corners and removing the duplicate padding.",
   "alumite.module.text_shadow.display_name": "Text Shadow",

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.core;
 
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import com.mojang.blaze3d.platform.Window;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.Minecraft;
@@ -7,7 +8,7 @@ import net.minecraft.util.Mth;
 
 @UtilityClass
 public class UiScale {
-    public static final float SCALE = 2f;
+    public static final float BASE_SCALE = 2f;
     private static final int MIN_ROOMY_HEIGHT = 480;
     private static final float HEIGHT_PER_SCALE_STEP = 540f;
     private static final float GUI_SCALE_FRACTION = 0.5f;
@@ -20,7 +21,7 @@ public class UiScale {
     /**
      * Pixels per UI pixel for mod screens. Follows Minecraft's GUI scale setting (half of it, rounded to a whole number; 1080p
      * GUI scale 4 gives 2x) but never drops below a legibility floor that grows with
-     * the window height. The HUD canvas does not use this; it stays at {@link #SCALE}. The value is cached until the
+     * the window height. The HUD canvas does not use this; it uses {@link #hudScale()}. The value is cached until the
      * window size or GUI scale changes.
      *
      * @return framebuffer pixels per screen UI pixel
@@ -88,39 +89,48 @@ public class UiScale {
     }
 
     /**
-     * Fixed UI canvas width: half the framebuffer width, unconditionally.
+     * Framebuffer pixels per HUD canvas pixel: the base scale of 2 multiplied by the global HUD scale setting.
+     *
+     * @return framebuffer pixels per HUD UI pixel
+     */
+    public static float hudScale() {
+        return BASE_SCALE * Settings.INSTANCE.getHudScale().getValue().floatValue();
+    }
+
+    /**
+     * HUD canvas width: framebuffer width divided by {@link #hudScale()}.
      *
      * @return canvas width in UI pixels
      */
     public static float uiWidth() {
-        return Math.max(1f, Minecraft.getInstance().getWindow().getWidth() / SCALE);
+        return Math.max(1f, Minecraft.getInstance().getWindow().getWidth() / hudScale());
     }
 
     /**
-     * Fixed UI canvas height: half the framebuffer height, unconditionally.
+     * HUD canvas height: framebuffer height divided by {@link #hudScale()}.
      *
      * @return canvas height in UI pixels
      */
     public static float uiHeight() {
-        return Math.max(1f, Minecraft.getInstance().getWindow().getHeight() / SCALE);
+        return Math.max(1f, Minecraft.getInstance().getWindow().getHeight() / hudScale());
     }
 
     /**
-     * Pointer X in fixed scale-2 UI space.
+     * Pointer X in HUD canvas space.
      *
      * @return pointer X in UI pixels
      */
     public static float uiPointerX() {
-        return (float) (hiResX() / SCALE);
+        return (float) (hiResX() / hudScale());
     }
 
     /**
-     * Pointer Y in fixed scale-2 UI space.
+     * Pointer Y in HUD canvas space.
      *
      * @return pointer Y in UI pixels
      */
     public static float uiPointerY() {
-        return (float) (hiResY() / SCALE);
+        return (float) (hiResY() / hudScale());
     }
 
     /**

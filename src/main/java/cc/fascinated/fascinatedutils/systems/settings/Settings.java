@@ -5,6 +5,7 @@ import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
+import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModuleSort;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
@@ -62,6 +63,14 @@ public class Settings {
             .categoryDisplayKey(CATEGORY_GENERAL)
             .build();
 
+    private final SliderSetting hudScale = SliderSetting.builder().id("hud_scale")
+            .defaultValue(1f)
+            .minValue(0.5f)
+            .maxValue(3f)
+            .step(0.1f)
+            .categoryDisplayKey(CATEGORY_GENERAL)
+            .build();
+
     private final BooleanSetting reduceMacOSResolution = BooleanSetting.builder().id("reduce_mac_os_resolution")
             .defaultValue(false)
             .locked(() -> Util.getPlatform() != Util.OS.OSX)
@@ -96,6 +105,7 @@ public class Settings {
         addSetting(showServerListInPauseMenu);
         addSetting(confirmDisconnect);
         addSetting(seamlessPanels);
+        addSetting(hudScale);
         addSetting(reduceMacOSResolution);
         addSetting(turboEntities);
         addSetting(turboParticles);
