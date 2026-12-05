@@ -252,6 +252,8 @@
   "alumite.module.waypoints.label_padding.description": "Controls the padding around waypoint name labels.",
   "alumite.module.waypoints.death_points.display_name": "Death Points",
   "alumite.module.waypoints.death_points.description": "Automatically creates a waypoint at your death location.",
+  "alumite.module.waypoints.death_color.display_name": "Death Color",
+  "alumite.module.waypoints.death_color.description": "The color of waypoints created at your death location.",
   "alumite.waypoints.title": "Waypoints",
   "alumite.waypoints.create.title": "Create Waypoint",
   "alumite.waypoints.create.name": "Name",

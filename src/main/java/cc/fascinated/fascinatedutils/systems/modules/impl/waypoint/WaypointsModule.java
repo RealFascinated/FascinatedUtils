@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
+import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.event.impl.PlayerDeathEvent;
@@ -36,6 +37,7 @@ public class WaypointsModule extends Module {
     private final BooleanSetting showBorder = BooleanSetting.builder().id("show_border").defaultValue(true).build();
     private final SliderSetting labelPadding = SliderSetting.builder().id("label_padding").defaultValue(2f).minValue(1f).maxValue(8f).step(1f).build();
     private final BooleanSetting deathPoints = BooleanSetting.builder().id("death_points").defaultValue(true).build();
+    private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
     public WaypointsModule() {
         super("Waypoints", ModuleCategory.GENERAL);
@@ -45,6 +47,7 @@ public class WaypointsModule extends Module {
         addSetting(showBorder);
         addSetting(labelPadding);
         addSetting(deathPoints);
+        deathPoints.addSubSetting(deathColor);
     }
 
     @EventHandler
@@ -61,6 +64,6 @@ public class WaypointsModule extends Module {
         double z = event.player().getZ();
         String dimension = minecraft.level.dimension().identifier().toString();
         int deathCount = (int) WaypointRepository.getForCurrentWorldKey().stream().filter(waypoint -> waypoint.getType() == WaypointType.DEATH).count() + 1;
-        WaypointRepository.create("Death #" + deathCount, WaypointType.DEATH, x, y, z, dimension, new SettingColor(255, 50, 50, 255));
+        WaypointRepository.create("Death #" + deathCount, WaypointType.DEATH, x, y, z, dimension, deathColor.getValue().copy());
     }
 }
