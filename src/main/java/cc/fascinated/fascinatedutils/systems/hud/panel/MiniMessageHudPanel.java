@@ -17,6 +17,7 @@ public abstract class MiniMessageHudPanel extends HudPanel {
     private List<String> cachedMiniMessageLines;
     private boolean cachedLinesHidden;
     private long lastMiniMessageSampleNanos;
+    private int linesVersion;
 
     protected MiniMessageHudPanel(HudHostModule hostModule, String panelId, float baseMinWidth) {
         this(hostModule, panelId, baseMinWidth, DEFAULT_UPDATE_INTERVAL_NANOS);
@@ -85,18 +86,31 @@ public abstract class MiniMessageHudPanel extends HudPanel {
     }
 
     /**
-     * Returns the lines from the last refresh. The refresh interval throttles how often the text changes (so numbers
-     * stay readable); it does not cache any nodes, which are rebuilt every frame.
+     * Refreshes the lines when the refresh interval elapsed. The interval throttles how often the text changes (so
+     * numbers stay readable). Equal lines keep the previous list and version, so an unchanged text does not compose again.
      */
-    private List<String> miniMessageLinesWithCache(float deltaSeconds, boolean editorMode) {
+    private void refreshMiniMessageLines(float deltaSeconds, boolean editorMode) {
         long now = System.nanoTime();
         if (lineUpdateIntervalNanos <= 0L || cachedMiniMessageLines == null || now - lastMiniMessageSampleNanos >= lineUpdateIntervalNanos) {
             List<String> rawLines = computeMiniMessageLines(deltaSeconds, editorMode);
             cachedLinesHidden = hideWhenNoLines() && (rawLines == null || rawLines.isEmpty());
-            cachedMiniMessageLines = normalizeMiniMessageLines(rawLines);
+            List<String> normalizedLines = normalizeMiniMessageLines(rawLines);
+            if (!normalizedLines.equals(cachedMiniMessageLines)) {
+                cachedMiniMessageLines = normalizedLines;
+                linesVersion++;
+            }
             lastMiniMessageSampleNanos = now;
         }
-        return cachedMiniMessageLines;
+    }
+
+    @Override
+    protected void tick(float deltaSeconds, boolean editorMode) {
+        refreshMiniMessageLines(deltaSeconds, editorMode);
+    }
+
+    @Override
+    protected void hashInputs(HudInputSignature signature) {
+        signature.add(linesVersion).add(cachedLinesHidden);
     }
 
     @Override
@@ -106,11 +120,10 @@ public abstract class MiniMessageHudPanel extends HudPanel {
 
     @Override
     protected @Nullable UiNode compose(HudComposeContext context) {
-        List<String> lines = miniMessageLinesWithCache(context.deltaSeconds(), context.editorMode());
         if (cachedLinesHidden) {
             return null;
         }
-        return context.textLines(lines);
+        return context.textLines(cachedMiniMessageLines);
     }
 
     @Override

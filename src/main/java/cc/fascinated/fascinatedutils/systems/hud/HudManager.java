@@ -19,6 +19,7 @@ import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor.HudEditorScreen;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
+import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
@@ -37,6 +38,8 @@ public class HudManager {
     private final List<HudPanel> widgets = new ArrayList<>();
     private final List<HudPanel> widgetsView = Collections.unmodifiableList(widgets);
     private final HudPanelMerger panelMerger = new HudPanelMerger();
+    private final HudLayerNode layer = new HudLayerNode(panelMerger);
+    private final List<HudPanelNode> frameNodes = new ArrayList<>();
     private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(this::composeHud).recomposeEveryFrame(true), UiOverlays.ORDER_HUD);
     private float frameDeltaSeconds;
     @Getter
@@ -85,21 +88,48 @@ public class HudManager {
     }
 
     /**
-     * Builds this frame's HUD tree. Panels are composed from scratch every frame and nothing is kept between frames;
-     * a panel with nothing to show is skipped but still keeps its anchored position up to date.
+     * Brings the HUD tree up to date. Every visible panel returns its node, which is only composed again when its
+     * inputs changed, and the layer is only touched when the set or order of nodes differs from last frame. The
+     * same layer is returned every frame, so while nothing changed the host neither reconciles nor lays out anew.
      */
     private UiNode composeHud(UiStateStore stateStore) {
         float canvasWidth = HudLayoutCanvas.width();
         float canvasHeight = HudLayoutCanvas.height();
-        HudLayerNode layer = new HudLayerNode(panelMerger);
+        frameNodes.clear();
         for (int widgetIndex = 0; widgetIndex < widgets.size(); widgetIndex++) {
             HudPanel widget = widgets.get(widgetIndex);
             if (!widget.shouldRenderHudPanel()) {
+                widget.discardComposedNode();
                 continue;
             }
-            widget.composeInto(layer, frameDeltaSeconds, canvasWidth, canvasHeight);
+            HudPanelNode panelNode = widget.frameNode(frameDeltaSeconds, canvasWidth, canvasHeight);
+            if (panelNode != null) {
+                frameNodes.add(panelNode);
+            }
+        }
+        if (!layerMatchesFrame()) {
+            List<UiNode> staleNodes = new ArrayList<>(layer.childrenView());
+            for (UiNode staleNode : staleNodes) {
+                layer.removeChild(staleNode);
+            }
+            for (HudPanelNode panelNode : frameNodes) {
+                layer.addChild(panelNode);
+            }
         }
         return layer;
+    }
+
+    private boolean layerMatchesFrame() {
+        List<UiNode> children = layer.childrenView();
+        if (children.size() != frameNodes.size()) {
+            return false;
+        }
+        for (int nodeIndex = 0; nodeIndex < frameNodes.size(); nodeIndex++) {
+            if (children.get(nodeIndex) != frameNodes.get(nodeIndex)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

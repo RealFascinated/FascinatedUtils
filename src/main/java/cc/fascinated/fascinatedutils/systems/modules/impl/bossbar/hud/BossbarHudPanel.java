@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.SpriteProgressBarNode;
 import cc.fascinated.fascinatedutils.mixin.bossbar.BossHealthOverlayEventsAccessor;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
+import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.BossbarModule;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
 
 public class BossbarHudPanel extends HudPanel {
 
@@ -34,6 +36,7 @@ public class BossbarHudPanel extends HudPanel {
     private static final Identifier[] OVERLAY_PROGRESS_SPRITES = {Identifier.withDefaultNamespace("boss_bar/notched_6_progress"), Identifier.withDefaultNamespace("boss_bar/notched_10_progress"), Identifier.withDefaultNamespace("boss_bar/notched_12_progress"), Identifier.withDefaultNamespace("boss_bar/notched_20_progress")};
 
     private static final float PREVIEW_PROGRESS = 0.6f;
+    private static final float FIRST_ROW_OFFSET = 12f;
 
     private final BossbarModule bossbarModule;
 
@@ -54,7 +57,7 @@ public class BossbarHudPanel extends HudPanel {
             ColumnNode rowColumn = new ColumnNode(NAME_BAR_GAP).alignX(0.5f);
             rowColumn.addChild(RichTextNode.component(row.name(), context.textShadow()).alignX(0.5f));
             if (!barHidden) {
-                SpriteProgressBarNode bar = new SpriteProgressBarNode(() -> row.progress())
+                SpriteProgressBarNode bar = new SpriteProgressBarNode(row.progress())
                         .addTrackSprite(BAR_BACKGROUND_SPRITES[row.colorOrdinal()])
                         .addFillSprite(BAR_PROGRESS_SPRITES[row.colorOrdinal()])
                         .alignX(0.5f);
@@ -69,12 +72,30 @@ public class BossbarHudPanel extends HudPanel {
         return column;
     }
 
+    @Override
+    protected void hashInputs(HudInputSignature signature) {
+        signature.add(bossbarModule.bossbarHudHideBarGraphic());
+        Minecraft minecraft = Minecraft.getInstance();
+        Map<UUID, LerpingBossEvent> events = ((BossHealthOverlayEventsAccessor) minecraft.gui.hud.getBossOverlay()).getEvents();
+        float maxY = HudLayoutCanvas.height() / 3f;
+        float stride = minecraft.font.lineHeight + NAME_BAR_GAP + BAR_HEIGHT + ROW_GAP;
+        float yOffset = FIRST_ROW_OFFSET;
+        // Progress is read live by the bar, so only what changes the rows' content or count is hashed.
+        for (BossEvent event : events.values()) {
+            if (yOffset >= maxY) {
+                break;
+            }
+            signature.add(event.getName()).add(event.getColor().ordinal()).add(event.getOverlay().ordinal());
+            yOffset += stride;
+        }
+    }
+
     private List<BossRow> resolveRows(boolean editorMode) {
         Minecraft minecraft = Minecraft.getInstance();
         Map<UUID, LerpingBossEvent> events = ((BossHealthOverlayEventsAccessor) minecraft.gui.hud.getBossOverlay()).getEvents();
         if (events.isEmpty()) {
             if (editorMode) {
-                return List.of(new BossRow(Component.literal(hudText("preview_name")), PREVIEW_PROGRESS, BossEvent.BossBarColor.PURPLE.ordinal(), BossEvent.BossBarOverlay.PROGRESS.ordinal()));
+                return List.of(new BossRow(Component.literal(hudText("preview_name")), () -> PREVIEW_PROGRESS, BossEvent.BossBarColor.PURPLE.ordinal(), BossEvent.BossBarOverlay.PROGRESS.ordinal()));
             }
             return List.of();
         }
@@ -83,16 +104,16 @@ public class BossbarHudPanel extends HudPanel {
         float maxY = HudLayoutCanvas.height() / 3f;
         float stride = minecraft.font.lineHeight + NAME_BAR_GAP + BAR_HEIGHT + ROW_GAP;
         List<BossRow> newRows = new ArrayList<>();
-        float yOffset = 12f;
+        float yOffset = FIRST_ROW_OFFSET;
         for (BossEvent event : events.values()) {
             if (yOffset >= maxY) {
                 break;
             }
-            newRows.add(new BossRow(event.getName(), event.getProgress(), event.getColor().ordinal(), event.getOverlay().ordinal()));
+            newRows.add(new BossRow(event.getName(), event::getProgress, event.getColor().ordinal(), event.getOverlay().ordinal()));
             yOffset += stride;
         }
         return newRows;
     }
 
-    private record BossRow(Component name, float progress, int colorOrdinal, int overlayOrdinal) {}
+    private record BossRow(Component name, DoubleSupplier progress, int colorOrdinal, int overlayOrdinal) {}
 }

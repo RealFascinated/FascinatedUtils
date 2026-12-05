@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.core.overlay;
 
+import cc.fascinated.fascinatedutils.gui.core.UiNode;
+
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
@@ -32,6 +34,8 @@ public class UiOverlay {
     private static final int MAX_BUTTONS = 32;
 
     private final UiHost host = new UiHost();
+    private PositionedNode<?> contentRoot;
+    private UiNode composedContent;
     private AlumiteGuiRenderer renderer;
     private float canvasWidth = 1f;
     private float canvasHeight = 1f;
@@ -56,16 +60,23 @@ public class UiOverlay {
      */
     public UiOverlay(UiComposer composer) {
         host.setComposer(stateStore -> {
-            PositionedNode<?> root = new PositionedNode<>().full();
-            root.addChild(composer.compose(stateStore));
-            return root;
+            UiNode content = composer.compose(stateStore);
+            // The same content node means nothing changed, so the same root keeps the host from composing again.
+            if (content != null && content == composedContent) {
+                return contentRoot;
+            }
+            composedContent = content;
+            contentRoot = new PositionedNode<>().full();
+            contentRoot.addChild(content);
+            return contentRoot;
         });
     }
 
     /**
-     * Makes the overlay recompose on every frame, for content that changes every frame.
+     * Makes the overlay call its composer on every frame, for content that may change every frame. A composer that
+     * returns the same node it returned last time marks the content unchanged and costs no recomposition.
      *
-     * @param recomposeEveryFrame true to recompose each frame
+     * @param recomposeEveryFrame true to call the composer each frame
      * @return this overlay
      */
     public UiOverlay recomposeEveryFrame(boolean recomposeEveryFrame) {

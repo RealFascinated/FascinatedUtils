@@ -9,6 +9,7 @@ import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.WidestNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
+import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
@@ -66,6 +67,20 @@ public class CoordinatesHudPanel extends HudPanel {
             labels[index] = I18n.get(COMPASS_TRANSLATION_PREFIX + COMPASS_DIRECTIONS[index].toLowerCase(Locale.ROOT));
         }
         return labels;
+    }
+
+    @Override
+    protected void hashInputs(HudInputSignature signature) {
+        signature.add(Math.round(coordinatesWidget.coordinatesHudBlockDecimals())).add(coordinatesWidget.coordinatesHudLayout());
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            signature.add(false);
+            return;
+        }
+        signature.add(true).add(player.getX()).add(player.getY()).add(player.getZ()).add(compassIndexFromYaw(player.getYRot()));
+        if (coordinatesWidget.coordinatesHudLayout() != CoordinatesLayout.HORIZONTAL) {
+            signature.add(player.level().getBiome(player.blockPosition()));
+        }
     }
 
     @Override

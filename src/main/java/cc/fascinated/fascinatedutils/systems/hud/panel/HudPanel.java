@@ -10,7 +10,6 @@ import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
-import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import lombok.Getter;
@@ -51,6 +50,10 @@ public abstract class HudPanel {
     private final String profilerName;
     private final PerfProbe.Section perfSection;
     private final HudComposeContext composeContext = new HudComposeContext(this);
+    private final HudInputSignature inputSignature = new HudInputSignature();
+    private @Nullable HudPanelNode composedNode;
+    private boolean composedValid;
+    private long composedSignature;
     private Map<String, String> translations = new HashMap<>();
     private String translationsLanguage = "";
 
@@ -121,8 +124,9 @@ public abstract class HudPanel {
     }
 
     /**
-     * Composes this panel's content and wraps it in the chrome node that draws the background and border, applies
-     * padding, minimum width and scale, and anchors the panel. Called by the HUD framework once per frame.
+     * Composes this panel's content from scratch and wraps it in the chrome node that draws the background and border,
+     * applies padding, minimum width and scale, and anchors the panel. The HUD editor calls this every frame; the HUD
+     * itself goes through {@link #frameNode} so unchanged panels keep their node.
      *
      * @param deltaSeconds frame delta in seconds
      * @param editorMode   true inside the HUD layout editor preview, where an empty panel still gets a node
@@ -130,6 +134,11 @@ public abstract class HudPanel {
      * @return the panel node, or {@code null} when the panel has nothing to show outside the editor
      */
     public final @Nullable HudPanelNode composeNode(float deltaSeconds, boolean editorMode, boolean followAnchor) {
+        tick(deltaSeconds, editorMode);
+        return buildNode(deltaSeconds, editorMode, followAnchor);
+    }
+
+    private @Nullable HudPanelNode buildNode(float deltaSeconds, boolean editorMode, boolean followAnchor) {
         composeContext.begin(deltaSeconds, editorMode);
         UiNode content = compose(composeContext);
         if (content == null && !editorMode) {
@@ -140,31 +149,78 @@ public abstract class HudPanel {
     }
 
     /**
-     * Composes this panel into the HUD layer under its own profiler scope and perf section. A panel with nothing to
-     * show is skipped but still keeps its anchored position up to date.
+     * Returns this panel's node for the current HUD frame under its own profiler scope and perf section. The node is
+     * only composed again when {@link #hashInputs} reports a different fingerprint than the one it was built from, so
+     * an unchanged panel keeps its node tree, measure cache and layout. A panel with nothing to show returns
+     * {@code null} but still keeps its anchored position up to date.
      *
-     * @param layer        the layer the panel's node is added to
      * @param deltaSeconds frame delta in seconds
      * @param canvasWidth  width of the HUD canvas
      * @param canvasHeight height of the HUD canvas
+     * @return the panel's node, or {@code null} when it has nothing to show
      */
-    public final void composeInto(HudLayerNode layer, float deltaSeconds, float canvasWidth, float canvasHeight) {
+    public final @Nullable HudPanelNode frameNode(float deltaSeconds, float canvasWidth, float canvasHeight) {
         ProfilerFiller profiler = Profiler.get();
         profiler.push(profilerName);
         long allocationStart = PerfProbe.INSTANCE.beginAllocation();
         long composeStart = System.nanoTime();
-        HudPanelNode panelNode = composeNode(deltaSeconds, false, true);
-        if (panelNode == null) {
+        tick(deltaSeconds, false);
+        long signature = currentInputSignature(canvasWidth, canvasHeight);
+        if (!composedValid || signature != composedSignature) {
+            composedNode = buildNode(deltaSeconds, false, true);
+            composedSignature = signature;
+            composedValid = true;
+        }
+        if (composedNode == null) {
             recordHudContentSkipped();
             applyHudAnchorToPosition(canvasWidth, canvasHeight);
-        }
-        else {
-            layer.addChild(panelNode);
         }
         perfSection.record(System.nanoTime() - composeStart);
         perfSection.endAllocation(allocationStart);
         profiler.pop();
+        return composedNode;
     }
+
+    /**
+     * Forgets the node built for the HUD so the next {@link #frameNode} composes again. Called while the panel is not
+     * drawn, because its inputs are not tracked then.
+     */
+    public final void discardComposedNode() {
+        composedNode = null;
+        composedValid = false;
+    }
+
+    private long currentInputSignature(float canvasWidth, float canvasHeight) {
+        inputSignature.reset();
+        inputSignature.add(canvasWidth).add(canvasHeight)
+                .add(host.isTextShadowEnabled()).add(host.getPaddingValue())
+                .add(host.backgroundArgb()).add(host.borderArgb()).add(host.getBorderThicknessValue()).add(host.getCornerRadius())
+                .add(hudContentHorizontalAlignment()).add(hudTextLineHorizontalAlignment())
+                .add(Minecraft.getInstance().getLanguageManager().getSelected());
+        hashInputs(inputSignature);
+        return inputSignature.value();
+    }
+
+    /**
+     * Advances time-based state (animations, update throttles) once per frame, before the panel is hashed or composed.
+     * {@link #compose} only runs when the panel's inputs changed, so state that must move every frame lives here.
+     * Runs in the HUD and in the HUD editor.
+     *
+     * @param deltaSeconds frame delta in seconds
+     * @param editorMode   true inside the HUD layout editor preview
+     */
+    protected void tick(float deltaSeconds, boolean editorMode) {
+    }
+
+    /**
+     * Feeds the signature with every game and setting value {@link #compose} reads, so the framework composes again
+     * exactly when one of them changes. The host's appearance, text alignment, canvas size and language are already
+     * included. Values that only matter when drawing (a progress read through a supplier) are left out. Runs every
+     * frame, so it must not allocate or do real work.
+     *
+     * @param signature the fingerprint to add to
+     */
+    protected abstract void hashInputs(HudInputSignature signature);
 
     /**
      * Escapes MiniMessage tags in text that is not ours (server-controlled names, datapack ids) before it is
@@ -199,7 +255,7 @@ public abstract class HudPanel {
     }
 
     /**
-     * Builds the node subtree this panel shows, from scratch every frame; nothing is cached by the panel. The tree
+     * Builds the node subtree this panel shows, from scratch. It only runs when {@link #hashInputs} changed, so everything it reads must be hashed there. The tree
      * is laid out and drawn inside the panel chrome, so it only describes content: it must not draw a background,
      * pad itself or position itself on the canvas. Use the helpers on the context for text and alignment, and the
      * nodes in {@code gui/node} and {@code gui/node/hud} for everything else.

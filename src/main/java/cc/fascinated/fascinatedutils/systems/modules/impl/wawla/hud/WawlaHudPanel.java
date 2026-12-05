@@ -13,10 +13,12 @@ import cc.fascinated.fascinatedutils.gui.node.display.ProgressBarNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiColor;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
+import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget.CrosshairTarget;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -52,9 +54,8 @@ public class WawlaHudPanel extends HudPanel {
     }
 
     @Override
-    protected @Nullable UiNode compose(HudComposeContext context) {
-        float deltaSeconds = context.deltaSeconds();
-        CrosshairTarget displayTarget = wawlaWidget.resolveCrosshairTarget(context.editorMode());
+    protected void tick(float deltaSeconds, boolean editorMode) {
+        CrosshairTarget displayTarget = wawlaWidget.resolveCrosshairTarget(editorMode);
 
         fadeAnim.tick(deltaSeconds);
         breakBarAnim.tick(deltaSeconds);
@@ -70,17 +71,12 @@ public class WawlaHudPanel extends HudPanel {
                 fadeAnim.hide();
             }
         }
-        if (!fadeAnim.isVisible()) {
-            return null;
+        if (!fadeAnim.isVisible() || lastCrosshairTarget == null) {
+            return;
         }
 
-        CrosshairTarget target = lastCrosshairTarget;
-        if (target == null) {
-            return null;
-        }
-
-        if (target.showBreakBar()) {
-            float targetBreakProgress = Mth.clamp(target.breakProgress(), 0f, 1f);
+        if (lastCrosshairTarget.showBreakBar()) {
+            float targetBreakProgress = Mth.clamp(lastCrosshairTarget.breakProgress(), 0f, 1f);
             float lerpFactor = targetBreakProgress >= smoothedBreakProgress ? Mth.clamp(deltaSeconds * 20f, 0f, 1f) : Mth.clamp(deltaSeconds * BREAK_BAR_LERP_SPEED, 0f, 1f);
             smoothedBreakProgress = Mth.lerp(lerpFactor, smoothedBreakProgress, targetBreakProgress);
             breakBarAnim.show();
@@ -91,6 +87,27 @@ public class WawlaHudPanel extends HudPanel {
                 smoothedBreakProgress = 0f;
             }
         }
+    }
+
+    @Override
+    protected void hashInputs(HudInputSignature signature) {
+        CrosshairTarget target = lastCrosshairTarget;
+        if (!fadeAnim.isVisible() || target == null) {
+            signature.add(false);
+            return;
+        }
+        // The break bar's fill and both fades are read live while drawing, so only its presence and the target's content count.
+        ItemStack iconStack = target.iconStack();
+        signature.add(true).add(breakBarAnim.isVisible()).add(target.displayName()).add(target.entityName()).add(target.sourceName()).add(target.subtitleLines())
+                .add(iconStack.getCount()).add(ItemStack.hashItemAndComponents(iconStack));
+    }
+
+    @Override
+    protected @Nullable UiNode compose(HudComposeContext context) {
+        CrosshairTarget target = lastCrosshairTarget;
+        if (!fadeAnim.isVisible() || target == null) {
+            return null;
+        }
 
         // The break bar runs along the panel's bottom edge, so the panel's own padding is applied inside the overlay.
         context.padded(false);
@@ -98,12 +115,11 @@ public class WawlaHudPanel extends HudPanel {
         OverlayNode overlay = new OverlayNode();
         overlay.addChild(new PadNode().padding(context.padding()).addChild(targetRow(context, target)));
         if (breakBarAnim.isVisible()) {
-            float breakProgress = smoothedBreakProgress;
             overlay.addChild(new AlphaNode(() -> breakBarAnim.progress().value())
                     .fullWidth()
                     .height(BREAK_BAR_HEIGHT)
                     .alignY(1f)
-                    .addChild(new ProgressBarNode(() -> breakProgress)
+                    .addChild(new ProgressBarNode(() -> smoothedBreakProgress)
                             .setTrackArgb(BREAK_BAR_BACKGROUND)
                             .setFillArgb(BREAK_BAR_FILL)
                             .full()));

@@ -8,6 +8,7 @@ import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.ItemStackNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
+import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
 import cc.fascinated.fascinatedutils.systems.modules.impl.armor.ArmorModule;
@@ -65,6 +66,29 @@ public class ArmorHudPanel extends HudPanel {
             return player.getMainHandItem();
         }
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    protected void hashInputs(HudInputSignature signature) {
+        signature.add(armorModule.armorHudShowOffHandBesideMainHand()).add(armorModule.armorHudHideUnbreakableDurability())
+                .add(armorModule.armorHudShowTotalInventoryCount()).add(armorModule.armorHudColorArmorDurability())
+                .add(armorModule.armorHudColorOffHandDurability()).add(armorModule.armorHudColorMainHandDurability());
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        for (int rowIndex = 0; rowIndex < ArmorModule.ARMOR_HUD_ROW_COUNT; rowIndex++) {
+            boolean shown = isSlotRowShown(rowIndex);
+            signature.add(shown);
+            if (!shown) {
+                continue;
+            }
+            ItemStack stack = stackForRow(player, rowIndex);
+            signature.add(stack.getCount()).add(ItemStack.hashItemAndComponents(stack));
+            if (armorModule.armorHudShowTotalInventoryCount() && stack.getMaxDamage() <= 0 && stack.getMaxStackSize() > 1) {
+                signature.add(inventoryTotal(player, stack.getItem()));
+            }
+        }
     }
 
     @Override

@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.SplitRowNode;
 import cc.fascinated.fascinatedutils.mixin.scoreboard.GuiScoreDisplayOrderAccessor;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
+import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.ScoreboardModule;
 import net.minecraft.client.Minecraft;
@@ -34,6 +35,38 @@ public class ScoreboardHudPanel extends HudPanel {
     public ScoreboardHudPanel(ScoreboardModule scoreboardModule) {
         super(scoreboardModule, "scoreboard", 0f);
         this.scoreboardModule = scoreboardModule;
+    }
+
+    @Override
+    protected void hashInputs(HudInputSignature signature) {
+        ClientLevel level = Minecraft.getInstance().level;
+        Objective objective = level == null ? null : level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+        if (objective == null) {
+            signature.add(false);
+            return;
+        }
+        Scoreboard board = level.getScoreboard();
+        signature.add(true).add(scoreboardModule.scoreboardHideScoreLines()).add(objective.getName()).add(objective.getDisplayName()).add(objective.numberFormat());
+        // Entries are combined without regard to order: the display order is a function of the entries themselves.
+        long entriesHash = 0L;
+        for (PlayerScoreEntry entry : board.listPlayerScores(objective)) {
+            if (entry.isHidden()) {
+                continue;
+            }
+            PlayerTeam team = board.getPlayersTeam(entry.owner());
+            long entryHash = entry.owner().hashCode();
+            entryHash = entryHash * 31L + entry.ownerName().hashCode();
+            entryHash = entryHash * 31L + entry.value();
+            entryHash = entryHash * 31L + System.identityHashCode(entry.numberFormatOverride());
+            if (team != null) {
+                entryHash = entryHash * 31L + team.getName().hashCode();
+                entryHash = entryHash * 31L + team.getPlayerPrefix().hashCode();
+                entryHash = entryHash * 31L + team.getPlayerSuffix().hashCode();
+                entryHash = entryHash * 31L + team.getColor().hashCode();
+            }
+            entriesHash += entryHash * 0x9E3779B97F4A7C15L;
+        }
+        signature.add(entriesHash);
     }
 
     @Override

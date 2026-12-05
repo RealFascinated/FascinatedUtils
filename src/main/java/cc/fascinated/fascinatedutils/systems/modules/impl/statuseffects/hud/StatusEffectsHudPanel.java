@@ -8,6 +8,7 @@ import cc.fascinated.fascinatedutils.gui.node.display.SpriteNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
+import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule.DisplayMode;
@@ -22,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collection;
 import java.util.List;
 
 public class StatusEffectsHudPanel extends HudPanel {
@@ -64,6 +66,39 @@ public class StatusEffectsHudPanel extends HudPanel {
             return effectName;
         }
         return effectName + " " + durationText;
+    }
+
+    @Override
+    protected void hashInputs(HudInputSignature signature) {
+        signature.add(statusEffectsModule.effectsShowDurationSetting()).add(statusEffectsModule.effectsDisplayMode())
+                .add(statusEffectsModule.effectsShowAmplifier()).add(statusEffectsModule.effectsSortMode());
+        if (minecraft.player == null) {
+            return;
+        }
+        boolean sortByDuration = statusEffectsModule.effectsSortMode() != SortMode.ALPHABETICAL;
+        Collection<MobEffectInstance> activeEffects = minecraft.player.getActiveEffects();
+        // Effects are combined without regard to order, except that duration sorting contributes each effect's rank.
+        long effectsHash = 0L;
+        for (MobEffectInstance effectInstance : activeEffects) {
+            if (!effectInstance.showIcon()) {
+                continue;
+            }
+            long effectHash = effectInstance.getEffect().hashCode();
+            effectHash = effectHash * 31L + effectInstance.getAmplifier();
+            effectHash = effectHash * 31L + (effectInstance.isInfiniteDuration() ? -1 : effectInstance.getDuration() / 20);
+            effectHash = effectHash * 31L + Float.floatToIntBits(durationFlashAlpha(effectInstance));
+            if (sortByDuration) {
+                int rank = 0;
+                for (MobEffectInstance other : activeEffects) {
+                    if (other.showIcon() && other.getDuration() > effectInstance.getDuration()) {
+                        rank++;
+                    }
+                }
+                effectHash = effectHash * 31L + rank;
+            }
+            effectsHash += effectHash * 0x9E3779B97F4A7C15L;
+        }
+        signature.add(effectsHash);
     }
 
     @Override

@@ -37,8 +37,10 @@ public class UiHost {
     @Setter
     private UiComposer composer;
     /**
-     * Whether every layout pass recomposes, for content that changes every frame. Reconciliation still carries node
-     * state over, and the host's collections are reused, so this stays cheap for small trees.
+     * Whether every layout pass calls the composer, for content that changes every frame. Reconciliation still carries
+     * node state over, and the host's collections are reused, so this stays cheap for small trees. A composer whose
+     * content did not change returns the root it returned last time, which skips reconciliation, mounting and the
+     * layout of unchanged nodes.
      */
     @Setter
     private boolean recomposeEveryFrame;
@@ -138,6 +140,9 @@ public class UiHost {
             composing = false;
         }
         UiNode previousRoot = this.root;
+        if (next == previousRoot) {
+            return;
+        }
         reconciler.reconcile(previousRoot, next, composeContext);
         inputRouter.retarget(reconciler.previousToNext(), reconciler.focusTraps());
         tooltips.retarget(reconciler.previousToNext());
