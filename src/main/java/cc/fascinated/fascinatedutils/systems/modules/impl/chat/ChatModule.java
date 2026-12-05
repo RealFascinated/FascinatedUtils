@@ -7,6 +7,7 @@ import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.AccessLevel;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
@@ -18,18 +19,13 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
 @Getter
 public class ChatModule extends Module {
-    private static final DateTimeFormatter TIME_24_HOUR = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter TIME_12_HOUR = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
-
     private final BooleanSetting timestamps = BooleanSetting.builder().id("timestamps").defaultValue(true).build();
-    private final BooleanSetting twentyFourHourTime = BooleanSetting.builder().id("twenty_four_hour_time").defaultValue(true).build();
     private final BooleanSetting stackDuplicates = BooleanSetting.builder().id("stack_duplicates").defaultValue(true).build();
     private final BooleanSetting highlightMentions = BooleanSetting.builder().id("highlight_mentions").defaultValue(true).build();
     private final ColorSetting mentionColor = ColorSetting.builder().id("mention_color").defaultValue(new SettingColor(255, 170, 0, 255)).build();
@@ -48,13 +44,11 @@ public class ChatModule extends Module {
     public ChatModule() {
         super("Chat", ModuleCategory.GENERAL);
         addSetting(timestamps);
-        addSetting(twentyFourHourTime);
         addSetting(stackDuplicates);
         addSetting(highlightMentions);
         addSetting(mentionColor);
         addSetting(chatSearch);
         addSetting(saveHistory);
-        timestamps.addSubSetting(twentyFourHourTime);
         highlightMentions.addSubSetting(mentionColor);
     }
 
@@ -77,7 +71,7 @@ public class ChatModule extends Module {
             result = Component.empty().append(result).append(Component.literal(" [x" + duplicateCount + "]").withStyle(ChatFormatting.GRAY));
         }
         if (timestamps.isEnabled()) {
-            String time = (twentyFourHourTime.isEnabled() ? TIME_24_HOUR : TIME_12_HOUR).format(LocalTime.now());
+            String time = Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.now());
             result = Component.empty().append(Component.literal("[" + time + "] ").withStyle(ChatFormatting.GRAY)).append(result);
         }
 

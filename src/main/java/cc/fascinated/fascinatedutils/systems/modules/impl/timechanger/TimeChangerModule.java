@@ -3,7 +3,10 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.timechanger;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.Getter;
+
+import java.time.LocalTime;
 
 @Getter
 public class TimeChangerModule extends Module {
@@ -12,7 +15,7 @@ public class TimeChangerModule extends Module {
         int ticks = value.intValue();
         // Minecraft day time 0 is 06:00, not midnight.
         int totalMinutes = ((int) ((ticks / 24000.0) * 24 * 60) + 6 * 60) % (24 * 60);
-        return String.format("%d:%02d", totalMinutes / 60, totalMinutes % 60);
+        return Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.of(totalMinutes / 60, totalMinutes % 60));
     }).build();
 
     public TimeChangerModule() {

@@ -71,6 +71,12 @@ public class Settings {
             .categoryDisplayKey(CATEGORY_GENERAL)
             .build();
 
+    private final EnumSetting<TimeFormat> timeFormat = EnumSetting.<TimeFormat>builder().id("time_format")
+            .defaultValue(TimeFormat.TWENTY_FOUR_HOUR)
+            .valueFormatter(TimeFormat::displayName)
+            .categoryDisplayKey(CATEGORY_GENERAL)
+            .build();
+
     private final BooleanSetting reduceMacOSResolution = BooleanSetting.builder().id("reduce_mac_os_resolution")
             .defaultValue(false)
             .locked(() -> Util.getPlatform() != Util.OS.OSX)
@@ -106,6 +112,7 @@ public class Settings {
         addSetting(confirmDisconnect);
         addSetting(seamlessPanels);
         addSetting(hudScale);
+        addSetting(timeFormat);
         addSetting(reduceMacOSResolution);
         addSetting(turboEntities);
         addSetting(turboParticles);

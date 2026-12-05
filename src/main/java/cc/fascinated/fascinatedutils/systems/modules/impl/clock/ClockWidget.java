@@ -1,32 +1,68 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.clock;
 
+import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.clock.hud.ClockHudPanel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import net.minecraft.client.resources.language.I18n;
 
 public class ClockWidget extends HudHostModule {
 
-    private final EnumSetting<ClockFormat> clockFormat = EnumSetting.<ClockFormat>builder().id("clock_format").defaultValue(ClockFormat.DMY_24H).valueFormatter(ClockFormat::getFormat).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
-
+    private final EnumSetting<ClockFormat> clockFormat = EnumSetting.<ClockFormat>builder().id("clock_format").defaultValue(ClockFormat.DMY).valueFormatter(ClockFormat::displayName).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
+    private final BooleanSetting showSeconds = BooleanSetting.builder().id("show_seconds").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public ClockWidget() {
         super("clock", "Clock", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(clockFormat);
+        addSetting(showSeconds);
         registerHudPanel(new ClockHudPanel(this));
     }
 
+    /**
+     * Gets the setting that picks the date part shown by the clock.
+     *
+     * @return the clock format setting
+     */
     public EnumSetting<ClockFormat> clockFormatSetting() {
         return clockFormat;
     }
 
+    /**
+     * Gets the setting that adds seconds to the time part shown by the clock.
+     *
+     * @return the show seconds setting
+     */
+    public BooleanSetting showSecondsSetting() {
+        return showSeconds;
+    }
+
+    /**
+     * The date part shown by the clock. The time part and its 12/24-hour notation come from the global time format.
+     */
     @Getter
     @AllArgsConstructor
     public enum ClockFormat {
-        DMY_12H("dd MMM yyyy, hh:mm a"), DMY_24H("dd MMM yyyy, HH:mm"), MDY_12H("MMM dd, yyyy hh:mm a"), MDY_24H("MMM dd, yyyy HH:mm"), ISO_24H("yyyy-MM-dd HH:mm"), ISO_SECONDS("yyyy-MM-dd HH:mm:ss"), DMY_SHORT("dd/MM/yyyy HH:mm"), TIME_ONLY_12H("hh:mm a"), TIME_ONLY_24H("HH:mm");
-        private final String format;
+        DMY("dd MMM yyyy"), MDY("MMM dd, yyyy"), ISO("yyyy-MM-dd"), DMY_SHORT("dd/MM/yyyy"), TIME_ONLY("");
+
+        /**
+         * The date pattern, empty when only the time is shown.
+         */
+        private final String datePattern;
+
+        /**
+         * Resolves the label for this format.
+         *
+         * @return the date pattern, or the translated "time only" label
+         */
+        public String displayName() {
+            if (datePattern.isEmpty()) {
+                return I18n.get("alumite.module.clock.clock_format.time_only");
+            }
+            return datePattern;
+        }
     }
 }
