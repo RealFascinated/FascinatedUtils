@@ -37,6 +37,11 @@ public class LevelRendererMixin {
             return;
         }
 
+        // Vanilla requires a real AvatarRenderState for the local player, so it must never get the placeholder.
+        if (entity == Minecraft.getInstance().player) {
+            return;
+        }
+
         Double maxDistSq = TurboEntities.getRenderDistanceCapSq(entity);
         if (maxDistSq != null) {
             Vec3 cameraPos = alumite$frameCameraPos;
