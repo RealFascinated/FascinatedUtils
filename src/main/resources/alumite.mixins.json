@@ -73,6 +73,9 @@
     "worldsize.WorldSelectionListMixin",
     "zoom.HeldItemRendererMixin"
   ],
+  "mixins": [
+    "level.LevelMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

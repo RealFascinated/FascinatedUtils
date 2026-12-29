@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.state.level.ParticlesRenderState;
 import net.minecraft.core.particles.ParticleLimit;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.util.RandomSource;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -49,6 +50,11 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
     @Final
     private Map<ParticleRenderType, ParticleGroup<?>> particles;
 
+    @Shadow
+    @Final
+    @Mutable
+    private RandomSource random;
+
     @Unique
     private ParticleFilterModule alumite$particleFilter;
 
@@ -70,11 +76,13 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
         }
     }
 
-    // The async tick drains these while the main thread (and the tick itself) keeps adding to them.
+    // The async tick drains these queues while the main thread keeps adding to them, and the tick and the render
+    // thread both draw from the random source, which LegacyRandomSource does not allow across threads.
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void alumite$useConcurrentQueues(ClientLevel level, ParticleResources resourceManager, CallbackInfo ci) {
+    private void alumite$useConcurrentQueuesAndThreadSafeRandom(ClientLevel level, ParticleResources resourceManager, CallbackInfo ci) {
         trackingEmitters = new ConcurrentLinkedQueue<>();
         particlesToAdd = new ConcurrentLinkedQueue<>();
+        random = RandomSource.createThreadSafe();
     }
 
     @WrapMethod(method = "tick")
