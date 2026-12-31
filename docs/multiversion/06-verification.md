@@ -58,6 +58,33 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | D7 through the real HUD host module | Covered only at the generic overlay level |
 | Status effect hiding, pause disconnect confirm on a multiplayer server, waypoint beam against block outline order | T14 live checks were inconclusive or not driven |
 | Perf coverage (`uncovered=0 unknown=0`) after the devtools split | Needs a separate run with `-Dalumite.perf.coverage=true` |
-| Production jar boot without devtools | Only jar contents checked so far; run at each target's final gate |
+| Production jar boot without devtools | `boot-release.sh` loads the shipped jar in a production client, but always beside the devtools harness mod, which holds the scenario and mixin audit |
 | `alumite-dev-sources.jar` contains devtools sources | Only the binary jar is checked; the release workflow excludes sources jars |
 | Container shift-drag last target and scroll-to-move | A live probe on 26.3 behaved the same before (`a8bfa8ff`) and after (`d454bffc`) the event move: two of three dragged slots moved and the wheel moved nothing. Not explained; may be the probe. Shift-click, pause overlay click and release worked |
+| Performance, soaks and screenshot comparisons for 26.4.1, 26.2, 26.1.2 and 1.21.11 (including the P8-T04 soak and golden set) | Out of scope on the owner's lighter-testing instruction |
+| UI screenshots after the package regrouping (`48693b5a`) | The looked-at sets were taken before it; it only moves classes, and build and boot pass after it |
+| 1.21.11 time changer, vibrancy, entity tick skip, turbo particles, fullbright, outline colour, FOV | Compile and mixin checks only, not looked at in game |
+| P9-T01 backend | **Blocked:** deploying changes production. Committed locally, not pushed |
+| P9-T03 workflow run and forced failure (U8) | **Blocked:** publishes releases; see owner steps |
+| P9-T04 first multi-jar release | **Blocked:** needs the owner's go-ahead |
+
+## Final run (commit `48693b5a`)
+
+From a fresh clone of the branch with `--no-build-cache` (Gradle's dependency cache was shared).
+
+| Command | Targets | Result |
+|---|---|---|
+| `sh ./gradlew --no-build-cache -Pmc=<v> :core:test :versions:<v>:test :versions:<v>:build verifyMixins verifyArtifact` | 26.3, 26.4.1, 26.2, 26.1.2, 1.21.11 | pass; mixins 71/71, 71/71, 71/71, 70/70, 68/68 |
+| `scripts/boot-release.sh --target <v>` (shipped jar in a production client, joins a world, quick scenario, mixin audit) | all five | pass |
+| `scripts/smoke.sh --target 26.3` | 26.3 | pass |
+| `python3 scripts/tests/test_release_manifest.py` (at `e78c1330`) | - | 4/4 |
+| Backend `bun test`, `tsc`, `eslint` (backend commit `3ae60b9`, run before the commit) | - | 21 pass, 0 errors |
+
+## Owner steps
+
+1. **Shortcuts on a non-QWERTY keyboard:** switch the OS layout (for example AZERTY), run `sh ./gradlew -Pmc=26.3 :versions:26.3:runClient`, open the menu and check Ctrl+F and the Ctrl shortcuts in text fields.
+2. **IntelliJ:** open the project and run Gradle sync; it must finish with no dependency verification error. Repeat with `-Pmc=1.21.11` in the Gradle VM options.
+3. **Review:** the dependency trust entries and pins added in `gradle/verification-metadata.xml` for 1.21.11, the source URLs and licence lines in `THIRD-PARTY-NOTICES.txt`, and the Sodium pins (26.2 0.9.2, 26.1.2 0.8.12).
+4. **Backend (deploys to production through Coolify):** in `/mnt/data/liam/claude/temp/alumite-mv/alumite-api` run `git show`, then `git push origin master`. The same commit is saved as a patch beside that folder. Then `curl 'https://alumite-api.fascinated.cc/updater/check?version=26.1.2-9eb620d'`, and again with `?version=26.3-85ac389`, `?version=dev` and no parameter. `dev` and no parameter must answer `upToDate: true`; the 26.1.2 caller must never be offered a 26.3 jar.
+5. **Workflow dry run:** fork the repository, do not add `FORGEJO_TOKEN`, and push this branch to the fork's `main`. Expect a GitHub release with five jars, `manifest.json` and `SHA256SUMS`; the Forgejo step fails for lack of the token. Then push a commit with a compile error in one target and expect no release.
+6. **First release:** after step 4, merge the PR, which runs the workflow on `main`. Upgrade a copy of a real 26.3 and a real 26.1.2 instance in game and check they start with their settings. `release_info.json` is no longer produced and published jars are no longer replaced on a re-run.
