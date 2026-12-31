@@ -35,7 +35,7 @@ public class WawlaExtensions {
         registerBlockExtension(new BeehiveExtension((BeehiveBlock) Blocks.BEEHIVE));
         registerBlockExtension(new BeehiveExtension((BeehiveBlock) Blocks.BEE_NEST));
         registerBlockExtension(new RepeaterExtension((RepeaterBlock) Blocks.REPEATER));
-        registerBlockExtension(new RedstoneWireExtension((RedstoneWireBlock) Blocks.REDSTONE_WIRE));
+        registerBlockExtension(new RedstoneWireExtension(Blocks.REDSTONE_WIRE));
         registerBlockExtension(new ComparatorExtension((ComparatorBlock) Blocks.COMPARATOR));
         registerBlockExtension(new DaylightDetectorExtension((DaylightDetectorBlock) Blocks.DAYLIGHT_DETECTOR));
         registerBlockExtension(new TargetExtension((TargetBlock) Blocks.TARGET));

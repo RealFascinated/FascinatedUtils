@@ -1,15 +1,12 @@
 package cc.fascinated.fascinatedutils.mixin.frameextract;
 
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
-import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blur.BlurModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hurtcam.HurtcamModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy.VibrancyModule;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.textures.GpuTexture;
@@ -120,16 +117,6 @@ public abstract class GameRendererMixin {
     @Inject(method = "renderLevel", at = @At("RETURN"))
     private void alumite$levelEnd(CallbackInfo callbackInfo) {
         ALUMITE$LEVEL_RENDER.end(alumite$levelStart);
-    }
-
-    @Unique
-    private static final MinecraftAsset ALUMITE$VIBRANCY_EFFECT = new MinecraftAsset(VibrancyModule.POST_EFFECT_ID);
-
-    @Inject(method = "update", at = @At("RETURN"))
-    private void alumite$requestVibrancy(CallbackInfo callbackInfo) {
-        if (ModuleRegistry.INSTANCE.getModule(VibrancyModule.class).filter(Module::isEnabled).isPresent()) {
-            ((GameRenderer) (Object) this).getRequestedPostEffects().add(ALUMITE$VIBRANCY_EFFECT.identifier());
-        }
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = At.Shift.AFTER))

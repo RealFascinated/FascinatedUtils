@@ -1,0 +1,24 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "alumite",
+  "version": "${version}",
+  "name": "Alumite",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/alumite/textures/gui/sprites/ui/mod_settings/close.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "cc.fascinated.fascinatedutils.client.AlumiteClient"
+    ]
+  },
+  "mixins": ${mixin_configs},
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}"
+  }
+}

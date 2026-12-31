@@ -2879,5 +2879,888 @@
             <sha256 value="01eb2e96423efa4725424036b578ddf95647979438f3a92a017f2ed176ce5abd" origin="Verified against the SHA-1 published by Maven Central"/>
          </artifact>
       </component>
-   </components>
+         <component group="com.mojang" name="authlib" version="9.0.75">
+         <artifact name="authlib-9.0.75.jar">
+            <sha256 value="1f77e70240548b9cd233da0e12938bbbe5597ac9e94f6c6b07577faf1461a951" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="authlib-9.0.75.pom">
+            <sha256 value="bfc10574669b4e731981ad1d10fd5d2ec59bc9914e9cc8f535591902ac904f5c" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+      </component>
+      <component group="com.mojang" name="brigadier" version="1.3.10">
+         <artifact name="brigadier-1.3.10.jar">
+            <sha256 value="c8ee4136e474ac7723ca2b432ec8d1a2bc88ef7d1ec57c314ba9e33cdc83dd75" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="brigadier-1.3.10.pom">
+            <sha256 value="39bf2bf7d278987faa42f698ba22f7ae65a12c77fa428ca5d23ccc7779563f9d" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+      </component>
+      <component group="com.mojang" name="jtracy" version="1.0.37">
+         <artifact name="jtracy-1.0.37-natives-linux.jar">
+            <sha256 value="4b22779ea24eecd3e3cf6eb06030ca85b833dd8b7a169bf3b88afd6c1676cc68" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="jtracy-1.0.37-natives-macos-arm64.jar">
+            <sha256 value="e87149fd9d689f625adef9510771f9917d15e4834757223cad4876b438ea5682" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="jtracy-1.0.37-natives-macos.jar">
+            <sha256 value="ae5d69a0a6d86454a51add09da195ee81b60a05ca791e1f7b508975a0a592d26" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="jtracy-1.0.37-natives-windows.jar">
+            <sha256 value="219c2aab0f1453901df8cd39886659dc5159a9c1139264c14f06baebf49b9730" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="jtracy-1.0.37.jar">
+            <sha256 value="8bb68d0b65e8eceb92de2bd1d9e1443a8c9a9dd1b5818a5e54870b0f8253672a" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="jtracy-1.0.37.pom">
+            <sha256 value="00b68823ab3c18a018f9c5f110cec1603bb47b5498e1e7763c3ba823b598d9f1" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-buffer" version="4.2.15.Final">
+         <artifact name="netty-buffer-4.2.15.Final.jar">
+            <sha256 value="1361fd9c9ba85b9831cf54a1b2e45ddc3ce34a768931726c099d3f5ef0efe4a3" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-buffer-4.2.15.Final.pom">
+            <sha256 value="eb97c1019cbfe7101d39bcae3bda781206092e28ea09a67d84393544732bcbdf" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-codec-base" version="4.2.15.Final">
+         <artifact name="netty-codec-base-4.2.15.Final.jar">
+            <sha256 value="2c6d39d7270628b8cfc3166fbd7a93d595958e59c461bc32ddb383c8c91bf811" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-codec-base-4.2.15.Final.pom">
+            <sha256 value="628f6371dbd991429278d33fa72f23a0e6d6cb8fb49a9f608bdea92dea31f2bf" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-codec-compression" version="4.2.15.Final">
+         <artifact name="netty-codec-compression-4.2.15.Final.jar">
+            <sha256 value="4adaa5cdd4d2e9b50b23e4c3eff42e73de6eb40848718b3aa84cd5b454da6ce8" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-codec-compression-4.2.15.Final.pom">
+            <sha256 value="5a672c723d97d0a913fa4f92fb92f33d56b7fe4e3ff9f013dfcbd5fa69ce702e" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-codec-http" version="4.2.15.Final">
+         <artifact name="netty-codec-http-4.2.15.Final.jar">
+            <sha256 value="76ae57e87af37b3c4107140f50b9244b1456163a6a225510838f7c5a4458ec22" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-codec-http-4.2.15.Final.pom">
+            <sha256 value="2f60cd70ae93253d973c62e02751450f674c2690e0052bd3a3a4819e10290def" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-common" version="4.2.15.Final">
+         <artifact name="netty-common-4.2.15.Final.jar">
+            <sha256 value="78206aa7f6d197caa926291408c01889b6b910ca0f74017d3fcbdaccf9562959" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-common-4.2.15.Final.pom">
+            <sha256 value="e6d8941456c0a83e81ab5796a9d117ac4eb605561b8ba39e4db118e7993f468d" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-handler" version="4.2.15.Final">
+         <artifact name="netty-handler-4.2.15.Final.jar">
+            <sha256 value="99b59e4bea72220d2aed52df8baf37d97431b06ade0b135226cdf73168975eab" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-handler-4.2.15.Final.pom">
+            <sha256 value="a26a22d83525b9ff9c1d217e6211a3585bd688354ba5b5bc76663c9fb05ab195" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-parent" version="4.2.15.Final">
+         <artifact name="netty-parent-4.2.15.Final.pom">
+            <sha256 value="e065158c6a9e5a238d2e5058bdb41e4aa3b83c9b0b57da4f5bc9029ed45ae7af" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-resolver" version="4.2.15.Final">
+         <artifact name="netty-resolver-4.2.15.Final.jar">
+            <sha256 value="24318497f2a3a645964fed418f48879ba11365cab8e1f8d66c47fa7da15ef19a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-resolver-4.2.15.Final.pom">
+            <sha256 value="adc6df71755afc81dda62d28bab1157975716d7706ad9671f78634df8173387a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-transport" version="4.2.15.Final">
+         <artifact name="netty-transport-4.2.15.Final.jar">
+            <sha256 value="9fb671e96651066cf1a28dad3f1382c7c99df5b8326d4a214d9a375b311f8dc1" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-4.2.15.Final.pom">
+            <sha256 value="4dae2012faff7186707703b39524fa7c202ef41afae5b9384a0937cc3c0414ba" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-transport-classes-epoll" version="4.2.15.Final">
+         <artifact name="netty-transport-classes-epoll-4.2.15.Final.jar">
+            <sha256 value="be509407fd71a4b83378567c613420db544d659bb522df7b253a1dbe8ca297fe" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-classes-epoll-4.2.15.Final.pom">
+            <sha256 value="c3602c2ffe201406f52e390861c8cdc290a0950b2353cdaea6936a9c5656568e" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-transport-classes-kqueue" version="4.2.15.Final">
+         <artifact name="netty-transport-classes-kqueue-4.2.15.Final.jar">
+            <sha256 value="2a15e2213a1fe49e73b4bb39bc746e7196dba8c1b182bc0d21a719a4d1be2c00" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-classes-kqueue-4.2.15.Final.pom">
+            <sha256 value="c6f733ddf6f50342bb1611003d297a258985c30c61929681cb54ef0e1b89b0a4" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-transport-native-epoll" version="4.2.15.Final">
+         <artifact name="netty-transport-native-epoll-4.2.15.Final-linux-aarch_64.jar">
+            <sha256 value="5a401e9dfb4f937e37a2221f6b91da25a008eac1f08ddd4bb0d9ed20e0e32668" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-native-epoll-4.2.15.Final-linux-x86_64.jar">
+            <sha256 value="5440e38f5ca2858fee8d7898e65291e05b665736c9e8a14c832e707511f5dba6" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-native-epoll-4.2.15.Final.pom">
+            <sha256 value="9e45cc54a472bfcd49b5bd306c1061f62520f5bdc4e4afc8b7e13fe3acb78880" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-transport-native-kqueue" version="4.2.15.Final">
+         <artifact name="netty-transport-native-kqueue-4.2.15.Final-osx-aarch_64.jar">
+            <sha256 value="c9696a41e549eb42432f1e2cc3f387c85435034b73a3bf8748ffff40d00f921a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-native-kqueue-4.2.15.Final-osx-x86_64.jar">
+            <sha256 value="6095c29661abe1f2fbc2c79c54a94de4fdaddd6e99c702927fd3c00e66872574" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-native-kqueue-4.2.15.Final.pom">
+            <sha256 value="f5e9ab7be4b59dd443587420e724e42eea2aca6e17bdd23b3142c53dce4c08aa" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="io.netty" name="netty-transport-native-unix-common" version="4.2.15.Final">
+         <artifact name="netty-transport-native-unix-common-4.2.15.Final.jar">
+            <sha256 value="b9ea9fc5ad5eba04e99afdff75b2eb97b5ddfb2ad772e2f2ef5d8f277f3cbd76" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="netty-transport-native-unix-common-4.2.15.Final.pom">
+            <sha256 value="3c74e6abba0592c8e280f262394d7dd9831b3acc477f9817a586d6c420a9af25" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="maven.modrinth" name="iris" version="gxZWWnKH">
+         <artifact name="iris-gxZWWnKH.jar">
+            <sha256 value="f1f7ab57c974d193ba33aa285864a0ded949216f402116fceaf4dc7739b4dd7c" origin="Verified against the SHA-1 published by https://api.modrinth.com/maven"/>
+         </artifact>
+         <artifact name="iris-gxZWWnKH.pom">
+            <sha256 value="3e24f2705e361191c9b2b632a905354b1d72d6769594232c61d9a4228ef0d8c1" origin="Generated by Gradle"/>
+         </artifact>
+      </component>
+      <component group="maven.modrinth" name="sodium" version="ptevCkYt">
+         <artifact name="sodium-ptevCkYt.jar">
+            <sha256 value="bfafc72a526a9d4860c26f12ed3d17726785d8828f25a65991c28d49071448c9" origin="Verified against the SHA-1 published by https://api.modrinth.com/maven"/>
+         </artifact>
+         <artifact name="sodium-ptevCkYt.pom">
+            <sha256 value="16bb0ca8a6b54ebb0fbaea2ee043643538a715e70fb7e72b939c505921e89d4e" origin="Generated by Gradle"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-advancement-api-v1" version="1.0.1+58719a3b9e">
+         <artifact name="fabric-advancement-api-v1-1.0.1+58719a3b9e.jar">
+            <sha256 value="c1fec554f93d841df11aaa91ea4a143a13eb065cfe7d117db5151b3feb4840fe" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-advancement-api-v1-1.0.1+58719a3b9e.pom">
+            <sha256 value="b3af1ae4636cefc73aa8ff075105d9763ca7d0afe0888feded40823d56de3246" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-api" version="0.161.2+26.2">
+         <artifact name="fabric-api-0.161.2+26.2.jar">
+            <sha256 value="4bedc5106b3d27aa77f55a2c496249279e8051ce206935a7e30dba2c9bac040f" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-api-0.161.2+26.2.pom">
+            <sha256 value="a4dbfb0d07a1ddbdd6b2161d59e015fd3f861abc06d89f3c79d767bc7698b34f" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-api-base" version="2.0.5+ece063239e">
+         <artifact name="fabric-api-base-2.0.5+ece063239e.jar">
+            <sha256 value="01d8b125ce5dc081afe307c9e48c239ed8e7fe5764fded41884eb7c507e0e274" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-api-base-2.0.5+ece063239e.pom">
+            <sha256 value="8c99f7f0e08353373ede135ddf929b92ed63895f8f08df08dae1059338ab83eb" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-api-bom" version="0.155.0+26.2">
+         <artifact name="fabric-api-bom-0.155.0+26.2.module">
+            <sha256 value="1b12440dd432adfabedf446eb873d10270b8d1e0591fcab74d1a010ef31a0194" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-api-bom-0.155.0+26.2.pom">
+            <sha256 value="2adac832ead7469ddac775ca50c87f7431e047d252df5667dd527facea807f08" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-api-deprecated" version="0.161.2+26.2">
+         <artifact name="fabric-api-deprecated-0.161.2+26.2.pom">
+            <sha256 value="2e9577805881ef1a4a362ba9ee6bddde38a28fbec591daefe69f80490f2ba5ed" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-api-lookup-api-v1" version="2.0.19+11e1c9a39e">
+         <artifact name="fabric-api-lookup-api-v1-2.0.19+11e1c9a39e.jar">
+            <sha256 value="89db7af2334db8d02f320c01af3ac605de7daab2725468ecbbe7ec6564d57786" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-api-lookup-api-v1-2.0.19+11e1c9a39e.pom">
+            <sha256 value="4ff29b9b24d95e48b374a6a17cdd76c334d0d53d810a2f275a66f0cde278ac7a" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-biome-api-v1" version="18.0.7+c7bd5b8e9e">
+         <artifact name="fabric-biome-api-v1-18.0.7+c7bd5b8e9e.jar">
+            <sha256 value="3da4d55dbacd4ad3f482219588a793995d69a25ea5b8f2b71ebc0aa1c8528745" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-biome-api-v1-18.0.7+c7bd5b8e9e.pom">
+            <sha256 value="c9e1f24a0e33ab7b451f348f7ee7b06f248d39d2ff2587391bb42db2d07a3ce1" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-block-api-v1" version="3.1.1+53515aab9e">
+         <artifact name="fabric-block-api-v1-3.1.1+53515aab9e.jar">
+            <sha256 value="d716818d7db4ad84cbdb88d7fb03f3fd8d98dc666e6b1554175127c945386626" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-block-api-v1-3.1.1+53515aab9e.pom">
+            <sha256 value="1de45fbb52f7d1aa2ecd51c896fc56dcf2972964c60ecd7877ecc28719deea27" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-block-getter-api-v2" version="2.0.8+ec56b6019e">
+         <artifact name="fabric-block-getter-api-v2-2.0.8+ec56b6019e.jar">
+            <sha256 value="304292ede166a2d921310ba9d5dd013da0cc409d8480ce4030cc40989c38244c" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-block-getter-api-v2-2.0.8+ec56b6019e.pom">
+            <sha256 value="2c0c289eb0d5ca7308b593cf19893b0eec389da879d02c7320d49989f313875f" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-client-gametest-api-v1" version="6.0.4+0f4f1dca9e">
+         <artifact name="fabric-client-gametest-api-v1-6.0.4+0f4f1dca9e.jar">
+            <sha256 value="c0b54809943bd79b7ba1d82d35d41d816524733c4aa1e94550536b048c1cae6f" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-client-gametest-api-v1-6.0.4+0f4f1dca9e.pom">
+            <sha256 value="6684d281f3fca228703e8ac460c402486d6d79b25afdf79b9bd06d12eb7af58e" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-command-api-v2" version="3.1.1+00cb03469e">
+         <artifact name="fabric-command-api-v2-3.1.1+00cb03469e.jar">
+            <sha256 value="a5297a1f10a4bf2e89ec28383214c048454485fe3bbd866f7b46213326d9fef2" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-command-api-v2-3.1.1+00cb03469e.pom">
+            <sha256 value="806251c8506f8f5ceb75010cae256fd78ab834dba465d44bfc302ff341e75254" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-content-registries-v0" version="11.3.3+37b1aa249e">
+         <artifact name="fabric-content-registries-v0-11.3.3+37b1aa249e.jar">
+            <sha256 value="674a8c2485239ac783de50f9e8e2d3ab6c2db13cfc6251de7e022821d92fb6f4" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-content-registries-v0-11.3.3+37b1aa249e.pom">
+            <sha256 value="fafeb8c92fe5e952dd09f43ccbcbfacd16f51ad526622c3c96c5d0c94e25765b" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-convention-tags-v2" version="4.7.2+1f023a9e9e">
+         <artifact name="fabric-convention-tags-v2-4.7.2+1f023a9e9e.jar">
+            <sha256 value="6bbc48fbce4d686cd9b9d303f5a5f564ee64c034ce47cedc765f6727e40266e8" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-convention-tags-v2-4.7.2+1f023a9e9e.pom">
+            <sha256 value="7919f82c348496bafd42ce9bd3593e7000ed45f5db550a460187c2780b84c75a" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-crash-report-info-v1" version="1.0.6+086d547a9e">
+         <artifact name="fabric-crash-report-info-v1-1.0.6+086d547a9e.jar">
+            <sha256 value="2682e8b3b31c2003f865c413aff731bbaa3a1613b77cdb346a096f2d194fc4d8" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-crash-report-info-v1-1.0.6+086d547a9e.pom">
+            <sha256 value="70016e4c27590d9fac5fbcecee172b46d3a6ad2c65047d5e8372bc4cbd6e6bbf" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-creative-tab-api-v1" version="5.0.16+6468574f9e">
+         <artifact name="fabric-creative-tab-api-v1-5.0.16+6468574f9e.jar">
+            <sha256 value="8ac40ed09694b8bc7c432a2942f0f7d830dd37687918811ccc94d9ad8e1265b3" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-creative-tab-api-v1-5.0.16+6468574f9e.pom">
+            <sha256 value="89833a85cd84e4e57f476d9d6c1119e3f5c9f858cceb4dad15352239ca0d16a3" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-data-attachment-api-v1" version="2.2.21+515ac5339e">
+         <artifact name="fabric-data-attachment-api-v1-2.2.21+515ac5339e.jar">
+            <sha256 value="8ab0a629882dcd33b50c6d5ff4b509a8c5a22355115427beeff35a086690d23b" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-data-attachment-api-v1-2.2.21+515ac5339e.pom">
+            <sha256 value="e0a6e3bd51d3a32d1d6c4470086dd73def275aadc28fbe76b26b749f510b3145" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-data-generation-api-v1" version="25.6.2+c0da0b829e">
+         <artifact name="fabric-data-generation-api-v1-25.6.2+c0da0b829e.jar">
+            <sha256 value="1437c2dadbbab79e5575e182e58cbc5a598deb2b883d462c1eec6a2b26b7b8df" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-data-generation-api-v1-25.6.2+c0da0b829e.pom">
+            <sha256 value="c03cc12a2efc8cc6513bf4f624c4f324d3b56778d64da9990eb64794112f0bb0" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-debug-api-v1" version="1.0.3+c792624d9e">
+         <artifact name="fabric-debug-api-v1-1.0.3+c792624d9e.jar">
+            <sha256 value="5d47b7fd88c54c76ec5ed0c54f85e0d872ca69b8b6596c56f8189c3f7f6cb6a7" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-debug-api-v1-1.0.3+c792624d9e.pom">
+            <sha256 value="faf14e668cf24dc1b07a927a307cb1652e40be52468e3f045f444be2ece12334" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-dimensions-v1" version="5.1.13+515ac5339e">
+         <artifact name="fabric-dimensions-v1-5.1.13+515ac5339e.jar">
+            <sha256 value="c49a8a837fdb4348adcc0fba40690685d6f268f79cc3805aba656b7896bccd62" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-dimensions-v1-5.1.13+515ac5339e.pom">
+            <sha256 value="10eb4e04d3cee2ad5535dd955dc6ed21bf7adbe75aa202bca47fbaa8fb231c05" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-entity-events-v1" version="5.0.6+06488ac19e">
+         <artifact name="fabric-entity-events-v1-5.0.6+06488ac19e.jar">
+            <sha256 value="7c3f5ce97d07a7749835e73516a484c5b21d3f39f1a770d3f4eccf46d0e00482" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-entity-events-v1-5.0.6+06488ac19e.pom">
+            <sha256 value="ef2b87824b365dfd9e26a76041e93cdc64f6bfdea5af13a9790442f1855527ff" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-events-interaction-v0" version="5.2.10+515ac5339e">
+         <artifact name="fabric-events-interaction-v0-5.2.10+515ac5339e.jar">
+            <sha256 value="5664ba50357354ac45e70679947dc76c5269727572d42f40663c4b7eb1a3269a" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-events-interaction-v0-5.2.10+515ac5339e.pom">
+            <sha256 value="6c1f28136add2568d38c1e059b1323438bcb61586cb65c49d3c6077eb0903c12" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-game-rule-api-v1" version="4.0.9+46a6d00c9e">
+         <artifact name="fabric-game-rule-api-v1-4.0.9+46a6d00c9e.jar">
+            <sha256 value="0e46f084dfd6b7839d1397212486f429cc9d7ed573ac84171bd891aeadc55619" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-game-rule-api-v1-4.0.9+46a6d00c9e.pom">
+            <sha256 value="1dd6de95e47e5dc26fb14a98d0f469164930172ae1e2040acb91f767a7ba3cba" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-gametest-api-v1" version="4.0.24+4a7fa0819e">
+         <artifact name="fabric-gametest-api-v1-4.0.24+4a7fa0819e.jar">
+            <sha256 value="fbb3f6ce57f6da48280d6211bc07e513daa9857670720a8019db1ba85c7824fe" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-gametest-api-v1-4.0.24+4a7fa0819e.pom">
+            <sha256 value="0fdd2323f9f941fe6397d9958876d1252611cae1e264c10828ecb827c8648a3f" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-item-api-v1" version="14.5.1+c68f6cbe9e">
+         <artifact name="fabric-item-api-v1-14.5.1+c68f6cbe9e.jar">
+            <sha256 value="3e1a271bbe728e9bc45bba1221ff844993d064d8cb92be78d75e7581c24bb4f1" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-item-api-v1-14.5.1+c68f6cbe9e.pom">
+            <sha256 value="91206f6eacc42c1b5ee55252f9cd57dc6f0325fd446d879541a7b89cd9a9bd19" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-key-mapping-api-v1" version="2.0.6+e2bdee789e">
+         <artifact name="fabric-key-mapping-api-v1-2.0.6+e2bdee789e.jar">
+            <sha256 value="b3f627fadd5bb693b6e5f13aead48ee93dbb6a64f8bb3d82a3782d2fcc6c5c99" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-key-mapping-api-v1-2.0.6+e2bdee789e.pom">
+            <sha256 value="69f6bb00a729a05c1f80bd68eed06a98543e2d920dfbc5a5ac1db9ffba3c62e9" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-lifecycle-events-v1" version="4.1.5+29b6eb019e">
+         <artifact name="fabric-lifecycle-events-v1-4.1.5+29b6eb019e.jar">
+            <sha256 value="3211a0ceaf87370ecd4a008061df0369f85cc8b1186208923338509b2805ae84" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-lifecycle-events-v1-4.1.5+29b6eb019e.pom">
+            <sha256 value="abff79840bb838eee9768a88e4b33aac6be067b6a6cb57e42cb56a2a5f4eab85" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-loot-api-v3" version="3.0.18+06488ac19e">
+         <artifact name="fabric-loot-api-v3-3.0.18+06488ac19e.jar">
+            <sha256 value="3db60d8245d4ef9e02a28b4749ea6139bc55205bd372dbb428f054b2706fe61e" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-loot-api-v3-3.0.18+06488ac19e.pom">
+            <sha256 value="fe46ea9e18da644f3d7c406d7138568541432a9785ef4022a273ec9bf3d086a4" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-menu-api-v1" version="2.0.19+086d547a9e">
+         <artifact name="fabric-menu-api-v1-2.0.19+086d547a9e.jar">
+            <sha256 value="cd39cd264a95e7d94aaf6a7c65e68ff2958e6e5eadfe8bfb10ae68a3782b7665" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-menu-api-v1-2.0.19+086d547a9e.pom">
+            <sha256 value="15450e0f431ddf7a4085651bb9ebef151445f688745ead978a029a58aa9df075" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-message-api-v1" version="7.1.0+ee5cf7869e">
+         <artifact name="fabric-message-api-v1-7.1.0+ee5cf7869e.jar">
+            <sha256 value="7779c85f4b11f842dce15bccc65b0bccc1c4d13a988658f6c26f3b2377ad6710" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-message-api-v1-7.1.0+ee5cf7869e.pom">
+            <sha256 value="8b82b86c2fe06c6200f43b687d836969eaad379a44664178ebbab885cf1d099d" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-model-loading-api-v1" version="8.0.18+c80601bb9e">
+         <artifact name="fabric-model-loading-api-v1-8.0.18+c80601bb9e.jar">
+            <sha256 value="d5f81d3bfa918a6330027318fe35e6fc496c96b6b913d70f9d9d4070770f6df3" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-model-loading-api-v1-8.0.18+c80601bb9e.pom">
+            <sha256 value="f3a502304577524c4fb627588f7402265a93bb9b649f457a6ae6cc192fcd9c0f" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-networking-api-v1" version="6.3.6+7c7bbfe49e">
+         <artifact name="fabric-networking-api-v1-6.3.6+7c7bbfe49e.jar">
+            <sha256 value="cd5264944d8bd1e4545f1156243a94d78caace18d92165da0633ec07d174ce90" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-networking-api-v1-6.3.6+7c7bbfe49e.pom">
+            <sha256 value="4ee7e485ada2333c703c47e8d927382e2d9d3bd47f4c7e2a8c562d4bfc4791df" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-object-builder-api-v1" version="24.1.3+6fcd5f039e">
+         <artifact name="fabric-object-builder-api-v1-24.1.3+6fcd5f039e.jar">
+            <sha256 value="54a3e7573734d39f6497ee5a06eb803581d7872ca0ea920d1673a764f17e98f7" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-object-builder-api-v1-24.1.3+6fcd5f039e.pom">
+            <sha256 value="b52be49d352bf80b4f3347407f052900999eded9d955c68ae7df2fbd0f54f8e9" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-particles-v1" version="5.0.21+d1756aa99e">
+         <artifact name="fabric-particles-v1-5.0.21+d1756aa99e.jar">
+            <sha256 value="165b89dd5409882607b5863475369af834f147b63ce081be7b8e3068597f69e6" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-particles-v1-5.0.21+d1756aa99e.pom">
+            <sha256 value="df36225900ad1c0586e366f4e9189ee4b9e2c8fc0b9b52f9e0001510a54777d3" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-permission-api-v1" version="1.0.7+42def1f39e">
+         <artifact name="fabric-permission-api-v1-1.0.7+42def1f39e.jar">
+            <sha256 value="c8022b8117d8a9e6a170ab21672757645fbee4f60860489cbb959b5212312648" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-permission-api-v1-1.0.7+42def1f39e.pom">
+            <sha256 value="5f38b5c91a5dd86a2fa5856937018eb8461088caa2af8d7d901396ac43dcf6ba" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-recipe-api-v1" version="9.0.24+11e1c9a39e">
+         <artifact name="fabric-recipe-api-v1-9.0.24+11e1c9a39e.jar">
+            <sha256 value="292cb5e6b50c1bf1645a88289e0b1aec632d2a8f2a3f0530b7865e958b715f25" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-recipe-api-v1-9.0.24+11e1c9a39e.pom">
+            <sha256 value="3a9d888b8815a5c802c5e8589b602977fa2a1b82dae882afe7227af19fac05e2" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-registry-sync-v0" version="7.1.3+c7bd5b8e9e">
+         <artifact name="fabric-registry-sync-v0-7.1.3+c7bd5b8e9e.jar">
+            <sha256 value="364f12feb535e75a0fc355188e44e10670acdb1c47c864546e9fedec7d5866d0" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-registry-sync-v0-7.1.3+c7bd5b8e9e.pom">
+            <sha256 value="199af23e0d54840e984c77a31680877207a03dc97d714ba5f7df2532046c43b6" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-renderer-api-v1" version="14.1.5+2b0d8a229e">
+         <artifact name="fabric-renderer-api-v1-14.1.5+2b0d8a229e.jar">
+            <sha256 value="ba3bb896e45e4db34d118988d6f12a3578c63b83c2fd4289bacad9c0f0f6c7ae" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-renderer-api-v1-14.1.5+2b0d8a229e.pom">
+            <sha256 value="11f3d3919aca5db747e7ed78e0cc1d0e03f64b750426e0449f9a7656d49a8bd8" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-renderer-indigo" version="9.1.5+2b0d8a229e">
+         <artifact name="fabric-renderer-indigo-9.1.5+2b0d8a229e.jar">
+            <sha256 value="1863126ababaac0f5576cab9e9f6c3a23a2ee08d01b73d4a2edc5e20ce7a79ee" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-renderer-indigo-9.1.5+2b0d8a229e.pom">
+            <sha256 value="187b003d5727c8d8ae85473379c2007bb18fb0e77f4cdbb248cd22a9d69f576d" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-rendering-fluids-v1" version="6.0.5+06488ac19e">
+         <artifact name="fabric-rendering-fluids-v1-6.0.5+06488ac19e.jar">
+            <sha256 value="14331fb9a114712fbbae145bf50aa41615269d502d1b9e78b3c12ba1abed4628" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-rendering-fluids-v1-6.0.5+06488ac19e.pom">
+            <sha256 value="166fc8e582bb986ddcb0263ecf4a11f5a902118ab14da16dfb7b4761d80488f0" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-rendering-v1" version="25.3.4+515ac5339e">
+         <artifact name="fabric-rendering-v1-25.3.4+515ac5339e.jar">
+            <sha256 value="8927a03db294265d32aa33da04797aa6f95728957436a2e32bb9e1fc96775253" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-rendering-v1-25.3.4+515ac5339e.pom">
+            <sha256 value="0df6fc5d01b2fbc5492f5ffa3a26a3d7f75318b860c1400fa31eed2fb330393d" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-resource-conditions-api-v1" version="6.1.1+10e9a28b9e">
+         <artifact name="fabric-resource-conditions-api-v1-6.1.1+10e9a28b9e.jar">
+            <sha256 value="4a7db886ccd08456cefb05d0a8cebfa2f685b474efb8b08132d290ba582b1c8b" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-resource-conditions-api-v1-6.1.1+10e9a28b9e.pom">
+            <sha256 value="9e2faaa38d60d43e19f8e3439da3402ef73f90cd3df5fa45e2968bd65f8aaa70" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-resource-loader-v0" version="3.3.21+4fc5413f9e">
+         <artifact name="fabric-resource-loader-v0-3.3.21+4fc5413f9e.jar">
+            <sha256 value="2c0b7c24513648a25d74eecfee017c6a937c0389a977b8f1d962495ffa703a84" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-resource-loader-v0-3.3.21+4fc5413f9e.pom">
+            <sha256 value="915aaf2d6a04b5b179edee49e8e834a69c276caf8c7b469890454556129e5964" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-resource-loader-v1" version="2.0.14+ae00412c9e">
+         <artifact name="fabric-resource-loader-v1-2.0.14+ae00412c9e.jar">
+            <sha256 value="27569ab4789d1461664f457e63e904328fb8969bda3de1a0944b49af978f3103" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-resource-loader-v1-2.0.14+ae00412c9e.pom">
+            <sha256 value="cf9f081034d5795f85094f5eb27d19fcff311e814ca502f661210c3b4ebf06e6" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-screen-api-v1" version="5.2.2+5087f8249e">
+         <artifact name="fabric-screen-api-v1-5.2.2+5087f8249e.jar">
+            <sha256 value="9db620cd7ed9de052a7a47ab1add50c1adcc3aadaa9879ea5631d903d9708fb4" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-screen-api-v1-5.2.2+5087f8249e.pom">
+            <sha256 value="20b1243ce4bcc57b33104d0475aea8221a5cd6a60e41879032f19df9c1340e5f" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-serialization-api-v1" version="2.0.5+11a26f319e">
+         <artifact name="fabric-serialization-api-v1-2.0.5+11a26f319e.jar">
+            <sha256 value="cac2127773fb0b2d5f859011cae4d3507d2f55efd0c6cf069f1d14721ad33ff1" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-serialization-api-v1-2.0.5+11a26f319e.pom">
+            <sha256 value="23f3de6ff143115dded8ad3b2d9a6d7dff334c49cc1a04da732423f244749685" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-sound-api-v1" version="2.0.6+11a26f319e">
+         <artifact name="fabric-sound-api-v1-2.0.6+11a26f319e.jar">
+            <sha256 value="3a85bdfd8f4fc6fd1d8c3e278d5ff19fe97592d4dcc952fc6894229126ebce45" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-sound-api-v1-2.0.6+11a26f319e.pom">
+            <sha256 value="83b08dc9f50f48803a1cb4940b9554d947d1970f77d4102e428b1a49eeee78b1" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-tag-api-v1" version="2.1.5+515ac5339e">
+         <artifact name="fabric-tag-api-v1-2.1.5+515ac5339e.jar">
+            <sha256 value="3e677b5ddf2072ca5cc0baff30c2a8c015fb3abcb646adaf92d71cef8e4878bf" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-tag-api-v1-2.1.5+515ac5339e.pom">
+            <sha256 value="2181287f134ae46b5e57d9d8b1ec9438202163b0d5ec7b13e424449aad800963" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-transfer-api-v1" version="8.0.14+11dbb7d79e">
+         <artifact name="fabric-transfer-api-v1-8.0.14+11dbb7d79e.jar">
+            <sha256 value="1f95610fa909563bd2fad78e557f63adf9e5f42d37c69a39de4e29f8a0866638" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-transfer-api-v1-8.0.14+11dbb7d79e.pom">
+            <sha256 value="b3734a221d7fb9f08961c304e57e1317d2a8753e3ac74610336369ebc6027ac4" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.fabricmc.fabric-api" name="fabric-transitive-access-wideners-v1" version="8.1.5+67c847259e">
+         <artifact name="fabric-transitive-access-wideners-v1-8.1.5+67c847259e.jar">
+            <sha256 value="c4dd46a9ab10bf4a2f328224c1f74f78091d5aedc022228f85de1fe2e7172f3c" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+         <artifact name="fabric-transitive-access-wideners-v1-8.1.5+67c847259e.pom">
+            <sha256 value="9df79c36248588ba1b6b87e4af42253fc9bb8c95850018cd48a48e47e7683bbb" origin="Verified against the SHA-1 published by https://maven.fabricmc.net"/>
+         </artifact>
+      </component>
+      <component group="net.kyori" name="adventure-platform-fabric" version="7.1.1">
+         <artifact name="adventure-platform-fabric-7.1.1.jar">
+            <sha256 value="077f1e66b49a54b820164b34742618543fa1a90a2000283d52335cb135c33bce" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="adventure-platform-fabric-7.1.1.module">
+            <sha256 value="8eaeb7cf03d0e480f1b38c266ee702dfbfa4c9658ff3ea6347d5f291204c7a5c" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="net.kyori" name="adventure-platform-mod-shared" version="7.1.1">
+         <artifact name="adventure-platform-mod-shared-7.1.1.jar">
+            <sha256 value="35e91e359f11c964a7add3d3205dd88bce166b6eb9218e6db418c2e364d0bb65" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="adventure-platform-mod-shared-7.1.1.module">
+            <sha256 value="d892445cc57c7ceae1a95267645b307e41ade4a342923d5d0e1a0ae76f157b23" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.joml" name="joml" version="1.10.8">
+         <artifact name="joml-1.10.8.jar">
+            <sha256 value="bf19510145178df82cd3bd37edd514c13f411531ec5545299fd3abcbc98fe7c2" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="joml-1.10.8.pom">
+            <sha256 value="80ba8dd6e9c55594ee473dfccc14c6788d2e75410df75b02ab4d8a103c2d5f2c" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl" version="3.4.1">
+         <artifact name="lwjgl-3.4.1-natives-linux.jar">
+            <sha256 value="5dfee41aba83762229b27f969e0b567d68bc9cedda1edcaf82b91dc99fe34677" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="96cfb1ac127a684a2c7ce3f0a2f1da206c2190f6a2e962c377f1835e549a3dcb" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1-natives-macos.jar">
+            <sha256 value="b658a7cebfc978552cf773a7016b0d97c66223febccff672091d1d7afe7b9ea2" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="87cbeacc58dc4a77d7f6eb9929424a34cf34c3e09e4ad8344cdc4e9898366a40" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1-natives-windows-x86.jar">
+            <sha256 value="04238aa47ddde7789a44a1b9bfe2b88d80b900c1130a6ed9cc7b82a8ababf06d" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1-natives-windows.jar">
+            <sha256 value="21872776b9be0a93c746d6f28797c12ac47a75e0f0188e5a4fad0c20c9a6a07e" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1-unsafe.jar">
+            <sha256 value="28b8dd3421e11e90d4d93dd3b7c9261aeda2d67645324bee0194e175f6963de2" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1.jar">
+            <sha256 value="9b1c3a3a078c2377219ecb8a2662730b3dece07c10592cf1d12f957286037b69" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-3.4.1.pom">
+            <sha256 value="e2ecdfcf3afbe0af88ec2d47e55f5e175f441679d29d333eb1a4bac17463a838" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-freetype" version="3.4.1-mojang-2.15.0.3">
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-linux.jar">
+            <sha256 value="02d5ce23f5265c53114dd6c7470126a1c5014213048d4f93740b13a381314078" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-macos-arm64.jar">
+            <sha256 value="3e3f6a4ff8518f0ae234ac9bab99cb3cfb3112ab43cdecb6933cbc08e99b5dfe" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-macos.jar">
+            <sha256 value="3f6a8ee285d064e03e1053183e99065e1d22286eb98cad1a1650973f821f7f3e" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-windows-arm64.jar">
+            <sha256 value="61333b68d9384eb56fd9cc2f9f63132071eaf383e09e7f86572c5f6bf5bedebc" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-windows-x86.jar">
+            <sha256 value="5fe4d48a604721c022ff8d99876ebaaf7ce82b590ca4dc028ce53423adfc1454" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-windows.jar">
+            <sha256 value="fd96af6301a49d6421decf695f46d251db5e0ad452b7f3d832ae3adf1e903336" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar">
+            <sha256 value="a58281f0c3513615b0a5dbfc573a62aa2a29f9c66cdd8753e71c6d4f6281d773" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+         <artifact name="lwjgl-freetype-3.4.1-mojang-2.15.0.3.pom">
+            <sha256 value="60d70352c07e01033157e455356507046f75e74f99418f45063f8fd1b5519086" origin="Verified against the SHA-1 published by https://libraries.minecraft.net"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-glfw" version="3.4.1">
+         <artifact name="lwjgl-glfw-3.4.1-natives-linux.jar">
+            <sha256 value="d73bb4d13d636ac7e5af1a9ba1067320ba7b529d46a08da86e5f6e96d7f5b4cb" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-glfw-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="3a07ecaf898077ddc12bd77d1ab681f1ea368a0cb28e8ac6dd12596dfafb96ac" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-glfw-3.4.1-natives-macos.jar">
+            <sha256 value="c8f697e10633fcca4fe51c9d51365dd50f62b194b563376323e717e080f66f44" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-glfw-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="a4ba37d3ed241371c8e83f71acbea81d690e0784b22086d98486ec02363250a6" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-glfw-3.4.1-natives-windows-x86.jar">
+            <sha256 value="ca0270e9a6fb66f7877d5edcb1a7aa939d07a5bc1d781bfa7af38ffa47fe27ef" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-glfw-3.4.1-natives-windows.jar">
+            <sha256 value="20adab06c8f5bf1e3515a7e64db261cd83ca8131d674dc5f0af93b514deedac8" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-glfw-3.4.1.jar">
+            <sha256 value="c2d93964f0a8b2a846708c7fb1b0a095e7d79dce8ea4c543969ffef508027190" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-glfw-3.4.1.pom">
+            <sha256 value="187d68eda33f27f896ff496b9df11fd635b9d12881608617f9c6e0c12c55d487" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-jemalloc" version="3.4.1">
+         <artifact name="lwjgl-jemalloc-3.4.1-natives-linux.jar">
+            <sha256 value="47beb71c1d1c2dfc90c2c044671a6f63069eb274f77ea6cbe7967f53acf827bc" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-jemalloc-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="4c43585bdaa5d493d24e7711333ff1c55e35844d0ebfb167b57b1c4750199178" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-jemalloc-3.4.1-natives-macos.jar">
+            <sha256 value="f5fc1560fdbefc1e75fc6e4c8d4c9067bc757a01379d6ff03be321b1c3d32b6f" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-jemalloc-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="9da797a1957442e37b1eeba503a099a47c859cab17e0b3d222cfb03d0d3bfce9" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-jemalloc-3.4.1-natives-windows-x86.jar">
+            <sha256 value="710d97b446e88ca1ee5a1af8335f3c06b60cb49e29f2c9ce4c49bf1a49d4a4a1" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-jemalloc-3.4.1-natives-windows.jar">
+            <sha256 value="71785f161a015a1a8941a1a3ed7bb007570bb0ef7d95d8725f6acb0634ec577e" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-jemalloc-3.4.1.jar">
+            <sha256 value="184866f4dcb444666e9062f690c389d69e4a62dd7fd9e2bb13ab7bdf3d03bd1e" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-jemalloc-3.4.1.pom">
+            <sha256 value="678dd834e36c509652d2e938bdc03952a2760c35faabd494d58db9f1c5074c4d" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-openal" version="3.4.1">
+         <artifact name="lwjgl-openal-3.4.1-natives-linux.jar">
+            <sha256 value="c3be36ffda26c46b77bfa359586424a95d7620be11427897c7a454abb16c0994" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-openal-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="704365e5bfc028c006d2fe54862742d661295bd4b960824a0d2fbe5a9c7b8ffd" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-openal-3.4.1-natives-macos.jar">
+            <sha256 value="d5f3b84fe811f4c994dfda2cb601e5156c8be76317dcbb6b0e120d3d1e3cc409" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-openal-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="738145e659b5cd6353d7caa99f53af190ec430e0343db723e91204d3e3fef63e" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-openal-3.4.1-natives-windows-x86.jar">
+            <sha256 value="30bbb758865b104a9079703eb87862318341e3b1f0c504e369f97e4ff7f675fd" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-openal-3.4.1-natives-windows.jar">
+            <sha256 value="28d4065b9c6be68454eb4d7c0da665bd4bc7cc77d854c1f67afbd2f38ff730a3" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-openal-3.4.1.jar">
+            <sha256 value="824a68b6f22220feb45cdaf06ebd5496b96e38c50e2588fc3ea0e819f910cf28" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-openal-3.4.1.pom">
+            <sha256 value="3b747d8e63df30e95ea1bc787276bf6a72f364402fe27b0773fadbf3499f2c41" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-opengl" version="3.4.1">
+         <artifact name="lwjgl-opengl-3.4.1-natives-linux.jar">
+            <sha256 value="2eaca4892129653ca265625f640544ba10389d4d310cad036c41ef168be5c2b8" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-opengl-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="dcb250d5b270a9a8df2c82435bb8976fffc50f680c47f67063a3c8c07c6e43c6" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-opengl-3.4.1-natives-macos.jar">
+            <sha256 value="fe0013c81bca2b7ba7833b6a1d932f2849764a01a4487f39ba14218b1cb52a81" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-opengl-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="976d4a24cceebfcf84ec3ba06ba2ab23aa077e4cd25f0aedb74d3b1828534b41" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-opengl-3.4.1-natives-windows-x86.jar">
+            <sha256 value="7f5b16207a9fc292ccf113f94b2b49bd5a4582b1b8a001498e6a2b4a2eddb0cb" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-opengl-3.4.1-natives-windows.jar">
+            <sha256 value="e174a206709a91c89a840b5d935831bdb386f435ed224e570a0f15b063b4d9b4" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-opengl-3.4.1.jar">
+            <sha256 value="a76b8fd9ff7428ae5e0f01b8f91a4e44debba87285048e965757742093418702" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-opengl-3.4.1.pom">
+            <sha256 value="65446e61d653f7879df97181a9376028e0c30a9d7645b688c9676bb658b2c67a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-shaderc" version="3.4.1">
+         <artifact name="lwjgl-shaderc-3.4.1-natives-linux.jar">
+            <sha256 value="207a09044daa8bb6fed7ff8057411b22d8cc86f3e86939b03428b573e621e21c" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-shaderc-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="5bd432af9bc61a7150d9bfc5d606e009c612ce5456021030a839cdf6d3a871e2" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-shaderc-3.4.1-natives-macos.jar">
+            <sha256 value="8809ad4b1922c12b20c0bba54d193aae20160a94e16973f875cf9edbe99462f9" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-shaderc-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="1ced6adc0187334b0eaace8e7afde299c8fef2ee7721e4427a92f6a06676f002" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-shaderc-3.4.1-natives-windows-x86.jar">
+            <sha256 value="093a6c27a669a3e48cf7ba9a707103f3409c2a16b67b0d716373f7c1a38ec723" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-shaderc-3.4.1-natives-windows.jar">
+            <sha256 value="d1449f6e4969797230545ec77c2f7478862379e586b35530c3d3651c926cc9ca" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-shaderc-3.4.1.jar">
+            <sha256 value="72293c0d58aa07205f67233efed3769111e8312c73bd8e1f4c13a44ab255f27f" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-shaderc-3.4.1.pom">
+            <sha256 value="918967bdada188f218491f710481990f06655669cfb06b72377796b3f96921a1" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-spvc" version="3.4.1">
+         <artifact name="lwjgl-spvc-3.4.1-natives-linux.jar">
+            <sha256 value="2d7a220d7ca6f12a9df2c7f86d5136d017e4268621a9c4471e32f86b5d9f2f3c" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-spvc-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="5da703bde1aac9aea87a3a86cf76c6bd6617191f4a2cc76c3a868a2f14c5d8ee" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-spvc-3.4.1-natives-macos.jar">
+            <sha256 value="ad7c471e34a6edbacd1f37a62c806bb77cdfc606fe4b6de3df99aade4a754663" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-spvc-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="c33f9780b1cf1b2c0df34df7d1c311d8b495ed364dcc5dc6a9bbbc5f124ed703" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-spvc-3.4.1-natives-windows-x86.jar">
+            <sha256 value="bd19824bd17cb0f9fabb1291e2dc4cfaa597cf60b5767adee1f29933cf62b6f7" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-spvc-3.4.1-natives-windows.jar">
+            <sha256 value="4ed243f8895a5bf026461b2534b48290d2c06ffd1ad6398cb59368eb76ea1146" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-spvc-3.4.1.jar">
+            <sha256 value="3c453700ea383d6f9ad736ed1d268d45b716d5acf27e9cc4f8c15c8fca1c421c" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-spvc-3.4.1.pom">
+            <sha256 value="d4fc2962cbd22dad0e33f5ab092ba9953bc4b01c2648df342b59eabc0b7a541a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-stb" version="3.4.1">
+         <artifact name="lwjgl-stb-3.4.1-natives-linux.jar">
+            <sha256 value="3da990015c5f504cec78f269a5aacf365a64f7d510a2908f3fd9cb749535b10a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-stb-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="d7871dcb448edbf5862cffddc2975c505c126021cd2f7205d9a464e5ca8d1df4" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-stb-3.4.1-natives-macos.jar">
+            <sha256 value="0eccf839e53f3cf3844ae27ee22d5c9794abced90a24599e70561efc730b3dfb" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-stb-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="7e67e1d44580a212f59b46d9160e3a6671826d4ea612eb706a32a090a926a122" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-stb-3.4.1-natives-windows-x86.jar">
+            <sha256 value="f24ea6265ff1a6996ca568fdc8f7ee3f10b34b71f16b30a91a01933465ced66b" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-stb-3.4.1-natives-windows.jar">
+            <sha256 value="f782d33034d90967e92d45633f4a5c11658802f083507d2323f78aede8752b04" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-stb-3.4.1.jar">
+            <sha256 value="3d77b0a242b8a52788934356560191db910ed242ab23c521d55f030b4e867970" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-stb-3.4.1.pom">
+            <sha256 value="4a031032dffb6819991e7c87f464065501bd55fb8e6bd26b2a1786a93d8a8565" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-tinyfd" version="3.4.1">
+         <artifact name="lwjgl-tinyfd-3.4.1-natives-linux.jar">
+            <sha256 value="2b92312a7f340ac6bb4f432e4f79be9ea046b3cbd93cdb3e4f12a0a4537f0d0f" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-tinyfd-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="20fa5ff7e7ba03e2ed464b28731b647e64bada2ee7a0bc77e10c9843c17704b0" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-tinyfd-3.4.1-natives-macos.jar">
+            <sha256 value="55a44ac3872fc9458cfd1e1186a10fc486fd11ca7c3239ab91d4a7d7f6439842" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-tinyfd-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="8a08098521d0e3db27eb936f9d1352b48e795caf629f458d83cc7fa9a5528749" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-tinyfd-3.4.1-natives-windows-x86.jar">
+            <sha256 value="bf801c166340aafab8ddfbf005111edff9b25dfa6fb3ef1728945e6e40a01fe1" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-tinyfd-3.4.1-natives-windows.jar">
+            <sha256 value="1d459b70aa8b23d3a4f800e6eee5441792751112980df8f6c08572e7d21f15b6" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-tinyfd-3.4.1.jar">
+            <sha256 value="3ffad01103b6cbc8c12c7156691fd87a96f063600a5ff5c9087d321c6736963a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-tinyfd-3.4.1.pom">
+            <sha256 value="e11f6066a67b222ad37c9ef2aff26fe116e3bfcac8d7c3d2b8e0a8dc283098f6" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-vma" version="3.4.1">
+         <artifact name="lwjgl-vma-3.4.1-natives-linux.jar">
+            <sha256 value="4f83a80bc03ad749aa4c9ad7d39d136753e7e862624e7e0ee4ab7b914848815f" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vma-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="030494afc0a22d148bd8207273ea9f3f9e55e8302cb65a6032b520574f8ed056" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vma-3.4.1-natives-macos.jar">
+            <sha256 value="80553d93ce35899b065e28b214373c4fefd3df6c1d404bcf1bc91e51f3b4b30e" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vma-3.4.1-natives-windows-arm64.jar">
+            <sha256 value="7e4ea965c20c9a31bdcbd1f9d8089ddaf7e23ff9b16fb62e436e26fdea055200" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vma-3.4.1-natives-windows-x86.jar">
+            <sha256 value="53afdca1052ef63ba1b71dde92491a1ddf179b26be2db2a577161e75281a9c2a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vma-3.4.1-natives-windows.jar">
+            <sha256 value="b79a4f0679fa5902fafb345792314e400dfdcf04b4c15df700363c448c27ba15" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vma-3.4.1.jar">
+            <sha256 value="d6a9677b5d487c97b874c18cb9c726197e9a8773f6a1c031ea9f5950b8c0b3c2" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vma-3.4.1.pom">
+            <sha256 value="7bfa4d9a6f7036373cf780e917739a24eb0546ef6d484cf63ee5f682ed1b5f6a" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+      <component group="org.lwjgl" name="lwjgl-vulkan" version="3.4.1">
+         <artifact name="lwjgl-vulkan-3.4.1-natives-macos-arm64.jar">
+            <sha256 value="24812760c41aeb99c24ca945a9ed6d9fab441c9953053db33f3c2ed0b71d4a76" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vulkan-3.4.1-natives-macos.jar">
+            <sha256 value="6774d9d7dfa23013f6903192bd0945a1d34c1b44baffea27f1f058f5a6efd1b1" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vulkan-3.4.1.jar">
+            <sha256 value="7f39be7c1e7b14b47d18ec5e23dd25240d2e41c090393524615d760203bf14a6" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+         <artifact name="lwjgl-vulkan-3.4.1.pom">
+            <sha256 value="f3a73bb943076649004c5ba8a2b7e68b2ced7e06a2daa9d3ab3b30e0b92d1b10" origin="Verified against the SHA-1 published by https://repo.maven.apache.org/maven2"/>
+         </artifact>
+      </component>
+</components>
 </verification-metadata>

@@ -48,12 +48,12 @@ public class CameraPerfScene extends PerfScene {
         mouseHandler.alumite$setAccumulatedDY(MOUSE_DELTA * direction);
         mouseHandler.alumite$turnPlayer(MOVEMENT_TIME);
         if (tick % SCROLL_EVERY_TICKS == 0) {
-            minecraft.mouseHandler.onScroll(windowHandle, 0.0, direction);
+            mouseHandler.alumite$onScroll(windowHandle, 0.0, direction);
         }
         if (tick % CLICK_EVERY_TICKS == 0) {
             MouseButtonInfo rightButton = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, 0);
-            minecraft.mouseHandler.onButton(windowHandle, rightButton, InputConstants.PRESS);
-            minecraft.mouseHandler.onButton(windowHandle, rightButton, InputConstants.RELEASE);
+            mouseHandler.alumite$onButton(windowHandle, rightButton, InputConstants.PRESS);
+            mouseHandler.alumite$onButton(windowHandle, rightButton, InputConstants.RELEASE);
         }
     }
 
