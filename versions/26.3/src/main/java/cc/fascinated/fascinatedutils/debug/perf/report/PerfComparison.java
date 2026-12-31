@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * Compares two {@link PerfReport}s test by test, deciding per test whether a change is larger than the noise. Reports
- * from different scenarios are refused: the result has no rows and a {@code REFUSED} warning.
+ * from different scenarios or game versions are refused: the result has no rows and a {@code REFUSED} warning.
  */
 public class PerfComparison {
     private static final double MIN_NOISE_PERCENT = 5.0;
@@ -54,7 +54,7 @@ public class PerfComparison {
      *
      * @param before the baseline report
      * @param after  the report to judge against the baseline
-     * @return the comparison, with no rows when the scenarios differ
+     * @return the comparison, with no rows when the scenarios or game versions differ
      */
     public Result compare(PerfReport before, PerfReport after) {
         String beforeScenario = before.meta().get(PerfReport.META_SCENARIO);
@@ -62,6 +62,10 @@ public class PerfComparison {
         if (beforeScenario != null && afterScenario != null && !beforeScenario.equals(afterScenario)) {
             // Numbers from different scenarios measure different work, so no row would mean anything.
             return new Result(List.of(), List.of(), List.of(), List.of("REFUSED: scenario differs (" + beforeScenario + " vs " + afterScenario + "); run both sides with the same scenario"));
+        }
+        if (!before.gameVersion().equals(after.gameVersion())) {
+            // Different Minecraft versions run different game code, so the timings do not measure the same thing.
+            return new Result(List.of(), List.of(), List.of(), List.of("REFUSED: game version differs (" + before.gameVersion() + " vs " + after.gameVersion() + "); compare reports from the same target"));
         }
         Map<String, PerfResult> beforeById = new HashMap<>();
         for (PerfResult result : before.results()) {

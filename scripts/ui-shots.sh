@@ -1,19 +1,24 @@
 #!/bin/sh
 # Takes one PNG per UI scene (mod screens, inventory, HUD overlays) from the real game, for UI/UX review.
 #
-# Usage: scripts/ui-shots.sh [--scenes a,b] [--gui-scale N] [--size WxH] [--out DIR]
+# Usage: scripts/ui-shots.sh --target <mc> [--scenes a,b] [--gui-scale N] [--size WxH] [--out DIR]
 #
-# Opens a throwaway singleplayer world, so a display must be available. Writes DIR/<scene id>.png (default
-# build/ui-shots) and prints each path. Scene ids: see `PerfSceneRegistry` (e.g. screen.settings, screen.hud_editor).
+#   --target  the version project to capture, e.g. 26.3 (a versions/targets.json entry); required
+#   --out     output folder (default build/ui-shots/<mc>)
+#
+# Opens a throwaway singleplayer world, so a display must be available. Writes DIR/<scene id>.png and prints each
+# path. Scene ids: see `PerfSceneRegistry` (e.g. screen.settings, screen.hud_editor).
 set -eu
 
 cd "$(dirname "$0")/.."
-OUT="$PWD/build/ui-shots"
+TARGET=""
+OUT=""
 SCENES=""
 GUI_SCALE=""
 SIZE="1920x1080"
 while [ $# -gt 0 ]; do
     case "$1" in
+        --target) TARGET="$2"; shift 2 ;;
         --scenes) SCENES="$2"; shift 2 ;;
         --gui-scale) GUI_SCALE="$2"; shift 2 ;;
         --size) SIZE="$2"; shift 2 ;;
@@ -21,6 +26,10 @@ while [ $# -gt 0 ]; do
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
+
+[ -n "$TARGET" ] || { echo "usage: scripts/ui-shots.sh --target <mc> [options]" >&2; exit 2; }
+[ -f "versions/$TARGET/build.gradle" ] || { echo "unknown target: $TARGET (no versions/$TARGET/build.gradle)" >&2; exit 2; }
+[ -n "$OUT" ] || OUT="$PWD/build/ui-shots/$TARGET"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -30,7 +39,7 @@ set -- -Dalumite.perf.scenario=shots -Dalumite.perf.shots="$OUT" -Dalumite.perf.
 [ -n "$SCENES" ] && set -- "$@" -Dalumite.perf.scenes="$SCENES"
 [ -n "$GUI_SCALE" ] && set -- "$@" -Dalumite.perf.shots.guiScale="$GUI_SCALE"
 
-sh ./gradlew runClient --offline "$@" >"$LOG" 2>&1 || true
+sh ./gradlew ":versions:$TARGET:runClient" --offline "$@" >"$LOG" 2>&1 || true
 grep -a "ALUMITE_PERF" "$LOG" | sed 's/\x1b\[[0-9;]*m//g' | grep -E "shot |FAILED" || true
 if ! grep -aq "ALUMITE_PERF_DONE" "$LOG"; then
     echo "run did not finish, see $LOG" >&2

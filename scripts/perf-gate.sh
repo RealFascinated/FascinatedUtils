@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Regression gate: runs perf-compare.sh on two refs and fails when a significant result got slower.
 #
-#   scripts/perf-gate.sh <before-ref> <after-ref> [launches] [--world [scenario]] [--low-end] [--turbo-check]
+#   scripts/perf-gate.sh --target <mc> <before-ref> <after-ref> [launches] [--world [scenario]] [--low-end] [--turbo-check]
 #
-#   All arguments after the two refs are passed to perf-compare.sh unchanged (see its usage), except --turbo-check.
+#   --target is required and must come first; it is passed to perf-compare.sh.
+#   All other arguments after the two refs are passed to perf-compare.sh unchanged (see its usage), except --turbo-check.
 #   Prints every compare row with significant=true and deltaPercent > 0, excluding calibration.* ids.
 #   --turbo-check compares the AFTER frame median of each Turbo scene with its <id>_turbo_off scene for entities_x9,
 #   turbo_nametags, turbo_displays, turbo_rain, particles and worst_case. It fails when the Turbo-on median is not at
@@ -16,13 +17,16 @@
 set -euo pipefail
 
 usage() {
-    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//'
     exit "${1:-1}"
 }
 
 case ${1:-} in
     -h | --help) usage 0 ;;
 esac
+[[ ${1:-} == --target && $# -ge 2 ]] || usage 1
+target=$2
+shift 2
 turbo_check=0
 arguments=()
 for argument in "$@"; do
@@ -41,7 +45,7 @@ output_file=$(mktemp "${TMPDIR:-/tmp}/alumite-perf-gate.XXXXXX")
 trap 'rm -f "$output_file"' EXIT
 
 status=0
-"$compare" "${arguments[@]}" > "$output_file" 2>&1 || status=$?
+"$compare" --target "$target" "${arguments[@]}" > "$output_file" 2>&1 || status=$?
 cat "$output_file"
 
 if [[ $status -eq 2 ]]; then

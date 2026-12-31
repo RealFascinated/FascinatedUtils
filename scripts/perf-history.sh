@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # Measures the current HEAD commit and saves its merged perf report into the history folder.
 #
-#   scripts/perf-history.sh [launches] [--world [scenario]] [--low-end]
+#   scripts/perf-history.sh --target <mc> [launches] [--world [scenario]] [--low-end]
 #
+#   --target     the version project to measure, e.g. 26.3 (a versions/targets.json entry); required, must come first
 #   launches     game launches (default 2); the reports of all launches are merged into one
 #   --world      run the in-world scenario (default preset "default") instead of the micro-benchmarks
 #   --low-end    pass -Palumite.perf.lowEnd=true to every launch (2 CPUs, 2 GB heap; see build.gradle)
 #
 # HEAD is checked out into a throwaway git worktree, so the working tree is never touched. The merged report is
-# copied to ${PERF_HISTORY_DIR:-run/config/alumite/perf/history}/<short-sha>.json, and
+# copied to ${PERF_HISTORY_DIR:-versions/<mc>/run/config/alumite/perf/history}/<short-sha>.json, and
 # "<short-sha>\t<ISO date>\t<subject>" is appended to index.tsv in that folder.
 set -euo pipefail
 
 usage() {
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//'
     exit "${1:-1}"
 }
 
@@ -23,6 +24,9 @@ low_end=0
 case ${1:-} in
     -h | --help) usage 0 ;;
 esac
+[[ ${1:-} == --target && $# -ge 2 ]] || usage 1
+target=$2
+shift 2
 if [[ $# -gt 0 && $1 =~ ^[0-9]+$ ]]; then
     launches=$1
     shift
@@ -48,7 +52,12 @@ short_sha=$(git -C "$repo" rev-parse --short HEAD)
 commit=$(git -C "$repo" rev-parse HEAD)
 subject=$(git -C "$repo" log -1 --format=%s HEAD)
 iso_date=$(date -Iseconds)
-history_dir=${PERF_HISTORY_DIR:-$repo/run/config/alumite/perf/history}
+history_dir=${PERF_HISTORY_DIR:-$repo/versions/$target/run/config/alumite/perf/history}
+project=":versions:$target"
+[[ -f "$repo/versions/$target/build.gradle" ]] || {
+    echo "unknown target: $target (no versions/$target/build.gradle)" >&2
+    exit 1
+}
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/alumite-perf-history.XXXXXX")
 reports="$work/reports"
@@ -62,24 +71,25 @@ cleanup() {
 trap cleanup EXIT
 
 git -C "$repo" worktree add --detach "$worktree" "$commit" >/dev/null
-if [[ ! -d "$worktree/src/main/java/cc/fascinated/fascinatedutils/debug/perf" ]]; then
-    echo "HEAD ($commit) has no perf suite" >&2
+if [[ ! -d "$worktree/versions/$target/src/main/java/cc/fascinated/fascinatedutils/debug/perf" ]]; then
+    echo "HEAD ($commit) has no perf suite for $target" >&2
     exit 1
 fi
-mkdir -p "$worktree/run"
-if [[ -d "$repo/run/mods" ]]; then
-    cp -r "$repo/run/mods" "$worktree/run/mods"
+side_run="$worktree/versions/$target/run"
+mkdir -p "$side_run"
+if [[ -d "$repo/versions/$target/run/mods" ]]; then
+    cp -r "$repo/versions/$target/run/mods" "$side_run/mods"
 fi
 # Without options.txt a fresh run dir opens the accessibility onboarding screen instead of the title screen.
-if [[ -f "$repo/run/options.txt" ]]; then
-    cp "$repo/run/options.txt" "$worktree/run/options.txt"
+if [[ -f "$repo/versions/$target/run/options.txt" ]]; then
+    cp "$repo/versions/$target/run/options.txt" "$side_run/options.txt"
 else
-    echo "onboardAccessibility:false" > "$worktree/run/options.txt"
+    echo "onboardAccessibility:false" > "$side_run/options.txt"
 fi
 
-echo "measuring $short_sha ($subject) launches=$launches mode=${world_scenario:+world:$world_scenario}${world_scenario:-micro}"
+echo "measuring $short_sha ($subject) target=$target launches=$launches mode=${world_scenario:+world:$world_scenario}${world_scenario:-micro}"
 echo "work dir $work"
-(cd "$worktree" && sh ./gradlew compileJava --offline -q) > "$work/build.log" 2>&1 || {
+(cd "$worktree" && sh ./gradlew "$project:compileJava" --offline -q) > "$work/build.log" 2>&1 || {
     echo "build failed, see $work/build.log" >&2
     exit 1
 }
@@ -99,7 +109,7 @@ for ((run = 1; run <= launches; run++)); do
     else
         properties+=("-Dalumite.perf.run=$label")
     fi
-    (cd "$worktree" && sh ./gradlew runClient --offline "${properties[@]}" "${properties_common[@]}") > "$log" 2>&1 || true
+    (cd "$worktree" && sh ./gradlew "$project:runClient" --offline "${properties[@]}" "${properties_common[@]}") > "$log" 2>&1 || true
     if ! grep -aq ALUMITE_PERF_DONE "$log"; then
         echo "launch did not finish, see $log" >&2
         exit 1
