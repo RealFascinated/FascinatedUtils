@@ -280,7 +280,7 @@ public abstract class UiNode {
             return;
         }
         MeasuredSize size = measure(renderFrame, slotWidth, slotHeight);
-        arrange(renderFrame, slotX, slotY, size.width(), size.height());
+        arrangeBounds(renderFrame, slotX, slotY, size.width(), size.height());
     }
 
     /**
@@ -298,6 +298,20 @@ public abstract class UiNode {
             layout(renderFrame, positionX, positionY, width, height);
             return;
         }
+        arrangeBounds(renderFrame, positionX, positionY, width, height);
+    }
+
+    /**
+     * The arrange pass itself, without dispatching to an overridden {@code layout}. Base {@code layout}
+     * implementations end here, so an override can call {@code super.layout} without recursing.
+     *
+     * @param renderFrame the active renderer
+     * @param positionX   the final left edge
+     * @param positionY   the final top edge
+     * @param width       the final width
+     * @param height      the final height
+     */
+    protected final void arrangeBounds(AlumiteGuiRenderer renderFrame, int positionX, int positionY, int width, int height) {
         if (!layoutDirty && bounds.width() == Math.max(0, width) && bounds.height() == Math.max(0, height)
                 && arrangedMaxWidth == measuredMaxWidth && arrangedMaxHeight == measuredMaxHeight) {
             translate(positionX - bounds.positionX(), positionY - bounds.positionY());

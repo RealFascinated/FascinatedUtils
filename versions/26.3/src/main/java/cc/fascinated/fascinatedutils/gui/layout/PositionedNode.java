@@ -310,7 +310,7 @@ public class PositionedNode<T extends PositionedNode<T>> extends UiNode {
         MeasuredSize size = measure(renderFrame, slotWidth, slotHeight);
         long horizontalBox = horizontalConstraints().resolveBox(slotX, slotWidth, size.width());
         long verticalBox = verticalConstraints().resolveBox(slotY, slotHeight, size.height());
-        arrange(renderFrame, AxisConstraints.boxStart(horizontalBox), AxisConstraints.boxStart(verticalBox), AxisConstraints.boxSize(horizontalBox), AxisConstraints.boxSize(verticalBox));
+        arrangeBounds(renderFrame, AxisConstraints.boxStart(horizontalBox), AxisConstraints.boxStart(verticalBox), AxisConstraints.boxSize(horizontalBox), AxisConstraints.boxSize(verticalBox));
     }
 
     @Override
