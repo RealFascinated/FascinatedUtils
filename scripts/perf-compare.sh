@@ -98,7 +98,7 @@ trap cleanup EXIT
 for side in before after; do
     commit_var="${side}_commit"
     git -C "$repo" worktree add --detach "$work/$side" "${!commit_var}" >/dev/null
-    if [[ ! -d "$work/$side/versions/$target/src/devtools/java/cc/fascinated/fascinatedutils/debug/perf" ]]; then
+    if [[ ! -d "$work/$side/mc/devtools/src/main/java/cc/fascinated/fascinatedutils/debug/perf" ]]; then
         echo "ref for $side (${!commit_var}) has no perf suite for $target" >&2
         exit 1
     fi

@@ -167,11 +167,25 @@ Nothing depends on a version project, so versions cannot form cycles. `core` can
 |---|---|---|---|
 | `core` main | JDK 21, Gson, Guava, SLF4J, JSpecify, Lombok, JOML, SnakeYAML, occlusionculling, `adventure-api` + MiniMessage, Orbit | `net.minecraft`, `net.fabricmc`, `com.mojang`, Mixin, MixinExtras, Iris, `adventure-platform`, `org.lwjgl` | Classpath **[P]** |
 | `mc/common` | core, Minecraft and Fabric names that exist on all five, Java 21 | 26.x-only APIs, Java 22+ | 1.21.11 compile **[P]** |
-| `mc/<capability>` | core, `mc/common`, interfaces it declares itself | Classes from a sibling directory or a version's `src` | Review, plus the compile of each listing version |
+| `mc/<capability>` | core, `mc/common`, interfaces it declares itself, sibling capability classes under the rule in the plan correction below | Classes from a sibling directory that no other listing target also compiles, or a version's `src` | Review, plus the compile of each listing version |
 | `versions/<mc>/src` | everything it compiles | Another version's `src` | Gradle (not on the classpath) |
 | main code | — | anything in a devtools source set | Source set classpath |
 
 A capability directory that needs something version-specific declares an interface and receives the implementation in its constructor. It never names a class that each version is expected to supply.
+
+> **Plan correction (P4-T04, binding until the layout is revisited):** `mc/common` and `mc/<capability>` may reference a class in another `mc/` directory only when every target that compiles the referring directory also compiles a directory providing that class under the same name. Each target's compile enforces this, so a reference that breaks on one target fails that target's build. Inheritance and override chains across directories stay forbidden (D3), and duplicate classes and lang keys still fail the build. `versions/<mc>/src` and devtools rules are unchanged.
+>
+> Current cross-directory edges, found by import analysis on 26.3 (devtools edges omitted, since devtools may use any directory):
+> - `common` → `draw-extractor`: `Renderer2D`, `MinecraftTextService`, `TextCaches`
+> - `common` → `gui-render-state`: `MeshRenderer`, `GlyphRunRenderState`
+> - `common` → `hud-class`: `GuiScoreDisplayOrderAccessor`
+> - `common` → `input-sdl`: `MinecraftInput`
+> - `common` → `level-context`: `FascinatedWorldRenderTypes`
+> - `common` → `screen-extract`: `AbstractContainerScreenAccess`, `InventoryMouseGestures`
+> - `capability` → `common` (permitted by B.4): many, e.g. `draw-extractor`, `level-partial-tick`, `screen-extract`
+> - Sibling capability edges: `draw-extractor` → `gui-render-state`, `debug-entry-register`; `gui-render-state` → `draw-extractor`; `screen-extract` → `gui-render-state`, `input-sdl`; `screen-gui` → `draw-extractor`, `input-sdl`; `frame-extract` → `draw-extractor`, `screen-gui`
+>
+> Every `common` → capability edge above is valid only while the provider directory is listed by every target that lists `common`. With 26.3 as the only target this holds; when a second target lands, each such class must either move to `mc/common` (if it is version-neutral) or get an interface in `common` with the implementation injected.
 
 ### B.5 Ownership
 

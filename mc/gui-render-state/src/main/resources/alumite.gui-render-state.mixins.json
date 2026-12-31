@@ -1,0 +1,22 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin.guirenderstate",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"gui.GuiItemRenderStateMixin",
+		"gui.GuiSpriteBlitInvoker",
+		"gui.GuiRendererMixin",
+		"gui.GuiRenderStateMixin",
+		"blur.ScreenMixin",
+		"inventorytweaks.GuiGraphicsExtractorTooltipInvoker",
+		"render.GlyphRenderStateMixin",
+		"worldsize.WorldListEntryMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

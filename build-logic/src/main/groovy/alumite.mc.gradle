@@ -1,5 +1,6 @@
 // Minecraft version project: Loom, Fabric dependencies, bundled core, JUnit and the dev client setup.
 import cc.fascinated.alumite.verification.mixin.VerifyMixinsTask
+import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 plugins {
@@ -78,6 +79,8 @@ configurations.implementation.extendsFrom(configurations.bundled)
 // loads only in dev runs as the alumite-devtools mod (loom.mods below), so its classes never enter the release jar.
 sourceSets {
     devtools {
+        java.setSrcDirs([rootProject.file('mc/devtools/src/main/java')])
+        resources.setSrcDirs([rootProject.file('mc/devtools/src/main/resources')])
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
         runtimeClasspath += sourceSets.main.runtimeClasspath
     }
@@ -114,11 +117,22 @@ test {
     }
 }
 
+// Mixin configs of every compiled source root: mc/common and the directories listed in mc_dirs. Each capability
+// directory ships its own alumite.<directory>.mixins.json, so this list (and fabric.mod.json) never names one by hand.
+def mcMixinConfigFiles = (['common'] + (findProperty('mc_dirs') ?: '').toString().split(',').collect { it.trim() }.findAll { it })
+        .collectMany { directory ->
+            (rootProject.file("mc/${directory}/src/main/resources").listFiles() ?: [] as File[])
+                    .findAll { it.name ==~ /alumite\..+\.mixins\.json/ }
+        }
+        .sort { it.name }
+def mixinConfigNames = mcMixinConfigFiles*.name
+
 def templateProperties = [
         "version"                  : project.version,
         "minecraft_version"        : project.minecraft_version,
         "loader_version"           : project.loader_version,
         "java_version"             : targetJavaVersion,
+        "mixin_configs"            : JsonOutput.toJson(mixinConfigNames),
 ]
 
 processResources {
@@ -241,7 +255,7 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
 
 // Every mixin listed in the config is checked against this target's named classes before the build passes.
 // The fingerprint file holds the reviewed bytecode of the methods that replacement hooks inject into.
-def mixinConfigs = [file('src/main/resources/alumite.mixins.json'), file('src/devtools/resources/alumite.devtools.mixins.json')].collect { mixinConfigFile ->
+def mixinConfigs = (mcMixinConfigFiles + [rootProject.file('mc/devtools/src/main/resources/alumite.devtools.mixins.json')]).collect { mixinConfigFile ->
     new JsonSlurper().parse(mixinConfigFile)
 }
 tasks.register('verifyMixins', VerifyMixinsTask) {

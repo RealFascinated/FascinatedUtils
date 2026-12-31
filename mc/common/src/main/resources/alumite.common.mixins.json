@@ -1,0 +1,44 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin.common",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"network.ConnectionMixin",
+		"gui.ItemStackMixin",
+		"gui.JoinMultiplayerScreenMixin",
+		"render.LivingEntityRendererMixin",
+		"input.MouseHandlerMixin",
+		"blur.OptionsMixin",
+		"bossbar.BossHealthOverlayEventsAccessor",
+		"fogcustomizer.AtmosphericFogModifierMixin",
+		"fogcustomizer.WaterFogModifierMixin",
+		"inventorytweaks.InventoryItemBreakMixin",
+		"macosresolution.WindowMixin",
+		"movement.ClientPlayerEntityMixin",
+		"movement.PlayerEntityMixin",
+		"minecraft.MinecraftMixin",
+		"music.MusicManagerMixin",
+		"interaction.MultiPlayerGameModeMixin",
+		"screenshot.ScreenshotMixin",
+		"soundengine.SoundEngineMixin",
+		"culling.FrustumAccess",
+		"turboentities.CullableMixin",
+		"render.ModelPartChildrenMixin",
+		"render.VillagerProfessionLayerIdentifierMixin",
+		"turboparticles.ParticleGroupAccessor",
+		"turboparticles.QuadParticleGroupCullMixin",
+		"turboparticles.SingleQuadParticleMixin",
+		"waypoints.ClientPacketListenerDeathMixin",
+		"worldsize.WorldSelectionListMixin"
+	],
+	"mixins": [
+		"level.LevelMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
