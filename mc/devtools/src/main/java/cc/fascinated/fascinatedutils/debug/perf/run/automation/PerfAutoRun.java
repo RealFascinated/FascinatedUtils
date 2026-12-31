@@ -11,6 +11,7 @@ import cc.fascinated.fascinatedutils.debug.perf.PerfSuite;
 import cc.fascinated.fascinatedutils.debug.perf.core.snapshot.PerfGcSnapshot;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
+import cc.fascinated.fascinatedutils.debug.perf.manifest.PerfManifest;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfComparison;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfReport;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
@@ -22,6 +23,8 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 
 /**
@@ -39,6 +42,8 @@ import java.util.Locale;
  *       the uncovered list</li>
  *   <li>{@code alumite.perf.compareReports=<before>,<after>} only compares two saved reports (used by
  *       {@code scripts/perf-compare.sh})</li>
+ *   <li>{@code alumite.perf.manifest=<file>} writes the runtime manifest as sorted JSON and then closes the game; see
+ *       {@link PerfManifest} and {@code scripts/manifest.sh}</li>
  * </ul>
  *
  * <p>Shared by both modes:
@@ -66,7 +71,7 @@ public class PerfAutoRun {
      */
     public void register() {
         PerfRecorder.INSTANCE.register();
-        boolean titleScreenMode = System.getProperty(PerfProperties.RUN) != null || Boolean.getBoolean(PerfProperties.COVERAGE) || System.getProperty(PerfProperties.COMPARE_REPORTS) != null;
+        boolean titleScreenMode = System.getProperty(PerfProperties.RUN) != null || Boolean.getBoolean(PerfProperties.COVERAGE) || System.getProperty(PerfProperties.COMPARE_REPORTS) != null || System.getProperty(PerfProperties.MANIFEST) != null;
         if (titleScreenMode && !PerfMode.isWorldScenario()) {
             FascinatedEventBus.INSTANCE.subscribe(this);
         }
@@ -144,18 +149,32 @@ public class PerfAutoRun {
                 PerfOut.INSTANCE.printAndLog("FAILED " + PerfProperties.COMPARE_REPORTS + " must be <before>,<after>, got " + compareReports);
             }
         }
+        String manifestPath = System.getProperty(PerfProperties.MANIFEST);
         try {
             if (System.getProperty(PerfProperties.RUN) != null) {
                 runMicroBenchmarks();
+            }
+            if (manifestPath != null) {
+                writeManifest(manifestPath);
             }
         } catch (Throwable throwable) {
             log.error("[perf] micro-benchmark run failed", throwable);
             PerfOut.INSTANCE.printAndLog("FAILED run: " + throwable);
         } finally {
             PerfOut.INSTANCE.done();
-            if (Boolean.getBoolean(PerfProperties.EXIT)) {
+            if (Boolean.getBoolean(PerfProperties.EXIT) || manifestPath != null) {
                 minecraft.execute(minecraft::stop);
             }
+        }
+    }
+
+    private void writeManifest(String manifestPath) {
+        try {
+            PerfManifest.INSTANCE.write(Path.of(manifestPath));
+            PerfOut.INSTANCE.printAndLog("manifest " + manifestPath);
+        } catch (IOException | RuntimeException exception) {
+            log.error("[perf] manifest write failed", exception);
+            PerfOut.INSTANCE.printAndLog("FAILED manifest: " + exception);
         }
     }
 

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.client.runtime;
 
+import cc.fascinated.fascinatedutils.platform.capability.PlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
@@ -24,7 +25,8 @@ public interface DevtoolsEntrypoint {
      * @param translator    the translator the screens use
      * @param screenContext the shared screen context
      * @param screens       the screen host
+     * @param capabilities  the platform capabilities of this game version
      * @param dataDirectory the mod's data directory, where reports are saved
      */
-    void attach(BuildInfo buildInfo, Translator translator, ScreenContext screenContext, GuiScreens screens, Path dataDirectory);
+    void attach(BuildInfo buildInfo, Translator translator, ScreenContext screenContext, GuiScreens screens, PlatformCapabilities capabilities, Path dataDirectory);
 }

@@ -220,7 +220,7 @@ public class AlumiteClient implements ClientModInitializer {
         eventBus.subscribe(turboParticles);
         eventBus.subscribe(turboEntities);
         FabricLoader.getInstance().getEntrypoints(DevtoolsEntrypoint.ENTRYPOINT_KEY, DevtoolsEntrypoint.class)
-                .forEach(devtools -> devtools.attach(buildInfo, translator, screenContext, screens, install.dataDirectory()));
+                .forEach(devtools -> devtools.attach(buildInfo, translator, screenContext, screens, platform.capabilities(), install.dataDirectory()));
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             eventBus.post(new ClientStartedEvent());
