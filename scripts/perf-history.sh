@@ -11,6 +11,9 @@
 # HEAD is checked out into a throwaway git worktree, so the working tree is never touched. The merged report is
 # copied to ${PERF_HISTORY_DIR:-versions/<mc>/run/config/alumite/perf/history}/<short-sha>.json, and
 # "<short-sha>\t<ISO date>\t<subject>" is appended to index.tsv in that folder.
+
+# Client runs happen on a hidden screen; see scripts/headless.sh.
+headless="$(cd "$(dirname "$0")" && pwd)/headless.sh"
 set -euo pipefail
 
 usage() {
@@ -109,7 +112,7 @@ for ((run = 1; run <= launches; run++)); do
     else
         properties+=("-Dalumite.perf.run=$label")
     fi
-    (cd "$worktree" && sh ./gradlew "$project:runClient" --offline "${properties[@]}" "${properties_common[@]}") > "$log" 2>&1 || true
+    (cd "$worktree" && sh "$headless" sh ./gradlew "$project:runClient" --offline "${properties[@]}" "${properties_common[@]}") > "$log" 2>&1 || true
     if ! grep -aq ALUMITE_PERF_DONE "$log"; then
         echo "launch did not finish, see $log" >&2
         exit 1

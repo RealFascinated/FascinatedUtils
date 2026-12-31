@@ -16,6 +16,9 @@
 #   exit 0  both checks passed
 #   exit 1  the soak reported heap growth (FAILED soak)
 #   exit 3  a launch failed or printed no results
+
+# Client runs happen on a hidden screen; see scripts/headless.sh.
+headless="$(cd "$(dirname "$0")" && pwd)/headless.sh"
 set -uo pipefail
 
 if [[ ${1:-} != --target || $# -lt 2 ]]; then
@@ -37,7 +40,7 @@ status=0
 
 soak_log="$log_dir/alumite-deep-$target-soak.log"
 echo "soak: ${soak_minutes} minutes"
-timeout $(( soak_minutes * 60 + 1200 )) sh ./gradlew "$project:runClient" --offline -Dalumite.perf.scenario=quick \
+timeout $(( soak_minutes * 60 + 1200 )) sh "$headless" sh ./gradlew "$project:runClient" --offline -Dalumite.perf.scenario=quick \
     -Dalumite.perf.world=deep-soak -Dalumite.perf.deep=true -Dalumite.perf.soakMinutes="$soak_minutes" \
     -Dalumite.perf.exit=true "$@" > "$soak_log" 2>&1
 grep -a 'ALUMITE_PERF soak\|ALUMITE_PERF FAILED soak' "$soak_log" | sed 's/.*ALUMITE_PERF //'
@@ -52,7 +55,7 @@ values_file=$(mktemp "$log_dir/alumite-deep-startup.XXXXXX")
 trap 'rm -f "$values_file"' EXIT
 for launch in $(seq 1 "$launches"); do
     log="$log_dir/alumite-deep-$target-startup-$launch.log"
-    timeout 900 sh ./gradlew "$project:runClient" --offline -Dalumite.perf.scenario=quick -Dalumite.perf.world="deep-startup-$launch" \
+    timeout 900 sh "$headless" sh ./gradlew "$project:runClient" --offline -Dalumite.perf.scenario=quick -Dalumite.perf.world="deep-startup-$launch" \
         -Dalumite.perf.scenes=idle -Dalumite.perf.settleSeconds=1 -Dalumite.perf.measureSeconds=1 \
         -Dalumite.perf.exit=true "$@" > "$log" 2>&1
     found=$(grep -a 'ALUMITE_PERF oneoff [a-z_]* ms=' "$log" | sed 's/.*ALUMITE_PERF oneoff \([a-z_]*\) ms=\([0-9.]*\).*/\1 \2/')

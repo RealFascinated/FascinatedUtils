@@ -39,14 +39,14 @@ public class PerfClientOptions {
     }
 
     /**
-     * Hides the clouds, stops the title screen panorama spin and hides the random splash text, which would otherwise move
-     * or change between captures. Only applied to screenshot runs.
+     * Hides clouds and splash text and fixes the panorama and enchantment glint at one position for screenshot runs.
      *
      * @param options the client options to change in memory; the player's file is restored at exit
      */
     private void applyStillShotOptions(Options options) {
         options.cloudStatus().set(CloudStatus.OFF);
         options.panoramaSpeed().set(0.0D);
+        options.glintSpeed().set(0.0D);
         options.hideSplashTexts().set(true);
     }
 

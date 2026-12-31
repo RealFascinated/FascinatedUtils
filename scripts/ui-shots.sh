@@ -6,8 +6,8 @@
 #   --target  the version project to capture, e.g. 26.3 (a versions/targets.json entry); required
 #   --out     output folder (default build/ui-shots/<mc>)
 #
-# Opens a throwaway singleplayer world, so a display must be available. Writes DIR/<scene id>.png and prints each
-# path. Scene ids: see `PerfSceneRegistry` (e.g. screen.settings, screen.hud_editor).
+# Opens a throwaway singleplayer world via scripts/headless.sh. Writes DIR/<scene id>.png and prints each path.
+# Scene ids: see `PerfSceneRegistry` (e.g. screen.settings, screen.hud_editor).
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -39,7 +39,8 @@ set -- -Dalumite.perf.scenario=shots -Dalumite.perf.shots="$OUT" -Dalumite.perf.
 [ -n "$SCENES" ] && set -- "$@" -Dalumite.perf.scenes="$SCENES"
 [ -n "$GUI_SCALE" ] && set -- "$@" -Dalumite.perf.shots.guiScale="$GUI_SCALE"
 
-sh ./gradlew ":versions:$TARGET:runClient" --offline "$@" >"$LOG" 2>&1 || true
+# A fixed offline profile selects the same vanilla fallback skin on every launch.
+sh scripts/headless.sh sh ./gradlew ":versions:$TARGET:runClient" --offline --args="--username AlumiteShots" "$@" >"$LOG" 2>&1 || true
 grep -a "ALUMITE_PERF" "$LOG" | sed 's/\x1b\[[0-9;]*m//g' | grep -E "shot |FAILED" || true
 if ! grep -aq "ALUMITE_PERF_DONE" "$LOG"; then
     echo "run did not finish, see $LOG" >&2

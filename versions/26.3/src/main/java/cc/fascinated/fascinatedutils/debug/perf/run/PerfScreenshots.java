@@ -3,15 +3,17 @@ package cc.fascinated.fascinatedutils.debug.perf.run;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
 import cc.fascinated.fascinatedutils.debug.perf.PerfProperties;
-import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
-import cc.fascinated.fascinatedutils.event.impl.render.FirstPersonHeldItemRenderEvent;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
-import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,13 +37,6 @@ public class PerfScreenshots {
     private static final List<String> SHOT_CHAT_LINES = List.of("Shot chat line one", "Shot chat line two", "Shot chat line three");
 
     /**
-     * Subscribes to the first-person render event so screenshot runs can hide the arm.
-     */
-    private PerfScreenshots() {
-        FascinatedEventBus.INSTANCE.subscribe(this);
-    }
-
-    /**
      * Reports whether the run was asked to take screenshots.
      *
      * @return true when {@code alumite.perf.shots} is set
@@ -50,17 +45,28 @@ public class PerfScreenshots {
         return System.getProperty(PerfProperties.SHOTS) != null;
     }
 
-    /**
-     * Hides the first-person arm and held item in screenshot runs. The arm is drawn with the player's skin, which loads
-     * asynchronously, so its look differs between captures; removing it keeps every frame the same.
-     *
-     * @param event the event posted before the hands and held item are submitted
-     */
-    @EventHandler
-    private void onFirstPersonHeldItemRender(FirstPersonHeldItemRenderEvent event) {
-        if (isEnabled()) {
-            event.cancel();
+    boolean isFrameReady(Minecraft minecraft) {
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.gui.overlay() != null || !minecraft.levelRenderer.hasRenderedAllSections()) {
+            return false;
         }
+        PlayerInfo playerInfo = player.connection.getPlayerInfo(player.getUUID());
+        if (playerInfo == null || !minecraft.getSkinManager().get(playerInfo.getProfile()).isDone()) {
+            return false;
+        }
+
+        PlayerRenderState renderedPlayer = minecraft.gameRenderer.gameRenderState().levelRenderState.playerRenderState;
+        if (!renderedPlayer.hasPlayer) {
+            return true;
+        }
+        if (!player.getSkin().equals(renderedPlayer.avatarRenderState.skin)) {
+            return false;
+        }
+        FirstPersonHandsAndItemsRenderState hands = renderedPlayer.firstPersonHandsAndItems;
+        return hands.mainHandHeight == 1.0F && hands.oldMainHandHeight == 1.0F
+            && hands.offHandHeight == 1.0F && hands.oldOffHandHeight == 1.0F
+            && ItemStack.matches(hands.mainHandItem, player.getMainHandItem())
+            && ItemStack.matches(hands.offHandItem, player.getOffhandItem());
     }
 
     /**

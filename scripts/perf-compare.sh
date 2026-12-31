@@ -14,6 +14,9 @@
 #
 # Both refs must contain the target's perf suite (versions/<mc>/src/.../debug/perf). Reports go to a temp dir that is
 # printed at the end.
+
+# Client runs happen on a hidden screen; see scripts/headless.sh.
+headless="$(cd "$(dirname "$0")" && pwd)/headless.sh"
 set -euo pipefail
 
 usage() {
@@ -127,7 +130,7 @@ launch() {
     local side=$1
     local log=$2
     shift 2
-    (cd "$work/$side" && sh ./gradlew "$project:runClient" --offline -Dalumite.perf.reportDir="$reports" -Dalumite.perf.exit=true "$@") > "$log" 2>&1 || true
+    (cd "$work/$side" && sh "$headless" sh ./gradlew "$project:runClient" --offline -Dalumite.perf.reportDir="$reports" -Dalumite.perf.exit=true "$@") > "$log" 2>&1 || true
     if ! grep -aq ALUMITE_PERF_DONE "$log"; then
         echo "launch did not finish, see $log" >&2
         exit 1

@@ -10,6 +10,9 @@
 # The launch log is written to ${TMPDIR:-/tmp}/alumite-smoke-<mc>.log.
 #
 # Exit 0 pass, 1 failed (the log names the missing ALUMITE_PERF_DONE or the marker found), 2 usage error.
+
+# Client runs happen on a hidden screen; see scripts/headless.sh.
+headless="$(cd "$(dirname "$0")" && pwd)/headless.sh"
 set -eu
 
 usage() {
@@ -44,7 +47,7 @@ if [ -n "$log_file" ]; then
 else
     log="${TMPDIR:-/tmp}/alumite-smoke-$target.log"
     gradle_status=0
-    sh ./gradlew ":versions:$target:runClient" --offline \
+    sh "$headless" sh ./gradlew ":versions:$target:runClient" --offline \
         -Dalumite.perf.scenario=quick -Dalumite.perf.exit=true -Dalumite.perf.mixinAudit=true > "$log" 2>&1 || gradle_status=$?
     if [ "$gradle_status" -ne 0 ]; then
         echo "smoke: gradle exited $gradle_status (the log decides the result)" >&2

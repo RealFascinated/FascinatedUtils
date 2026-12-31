@@ -21,6 +21,7 @@ import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScenario;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
+import cc.fascinated.fascinatedutils.debug.perf.scene.impl.InventoryPerfScene;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -113,7 +114,9 @@ public class PerfWorldScenario {
     private String label;
     private boolean optionsApplied;
     private boolean runningTests;
+    private boolean shotRequested;
     private volatile boolean shotSaved;
+    private long shotOverlayFrameTime;
     private int sceneIndex;
     private int phaseTicks;
     private int sceneTick;
@@ -186,13 +189,13 @@ public class PerfWorldScenario {
             switch (phase) {
                 case WAIT_TITLE -> waitForTitle(minecraft);
                 case WAIT_WORLD -> waitForWorld(minecraft);
-                case SCENE_CAMERA -> afterCommands(this::setupScene);
+                case SCENE_CAMERA -> waitForSceneCamera(minecraft);
                 case SCENE_SETUP -> afterCommands(() -> enter(Phase.SCENE_SETTLE));
                 case SCENE_SETTLE -> settle(minecraft);
                 case SCENE_SHOT -> shoot(minecraft);
                 case SCENE_MEASURE -> tickScene();
                 case SCENE_TESTS -> runSceneTests();
-                case SCENE_TEARDOWN -> afterCommands(this::nextScene);
+                case SCENE_TEARDOWN -> finishSceneTeardown(minecraft);
                 case RELOAD -> waitForReload(minecraft);
                 default -> {
                 }
@@ -326,6 +329,18 @@ public class PerfWorldScenario {
         }
     }
 
+    private void waitForSceneCamera(Minecraft minecraft) {
+        if (context.hasPendingCommands()) {
+            return;
+        }
+        // A scene can pause the player tick, so finish any previous equip animation before setup opens its screen.
+        if (!PerfScreenshots.INSTANCE.isEnabled() || PerfScreenshots.INSTANCE.isFrameReady(minecraft)) {
+            setupScene();
+        } else if (phaseTicks > SHOT_TIMEOUT_TICKS) {
+            fail(minecraft, "timed out waiting for render readiness before setup in " + scenes.get(sceneIndex).getId());
+        }
+    }
+
     private void setupScene() {
         scenes.get(sceneIndex).setup(context);
         if (PerfScreenshots.INSTANCE.isEnabled()) {
@@ -342,8 +357,10 @@ public class PerfWorldScenario {
             return;
         }
         if (PerfScreenshots.INSTANCE.isEnabled()) {
+            shotRequested = false;
             shotSaved = false;
             PerfScreenshots.INSTANCE.prepareOverlays(minecraft);
+            shotOverlayFrameTime = minecraft.getFrameTimeNs();
             enter(Phase.SCENE_SHOT);
             return;
         }
@@ -366,13 +383,15 @@ public class PerfWorldScenario {
     private void shoot(Minecraft minecraft) {
         // The scene stops ticking here, so nothing it sends (chat, titles) lands in the frame being captured.
         context.reopenScreenIfClosed();
-        if (phaseTicks == 1) {
-            PerfScreenshots.INSTANCE.capture(minecraft, scenes.get(sceneIndex).getId(), () -> shotSaved = true, reason -> minecraft.execute(() -> fail(minecraft, reason)));
-        } else if (phaseTicks > SHOT_TIMEOUT_TICKS) {
-            fail(minecraft, "timed out saving the screenshot for " + scenes.get(sceneIndex).getId());
-        } else if (shotSaved) {
+        if (shotSaved) {
             scenes.get(sceneIndex).teardown(context);
             enter(Phase.SCENE_TEARDOWN);
+        } else if (phaseTicks > SHOT_TIMEOUT_TICKS) {
+            String waitingFor = shotRequested ? "saving the screenshot for " : "waiting for render readiness in ";
+            fail(minecraft, "timed out " + waitingFor + scenes.get(sceneIndex).getId());
+        } else if (!shotRequested && minecraft.getFrameTimeNs() != shotOverlayFrameTime && PerfScreenshots.INSTANCE.isFrameReady(minecraft)) {
+            shotRequested = true;
+            PerfScreenshots.INSTANCE.capture(minecraft, scenes.get(sceneIndex).getId(), () -> shotSaved = true, reason -> minecraft.execute(() -> fail(minecraft, reason)));
         }
     }
 
@@ -423,6 +442,21 @@ public class PerfWorldScenario {
         }
         scene.teardown(context);
         enter(Phase.SCENE_TEARDOWN);
+    }
+
+    private void finishSceneTeardown(Minecraft minecraft) {
+        if (context.hasPendingCommands()) {
+            return;
+        }
+        // Sending the inventory scene's clear command does not mean its slot updates have reached the client.
+        if (PerfScreenshots.INSTANCE.isEnabled() && scenes.get(sceneIndex) instanceof InventoryPerfScene
+            && !minecraft.player.getInventory().isEmpty()) {
+            if (phaseTicks > SHOT_TIMEOUT_TICKS) {
+                fail(minecraft, "timed out waiting for the inventory to clear after the screenshot");
+            }
+            return;
+        }
+        nextScene();
     }
 
     private void nextScene() {
