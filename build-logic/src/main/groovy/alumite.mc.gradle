@@ -33,10 +33,18 @@ fabricApi {
 repositories {
     mavenCentral()
     maven {
-        url = uri("https://jitpack.io")
-    }
-    maven {
         url = uri("https://repo.codemc.io/repository/maven-snapshots/")
+    }
+    // Iris is only resolved from Modrinth Maven, so no other repository may serve maven.modrinth artifacts.
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = uri("https://api.modrinth.com/maven")
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
     }
 }
 
@@ -52,7 +60,7 @@ dependencies {
 
     compileOnly "org.projectlombok:lombok:${project.lombok_version}"
     annotationProcessor "org.projectlombok:lombok:${project.lombok_version}"
-    compileOnly rootProject.files("libs/iris-fabric-${project.iris_version}.jar")
+    compileOnly "maven.modrinth:iris:${project.iris_modrinth_version}"
 
     testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
     testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
@@ -165,4 +173,27 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
             optionsFile.text = updatedLines.join('\n') + '\n'
         }
     }
+}
+
+// Dev client mods come from Modrinth Maven and are copied into run/mods before runClient starts.
+configurations {
+    devRuntimeMods {
+        transitive = false
+    }
+}
+
+dependencies {
+    devRuntimeMods "maven.modrinth:iris:${project.iris_modrinth_version}"
+    devRuntimeMods "maven.modrinth:sodium:${project.sodium_modrinth_version}"
+}
+
+tasks.register('syncDevRuntimeMods', Copy) {
+    group = 'alumite'
+    description = 'Copies the dev client mods from Modrinth Maven into run/mods.'
+    from configurations.devRuntimeMods
+    into layout.projectDirectory.dir('run/mods')
+}
+
+tasks.matching { it.name == 'runClient' }.configureEach { task ->
+    task.dependsOn 'syncDevRuntimeMods'
 }

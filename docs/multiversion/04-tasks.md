@@ -252,6 +252,7 @@ No release with more than one jar may happen before CP9.
 - **Changes:** `workflow_dispatch` only: download Iris by locked hash, extract `net/irisshaders/iris/api/**`, publish `cc.fascinated.thirdparty:iris-api:<iris>+mc<mc>` with LGPL licence and source tag URL to `https://maven.fascinated.cc/releases`, skip existing coordinates. Resolve it with `exclusiveContent`, `compileOnly`. Add `distributionSha256Sum=bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c` and verification metadata.
 - **Constraints:** never host Sodium or the full Iris jar; never overwrite a version; publishing is an owner-approved action.
 - **Guidance:** if publishing fails, use `maven.modrinth:iris:fvZhQOqk` `compileOnly` and report it. Dev runtime mods come from Modrinth Maven into the version `run/mods`.
+- **Outcome:** owner override, nothing published: the fallback `maven.modrinth:iris:fvZhQOqk` was used; no `thirdparty/` and no publish workflow.
 - **Result:** clean clone builds with an empty `~/.gradle` read-only cache of the repo.
 - **Verify:** `sh ./gradlew --refresh-dependencies build`; G-jar.
 - **Accept:** `libs/` gone; no jitpack need confirmed by `dependencies` output, then removed.
