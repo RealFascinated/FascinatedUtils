@@ -13,10 +13,11 @@ These override anything that differs in `research/`. The research reports are ev
 - D7. Per-version dependency versions live in `versions/<mc>/gradle.properties`. `versions/targets.json` holds only project id, tested Minecraft list and Java level, and drives settings, `depends`, CI and the release manifest.
 - D8. Use Adventure Platform 7.1.1 on 26.2. Bump 26.3 Fabric API and Iris to the current matrix versions before the perf baseline.
 - D9. Host an API-only Iris jar in `https://maven.fascinated.cc/releases` (verified 2026-12-31: public read works, only the `cc` group exists, publishing untested). Do not rehost Sodium or the full Iris jar. Fallback: Modrinth Maven. `libs/` is removed.
+- D21. Group classes into subpackages by concern whenever creating or moving packages, including in `core/` and `versions/`. A class may stay in its parent package if its concern would occupy a subpackage alone or with very few related classes. Do not create one-file subpackages.
 
 ## Contracts
 
-- D10. Contracts live in `core`, package `...fascinatedutils.platform`. The entrypoint in `versions/<mc>` builds a `Platform` record and passes it by constructor injection. Shared code never constructs a same-named per-version class.
+- D10. Contracts live in `core` under `...fascinatedutils.platform.{gui,input,client,environment,capability}`. See [01-architecture.md](01-architecture.md#e1-how-the-three-kinds-of-code-talk) for the type assignments. The entrypoint in `versions/<mc>` builds a `Platform` record and passes it by constructor injection. Shared code never constructs a same-named per-version class.
 - D11. Draw contracts follow report 03 (`TextureRef`/`SpriteRef` + `GuiAssets`, `TextLine` + `TextService`, duck `ItemIcon`, `pushScissor`, `beginStratum`). One `TextLine` with `width()` and `plain()`. Clip, alpha and transform stacks stay in `AlumiteGuiRenderer`. No per-draw lookup or wrapper.
 - D12. Screens: `UiScreen`, `Screens`, `HostScreen`. Input: report 03 types (`Key`, `PointerButton`, `InputBinding`, `BindingHandle`), stable names, physical and shortcut key, explicit text-input start/stop.
 - D13. `Translator` and `WindowMetrics` are the union of the report 01 and 03 methods. `Clipboard` uses `read`/`write`.

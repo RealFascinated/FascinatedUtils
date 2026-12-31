@@ -85,6 +85,7 @@ Alumite/
 │   └── src/
 │       ├── main/java/cc/fascinated/fascinatedutils/
 │       │   ├── platform/             contracts (section E)
+│       │   │   ├── gui/  input/  client/  environment/  capability/
 │       │   ├── api/  common/  event/  gui/  systems/  updater/
 │       │   └── renderer/             Renderer2D logic, geometry maths
 │       ├── main/java/meteordevelopment/   vendored Orbit
@@ -111,6 +112,8 @@ Alumite/
 ```
 
 Each `mc/<capability>` uses the layout `src/main/java/cc/fascinated/fascinatedutils/{minecraft,mixin}/<capability without hyphens>/` and, if it has mixins, `src/main/resources/alumite.<capability>.mixins.json` (D17). Mixins used by exactly one version live in `versions/<mc>/src` with `alumite.v<version with underscores>.mixins.json` and package `mixin/v<version with underscores>` (for example `alumite.v26_3.mixins.json`). Existing mixin subpackages are kept below the directory's package (`mixin/common/network/ConnectionMixin`).
+
+Group classes by concern beneath these package roots in `core/`, `mc/`, and `versions/` (D21). A small concern can stay in its parent package. Tests use the same package layout as the code they cover.
 
 ### B.2 What each version compiles
 
@@ -175,7 +178,7 @@ A capability directory that needs something version-specific declares an interfa
 | Area | Owner |
 |---|---|
 | Feature behaviour, settings, translation keys, config shape | `core` (keys and lang files: `mc/common/src/main/resources`) |
-| Contract signatures (`platform/`) | `core`; changing one is a cross-version change |
+| Contract signatures (`platform/{gui,input,client,environment,capability}/`) | `core`; changing one is a cross-version change |
 | `fabric.mod.json`, `en_us.json`, textures, sprites | `mc/common` resources |
 | Shaders | per version (formats differ, R03 §4) **[U]** which can be shared |
 | Mixins | the directory or version that compiles them |
@@ -288,7 +291,17 @@ entrypoint  ──builds──▶ Platform record ──▶ AlumiteRuntime(platf
 - A contract exists only where core must ask the game for something. Do not add one for a concept core does not use.
 - Never pass `Object` to hide a game type. Never add a runtime Minecraft version check in core.
 
-All contracts: package `cc.fascinated.fascinatedutils.platform`, owned by `core` (D10). The signatures below are proposals and have not been compiled **[U]**.
+Core owns the contracts (D10). Package paths below are relative to `cc.fascinated.fascinatedutils`.
+
+| Package | Core types |
+|---|---|
+| `platform.gui` | `AssetId`, `TextureRef`, `SpriteRef`, `TextureSink`, `DecodedImage`, `ItemIcon`, `TextLine`, `TextService`, `GuiCanvas`, `GuiAssets`, `WindowMetrics` |
+| `platform.input` | `InputBinding`, `Key`, `Keybinds`, `BindingHandle`, `Modifiers`, `PointerButton`, `Clipboard` |
+| `platform.client` | `ClientView`, `PlayerView`, `PlayerActions`, `SessionService`, `CameraControl`, `ChatDecorator`, `SoundControl`, `WorldIdentity`, `MainThread` |
+| `platform.environment` | `BuildInfo`, `ModInstall`, `Desktop`, `Translator`, `ResourceProbe` |
+| `platform.capability` | `Capability`, `PlatformCapabilities`, `ShaderPackStatus` |
+
+Declare deferred screen contracts in `platform.gui` and deferred game-state views in `platform.client` under `versions/26.3`. Retain those packages when the contracts and their tests move to core in P4. The signatures below are proposals **[U]**.
 
 ### E.2 Wiring
 

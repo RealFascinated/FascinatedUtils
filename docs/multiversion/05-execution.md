@@ -32,7 +32,8 @@ Task: <id and title> in <repo/worktree path>. Read your entry in docs/multiversi
 
 Already decided (do not reopen):
 - core/ is Minecraft-free (--release 21); mc/<capability>/ are source dirs, not projects; versions/<mc>/ are thin Loom projects. No shared/api/platform module, no inheritance between dirs, duplicates fail.
-- Contracts are in core ...fascinatedutils.platform; the version entrypoint builds Platform and injects by constructor.
+- Contracts are in core under ...fascinatedutils.platform.{gui,input,client,environment,capability}; the version entrypoint builds Platform and injects by constructor.
+- Group classes into subpackages by concern when creating or moving packages (D21). A small concern can stay in its parent package.
 - Package cc.fascinated.fascinatedutils, mod id alumite, module/setting/panel ids unchanged.
 - No Stonecutter or preprocessor. No compatibility shims; delete replaced code.
 - Missing features are PlatformCapabilities entries; no stubs, no require = 0.

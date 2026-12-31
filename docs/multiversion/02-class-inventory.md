@@ -4,11 +4,11 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 
 ## How to read it
 
-- **Destination**: `core`, `mc/<capability>`, `versions/<mc>`, or a split (`core + ...`). The package is unchanged by the move (D6), except mixins (D17).
+- **Destination** names the source root (`core`, `mc/<capability>`, `versions/<mc>`, or a split such as `core + ...`). Within each root, keep the base package (D6) and group classes into subpackages by concern (D21). Follow the capability and subsystem layout for mixins (D17).
 - **Phase**: the phases that touch the file. P2 first moves every file unchanged into `versions/26.3`; P4 moves it to its destination. P5-P8 add the variants listed under *Per-version implementation*.
 - **Depends on** (all in P3, step codes from research/01 section 5): `math` = `Mth`/`ARGB` swap and `_` rename (research/01 calls it "P0"; it is **not** phase P0), C1 build info/paths/loggers, C2 translator/asset ids/text, C3 input, C4 game-state views, C5 canvas/screens, C6 culling/texture seams, `all` = every contract. `invert X` = the class references platform class `X`, which needs a contract or registration first. `S1`, `S3`, `S4`, `G1` are the steps of the same names there.
 - **Current responsibility** is the class Javadoc; "(from name)" means the class has none.
-- Contract names follow D10-D15, which replace several names in research/01.
+- Contract names follow D10-D15, which replace several names in research/01. [Architecture § E.1](01-architecture.md#e1-how-the-three-kinds-of-code-talk) maps contracts and their tests to `platform.gui`, `platform.input`, `platform.client`, `platform.environment`, and `platform.capability`. Use the same subpackages for deferred contracts before and after their P4 move.
 - `mc/common` classes are assumed portable until a target compiles them. A class that fails moves to a capability directory (D3).
 
 ## Source directories

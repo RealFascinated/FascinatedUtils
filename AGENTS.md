@@ -2,6 +2,7 @@
 
 ## Code style
 
+- **Packages (hard rule):** No flat packages. Group classes into subpackages by concern when creating or moving files; never add to a long flat list. A file may stay in the parent package when it would otherwise be alone in its own folder.
 - **Classes:** Do not declare top-level classes `final` (omit `final` on the type; `final` fields, parameters, and locals stay fine).
 - **Instances:** Prefer **class instances** (construct, pass as parameters, or store in fields) and call **instance methods** over new static-only utility types, when the API can carry state or policy without extra ceremony.
 - **Lombok:** Prefer **`@Getter`**, **`@Setter`**, and related accessors (**`@Data`**, **`@Value`**, etc.) instead of hand-written getters and setters when there is no custom logic. **Do not** use Lombok on **Mixin** classes.

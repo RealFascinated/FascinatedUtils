@@ -133,7 +133,7 @@ Order: P0, C1, C2 and C3 can run in parallel on disjoint files after their contr
 
 ## 6. Platform contracts
 
-Ownership: contracts live in **core**, package `cc.fascinated.fascinatedutils.platform`. A separate `api` module would have the same single consumer and the same implementers, so it adds a build edge and nothing else.
+Ownership: contracts live in **core** under `cc.fascinated.fascinatedutils.platform.{gui,input,client,environment,capability}`. See [architecture § E.1](../01-architecture.md#e1-how-the-three-kinds-of-code-talk) for the type assignments. A separate `api` module would have the same single consumer and the same implementers, so it adds a build edge and nothing else.
 
 Direction:
 

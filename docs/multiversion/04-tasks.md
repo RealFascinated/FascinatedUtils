@@ -15,6 +15,8 @@ Each task is one reviewable change that leaves the build green. Commit only when
 
 `$CORE` is `core/src/main/java/cc/fascinated/fascinatedutils`. `MC` is one of `1.21.11 26.1.2 26.2 26.3 26.4.1`.
 
+Group classes into subpackages by concern when creating or moving packages, including in `core/` and `versions/` (D21). Keep small concerns in the parent package where appropriate and use the same packages for tests.
+
 ### Verification gates
 
 Tasks name these instead of repeating commands. **[NEW Px-Tyy]** means the command does not exist until that task is done.
@@ -294,9 +296,9 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 ### P3-T02 Core contracts and value types
 - **Objective:** every contract exists before any consumer changes (D10 to D15).
 - **Prerequisites:** CP2.
-- **Files:** `$CORE/platform/**` (new), `core/build.gradle`.
+- **Files:** `$CORE/platform/{gui,input,client,environment,capability}/`, matching test packages, `core/build.gradle`. Use the type assignments in [architecture § E.1](01-architecture.md#e1-how-the-three-kinds-of-code-talk).
 - **Changes:** add, with Javadoc: `AssetId(namespace, path)`; `TextureRef`, `SpriteRef`, `TextLine { int width(); String plain(); }`, `ItemIcon { boolean isEmptyIcon(); }`; `GuiCanvas`, `TextService`, `GuiAssets` as in `research/03` section 5.2; `Key { UNKNOWN, ESCAPE, ENTER, NUMPAD_ENTER, SPACE, TAB, BACKSPACE, DELETE, LEFT, RIGHT, UP, DOWN, HOME, END, PAGE_UP, PAGE_DOWN, A, C, F, V, X, Y, Z }`, `PointerButton { LEFT, RIGHT, MIDDLE, OTHER }`, `InputBinding(String name)`, core modifier bit constants; `Keybinds`, `BindingHandle { isDown(); bind(InputBinding); label(); isDefault(); reset(); }`; `Translator { String translate(String key, Object... arguments); boolean has(String key); int generation(); String language(); }`; `WindowMetrics { framebufferWidth, framebufferHeight, guiScale, guiScaledWidth, guiScaledHeight, pointerX, pointerY, pointerGrabbed }`; `Clipboard { String read(); void write(String text); }`; `BuildInfo`, `ModInstall`, `MainThread`, `SoundControl`, `TextureSink`, `SessionService`, `PlayerActions`, `ClientView`, `PlayerView`; `WorldIdentity`, `CameraControl`, `ShaderPackStatus`, `ChatDecorator`, `ResourceProbe`, `Desktop`, `Capability { ENTITY_CULLING, ENTITY_TICK_SKIP, BLOCK_MODEL_CACHE, ASYNC_PARTICLE_TICK, PARTICLE_CULLING, WEATHER_CACHE, BACK_FACE_CULLING, IRIS_INTEGRATION }`, `PlatformCapabilities { Optional<String> unavailableReason(Capability capability); default supports }`. `core` gets `adventure-api:4.25.0` and test runs on 4.26 and 5.2.
-- **Constraints:** no game types; signatures take primitives or handles; no varargs or builders on draw paths. Contracts that name a type still in `versions/26.3` (`UiScreen`, `Screens`, views returning mod types) are declared by the task that uses them, in package `...fascinatedutils.platform` under `versions/26.3`, and move in P4.
+- **Constraints:** no game types; signatures take primitives or handles; no varargs or builders on draw paths. Tasks that need contracts naming types still in `versions/26.3` declare them there under `...fascinatedutils.platform.gui` for screens (`UiScreen`, `Screens`) and `...fascinatedutils.platform.client` for game-state views. Keep these subpackages when moving the contracts to core in P4.
 - **Guidance:** reason strings are translation keys. Do not implement anything here.
 - **Result:** compiled contracts in core.
 - **Verify:** G-build, G-test, G-core.
@@ -490,14 +492,14 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 
 ## P4 - Move into `core` and `mc/<capability>`
 
-Moves only: `git mv` plus import and build edits, no logic change. Every task ends with G-build, G-test, G-core, G-smoke, G-mixins, G-jar.
+Moves only: `git mv` plus package, import and build edits as needed for the grouped layout (D21). Every task ends with G-build, G-test, G-core, G-smoke, G-mixins, G-jar.
 
 ### P4-T01 Foundations to core
 - **Objective:** move value, common, event, Orbit, config and data code.
 - **Prerequisites:** CP3; no other branch touching the moved files.
-- **Files:** `common/**`, `event/**` (core ones), `meteordevelopment/orbit/**`, `api/**`, `systems/config/**`, `systems/waypoint` data, `platform/**` contracts that waited, their tests and fixtures.
+- **Files:** `common/**`, `event/**` (core ones), `meteordevelopment/orbit/**`, `api/**`, `systems/config/**`, `systems/waypoint` data, deferred contracts under `platform/gui/` and `platform/client/`, their tests and fixtures.
 - **Changes:** move to `core/src/main/java` and `core/src/test`.
-- **Constraints:** same packages; no duplicate classes; only the types allowed in core (JDK 21, Gson, Guava, SLF4J, JSpecify, Lombok, JOML, SnakeYAML, occlusionculling, adventure-api, Orbit).
+- **Constraints:** retain the deferred contracts' subpackages and group any other moved classes by concern as needed (D21). No duplicate classes. Use only the types allowed in core (JDK 21, Gson, Guava, SLF4J, JSpecify, Lombok, JOML, SnakeYAML, occlusionculling, adventure-api, Orbit).
 - **Guidance:** move leaf packages first, compile after each.
 - **Result:** data tests run as core tests.
 - **Verify:** standard.
