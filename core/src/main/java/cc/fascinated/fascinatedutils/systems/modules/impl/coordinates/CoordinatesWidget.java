@@ -13,7 +13,7 @@ import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 
 public class CoordinatesWidget extends HudHostModule {
 
-    private final EnumSetting<CoordinatesLayout> layout = EnumSetting.<CoordinatesLayout>builder().id("layout").defaultValue(CoordinatesLayout.VERTICAL).valueFormatter(coordsLayout -> coordsLayout == CoordinatesLayout.VERTICAL ? "Vertical" : "Horizontal").categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
+    private final EnumSetting<CoordinatesLayout> layout = EnumSetting.<CoordinatesLayout>builder().id("layout").defaultValue(CoordinatesLayout.VERTICAL).valueFormatter(coordsLayout -> getTranslator().translate(coordsLayout == CoordinatesLayout.VERTICAL ? "alumite.module.coordinates.layout.vertical" : "alumite.module.coordinates.layout.horizontal")).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
     private final SliderSetting blockPrecision = SliderSetting.builder().id("block_precision").defaultValue(0f).minValue(0f).maxValue(3f).step(1f).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public CoordinatesWidget(Translator translator, PlayerView playerView, TextService textService) {

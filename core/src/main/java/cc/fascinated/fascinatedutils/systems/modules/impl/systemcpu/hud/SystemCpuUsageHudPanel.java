@@ -10,6 +10,7 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu.SystemCpuUsageWidget;
 
 import java.util.List;
+import java.util.Locale;
 
 public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
 
@@ -49,12 +50,12 @@ public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
     protected List<String> computeMiniMessageLines(float deltaSeconds, boolean editorMode) {
         float systemCpuPercent = systemCpuWidget.sampleSystemCpuPercent();
         if (!Float.isFinite(systemCpuPercent)) {
-            return List.of("<grey>CPU N/A</grey>");
+            return List.of("<grey>" + hudText("unavailable") + "</grey>");
         }
         float clampedPercent = clampPercent(systemCpuPercent);
         int roundedPercent = Math.round(clampedPercent);
         BooleanSetting useCpuColorSetting = systemCpuWidget.getUseCpuColor();
         int color = useCpuColorSetting.isEnabled() ? cpuColorArgb(clampedPercent) : 0xFFFFFFFF;
-        return List.of("<color:" + Colors.rgbHex(color) + "><white>" + roundedPercent + "% CPU");
+        return List.of("<color:" + Colors.rgbHex(color) + "><white>" + String.format(Locale.ENGLISH, hudText("usage"), roundedPercent));
     }
 }

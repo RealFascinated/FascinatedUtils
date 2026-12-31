@@ -12,7 +12,7 @@ import lombok.Getter;
 
 public class MemoryWidget extends HudHostModule {
 
-    private final EnumSetting<Format> memoryFormat = EnumSetting.<Format>builder().id("memory_format").defaultValue(Format.FULL).valueFormatter(Format::getName).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
+    private final EnumSetting<Format> memoryFormat = EnumSetting.<Format>builder().id("memory_format").defaultValue(Format.FULL).valueFormatter(format -> getTranslator().translate(format.getTranslationKey())).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
     public MemoryWidget(Translator translator, TextService textService) {
@@ -29,8 +29,8 @@ public class MemoryWidget extends HudHostModule {
     @Getter
     @AllArgsConstructor
     public enum Format {
-        FULL("Full"), PERCENT("Percent");
+        FULL("alumite.module.process_memory.memory_format.full"), PERCENT("alumite.module.process_memory.memory_format.percent");
 
-        private final String name;
+        private final String translationKey;
     }
 }
