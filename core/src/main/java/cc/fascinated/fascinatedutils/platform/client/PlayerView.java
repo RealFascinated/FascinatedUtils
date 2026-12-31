@@ -68,4 +68,19 @@ public interface PlayerView {
      * @return the day number for the current world
      */
     long worldDay();
+
+    /**
+     * Reads the biome at the player's position.
+     *
+     * @return the biome's registered name, such as {@code minecraft:plains}
+     */
+    String biome();
+
+    /**
+     * Reads a counter that changes whenever the local player or its level is replaced, such as on respawn or a
+     * dimension change. Callers compare it for equality only.
+     *
+     * @return the current generation
+     */
+    int generation();
 }

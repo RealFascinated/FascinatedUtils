@@ -2,19 +2,17 @@ package cc.fascinated.fascinatedutils.systems.waypoint;
 
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftWorldIdentity;
+import cc.fascinated.fascinatedutils.platform.client.WorldIdentity;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.world.level.storage.LevelResource;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,14 +20,15 @@ import java.util.*;
 
 @Slf4j
 public class WaypointRepository {
+    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
+    private static final WorldIdentity WORLD_IDENTITY = new MinecraftWorldIdentity();
+
     private static List<Waypoint> WAYPOINTS = new ArrayList<>();
     private static List<JsonElement> UNPARSED_ENTRIES = new ArrayList<>();
     private static Path waypointsFile;
     private static boolean saveBlocked;
     private static List<Waypoint> currentWorldWaypoints;
-    private static ClientLevel cachedLevel;
-    private static ServerData cachedServerData;
-    private static ClientPacketListener cachedConnection;
+    private static int cachedSessionGeneration;
     private static String migratedWorldKey;
 
     /**
@@ -95,25 +94,23 @@ public class WaypointRepository {
      * @return matching waypoints
      */
     public static List<Waypoint> getForCurrentWorldKey() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (currentWorldWaypoints == null || minecraft.level != cachedLevel || minecraft.getCurrentServer() != cachedServerData || minecraft.getConnection() != cachedConnection) {
-            rebuildCurrentWorldWaypoints(minecraft);
+        int sessionGeneration = WORLD_IDENTITY.sessionGeneration();
+        if (currentWorldWaypoints == null || sessionGeneration != cachedSessionGeneration) {
+            rebuildCurrentWorldWaypoints(sessionGeneration);
         }
         return currentWorldWaypoints;
     }
 
     /**
      * Rebuilds the cached waypoints for the current world, running the legacy migration first.
-     * Called when the level, server data or connection changes, and after any save.
+     * Called when the session generation changes.
      *
-     * @param minecraft the Minecraft client
+     * @param sessionGeneration the session generation the cache is built for
      */
-    private static void rebuildCurrentWorldWaypoints(Minecraft minecraft) {
+    private static void rebuildCurrentWorldWaypoints(int sessionGeneration) {
         String worldKey = getWorldKey();
         migrateLegacySingleplayerKey(worldKey);
-        cachedLevel = minecraft.level;
-        cachedServerData = minecraft.getCurrentServer();
-        cachedConnection = minecraft.getConnection();
+        cachedSessionGeneration = sessionGeneration;
         currentWorldWaypoints = WAYPOINTS.stream().filter(waypoint -> waypoint.getWorldKey().equals(worldKey)).toList();
     }
 
@@ -128,11 +125,10 @@ public class WaypointRepository {
             return;
         }
         migratedWorldKey = worldKey;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.getSingleplayerServer() == null || WAYPOINTS.stream().anyMatch(waypoint -> waypoint.getWorldKey().equals(worldKey))) {
+        if (!CLIENT_VIEW.isSingleplayer() || WAYPOINTS.stream().anyMatch(waypoint -> waypoint.getWorldKey().equals(worldKey))) {
             return;
         }
-        String legacyKey = "sp:" + minecraft.getSingleplayerServer().getWorldData().getLevelName();
+        String legacyKey = WORLD_IDENTITY.legacySingleplayerKey();
         if (legacyKey.equals(worldKey)) {
             return;
         }
@@ -158,23 +154,7 @@ public class WaypointRepository {
     }
 
     public static String getWorldKey() {
-        Minecraft minecraft = Minecraft.getInstance();
-        String worldKey;
-        if (minecraft.getSingleplayerServer() != null) {
-            Path saveFolder = minecraft.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();
-            worldKey = "sp:" + (saveFolder != null ? saveFolder.toString() : minecraft.getSingleplayerServer().getWorldData().getLevelName());
-        }
-        else {
-            ServerData serverData = minecraft.getCurrentServer();
-            String address = serverData != null ? serverData.ip : null;
-            if (address == null && minecraft.getConnection() != null) {
-                SocketAddress remoteAddress = minecraft.getConnection().getConnection().getRemoteAddress();
-                address = remoteAddress != null ? remoteAddress.toString() : null;
-            }
-            worldKey = "mp:" + (address != null ? address : "unknown");
-        }
-
-        return worldKey;
+        return WORLD_IDENTITY.worldKey();
     }
 
     /**

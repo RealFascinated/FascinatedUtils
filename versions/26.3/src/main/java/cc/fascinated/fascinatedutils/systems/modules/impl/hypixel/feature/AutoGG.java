@@ -1,15 +1,17 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.feature;
 
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.common.util.PlayerUtils;
 import cc.fascinated.fascinatedutils.common.util.StringUtils;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.chat.ChatMessageEvent;
+import cc.fascinated.fascinatedutils.platform.client.MainThread;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftMainThread;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerActions;
+import cc.fascinated.fascinatedutils.platform.client.PlayerActions;
 import cc.fascinated.fascinatedutils.systems.config.io.YMLConfigFile;
 import cc.fascinated.fascinatedutils.systems.modules.Feature;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.HypixelModule;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
@@ -25,6 +27,8 @@ public class AutoGG extends Feature<HypixelModule> {
     private static final String ANTIGG_STRING_GROUP = buildAntiGGStringGroup();
     private static final Map<String, Pattern> COMPILED_TRIGGER_PATTERNS = new HashMap<>();
     private static final List<AutoGGTrigger> TRIGGERS = loadTriggersFromResource();
+    private static final MainThread MAIN_THREAD = new MinecraftMainThread();
+    private static final PlayerActions PLAYER_ACTIONS = new MinecraftPlayerActions();
     private long lastAutoGG;
 
     public AutoGG(HypixelModule module) {
@@ -103,7 +107,7 @@ public class AutoGG extends Feature<HypixelModule> {
                     if (!onCooldown && triggerPattern(trigger.pattern).matcher(message).matches()) {
                         lastAutoGG = System.currentTimeMillis();
                         // Hop back to the main thread: sending a command touches connection state.
-                        Constants.SCHEDULED_POOL.schedule(() -> Minecraft.getInstance().execute(() -> PlayerUtils.runCommand("ac gg")), 1, TimeUnit.SECONDS);
+                        Constants.SCHEDULED_POOL.schedule(() -> MAIN_THREAD.execute(() -> PLAYER_ACTIONS.sendCommand("ac gg")), 1, TimeUnit.SECONDS);
                         return;
                     }
                 }

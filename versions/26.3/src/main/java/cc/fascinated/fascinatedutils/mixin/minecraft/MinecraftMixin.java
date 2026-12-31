@@ -29,7 +29,7 @@ public class MinecraftMixin {
 
     @WrapOperation(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;stop()V"))
     private void alumite$continueMusicAcrossLevelEngineTeardown(SoundManager soundManager, Operation<Void> original, ClientLevel newLevel, boolean stopSounds) {
-        ModuleRegistry.INSTANCE.getModule(MusicModule.class).ifPresentOrElse(module -> module.applyUpdateLevelEnginesSoundStop(soundManager, newLevel, () -> original.call(soundManager)), () -> original.call(soundManager));
+        ModuleRegistry.INSTANCE.getModule(MusicModule.class).ifPresentOrElse(module -> module.applyUpdateLevelEnginesSoundStop(newLevel, () -> original.call(soundManager)), () -> original.call(soundManager));
     }
 
     @Inject(method = "getSituationalMusic", at = @At("RETURN"), cancellable = true)

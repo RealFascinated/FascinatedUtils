@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.ping;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -7,11 +9,11 @@ import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.ping.hud.PingHudPanel;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.PlayerInfo;
 
 @Getter
 public class PingWidget extends HudHostModule {
+    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
+
     private final BooleanSetting usePingColor = BooleanSetting.builder().id("use_ping_color").defaultValue(true).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
@@ -28,13 +30,6 @@ public class PingWidget extends HudHostModule {
      * @return ping in milliseconds
      */
     public int resolvedPingMs() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null && minecraft.getConnection() != null) {
-            PlayerInfo info = minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
-            if (info != null) {
-                return info.getLatency();
-            }
-        }
-        return 0;
+        return CLIENT_VIEW.pingMillis();
     }
 }

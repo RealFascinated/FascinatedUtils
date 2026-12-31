@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.waypoint;
 
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -17,6 +17,8 @@ import java.util.UUID;
 @Setter
 @AllArgsConstructor
 public class Waypoint implements GsonSerializable<Waypoint> {
+    private static final PlayerView PLAYER_VIEW = new MinecraftPlayerView();
+
     private UUID id;
     private WaypointType type;
     private String name;
@@ -56,13 +58,12 @@ public class Waypoint implements GsonSerializable<Waypoint> {
     }
 
     public double distanceTo() {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+        if (!PLAYER_VIEW.present()) {
             return 0;
         }
-        double dx = this.x - player.getX();
-        double dy = this.y - player.getY();
-        double dz = this.z - player.getZ();
+        double dx = this.x - PLAYER_VIEW.x();
+        double dy = this.y - PLAYER_VIEW.y();
+        double dz = this.z - PLAYER_VIEW.z();
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 

@@ -49,6 +49,6 @@ public class Alumite {
 
     @EventHandler
     private void alumite$onClientStarted(ClientStartedEvent event) {
-        authManager.authenticate(event.minecraftClient());
+        authManager.authenticate();
     }
 }

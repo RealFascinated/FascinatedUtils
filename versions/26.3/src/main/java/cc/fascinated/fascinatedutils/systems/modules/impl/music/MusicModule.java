@@ -1,5 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.music;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftSoundControl;
+import cc.fascinated.fascinatedutils.platform.client.SoundControl;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -7,13 +11,13 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.feature.LegacyMusicFeature;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.sounds.SoundSource;
 
 @Getter
 public class MusicModule extends Module {
+
+    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
+    private static final SoundControl SOUND_CONTROL = new MinecraftSoundControl();
 
     private final LegacyMusicFeature legacyMusicFeature;
 
@@ -40,11 +44,10 @@ public class MusicModule extends Module {
      * When {@code true}, {@link net.minecraft.client.sounds.MusicManager} should not stop the current background track
      * for situational changes while on the main menu after a teardown with retain mode active.
      *
-     * @param minecraft the game client
      * @return {@code true} when there is no loaded level, retain mode is on, and the setting is active
      */
-    public boolean shouldSuppressStoppingCurrentMusicTrack(Minecraft minecraft) {
-        return minecraft.level == null && disconnectMusicRetainActive && shouldContinueMusicAfterLeavingSession();
+    public boolean shouldSuppressStoppingCurrentMusicTrack() {
+        return !CLIENT_VIEW.inWorld() && disconnectMusicRetainActive && shouldContinueMusicAfterLeavingSession();
     }
 
     public void activateDisconnectMusicRetain() {
@@ -56,19 +59,18 @@ public class MusicModule extends Module {
     }
 
     /**
-     * Handles {@code Minecraft.updateLevelInEngines} sound teardown: either vanilla {@link SoundManager#stop()} or
+     * Handles the level-engine sound teardown: either the vanilla full sound stop or
      * non-music-only stops when continuing background music across leaving or re-joining after retain.
      *
-     * @param soundManager   client sound manager
      * @param newLevel       level being applied, or {@code null} when clearing the session
-     * @param vanillaStopAll runs full {@link SoundManager#stop()}
+     * @param vanillaStopAll runs the vanilla full sound stop
      */
-    public void applyUpdateLevelEnginesSoundStop(SoundManager soundManager, ClientLevel newLevel, Runnable vanillaStopAll) {
+    public void applyUpdateLevelEnginesSoundStop(ClientLevel newLevel, Runnable vanillaStopAll) {
         if (newLevel != null) {
             boolean wasRetaining = disconnectMusicRetainActive;
             clearDisconnectMusicRetain();
             if (wasRetaining && shouldContinueMusicAfterLeavingSession()) {
-                stopAllSoundsExceptMusic(soundManager);
+                SOUND_CONTROL.stopAllExceptMusic();
             }
             else {
                 vanillaStopAll.run();
@@ -81,21 +83,6 @@ public class MusicModule extends Module {
             return;
         }
         activateDisconnectMusicRetain();
-        stopAllSoundsExceptMusic(soundManager);
-    }
-
-    /**
-     * Stops every {@link SoundSource} except {@link SoundSource#MUSIC} (used instead of {@link SoundManager#stop()}
-     * when leaving a session while keeping background music).
-     *
-     * @param soundManager client sound manager
-     */
-    public void stopAllSoundsExceptMusic(SoundManager soundManager) {
-        for (SoundSource soundSource : SoundSource.values()) {
-            if (soundSource == SoundSource.MUSIC) {
-                continue;
-            }
-            soundManager.stop(null, soundSource);
-        }
+        SOUND_CONTROL.stopAllExceptMusic();
     }
 }

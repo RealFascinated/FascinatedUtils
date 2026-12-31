@@ -7,7 +7,8 @@ import cc.fascinated.fascinatedutils.api.auth.json.VerifyRequestDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.VerifyResponseDTO;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.AlumiteAuthenticatedEvent;
-import net.minecraft.client.Minecraft;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftSessionService;
+import cc.fascinated.fascinatedutils.platform.client.SessionService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
@@ -21,6 +22,7 @@ class AlumiteAuthManager {
 
     private static final int MAX_NETWORK_ATTEMPTS = 3;
     private static final long NETWORK_BACKOFF_MS = 1_000L;
+    private static final SessionService SESSION_SERVICE = new MinecraftSessionService();
 
     record SessionState(String accountKey, String accessToken, String refreshToken) {}
 
@@ -43,12 +45,10 @@ class AlumiteAuthManager {
 
     /**
      * Starts authentication on the shared executor so the client thread is never blocked on network calls.
-     *
-     * @param minecraftClient the running Minecraft client
      */
-    void authenticate(Minecraft minecraftClient) {
-        String accountKey = minecraftClient.getUser().getProfileId().toString();
-        String minecraftAccessToken = minecraftClient.getUser().getAccessToken();
+    void authenticate() {
+        String accountKey = SESSION_SERVICE.accountId();
+        String minecraftAccessToken = SESSION_SERVICE.minecraftAccessToken();
         Constants.EXECUTORS.execute(() -> {
             try {
                 authenticateBlocking(accountKey, minecraftAccessToken);

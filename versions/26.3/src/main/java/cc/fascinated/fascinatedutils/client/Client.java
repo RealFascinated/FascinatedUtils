@@ -5,8 +5,10 @@ import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftWindowMetrics;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import java.nio.file.Path;
 import java.nio.file.Paths;
-import com.mojang.blaze3d.Blaze3D;
+import cc.fascinated.fascinatedutils.platform.environment.Desktop;
+import cc.fascinated.fascinatedutils.platform.environment.MinecraftDesktop;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftGuiAssets;
@@ -72,6 +74,16 @@ import java.util.Optional;
 @Slf4j
 public class Client implements ClientModInitializer {
     private static final PerfProbe.Section CLIENT_TICK_SECTION = PerfProbe.INSTANCE.section("client.tick");
+    private static final Desktop DESKTOP = new MinecraftDesktop();
+
+    /**
+     * Resolves the game's screenshots folder, which the screenshot manager reads and the screens open.
+     *
+     * @return the screenshots folder inside the game directory
+     */
+    private static Path screenshotsDirectory() {
+        return Paths.get(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "screenshots");
+    }
 
     /**
      * Runs the mod's end-of-client-tick work: keybind callbacks, then the {@link ClientTickEvent} post.
@@ -143,7 +155,7 @@ public class Client implements ClientModInitializer {
         UiScale uiScale = new UiScale(new MinecraftWindowMetrics(), () -> Settings.INSTANCE.getHudScale().getValue().doubleValue());
         GuiScreens screens = new GuiScreens(uiScale, input, textService, textInput);
         ScreenContext screenContext = new ScreenContext(screens, uiScale, textInput,
-                () -> Blaze3D.openPath(Paths.get(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "screenshots")));
+                () -> DESKTOP.openFolder(screenshotsDirectory()));
         new UiOverlays(textService);
         new Settings(translator, KeybindsWrapper.INSTANCE, screenContext);
         new ActionsOverlay(screenContext, translator, input);
@@ -165,7 +177,7 @@ public class Client implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             eventBus.post(new ClientStartedEvent(client));
             try {
-                ScreenshotManager.init();
+                ScreenshotManager.init(screenshotsDirectory());
             } catch (Throwable throwable) {
                 log.error("Failed to initialise screenshot manager", throwable);
             }

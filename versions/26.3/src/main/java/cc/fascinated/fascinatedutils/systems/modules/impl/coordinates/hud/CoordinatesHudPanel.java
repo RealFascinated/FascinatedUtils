@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.hud;
 
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.common.color.Colors;
@@ -17,8 +19,6 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
 import cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.CoordinatesWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.CoordinatesWidget.CoordinatesLayout;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +35,7 @@ public class CoordinatesHudPanel extends HudPanel {
     private static final int PREVIEW_COMPASS_INDEX = 2;
     private static final String COMPASS_TRANSLATION_PREFIX = "alumite.module.coordinates.compass.";
     private static final String PREVIEW_BIOME_ID = "minecraft:river";
+    private static final PlayerView PLAYER_VIEW = new MinecraftPlayerView();
 
     private final CoordinatesWidget coordinatesWidget;
     private String lastBiomeId;
@@ -85,32 +86,29 @@ public class CoordinatesHudPanel extends HudPanel {
     @Override
     protected void hashInputs(HudInputSignature signature) {
         signature.add(Math.round(coordinatesWidget.coordinatesHudBlockDecimals())).add(coordinatesWidget.coordinatesHudLayout());
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+        if (!PLAYER_VIEW.present()) {
             signature.add(false);
             return;
         }
-        signature.add(true).add(player.getX()).add(player.getY()).add(player.getZ()).add(compassIndexFromYaw(player.getYRot()));
+        signature.add(true).add(PLAYER_VIEW.x()).add(PLAYER_VIEW.y()).add(PLAYER_VIEW.z()).add(compassIndexFromYaw(PLAYER_VIEW.yaw()));
         if (coordinatesWidget.coordinatesHudLayout() != CoordinatesLayout.HORIZONTAL) {
-            signature.add(player.level().getBiome(player.blockPosition()));
+            signature.add(PLAYER_VIEW.biome());
         }
     }
 
     @Override
     protected @Nullable UiNode compose(HudComposeContext context) {
-        Minecraft client = Minecraft.getInstance();
-        LocalPlayer player = client.player;
         double coordX;
         double coordY;
         double coordZ;
         String biomeId;
         int facingIndex;
-        if (player != null) {
-            coordX = player.getX();
-            coordY = player.getY();
-            coordZ = player.getZ();
-            biomeId = player.level().getBiome(player.blockPosition()).getRegisteredName();
-            facingIndex = compassIndexFromYaw(player.getYRot());
+        if (PLAYER_VIEW.present()) {
+            coordX = PLAYER_VIEW.x();
+            coordY = PLAYER_VIEW.y();
+            coordZ = PLAYER_VIEW.z();
+            biomeId = PLAYER_VIEW.biome();
+            facingIndex = compassIndexFromYaw(PLAYER_VIEW.yaw());
         }
         else if (context.editorMode()) {
             coordX = 12.375;

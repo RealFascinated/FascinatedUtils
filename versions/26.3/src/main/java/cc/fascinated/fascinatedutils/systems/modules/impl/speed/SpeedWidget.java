@@ -1,5 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.speed;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -9,16 +13,14 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.speed.hud.SpeedHudPanel;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 
 @Getter
 public class SpeedWidget extends HudHostModule {
 
     private static final int BUFFER_SIZE = 20;
     private static final double MAX_TICK_DISTANCE = 16.0;
+    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
+    private static final PlayerView PLAYER_VIEW = new MinecraftPlayerView();
 
     private final BooleanSetting includeVertical = BooleanSetting.builder().id("include_vertical").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
     private final BooleanSetting showPeak = BooleanSetting.builder().id("show_peak").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
@@ -27,9 +29,11 @@ public class SpeedWidget extends HudHostModule {
     private final float[] speedBuffer = new float[BUFFER_SIZE];
     private int bufferHead = 0;
     private int bufferCount = 0;
-    private Vec3 lastPosition = null;
-    private LocalPlayer lastPlayer = null;
-    private ClientLevel lastLevel = null;
+    private boolean hasLastPosition = false;
+    private double lastX;
+    private double lastY;
+    private double lastZ;
+    private int lastPlayerGeneration;
     private float currentSpeed = Float.NaN;
 
 
@@ -44,28 +48,30 @@ public class SpeedWidget extends HudHostModule {
 
     @EventHandler
     private void alumite$onClientTick(ClientTickEvent event) {
-        Minecraft minecraftClient = event.minecraftClient();
-        LocalPlayer player = minecraftClient.player;
-        if (minecraftClient.level == null || player == null) {
+        if (!CLIENT_VIEW.inWorld() || !PLAYER_VIEW.present()) {
             reset();
             return;
         }
-        Vec3 position = player.position();
-        if (player != lastPlayer || minecraftClient.level != lastLevel) {
+        double playerX = PLAYER_VIEW.x();
+        double playerY = PLAYER_VIEW.y();
+        double playerZ = PLAYER_VIEW.z();
+        int playerGeneration = PLAYER_VIEW.generation();
+        if (!hasLastPosition || playerGeneration != lastPlayerGeneration) {
             // New player instance (respawn) or level (dimension change): the position delta is not movement.
-            lastPlayer = player;
-            lastLevel = minecraftClient.level;
-            lastPosition = null;
-        }
-        if (lastPosition == null) {
-            lastPosition = position;
+            lastPlayerGeneration = playerGeneration;
+            hasLastPosition = true;
+            lastX = playerX;
+            lastY = playerY;
+            lastZ = playerZ;
             return;
         }
-        double dx = position.x - lastPosition.x;
-        double dy = includeVertical.isEnabled() ? (position.y - lastPosition.y) : 0.0;
-        double dz = position.z - lastPosition.z;
-        double fullDeltaSquared = dx * dx + (position.y - lastPosition.y) * (position.y - lastPosition.y) + dz * dz;
-        lastPosition = position;
+        double dx = playerX - lastX;
+        double dy = includeVertical.isEnabled() ? (playerY - lastY) : 0.0;
+        double dz = playerZ - lastZ;
+        double fullDeltaSquared = dx * dx + (playerY - lastY) * (playerY - lastY) + dz * dz;
+        lastX = playerX;
+        lastY = playerY;
+        lastZ = playerZ;
         if (fullDeltaSquared > MAX_TICK_DISTANCE * MAX_TICK_DISTANCE) {
             // Teleport: ignore this sample.
             return;
@@ -80,9 +86,7 @@ public class SpeedWidget extends HudHostModule {
     }
 
     private void reset() {
-        lastPosition = null;
-        lastPlayer = null;
-        lastLevel = null;
+        hasLastPosition = false;
         currentSpeed = Float.NaN;
         bufferCount = 0;
         bufferHead = 0;

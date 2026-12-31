@@ -43,7 +43,7 @@ public class MusicManagerMixin {
     private void alumite$retainMusicSkipStopPlaying(CallbackInfo callbackInfo) {
         Minecraft minecraft = Minecraft.getInstance();
         alumite$withMusicModule(module -> {
-            if (!module.shouldSuppressStoppingCurrentMusicTrack(minecraft)) {
+            if (!module.shouldSuppressStoppingCurrentMusicTrack()) {
                 return;
             }
             SoundInstance currentTrack = this.currentMusic;
@@ -55,9 +55,8 @@ public class MusicManagerMixin {
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;stop(Lnet/minecraft/client/resources/sounds/SoundInstance;)V"))
     private void alumite$retainBackgroundMusicDuringDisconnect(SoundManager soundManager, SoundInstance soundInstance, Operation<Void> original) {
-        Minecraft minecraft = Minecraft.getInstance();
         ModuleRegistry.INSTANCE.getModule(MusicModule.class).ifPresentOrElse(module -> {
-            if (!module.shouldSuppressStoppingCurrentMusicTrack(minecraft)) {
+            if (!module.shouldSuppressStoppingCurrentMusicTrack()) {
                 original.call(soundManager, soundInstance);
             }
         }, () -> original.call(soundManager, soundInstance));

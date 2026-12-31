@@ -1,5 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy;
 
+import cc.fascinated.fascinatedutils.platform.capability.MinecraftShaderPackStatus;
+import cc.fascinated.fascinatedutils.platform.capability.ShaderPackStatus;
+import cc.fascinated.fascinatedutils.platform.environment.MinecraftResourceReload;
+import cc.fascinated.fascinatedutils.platform.environment.ResourceReload;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -9,13 +13,13 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRestriction;
 import meteordevelopment.orbit.EventHandler;
-import net.fabricmc.loader.api.FabricLoader;
-import net.irisshaders.iris.api.v0.IrisApi;
-import net.minecraft.client.Minecraft;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 public class VibrancyModule extends Module {
+    private static final ShaderPackStatus SHADER_PACK_STATUS = new MinecraftShaderPackStatus();
+    private static final ResourceReload RESOURCE_RELOAD = new MinecraftResourceReload();
+
     /**
      * Post effect id the module appends to the game renderer's requested post effects while enabled.
      */
@@ -35,11 +39,10 @@ public class VibrancyModule extends Module {
 
     @EventHandler
     private void onClientTickEvent(ClientTickEvent event) {
-        Minecraft minecraftClient = event.minecraftClient();
         if (isUserEnabled() && isIrisShaderPackStateChange()) {
             boolean shadersOn = isIrisShaderPackInUse();
             Toast.show(getTranslator()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).info();
-            minecraftClient.reloadResourcePacks();
+            RESOURCE_RELOAD.reload();
         }
     }
 
@@ -59,7 +62,7 @@ public class VibrancyModule extends Module {
     }
 
     private boolean isIrisShaderPackInUse() {
-        return FabricLoader.getInstance().isModLoaded("iris") && IrisApi.getInstance().isShaderPackInUse();
+        return SHADER_PACK_STATUS.isActive();
     }
 
     @Override

@@ -1,14 +1,12 @@
 package cc.fascinated.fascinatedutils.systems.screenshot;
 
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
-import net.minecraft.client.Minecraft;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -22,8 +20,12 @@ public class ScreenshotManager {
     private static final List<Screenshot> SCREENSHOTS = new CopyOnWriteArrayList<>();
     private static final List<Screenshot> SCREENSHOTS_VIEW = Collections.unmodifiableList(SCREENSHOTS);
 
-    public static void init() {
-        Path screenshotPath = Paths.get(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "screenshots");
+    /**
+     * Loads the screenshots already saved in the game's screenshots folder.
+     *
+     * @param screenshotPath the screenshots folder
+     */
+    public static void init(Path screenshotPath) {
         if (!Files.exists(screenshotPath)) {
             return;
         }
