@@ -1,0 +1,12 @@
+// Adds the mc/<capability> source directories named in mc_dirs (comma separated) to the main source set.
+def mcDirectories = (project.findProperty('mc_dirs') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
+
+sourceSets {
+    main {
+        java {
+            mcDirectories.each { directory ->
+                srcDir rootProject.file("mc/${directory}/src/main/java")
+            }
+        }
+    }
+}

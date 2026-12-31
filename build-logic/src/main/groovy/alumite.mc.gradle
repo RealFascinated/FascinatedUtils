@@ -1,6 +1,20 @@
+// Minecraft version project: Loom, Fabric dependencies, bundled core, JUnit and the dev client setup.
+import groovy.json.JsonSlurper
+
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19.7'
+    id 'net.fabricmc.fabric-loom'
+    id 'java-library'
 }
+
+def targetEntries = new JsonSlurper().parse(rootProject.file('versions/targets.json'))
+def target = targetEntries.find { it.project == project.name }
+if (target == null) {
+    throw new GradleException("versions/targets.json has no entry for ${project.name}")
+}
+if (!target.minecraft.contains(project.minecraft_version)) {
+    throw new GradleException("versions/targets.json lists ${target.minecraft} for ${project.name}, not ${project.minecraft_version}")
+}
+def targetJavaVersion = target.java as int
 
 version = project.mod_version
 group = project.maven_group
@@ -9,7 +23,6 @@ base {
     archivesName = project.archives_base_name
 }
 
-
 fabricApi {
     configureDataGeneration {
         client = true
@@ -17,11 +30,6 @@ fabricApi {
 }
 
 repositories {
-    // Add repositories to retrieve artifacts from in here.
-    // You should only use this when depending on other mods because
-    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-    // for more information about repositories.
     mavenCentral()
     maven {
         url = uri("https://jitpack.io")
@@ -32,23 +40,35 @@ repositories {
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
 
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation(include("net.kyori:adventure-platform-fabric:${project.adventure_fabric_version}"))
+    implementation(include("net.kyori:adventure-platform-fabric:${project.adventure_version}"))
     implementation(include("org.yaml:snakeyaml:2.7"))
     implementation(include("org.sejda.imageio:webp-imageio:0.1.6"))
     implementation(include("com.logisticscraft:occlusionculling:0.0.8-SNAPSHOT"))
-    
+
     compileOnly "org.projectlombok:lombok:${project.lombok_version}"
     annotationProcessor "org.projectlombok:lombok:${project.lombok_version}"
-    compileOnly files('libs/iris-fabric-1.12.3+mc26.3.jar')
+    compileOnly rootProject.files("libs/iris-fabric-${project.iris_version}.jar")
 
     testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
     testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }
+
+// The core is merged into this project's jar (D5). Core is not a runtime dependency, so nothing else sees it.
+configurations {
+    bundled {
+        transitive = false
+    }
+}
+
+dependencies {
+    bundled project(':core')
+}
+
+configurations.implementation.extendsFrom(configurations.bundled)
 
 // Tests run in their own directory so they never touch run/, the dev client's working directory.
 def testWorkingDirectory = layout.buildDirectory.dir("test-run").get().asFile
@@ -64,25 +84,26 @@ processResources {
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
+    inputs.property "target_java_version", targetJavaVersion
     filteringCharset = "UTF-8"
 
+    def templateProperties = [
+            "version"                  : project.version,
+            "minecraft_version"        : project.minecraft_version,
+            "loader_version"           : project.loader_version,
+            "java_version"             : targetJavaVersion,
+    ]
     filesMatching("fabric.mod.json") {
-        expand "version": project.version,
-                "minecraft_version": project.minecraft_version,
-                "loader_version": project.loader_version
+        expand templateProperties
+    }
+    filesMatching("*.mixins.json") {
+        expand templateProperties
     }
 }
 
-def targetJavaVersion = 25
 tasks.withType(JavaCompile).configureEach {
-    // ensure that the encoding is set to UTF-8, no matter what the system default is
-    // this fixes some edge cases with special characters not displaying correctly
-    // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-    // If Javadoc is generated, this must be specified in that task too.
-    it.options.encoding = "UTF-8"
-    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-        it.options.release.set(targetJavaVersion)
-    }
+    options.encoding = "UTF-8"
+    options.release.set(targetJavaVersion)
 }
 
 java {
@@ -90,21 +111,24 @@ java {
     if (JavaVersion.current() < javaVersion) {
         toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
     }
-    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-    // if it is present.
-    // If you remove this line, sources will not be generated.
+    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task.
     withSourcesJar()
 }
 
 jar {
-    from("LICENSE.txt") {
-        rename { "${it}_${project.archives_base_name}"}
+    inputs.files(configurations.bundled)
+    from {
+        configurations.bundled.collect { zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    from(rootProject.file("LICENSE.txt")) {
+        rename { "${it}_${project.archives_base_name}" }
     }
 }
 
 // Forward perf-suite properties from the Gradle command line to the game, e.g.
-// ./gradlew runClient -Dalumite.perf.run=after -Dalumite.perf.compare=before -Dalumite.perf.exit=true
-// ./gradlew runClient -Dalumite.perf.world=after -Dalumite.perf.exit=true
+// ./gradlew :versions:26.3:runClient -Dalumite.perf.run=after -Dalumite.perf.compare=before -Dalumite.perf.exit=true
+// ./gradlew :versions:26.3:runClient -Dalumite.perf.world=after -Dalumite.perf.exit=true
 tasks.matching { it.name == 'runClient' }.configureEach { task ->
     System.properties.each { key, value ->
         if (key.toString().startsWith('alumite.perf.')) {

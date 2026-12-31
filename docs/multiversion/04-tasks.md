@@ -613,7 +613,7 @@ Each port has the same three core tasks: **skeleton**, **non-mixin compile**, **
 ### P5-T05 26.4.1 golden set and release-level testing
 - **Objective:** target meets the added-target definition of done (05).
 - **Prerequisites:** P5-T03, P5-T04.
-- **Files:** `docs/multiversion/baseline/26.4.1/`, `.github/workflows/build.yml` (automatic from `targets.json`).
+- **Files:** local 26.4.1 baseline directory (outside git), `.github/workflows/build.yml` (automatic from `targets.json`).
 - **Changes:** record shots, perf reports, soak; production-launcher boot of the built jar.
 - **Constraints:** never gate on cross-version numbers.
 - **Guidance:** separate run dir, world, options and mods.
