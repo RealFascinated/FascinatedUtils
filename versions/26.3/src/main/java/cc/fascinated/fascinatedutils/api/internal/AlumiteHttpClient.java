@@ -4,12 +4,12 @@ import cc.fascinated.fascinatedutils.api.AlumiteApiException;
 import cc.fascinated.fascinatedutils.api.Errors;
 import cc.fascinated.fascinatedutils.common.AlumiteEnvironment;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
-import net.minecraft.util.GsonHelper;
 
 import java.io.IOException;
 import java.net.URI;
@@ -157,16 +157,29 @@ public final class AlumiteHttpClient {
         return token;
     }
 
+    /**
+     * Reads a string member of an error body, returning the fallback when the member is absent or not a primitive.
+     *
+     * @param root     the parsed error body
+     * @param key      the member name
+     * @param fallback the value returned when the member cannot be read as a string
+     * @return the member text, or {@code fallback}
+     */
+    private static String stringMember(JsonObject root, String key, String fallback) {
+        JsonElement element = root.get(key);
+        return element != null && element.isJsonPrimitive() ? element.getAsString() : fallback;
+    }
+
     private AlumiteApiException parseApiException(HttpResponse<String> response) {
         int status = response.statusCode();
         String responseBody = response.body();
         try {
             JsonObject root = gson.fromJson(responseBody, JsonObject.class);
-            Errors error = Errors.fromCode(GsonHelper.getAsString(root, "error", null));
+            Errors error = Errors.fromCode(stringMember(root, "error", null));
             if (error == null) {
-                error = Errors.fromCode(GsonHelper.getAsString(root, "code", null));
+                error = Errors.fromCode(stringMember(root, "code", null));
             }
-            String message = GsonHelper.getAsString(root, "message", null);
+            String message = stringMember(root, "message", null);
             if ((message == null || message.isBlank()) && error != null) {
                 message = error.getDisplayText();
             }

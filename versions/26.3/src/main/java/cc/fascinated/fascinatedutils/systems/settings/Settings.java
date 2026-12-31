@@ -13,15 +13,18 @@ import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModuleSort;
 import lombok.Getter;
-import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Getter
 public class Settings {
     private final Translator translator;
     private final PlatformCapabilities capabilities;
+
+    /** Whether the OS is macOS, read from the JVM so core settings need no game platform type. */
+    private static final boolean MAC_OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac");
 
     private static final String CATEGORY_GENERAL = "alumite.setting.category.general";
     private static final String CATEGORY_PERFORMANCE = "alumite.setting.category.performance";
@@ -68,7 +71,7 @@ public class Settings {
 
     private final BooleanSetting reduceMacOSResolution = BooleanSetting.builder().id("reduce_mac_os_resolution")
             .defaultValue(false)
-            .locked(() -> Util.getPlatform() != Util.OS.OSX)
+            .locked(() -> !MAC_OS)
             .lockedReason(() -> getTranslator().translate("alumite.setting.lock_reason.requires_mac_os"))
             .categoryDisplayKey(CATEGORY_PERFORMANCE)
             .build();
@@ -126,7 +129,7 @@ public class Settings {
         addSetting(turboWeather);
         addSetting(moduleSort);
 
-        if (Util.getPlatform() != Util.OS.OSX && reduceMacOSResolution.isEnabled()) {
+        if (!MAC_OS && reduceMacOSResolution.isEnabled()) {
             reduceMacOSResolution.setValue(false);
         }
     }
