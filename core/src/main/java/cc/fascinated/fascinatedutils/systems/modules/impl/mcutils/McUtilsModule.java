@@ -29,6 +29,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.Locale;
 import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
+import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
+import meteordevelopment.orbit.EventHandler;
 
 @Slf4j
 public class McUtilsModule extends HudHostModule {
@@ -58,7 +60,16 @@ public class McUtilsModule extends HudHostModule {
         addSetting(showHud);
         addAppearanceSettings(true);
         registerHudPanel(new McUtilsHudPanel(this, textService));
+    }
 
+    /**
+     * Starts the submit and stats loops once the client has started. Starting them from the constructor let the loops
+     * read {@code enabled} and the settings before the module was subscribed and its config loaded.
+     *
+     * @param event the client-started event
+     */
+    @EventHandler
+    private void mcutils$onClientStarted(ClientStartedEvent event) {
         Constants.SCHEDULED_POOL.scheduleAtFixedRate(() -> {
             try {
                 this.submitPending();
