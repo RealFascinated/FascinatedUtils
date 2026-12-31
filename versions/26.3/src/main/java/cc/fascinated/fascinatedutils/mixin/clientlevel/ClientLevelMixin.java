@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.MinecraftParticleFilter;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import net.minecraft.client.Minecraft;
@@ -36,7 +37,7 @@ public class ClientLevelMixin {
     private static final int FULL_TICK_INTERVAL = 4;
 
     @Unique
-    private ParticleFilterModule alumite$particleFilter;
+    private MinecraftParticleFilter alumite$particleFilter;
 
     @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)
     private void alumite$onAddDestroyBlockEffect(BlockPos pos, BlockState state, CallbackInfo ci) {
@@ -61,7 +62,7 @@ public class ClientLevelMixin {
     @Unique
     private void alumite$cancelIfParticleDisabled(ParticleType<?> particleType, CallbackInfo ci) {
         if (alumite$particleFilter == null) {
-            alumite$particleFilter = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).orElse(null);
+            alumite$particleFilter = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).map(MinecraftParticleFilter::new).orElse(null);
         }
         if (alumite$particleFilter == null || !alumite$particleFilter.isEnabled()) {
             return;

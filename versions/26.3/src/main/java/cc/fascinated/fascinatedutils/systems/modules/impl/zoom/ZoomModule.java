@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.zoom;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -15,7 +16,6 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
 
 @Getter
 public class ZoomModule extends Module {
@@ -27,6 +27,7 @@ public class ZoomModule extends Module {
     // Wheel zoom multiplies mag per notch so each step stays noticeable at high zoom (FOV ~ 1/mag).
     private static final float SCROLL_ZOOM_MAG_RATIO_PER_NOTCH = 1.12f;
     private static final float ZOOM_MOUSE_LOOK_SCALE_MIN = 0.02f;
+    private final ClientView clientView;
     private final BindingHandle zoomKeyBinding;
     private final KeybindSetting zoomKeySetting;
     private final SliderSetting zoomLevel = SliderSetting.builder().id("zoom_level").defaultValue(5f).minValue(1f).maxValue(ZOOM_MAX_MAGNIFICATION).step(1f).build();
@@ -36,8 +37,9 @@ public class ZoomModule extends Module {
     private float appliedZoomScale = 1f;
     private float appliedZoomScaleTickStart = 1f;
 
-    public ZoomModule(Translator translator, Keybinds keybinds) {
+    public ZoomModule(Translator translator, Keybinds keybinds, ClientView clientView) {
         super(translator, ModuleId.ZOOM, "Zoom", ModuleCategory.GENERAL, true);
+        this.clientView = clientView;
         zoomKeyBinding = keybinds.register("key.alumite.zoom", "key.keyboard.c");
         zoomKeySetting = KeybindSetting.builder().id("zoom_key").defaultValue("").binding(zoomKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();
         addSetting(zoomKeySetting);
@@ -120,8 +122,7 @@ public class ZoomModule extends Module {
         if (!isEnabled()) {
             return false;
         }
-        Minecraft minecraftClient = Minecraft.getInstance();
-        if (minecraftClient == null || minecraftClient.gui.screen() != null) {
+        if (clientView.screenOpen()) {
             return false;
         }
         if (zoomKeyBinding.isDown()) {
@@ -139,8 +140,7 @@ public class ZoomModule extends Module {
         if (!isEnabled() || !scrollToZoom.isEnabled()) {
             return;
         }
-        Minecraft minecraftClient = Minecraft.getInstance();
-        if (minecraftClient == null || minecraftClient.gui.screen() != null) {
+        if (clientView.screenOpen()) {
             return;
         }
         if (!zoomKeyBinding.isDown()) {

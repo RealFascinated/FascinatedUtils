@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.mixininterface.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryMouseGestures;
+import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.worldsize.WorldSizeModule;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -51,7 +52,8 @@ public class ScreenEventRegistrar {
             ScreenMouseEvents.allowMouseRelease(screen).register((releasedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay().mouseReleased(event));
         }
         if (screen instanceof AbstractContainerScreen<?> && screen instanceof AbstractContainerScreenAccess access) {
-            InventoryMouseGestures gestures = new InventoryMouseGestures(access, screen instanceof CreativeModeInventoryScreen);
+            InventoryTweaksModule inventoryTweaksModule = ModuleRegistry.INSTANCE.getModule(InventoryTweaksModule.class).orElseThrow();
+            InventoryMouseGestures gestures = new InventoryMouseGestures(access, screen instanceof CreativeModeInventoryScreen, inventoryTweaksModule);
             ScreenMouseEvents.afterMouseClick(screen).register((clickedScreen, event, consumed) -> {
                 gestures.afterMouseClick(event, consumed);
                 return false;

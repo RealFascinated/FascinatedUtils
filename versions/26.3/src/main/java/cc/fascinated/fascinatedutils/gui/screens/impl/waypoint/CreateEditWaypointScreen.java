@@ -1,6 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
@@ -27,8 +29,6 @@ import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,6 +51,7 @@ public class CreateEditWaypointScreen extends UiScreen {
     private static final int COLUMN_WIDTH = (INNER_WIDTH - 3 * FIELD_GAP) / 4;
     private static final int MAX_NAME_LENGTH = 32;
 
+    private final PlayerView playerView;
     private final Type type;
     private final Waypoint editWaypoint;
     private final String initialName;
@@ -65,22 +66,23 @@ public class CreateEditWaypointScreen extends UiScreen {
      *
      * @param context the shared screen services
      * @param translator the active translations for the UI
+     * @param playerView reads the player's position and world height for the form
      * @param type     whether a waypoint is created or edited
      * @param waypoint the waypoint to edit, ignored when creating
      */
-    public CreateEditWaypointScreen(ScreenContext context, Translator translator, WaypointRepository waypointRepository, Type type, @Nullable Waypoint waypoint) {
+    public CreateEditWaypointScreen(ScreenContext context, Translator translator, WaypointRepository waypointRepository, PlayerView playerView, Type type, @Nullable Waypoint waypoint) {
         super(context);
         this.translator = translator;
         this.waypointRepository = waypointRepository;
+        this.playerView = playerView;
         this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "waypoint.colorpicker.open");
         this.type = type;
         this.editWaypoint = waypoint;
-        LocalPlayer player = Minecraft.getInstance().player;
         if (type == Type.CREATE || waypoint == null) {
             this.initialName = "";
-            this.initialX = player == null ? 0 : Math.floor(player.getX());
-            this.initialY = player == null ? 0 : Math.floor(player.getY());
-            this.initialZ = player == null ? 0 : Math.floor(player.getZ());
+            this.initialX = playerView.present() ? Math.floor(playerView.x()) : 0;
+            this.initialY = playerView.present() ? Math.floor(playerView.y()) : 0;
+            this.initialZ = playerView.present() ? Math.floor(playerView.z()) : 0;
             this.initialColor = new SettingColor();
             this.initialColor.random(); // New waypoints start with a random color so they are distinguishable by default
         }
@@ -100,12 +102,12 @@ public class CreateEditWaypointScreen extends UiScreen {
 
     @Override
     public boolean retainsPreviousScreen() {
-        return Minecraft.getInstance().player != null;
+        return playerView.present();
     }
 
     @Override
     public void tick() {
-        if (Minecraft.getInstance().player == null) {
+        if (!playerView.present()) {
             screens.close(this);
         }
     }
@@ -122,13 +124,11 @@ public class CreateEditWaypointScreen extends UiScreen {
 
     @Override
     protected UiNode composeContent() {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null) {
+        if (!playerView.present()) {
             return new PositionedNode<>().full();
         }
-        int minY = player.level().getMinY();
-        int maxY = player.level().getMaxY();
+        int minY = playerView.worldMinY();
+        int maxY = playerView.worldMaxY();
 
         UiState<String> nameState = stateStore.state("waypoint.create.name", initialName);
         UiState<Double> xState = stateStore.state("waypoint.create.x", initialX);
@@ -182,7 +182,7 @@ public class CreateEditWaypointScreen extends UiScreen {
                             .setLabel(translator.translate("alumite.waypoints.save"))
                             .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                             .setDisabled(() -> !isSavable(nameState.get(), xState.get(), zState.get()))
-                            .setOnPress(() -> save(player, nameState.get().trim(), xState.get(), Math.clamp(yState.get(), minY, maxY), zState.get(), colorState.get())));
+                            .setOnPress(() -> save(nameState.get().trim(), xState.get(), Math.clamp(yState.get(), minY, maxY), zState.get(), colorState.get())));
                 })
                 .center();
 
@@ -199,9 +199,10 @@ public class CreateEditWaypointScreen extends UiScreen {
         screens.close(this);
     }
 
-    private void save(LocalPlayer player, String name, double x, double y, double z, SettingColor color) {
+    private void save(String name, double x, double y, double z, SettingColor color) {
         if (type == Type.CREATE || editWaypoint == null) {
-            waypointRepository.create(name, WaypointType.NORMAL, x, y, z, player.level().dimension().identifier().toString(), color);
+            AssetId dimensionId = playerView.dimension();
+            waypointRepository.create(name, WaypointType.NORMAL, x, y, z, dimensionId.namespace() + ":" + dimensionId.path(), color);
         }
         else {
             editWaypoint.setName(name);

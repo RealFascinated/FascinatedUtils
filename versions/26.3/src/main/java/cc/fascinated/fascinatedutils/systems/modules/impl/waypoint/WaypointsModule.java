@@ -1,6 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.client.PlayerActions;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -18,7 +20,6 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
 
 @Getter
 public class WaypointsModule extends Module {
@@ -34,7 +35,7 @@ public class WaypointsModule extends Module {
     private final BooleanSetting deathPoints = BooleanSetting.builder().id("death_points").defaultValue(true).build();
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
-    public WaypointsModule(Translator translator, Keybinds keybinds, ScreenContext screenContext, WaypointRepository waypointRepository, PlayerView playerView) {
+    public WaypointsModule(Translator translator, Keybinds keybinds, ScreenContext screenContext, WaypointRepository waypointRepository, PlayerView playerView, PlayerActions playerActions) {
         super(translator, ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
         this.waypointRepository = waypointRepository;
         this.playerView = playerView;
@@ -43,7 +44,7 @@ public class WaypointsModule extends Module {
                 "key.keyboard.m",
                 () -> {
                     if (isEnabled()) {
-                        screenContext.screens().open(new WaypointsScreen(screenContext, getTranslator(), waypointRepository, playerView));
+                        screenContext.screens().open(new WaypointsScreen(screenContext, getTranslator(), waypointRepository, playerView, playerActions));
                     }
                 }
         ));
@@ -62,11 +63,11 @@ public class WaypointsModule extends Module {
         if (!isEnabled() || !deathPoints.getValue()) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
+        if (!playerView.present()) {
             return;
         }
-        String dimension = minecraft.level.dimension().identifier().toString();
+        AssetId dimensionId = playerView.dimension();
+        String dimension = dimensionId.namespace() + ":" + dimensionId.path();
         int deathCount = (int) waypointRepository.getForCurrentWorldKey().stream().filter(waypoint -> waypoint.getType() == WaypointType.DEATH).count() + 1;
         waypointRepository.create("Death #" + deathCount, WaypointType.DEATH, event.x(), event.y(), event.z(), dimension, deathColor.getValue().copy());
     }

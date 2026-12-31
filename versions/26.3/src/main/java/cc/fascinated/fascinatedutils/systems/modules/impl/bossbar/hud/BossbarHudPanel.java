@@ -5,7 +5,6 @@ import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
-import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
 import cc.fascinated.fascinatedutils.platform.hud.BossBarView;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import net.kyori.adventure.text.Component;
@@ -42,11 +41,13 @@ public class BossbarHudPanel extends HudPanel {
     private static final float FIRST_ROW_OFFSET = 12f;
 
     private final BossbarModule bossbarModule;
+    private final TextService textService;
 
     public BossbarHudPanel(BossbarModule bossbarModule, TextService textService, GuiAssets assets, BossBarView bossBarView) {
         super(bossbarModule, textService, "bossbar", BossbarModule.BOSS_BAR_WIDTH);
         this.bossBarView = bossBarView;
         this.bossbarModule = bossbarModule;
+        this.textService = textService;
         barBackgroundSprites = sprites(assets, "pink_background", "blue_background", "red_background", "green_background", "yellow_background", "purple_background", "white_background");
         barProgressSprites = sprites(assets, "pink_progress", "blue_progress", "red_progress", "green_progress", "yellow_progress", "purple_progress", "white_progress");
         overlayBackgroundSprites = sprites(assets, "notched_6_background", "notched_10_background", "notched_12_background", "notched_20_background");
@@ -98,7 +99,7 @@ public class BossbarHudPanel extends HudPanel {
         List<BossBarView.Bar> bars = bossBarView.read();
         if (bars.isEmpty()) {
             if (editorMode) {
-                return List.of(new BossRow(AdventureText.line(Component.text(hudText("preview_name"))), PREVIEW_PROGRESS, PREVIEW_COLOR_ORDINAL, PREVIEW_OVERLAY_ORDINAL));
+                return List.of(new BossRow(textService.component(Component.text(hudText("preview_name"))), PREVIEW_PROGRESS, PREVIEW_COLOR_ORDINAL, PREVIEW_OVERLAY_ORDINAL));
             }
             return List.of();
         }

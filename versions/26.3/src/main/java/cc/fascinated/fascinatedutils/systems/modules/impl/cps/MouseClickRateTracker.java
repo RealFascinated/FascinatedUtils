@@ -1,20 +1,29 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.cps;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseClickEvent;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
 
 public class MouseClickRateTracker {
-    public static final MouseClickRateTracker INSTANCE = new MouseClickRateTracker();
 
     private static final long WINDOW_MILLIS = 1000L;
     private static final int RING_CAPACITY = 256;
 
+    private final ClientView clientView;
     private final ClickRing leftClicks = new ClickRing();
     private final ClickRing rightClicks = new ClickRing();
     private boolean registered;
+
+    /**
+     * Creates a tracker for one CPS widget.
+     *
+     * @param clientView reports whether a vanilla screen is open, so clicks in menus are not counted
+     */
+    public MouseClickRateTracker(ClientView clientView) {
+        this.clientView = clientView;
+    }
 
     /**
      * Starts listening for mouse clicks. Safe to call more than once.
@@ -43,7 +52,7 @@ public class MouseClickRateTracker {
     @EventHandler
     private void onMouseClick(MouseClickEvent event) {
         // only track when no screen is showing (in-game)
-        if (Minecraft.getInstance().gui.screen() == null) {
+        if (!clientView.screenOpen()) {
             recordButtonAction(event.button(), event.pressed());
         }
     }

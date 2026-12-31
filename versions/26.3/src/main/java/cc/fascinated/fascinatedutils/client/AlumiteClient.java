@@ -67,12 +67,15 @@ import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftUiTextureLoader;
 import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineSubmitter;
+import cc.fascinated.fascinatedutils.common.item.ItemStackSizeCalculator;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tps.TpsWidget;
+import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.WawlaExtensions;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
@@ -128,8 +131,8 @@ public class AlumiteClient implements ClientModInitializer {
     private static void registerItemTooltipCallback() {
         ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipFlag, lines) -> {
             ModuleRegistry.INSTANCE.getModule(ItemTooltipModule.class).ifPresent(module -> {
-                if (module.isEnabled()) {
-                    for (TextLine line : module.itemSizeLines(stack)) {
+                if (module.isEnabled() && module.getShowItemSize().isEnabled()) {
+                    for (TextLine line : module.itemSizeLines(ItemStackSizeCalculator.INSTANCE.getStackSize(stack))) {
                         lines.add(((MinecraftTextLine) line).getContents());
                     }
                 }
@@ -144,7 +147,7 @@ public class AlumiteClient implements ClientModInitializer {
         ResourceLoader resourceLoader = ResourceLoader.get(PackType.CLIENT_RESOURCES);
         Identifier listenerId = Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "mini_message_width_cache");
         resourceLoader.registerReloadListener(listenerId, (sharedState, prepareExecutor, barrier, applyExecutor) -> barrier.wait(null).thenRunAsync(() -> {
-            ModUiTextures.loadTextures(Minecraft.getInstance());
+            MinecraftUiTextureLoader.loadTextures(Minecraft.getInstance());
             assets.clearResolvedAssets();
             textService.clearCaches();
             AlumiteGuiRenderer.clearTextWidthCache();
@@ -177,7 +180,7 @@ public class AlumiteClient implements ClientModInitializer {
                 new MinecraftDesktop(), new MinecraftClientView(), new MinecraftPlayerView(), new MinecraftPlayerActions(),
                 new MinecraftSessionService(), new MinecraftChatLog(), new MinecraftCameraControl(), new MinecraftSoundControl(),
                 new MinecraftMainThread(), new MinecraftWorldIdentity(), new MinecraftShaderPackStatus(), new MinecraftResourceReload());
-        GameViews gameViews = new GameViews(new MinecraftSidebarView(), new MinecraftTargetProbe(), new MinecraftEquipmentView(),
+        GameViews gameViews = new GameViews(new MinecraftSidebarView(), new MinecraftTargetProbe(new WawlaExtensions()), new MinecraftEquipmentView(),
                 new MinecraftBossBarView(), new MinecraftStatusEffectView(),
                 BuiltInRegistries.PARTICLE_TYPE.keySet().stream().map(MinecraftAsset::id).toList(),
                 BuiltInRegistries.SOUND_EVENT.keySet().stream().map(MinecraftAsset::id).toList());
@@ -236,7 +239,7 @@ public class AlumiteClient implements ClientModInitializer {
         hudManager.init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();
-        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineModule::onBeforeBlockOutline);
+        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineSubmitter::onBeforeBlockOutline);
         HudElementRegistrar.register(hudModuleWidgets, waypointLabels);
         new ScreenEventRegistrar().register();
         new InteractionEventRegistrar().register();

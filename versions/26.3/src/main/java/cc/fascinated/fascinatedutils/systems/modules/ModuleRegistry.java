@@ -102,12 +102,12 @@ public class ModuleRegistry {
 
         modules.add(new ScoreboardModule(translator, gameViews.sidebar(), platform.text()));
         modules.add(new StatusEffectsModule(translator, assets, gameViews.statusEffects(), platform.text()));
-        modules.add(new MovementModule(translator, sprintHeld, platform.text()));
+        modules.add(new MovementModule(translator, sprintHeld, platform.player(), platform.playerActions(), platform.text()));
         modules.add(new TitlesModule(translator));
         modules.add(new ChatModule(translator, dataDirectory, platform.chatDecorator(), platform.chatLog(), platform.session(), platform.client(), settings));
-        modules.add(new ZoomModule(translator, keybinds));
+        modules.add(new ZoomModule(translator, keybinds, platform.client()));
         modules.add(new FreelookModule(translator, keybinds, platform.camera()));
-        modules.add(new TabModule(translator));
+        modules.add(new TabModule(translator, platform.text()));
         modules.add(new VibrancyModule(translator, platform.shaders(), platform.resources(), screenContext.toasts()));
         modules.add(new BlurModule(translator));
         modules.add(new HurtcamModule(translator));
@@ -116,7 +116,7 @@ public class ModuleRegistry {
         modules.add(new HypixelModule(translator, platform.client(), platform.mainThread(), platform.playerActions()));
         modules.add(new FogCustomizerModule(translator));
         modules.add(new FpsWidget(translator, platform.text()));
-        modules.add(new CpsWidget(translator, platform.text()));
+        modules.add(new CpsWidget(translator, platform.client(), platform.text()));
         modules.add(new TpsWidget(translator, platform.text()));
         modules.add(new SystemCpuUsageWidget(translator, platform.text()));
         modules.add(new ClockWidget(translator, settings, platform.text()));
@@ -128,17 +128,17 @@ public class ModuleRegistry {
         modules.add(new WawlaWidget(translator, gameViews.targetProbe(), platform.text()));
         modules.add(new TimeChangerModule(translator, settings));
         modules.add(new BlockOutlineModule(translator));
-        modules.add(new SoundFilterModule(translator));
-        modules.add(new ParticleFilterModule(translator));
+        modules.add(new SoundFilterModule(translator, gameViews.soundIds()));
+        modules.add(new ParticleFilterModule(translator, gameViews.particleIds()));
         modules.add(new SpeedWidget(translator, platform.client(), platform.player(), platform.text()));
         modules.add(new ReachWidget(translator, platform.client(), platform.text()));
         modules.add(new FullbrightModule(translator));
-        modules.add(new ItemTooltipModule(translator));
+        modules.add(new ItemTooltipModule(translator, platform.text()));
         modules.add(new ContainerPreviewModule(translator));
-        modules.add(new WaypointsModule(translator, keybinds, screenContext, waypointRepository, platform.player()));
-        modules.add(new WorldSizeModule(translator, platform.client()));
+        modules.add(new WaypointsModule(translator, keybinds, screenContext, waypointRepository, platform.player(), platform.playerActions()));
+        modules.add(new WorldSizeModule(translator, platform.client(), platform.install().gameDirectory().resolve("saves")));
         modules.add(new MusicModule(translator, platform.client(), platform.sounds()));
-        modules.add(new McUtilsModule(translator, platform.text()));
+        modules.add(new McUtilsModule(translator, platform.text(), platform.session()));
 
         Set<String> registeredModuleKeys = new HashSet<>();
         for (Module module : modules) {

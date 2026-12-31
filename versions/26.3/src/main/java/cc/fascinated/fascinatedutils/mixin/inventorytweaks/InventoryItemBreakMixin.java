@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.inventorytweaks;
 
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.AutoSwapTool;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,6 +29,6 @@ public abstract class InventoryItemBreakMixin {
             return;
         }
 
-        ModuleRegistry.INSTANCE.getModule(InventoryTweaksModule.class).ifPresent(module -> module.getAutoSwapToolFeature().onToolBroke(localPlayer, current));
+        ModuleRegistry.INSTANCE.getModule(InventoryTweaksModule.class).ifPresent(module -> new AutoSwapTool(module).onToolBroke(localPlayer, current));
     }
 }

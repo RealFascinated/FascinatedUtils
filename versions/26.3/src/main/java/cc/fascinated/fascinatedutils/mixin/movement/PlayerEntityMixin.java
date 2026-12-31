@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.movement;
 
-import cc.fascinated.fascinatedutils.common.util.PlayerUtils;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftFlightSpeed;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,7 +14,7 @@ public abstract class PlayerEntityMixin {
     private void alumite$modifyCreativeSprintFlightSpeed(CallbackInfoReturnable<Float> cir) {
         Player self = (Player) (Object) this;
         float vanilla = cir.getReturnValue();
-        float scaled = PlayerUtils.scaleFlyingSpeed(self, vanilla);
+        float scaled = MinecraftFlightSpeed.scaleFlyingSpeed(self, vanilla);
         if (scaled != vanilla) {
             cir.setReturnValue(scaled);
         }

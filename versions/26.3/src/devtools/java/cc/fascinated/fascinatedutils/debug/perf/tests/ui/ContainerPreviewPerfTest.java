@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.debug.perf.scene.impl.IdlePerfScene;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -21,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@link ContainerPreviewModule#renderPreview} on a hovered shulker box with a few stacks inside, so the contents are read
+ * {@link ContainerPreviewRenderer#renderPreview} on a hovered shulker box with a few stacks inside, so the contents are read
  * from the container component and the preview tooltip is queued through the graphics invoker every call.
  */
 public class ContainerPreviewPerfTest extends PerfTest {
@@ -58,7 +59,7 @@ public class ContainerPreviewPerfTest extends PerfTest {
 
     @Override
     public void runOnce() {
-        lastPreviewed = containerPreviewModule.renderPreview(graphics, shulkerSlot, 0, 0);
+        lastPreviewed = ContainerPreviewRenderer.renderPreview(containerPreviewModule, graphics, shulkerSlot, 0, 0);
     }
 
     @Override

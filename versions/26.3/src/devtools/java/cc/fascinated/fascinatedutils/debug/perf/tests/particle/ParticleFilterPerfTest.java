@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.MinecraftParticleFilter;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import net.minecraft.core.particles.ParticleTypes;
 
@@ -13,16 +14,16 @@ import java.util.List;
  * Runs the real particle filter check that executes for every particle the game creates.
  */
 public class ParticleFilterPerfTest extends PerfTest {
-    private ParticleFilterModule module;
+    private MinecraftParticleFilter particleFilter;
     private boolean lastResult;
 
     public ParticleFilterPerfTest() {
-        super("particlefilter.is_blocked", "ParticleFilterModule.isParticleBlocked for a late-registered particle type", 50, 20_000);
+        super("particlefilter.is_blocked", "MinecraftParticleFilter.isParticleTypeBlocked for a late-registered particle type", 50, 20_000);
     }
 
     @Override
     public void setup() {
-        module = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).orElseThrow();
+        particleFilter = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).map(MinecraftParticleFilter::new).orElseThrow();
     }
 
     @Override
@@ -32,6 +33,6 @@ public class ParticleFilterPerfTest extends PerfTest {
 
     @Override
     public void runOnce() {
-        lastResult = module.isParticleBlocked(ParticleTypes.WHITE_SMOKE);
+        lastResult = particleFilter.isParticleTypeBlocked(ParticleTypes.WHITE_SMOKE);
     }
 }

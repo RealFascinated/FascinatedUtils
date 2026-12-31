@@ -28,8 +28,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.hud.McUtilsHud
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.Locale;
-import com.mojang.authlib.GameProfile;
-import net.minecraft.client.Minecraft;
+import cc.fascinated.fascinatedutils.platform.client.SessionService;
 
 @Slf4j
 public class McUtilsModule extends HudHostModule {
@@ -38,6 +37,7 @@ public class McUtilsModule extends HudHostModule {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
+    private final SessionService sessionService;
     private final ConcurrentLinkedQueue<String> toSubmit = new ConcurrentLinkedQueue<>();
     private final LinkedHashSet<String> submittedNames = new LinkedHashSet<>(MAX_NAMES * 2);
 
@@ -51,8 +51,9 @@ public class McUtilsModule extends HudHostModule {
     private volatile long submittedCount = -1;
 
 
-    public McUtilsModule(Translator translator, TextService textService) {
+    public McUtilsModule(Translator translator, TextService textService, SessionService sessionService) {
         super(translator, textService, ModuleId.MCUTILS, "mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
+        this.sessionService = sessionService;
         addSetting(submitPlayers);
         addSetting(showHud);
         addAppearanceSettings(true);
@@ -127,10 +128,7 @@ public class McUtilsModule extends HudHostModule {
                 return;
             }
 
-            Minecraft client = Minecraft.getInstance();
-            GameProfile player = client.getGameProfile();
-
-            SubmitPlayers payload = new SubmitPlayers(validatedUuids, player.id());
+            SubmitPlayers payload = new SubmitPlayers(validatedUuids, UUID.fromString(sessionService.accountId()));
             String json = Constants.GSON.toJson(payload);
 
             HttpRequest request = HttpRequest.newBuilder()
@@ -180,9 +178,7 @@ public class McUtilsModule extends HudHostModule {
             return;
         }
         try {
-            Minecraft client = Minecraft.getInstance();
-            GameProfile player = client.getGameProfile();
-            String uuid = player.id().toString();
+            String uuid = sessionService.accountId();
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(new URI("https://mc.fascinated.cc/api/players/%s?type=full".formatted(uuid)))

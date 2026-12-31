@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.movement;
 
-import cc.fascinated.fascinatedutils.common.util.PlayerUtils;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftFlightSpeed;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
@@ -14,6 +14,6 @@ public abstract class ClientPlayerEntityMixin {
     private float alumite$scaleVerticalCreativeFlight(Abilities abilities) {
         float base = abilities.getFlyingSpeed();
         Player self = (Player) (Object) this;
-        return PlayerUtils.scaleFlyingSpeed(self, base);
+        return MinecraftFlightSpeed.scaleFlyingSpeed(self, base);
     }
 }

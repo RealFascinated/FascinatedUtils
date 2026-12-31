@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.mixin.particleengine;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.mixininterface.ParticleEngineAccess;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.MinecraftParticleFilter;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -56,7 +57,7 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
     private RandomSource random;
 
     @Unique
-    private ParticleFilterModule alumite$particleFilter;
+    private MinecraftParticleFilter alumite$particleFilter;
 
     @Override
     public Map<ParticleRenderType, ParticleGroup<?>> getParticles() {
@@ -66,12 +67,12 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
     @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
     private void alumite$onCreateParticle(ParticleOptions options, double x, double y, double z, double vx, double vy, double vz, CallbackInfoReturnable<Particle> cir) {
         if (alumite$particleFilter == null) {
-            alumite$particleFilter = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).orElse(null);
+            alumite$particleFilter = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).map(MinecraftParticleFilter::new).orElse(null);
         }
         if (alumite$particleFilter == null || !alumite$particleFilter.isEnabled()) {
             return;
         }
-        if (alumite$particleFilter.isParticleBlocked(options)) {
+        if (alumite$particleFilter.isParticleTypeBlocked(options.getType())) {
             cir.setReturnValue(null);
         }
     }

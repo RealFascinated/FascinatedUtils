@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.hud;
 import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
 import cc.fascinated.fascinatedutils.common.culling.BiomeColors;
@@ -53,7 +52,7 @@ public class CoordinatesHudPanel extends HudPanel {
         if (biomeIdRaw.equals(lastBiomeId)) {
             return biomeMarkup;
         }
-        AssetId biomeId = MinecraftAsset.parse(biomeIdRaw);
+        AssetId biomeId = AssetId.parse(biomeIdRaw);
         String path = biomeId == null ? biomeIdRaw : biomeId.path();
         String label = Arrays.stream(path.replace("_", " ").split(" ")).map(StringUtils::capitalize).collect(Collectors.joining(" "));
         int biomeColorArgb = BiomeColors.colorForBiomeId(biomeId);

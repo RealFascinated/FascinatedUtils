@@ -23,6 +23,17 @@ public class SoundEngineMixin {
     @Unique
     private SoundFilterModule alumite$soundFilter;
 
+    @Unique
+    private LegacyMusicFeature alumite$legacyMusic;
+
+    @Unique
+    private LegacyMusicFeature alumite$legacyMusicFeature(MusicModule module) {
+        if (alumite$legacyMusic == null) {
+            alumite$legacyMusic = new LegacyMusicFeature(module);
+        }
+        return alumite$legacyMusic;
+    }
+
     @Inject(method = "play", at = @At("HEAD"), cancellable = true)
     private void alumite$onPlay(SoundInstance instance, CallbackInfoReturnable<SoundEngine.PlayResult> cir) {
         if (alumite$soundFilter == null) {
@@ -45,7 +56,7 @@ public class SoundEngineMixin {
     @Inject(method = "play", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/sounds/SoundInstance;getSound()Lnet/minecraft/client/resources/sounds/Sound;", shift = At.Shift.AFTER), cancellable = true)
     private void alumite$legacyMusicStreams(SoundInstance instance, CallbackInfoReturnable<SoundEngine.PlayResult> cir) {
         ModuleRegistry.INSTANCE.getModule(MusicModule.class).ifPresent(module -> {
-            LegacyMusicFeature legacyMusic = module.getLegacyMusicFeature();
+            LegacyMusicFeature legacyMusic = alumite$legacyMusicFeature(module);
             if (legacyMusic.blocksNonLegacyMusicPlayback(instance)) {
                 cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
                 cir.cancel();

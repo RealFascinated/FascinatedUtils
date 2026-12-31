@@ -3,7 +3,7 @@ package cc.fascinated.fascinatedutils.platform.hud;
 import cc.fascinated.fascinatedutils.mixininterface.MultiPlayerGameModeAccess;
 import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
 import cc.fascinated.fascinatedutils.platform.gui.ItemIcons;
-import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget;
+import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.WawlaExtensions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -35,6 +35,8 @@ public class MinecraftTargetProbe implements TargetProbe {
     private static final Object PREVIEW_KEY = new Object();
     private static final float PREVIEW_BREAK_PROGRESS = 0.65f;
 
+    private final WawlaExtensions wawlaExtensions;
+
     /** The block state or entity the current content was built from, or {@link #PREVIEW_KEY}. */
     private Object contentKey;
     private float contentHealth;
@@ -45,6 +47,13 @@ public class MinecraftTargetProbe implements TargetProbe {
     private ItemIcon contentIcon;
     private List<String> contentSubtitles = List.of();
     private int contentHash;
+
+    /**
+     * @param wawlaExtensions the block and entity extensions whose extra lines the probe adds to its content
+     */
+    public MinecraftTargetProbe(WawlaExtensions wawlaExtensions) {
+        this.wawlaExtensions = wawlaExtensions;
+    }
 
     @Override
     public void hashInto(HudInputSignature signature) {
@@ -77,7 +86,7 @@ public class MinecraftTargetProbe implements TargetProbe {
             float maxHealth = entity instanceof LivingEntity livingEntity ? livingEntity.getMaxHealth() : 0f;
             // The name and extension lines are compared every frame, as the Wawla panel did before this probe cached them, so a renamed entity or new extension state rebuilds the content.
             String displayName = entity.getName().getString();
-            List<String> subtitles = WawlaWidget.entitySubtitles(entity);
+            List<String> subtitles = wawlaExtensions.entitySubtitles(entity);
             if (contentKey != entity || Float.compare(contentHealth, health) != 0 || Float.compare(contentMaxHealth, maxHealth) != 0
                     || !displayName.equals(contentDisplayName) || !subtitles.equals(contentSubtitles)) {
                 buildEntityContent(entity, health, maxHealth);
@@ -105,7 +114,7 @@ public class MinecraftTargetProbe implements TargetProbe {
         Block block = blockState.getBlock();
         Item iconItem = block.asItem();
         ItemStack iconStack = ItemIcons.iconStack(iconItem == Items.AIR ? Items.SANDSTONE : iconItem);
-        setContent(blockState, 0f, 0f, block.getName().getString(), null, formatSourceName(BuiltInRegistries.BLOCK.getKey(block).getNamespace()), iconStack, WawlaWidget.blockSubtitles(blockState));
+        setContent(blockState, 0f, 0f, block.getName().getString(), null, formatSourceName(BuiltInRegistries.BLOCK.getKey(block).getNamespace()), iconStack, wawlaExtensions.blockSubtitles(blockState));
     }
 
     /**
@@ -124,7 +133,7 @@ public class MinecraftTargetProbe implements TargetProbe {
         else {
             iconStack = SpawnEggItem.byId(entity.getType()).map(spawnEgg -> ItemIcons.iconStack(spawnEgg.value())).orElse(ItemStack.EMPTY);
         }
-        setContent(entity, health, maxHealth, entity.getName().getString(), entity.getType().getDescription().getString(), formatSourceName(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace()), iconStack, WawlaWidget.entitySubtitles(entity));
+        setContent(entity, health, maxHealth, entity.getName().getString(), entity.getType().getDescription().getString(), formatSourceName(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace()), iconStack, wawlaExtensions.entitySubtitles(entity));
     }
 
     /**

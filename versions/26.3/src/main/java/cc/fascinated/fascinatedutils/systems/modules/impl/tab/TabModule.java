@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tab;
 
-import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -13,6 +13,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import lombok.AccessLevel;
 import lombok.Getter;
 
 @Getter
@@ -26,8 +27,16 @@ public class TabModule extends Module {
     private final BooleanSetting coloredPing = BooleanSetting.builder().id("colored_ping").defaultValue(true).build();
     private final SliderSetting maxPlayerSlots = SliderSetting.builder().id("max_player_slots").defaultValue(80f).minValue(20f).maxValue(180f).step(20f).valueFormatter((slots) -> NumberUtils.formatNumber(slots, 0) + " slots").build();
 
-    public TabModule(Translator translator) {
+    @Getter(AccessLevel.NONE)
+    private final TextService textService;
+
+    /**
+     * @param translator the translator used for the tab settings
+     * @param textService the service that lays out the ping labels
+     */
+    public TabModule(Translator translator, TextService textService) {
         super(translator, ModuleId.TAB, "Tab", ModuleCategory.GENERAL);
+        this.textService = textService;
         addSetting(pingMode);
         addSetting(coloredPing);
         addSetting(maxPlayerSlots);
@@ -58,7 +67,7 @@ public class TabModule extends Module {
                 return cached;
             }
         }
-        TextLine line = AdventureText.line(Component.text(latency + "ms", TextColor.color(color)));
+        TextLine line = textService.component(Component.text(latency + "ms", TextColor.color(color)));
         if (cacheable) {
             pingComponentCache[latency] = line;
             pingComponentColors[latency] = color;

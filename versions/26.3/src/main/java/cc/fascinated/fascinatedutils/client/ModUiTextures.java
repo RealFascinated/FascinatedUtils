@@ -1,23 +1,13 @@
 package cc.fascinated.fascinatedutils.client;
 
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
-import com.mojang.blaze3d.platform.NativeImage;
-import lombok.Getter;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleIcons;
-import lombok.extern.slf4j.Slf4j;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
+import lombok.Getter;
 
-import java.io.InputStream;
-
-@Slf4j
 @Getter
 public enum ModUiTextures {
     CLOSE("ui/close"),
@@ -64,51 +54,5 @@ public enum ModUiTextures {
             icon.sprite = assets.sprite(icon.asset);
         }
         ModuleIcons.INSTANCE.initialize(assets);
-    }
-
-    /**
-     * Pre-load every UI sprite as a standalone {@link DynamicTexture} registered in the
-     * {@link net.minecraft.client.renderer.texture.TextureManager} under its sprite identifier.
-     *
-     * <p>Must be called on the Minecraft main thread after the render device is initialised
-     * (e.g. from the {@code CLIENT_STARTED} lifecycle event). Once registered,
-     * {@code Renderer2D.drawTexture} finds the texture via {@code TextureManager.getTexture} and
-     * draws it through the linear-sampled mesh path.
-     *
-     * @param mc the active Minecraft instance
-     */
-    public static void loadTextures(Minecraft mc) {
-        for (ModUiTextures sprite : values()) {
-            registerSprite(mc, MinecraftAsset.identifier(sprite.asset));
-        }
-        ModuleIcons.INSTANCE.loadTextures(asset -> registerSprite(mc, MinecraftAsset.identifier(asset)));
-    }
-
-    /**
-     * Loads one sprite PNG as a standalone texture registered under its own identifier.
-     *
-     * @param mc       the active Minecraft instance
-     * @param spriteId sprite identifier whose PNG lives under {@code textures/gui/sprites/}
-     */
-    public static void registerSprite(Minecraft mc, Identifier spriteId) {
-        Identifier resourceId = Identifier.fromNamespaceAndPath(
-                BuildInfo.MOD_ID, "textures/gui/sprites/" + spriteId.getPath() + ".png");
-        try {
-            Resource resource = mc.getResourceManager().getResourceOrThrow(resourceId);
-            try (InputStream stream = resource.open()) {
-                NativeImage image = NativeImage.read(stream);
-                try {
-                    DynamicTexture texture = new DynamicTexture(spriteId::toString, image);
-                    texture.upload();
-                    image.close();
-                    mc.getTextureManager().register(spriteId, texture);
-                } catch (Exception exception) {
-                    image.close();
-                    throw exception;
-                }
-            }
-        } catch (Exception exception) {
-            log.error("Failed to load UI sprite {}", spriteId, exception);
-        }
     }
 }

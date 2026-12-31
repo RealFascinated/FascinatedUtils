@@ -1,21 +1,27 @@
-package cc.fascinated.fascinatedutils.common.util;
+package cc.fascinated.fascinatedutils.platform.client;
 
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.movement.MovementModule;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Optional;
 
+/**
+ * Applies the Movement module's flight speed boost to the vanilla flying speed. Only the mixins that hook vanilla flight call
+ * it, because the vanilla speed value is read from inside the game's own flight code.
+ */
 @UtilityClass
-public class PlayerUtils {
+public class MinecraftFlightSpeed {
 
     /**
-     * Applies the client flight speed modifier when the local creative or
-     * spectator player is flying and holding the sprint key.
+     * Applies the client flight speed modifier when the local creative or spectator player is flying and holding the sprint key.
+     *
+     * @param player the player whose flight speed is being read
+     * @param vanillaSpeed the flying speed the game would use
+     * @return the boosted speed, or {@code vanillaSpeed} when the boost does not apply
      */
     public static float scaleFlyingSpeed(Player player, float vanillaSpeed) {
         Minecraft minecraftClient = Minecraft.getInstance();
@@ -40,21 +46,5 @@ public class PlayerUtils {
             return vanillaSpeed;
         }
         return vanillaSpeed * module.getFlightSpeedModifier().getValue().floatValue();
-    }
-
-    public static void runCommand(String command) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
-            return;
-        }
-        player.connection.sendCommand(command);
-    }
-
-    public static void sendMessage(String message) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
-            return;
-        }
-        player.connection.sendChat(message);
     }
 }

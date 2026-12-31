@@ -3,14 +3,12 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks;
 import cc.fascinated.fascinatedutils.mixininterface.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -20,6 +18,8 @@ import java.util.Set;
 public class InventoryMouseGestures {
     private final AbstractContainerScreenAccess screen;
     private final boolean creativeScreen;
+    private final QuickMove quickMove;
+    private final ScrollMove scrollMove;
     private final Set<Integer> visitedSlots = new HashSet<>();
     private boolean shiftDragging = false;
     private boolean didDrag = false;
@@ -28,10 +28,13 @@ public class InventoryMouseGestures {
     /**
      * @param screen the container screen whose slots and hover state the gestures read
      * @param creativeScreen whether the screen is the creative inventory, where wheel scrolling stays with vanilla
+     * @param inventoryTweaksModule the module whose settings enable quick move and scroll move
      */
-    public InventoryMouseGestures(AbstractContainerScreenAccess screen, boolean creativeScreen) {
+    public InventoryMouseGestures(AbstractContainerScreenAccess screen, boolean creativeScreen, InventoryTweaksModule inventoryTweaksModule) {
         this.screen = screen;
         this.creativeScreen = creativeScreen;
+        this.quickMove = new QuickMove(inventoryTweaksModule);
+        this.scrollMove = new ScrollMove(inventoryTweaksModule);
     }
 
     /**
@@ -41,7 +44,7 @@ public class InventoryMouseGestures {
      * @param clickConsumed whether vanilla consumed the click
      */
     public void afterMouseClick(MouseButtonEvent event, boolean clickConsumed) {
-        if (!quickMove().map(QuickMove::isEnabled).orElse(false)) {
+        if (!quickMove.isEnabled()) {
             abortDragSession();
             return;
         }
@@ -81,8 +84,7 @@ public class InventoryMouseGestures {
      * @return false when the drag was handled here and vanilla must not run it, true otherwise
      */
     public boolean allowMouseDrag(MouseButtonEvent event) {
-        Optional<QuickMove> quickMove = quickMove();
-        if (!shiftDragging || !quickMove.map(QuickMove::isEnabled).orElse(false)) {
+        if (!shiftDragging || !quickMove.isEnabled()) {
             return true;
         }
         boolean shiftHeld = event.hasShiftDown() || InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
@@ -96,7 +98,7 @@ public class InventoryMouseGestures {
         }
         int slotId = screen.alumite$getMenu().slots.indexOf(hoveredSlot);
         if (slotId >= 0) {
-            boolean visited = quickMove.map(feature -> feature.tryVisitSlot(hoveredSlot, slotId, visitedSlots, screen::alumite$clickSlot)).orElse(false);
+            boolean visited = quickMove.tryVisitSlot(hoveredSlot, slotId, visitedSlots, screen::alumite$clickSlot);
             if (visited) {
                 didDrag = true;
             }
@@ -129,8 +131,7 @@ public class InventoryMouseGestures {
      * @return false when the scroll was handled here and vanilla must not run it, true otherwise
      */
     public boolean allowMouseScroll(double scrollY) {
-        Optional<ScrollMove> scrollMove = scrollMove();
-        if (!scrollMove.map(ScrollMove::isEnabled).orElse(false)) {
+        if (!scrollMove.isEnabled()) {
             return true;
         }
         if (creativeScreen) {
@@ -152,7 +153,7 @@ public class InventoryMouseGestures {
         }
         scrollAccumulator -= ticks;
 
-        scrollMove.ifPresent(feature -> feature.scroll(ticks, hoveredSlot, screen.alumite$getMenu(), screen::alumite$clickSlot));
+        scrollMove.scroll(ticks, hoveredSlot, screen.alumite$getMenu(), screen::alumite$clickSlot);
         return false;
     }
 
@@ -163,20 +164,6 @@ public class InventoryMouseGestures {
         shiftDragging = false;
         didDrag = false;
         visitedSlots.clear();
-    }
-
-    /**
-     * @return the quick move feature when the inventory tweaks module is loaded
-     */
-    private Optional<QuickMove> quickMove() {
-        return ModuleRegistry.INSTANCE.getModule(InventoryTweaksModule.class).map(InventoryTweaksModule::getQuickMoveFeature);
-    }
-
-    /**
-     * @return the scroll move feature when the inventory tweaks module is loaded
-     */
-    private Optional<ScrollMove> scrollMove() {
-        return ModuleRegistry.INSTANCE.getModule(InventoryTweaksModule.class).map(InventoryTweaksModule::getScrollMoveFeature);
     }
 
     /**

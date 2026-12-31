@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.movement;
 
+import cc.fascinated.fascinatedutils.platform.client.PlayerActions;
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -10,33 +12,34 @@ import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.movement.hud.MovementHudPanel;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.OptionInstance;
-import net.minecraft.client.Options;
-import net.minecraft.client.player.LocalPlayer;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
-import java.util.function.Function;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @Getter
 public class MovementModule extends HudHostModule {
 
     private final BooleanSupplier sprintHeld;
+    private final PlayerView playerView;
 
-    private final BooleanSetting toggleSprint = toggleSetting("toggle_sprint", Options::toggleSprint);
+    private final BooleanSetting toggleSprint;
 
-    private final BooleanSetting toggleSneak = toggleSetting("toggle_sneak", Options::toggleCrouch);
+    private final BooleanSetting toggleSneak;
 
     private final BooleanSetting enableFlightSpeedModifier = BooleanSetting.builder().id("enable_flight_speed_modifier").defaultValue(false).categoryDisplayKey("alumite.setting.category.flight_speed").build();
 
     private final SliderSetting flightSpeedModifier = SliderSetting.builder().id("flight_speed_modifier").defaultValue(2f).minValue(1f).maxValue(10f).step(1f).categoryDisplayKey("alumite.setting.category.flight_speed").build();
 
 
-    public MovementModule(Translator translator, BooleanSupplier sprintHeld, TextService textService) {
+    public MovementModule(Translator translator, BooleanSupplier sprintHeld, PlayerView playerView, PlayerActions playerActions, TextService textService) {
         super(translator, textService, ModuleId.MOVEMENT, "movement", "Movement", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
         this.sprintHeld = sprintHeld;
+        this.playerView = playerView;
+        toggleSprint = toggleSetting("toggle_sprint", playerActions::toggleSprint, playerActions::setToggleSprint);
+        toggleSneak = toggleSetting("toggle_sneak", playerActions::toggleSneak, playerActions::setToggleSneak);
         addAppearanceSettings(true);
         addSetting(toggleSprint);
         addSetting(toggleSneak);
@@ -46,12 +49,8 @@ public class MovementModule extends HudHostModule {
         registerHudPanel(new MovementHudPanel(this, textService));
     }
 
-    private static BooleanSetting toggleSetting(String id, Function<Options, OptionInstance<Boolean>> optionResolver) {
-        return BooleanSetting.builder().id(id).defaultValue(false).bind(() -> optionResolver.apply(Minecraft.getInstance().options).get(), (enabled) -> {
-            Options options = Minecraft.getInstance().options;
-            optionResolver.apply(options).set(enabled);
-            options.save();
-        }).build();
+    private static BooleanSetting toggleSetting(String id, Supplier<Boolean> getter, Consumer<Boolean> setter) {
+        return BooleanSetting.builder().id(id).defaultValue(false).bind(getter, setter).build();
     }
 
     @Override
@@ -65,15 +64,13 @@ public class MovementModule extends HudHostModule {
     }
 
     private List<String> resolveMovementLines(boolean editorMode) {
-        Minecraft minecraftClient = Minecraft.getInstance();
-        LocalPlayer player = minecraftClient.player;
-        if (minecraftClient.level == null || player == null) {
+        if (!playerView.present()) {
             return editorMode ? List.of("<grey>Movement</grey>") : null;
         }
 
         boolean sprintPhysicallyHeld = sprintHeld.getAsBoolean();
-        boolean sprintToggledOn = minecraftClient.options != null && minecraftClient.options.keySprint.isDown() && !sprintPhysicallyHeld;
-        boolean flying = player.getAbilities().flying && !player.isPassenger();
+        boolean sprintToggledOn = playerView.sprintKeyDown() && !sprintPhysicallyHeld;
+        boolean flying = playerView.isFlying();
 
         String line;
         if (flying) {
@@ -82,27 +79,27 @@ public class MovementModule extends HudHostModule {
         else if (sprintToggledOn) {
             line = "Sprinting (Toggled)";
         }
-        else if (player.isSprinting()) {
+        else if (playerView.isSprinting()) {
             line = "Sprinting";
         }
         else {
             return editorMode ? List.of("<grey>Movement</grey>") : null;
         }
 
-        if (isFlyBoostActive(player, sprintPhysicallyHeld)) {
+        if (isFlyBoostActive(sprintPhysicallyHeld)) {
             line += " (%sx Fly Boost)".formatted(formatMultiplier(flightSpeedModifier.getValue().floatValue()));
         }
         return List.of(line);
     }
 
-    boolean isFlyBoostActive(LocalPlayer player, boolean sprintPhysicallyHeld) {
+    boolean isFlyBoostActive(boolean sprintPhysicallyHeld) {
         if (!enableFlightSpeedModifier.isEnabled()) {
             return false;
         }
-        if (!player.getAbilities().flying || player.isPassenger()) {
+        if (!playerView.isFlying()) {
             return false;
         }
-        if ((!player.isCreative() && !player.isSpectator()) || !sprintPhysicallyHeld) {
+        if (!playerView.isCreativeOrSpectator() || !sprintPhysicallyHeld) {
             return false;
         }
         return flightSpeedModifier.getValue().floatValue() > 1f;

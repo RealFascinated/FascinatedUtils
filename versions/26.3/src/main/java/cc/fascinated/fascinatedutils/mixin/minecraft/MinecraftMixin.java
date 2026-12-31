@@ -27,15 +27,26 @@ public class MinecraftMixin {
     @Unique
     private long alumite$tickAllocStart;
 
+    @Unique
+    private LegacyMusicFeature alumite$legacyMusic;
+
+    @Unique
+    private LegacyMusicFeature alumite$legacyMusicFeature(MusicModule module) {
+        if (alumite$legacyMusic == null) {
+            alumite$legacyMusic = new LegacyMusicFeature(module);
+        }
+        return alumite$legacyMusic;
+    }
+
     @WrapOperation(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;stop()V"))
     private void alumite$continueMusicAcrossLevelEngineTeardown(SoundManager soundManager, Operation<Void> original, ClientLevel newLevel, boolean stopSounds) {
-        ModuleRegistry.INSTANCE.getModule(MusicModule.class).ifPresentOrElse(module -> module.applyUpdateLevelEnginesSoundStop(newLevel, () -> original.call(soundManager)), () -> original.call(soundManager));
+        ModuleRegistry.INSTANCE.getModule(MusicModule.class).ifPresentOrElse(module -> module.applyUpdateLevelEnginesSoundStop(newLevel != null, () -> original.call(soundManager)), () -> original.call(soundManager));
     }
 
     @Inject(method = "getSituationalMusic", at = @At("RETURN"), cancellable = true)
     private void alumite$legacyMusicChannels(CallbackInfoReturnable<Music> cir) {
         ModuleRegistry.INSTANCE.getModule(MusicModule.class).ifPresent(module -> {
-            LegacyMusicFeature legacyMusic = module.getLegacyMusicFeature();
+            LegacyMusicFeature legacyMusic = alumite$legacyMusicFeature(module);
             if (!legacyMusic.isFilterActive()) {
                 return;
             }

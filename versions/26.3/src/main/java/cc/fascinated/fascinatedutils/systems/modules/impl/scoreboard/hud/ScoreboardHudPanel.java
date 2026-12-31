@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.hud;
 
 import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
-import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import cc.fascinated.fascinatedutils.platform.hud.SidebarView;
 import net.kyori.adventure.text.Component;
@@ -20,16 +19,19 @@ import java.util.List;
 public class ScoreboardHudPanel extends HudPanel {
 
     private final SidebarView sidebarView;
-    private static final TextLine VALUE_SEPARATOR = AdventureText.line(Component.text(": "));
+    private final TextLine valueSeparator;
     private static final int MAX_ROWS = 15;
     private static final int PREVIEW_PLAYER_COUNT = 4;
 
     private final ScoreboardModule scoreboardModule;
+    private final TextService textService;
 
     public ScoreboardHudPanel(ScoreboardModule scoreboardModule, TextService textService, SidebarView sidebarView) {
         super(scoreboardModule, textService, "scoreboard", 0f);
         this.sidebarView = sidebarView;
         this.scoreboardModule = scoreboardModule;
+        this.textService = textService;
+        this.valueSeparator = textService.component(Component.text(": "));
     }
 
     @Override
@@ -54,7 +56,7 @@ public class ScoreboardHudPanel extends HudPanel {
     private ColumnNode sidebarColumn(HudComposeContext context, SidebarView.Snapshot sidebar) {
         boolean hideScores = scoreboardModule.scoreboardHideScoreLines();
         ColumnNode column = titledColumn(context, sidebar.title());
-        int separatorWidth = VALUE_SEPARATOR.width();
+        int separatorWidth = valueSeparator.width();
         List<SidebarView.Row> rows = sidebar.rows();
         int count = Math.min(rows.size(), MAX_ROWS);
         for (int index = 0; index < count; index++) {
@@ -70,7 +72,7 @@ public class ScoreboardHudPanel extends HudPanel {
     }
 
     private ColumnNode previewColumn(HudComposeContext context) {
-        ColumnNode column = titledColumn(context, AdventureText.line(Component.text(hudText("preview_title"))));
+        ColumnNode column = titledColumn(context, textService.component(Component.text(hudText("preview_title"))));
         for (int playerNumber = 1; playerNumber <= PREVIEW_PLAYER_COUNT; playerNumber++) {
             column.addChild(context.text(Component.text(hudText("preview_player_" + playerNumber))));
         }

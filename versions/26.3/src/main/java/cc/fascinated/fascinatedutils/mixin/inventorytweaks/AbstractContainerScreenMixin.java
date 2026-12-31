@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.mixin.inventorytweaks;
 import cc.fascinated.fascinatedutils.mixininterface.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -37,7 +38,7 @@ public abstract class AbstractContainerScreenMixin implements AbstractContainerS
             return;
         }
         ModuleRegistry.INSTANCE.getModule(ContainerPreviewModule.class).ifPresent(module -> {
-            if (module.renderPreview(graphics, hoveredSlot, mouseX, mouseY)) {
+            if (ContainerPreviewRenderer.renderPreview(module, graphics, hoveredSlot, mouseX, mouseY)) {
                 ci.cancel();
             }
         });

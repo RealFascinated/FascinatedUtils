@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.core;
 
 import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerActions;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
@@ -102,8 +103,8 @@ public class PerfTestRegistry {
             return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null, AlumiteRuntime.INSTANCE.getHudManager(), AlumiteRuntime.INSTANCE.getSettings()));
         }));
         register(new ScreenOpenPerfTest("screenshots", () -> guiScreens.hostStandalone(new ScreenshotScreen(screenContext, translator))));
-        register(new ScreenOpenPerfTest("waypoints", () -> guiScreens.hostStandalone(new WaypointsScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), new MinecraftPlayerView()))));
-        register(new ScreenOpenPerfTest("waypoint_edit", () -> guiScreens.hostStandalone(new CreateEditWaypointScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), CreateEditWaypointScreen.Type.CREATE, null))));
+        register(new ScreenOpenPerfTest("waypoints", () -> guiScreens.hostStandalone(new WaypointsScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), new MinecraftPlayerView(), new MinecraftPlayerActions()))));
+        register(new ScreenOpenPerfTest("waypoint_edit", () -> guiScreens.hostStandalone(new CreateEditWaypointScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), new MinecraftPlayerView(), CreateEditWaypointScreen.Type.CREATE, null))));
         register(new ParticleFilterPerfTest());
         register(new SoundFilterPlayPerfTest());
         register(new BlockOutlineRenderPerfTest());

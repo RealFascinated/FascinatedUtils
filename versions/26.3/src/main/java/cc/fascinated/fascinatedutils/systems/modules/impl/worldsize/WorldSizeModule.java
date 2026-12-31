@@ -6,7 +6,6 @@ import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRestriction;
-import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -21,9 +20,18 @@ import cc.fascinated.fascinatedutils.platform.client.ClientView;
 public class WorldSizeModule extends Module {
 
     private volatile Map<String, String> worldSizes = Map.of();
+    private final Path savesDirectory;
 
-    public WorldSizeModule(Translator translator, ClientView clientView) {
+    /**
+     * Creates the world size module.
+     *
+     * @param translator the active translations
+     * @param clientView reports the session type so sizes are only shown for singleplayer worlds
+     * @param savesDirectory the folder that holds one directory per world
+     */
+    public WorldSizeModule(Translator translator, ClientView clientView, Path savesDirectory) {
         super(translator, ModuleId.WORLD_SIZE, "World Size", ModuleCategory.GENERAL, true);
+        this.savesDirectory = savesDirectory;
         addRestriction(ModuleRestriction.singleplayerOnly(clientView));
     }
 
@@ -45,10 +53,9 @@ public class WorldSizeModule extends Module {
         if (!isEnabled()) {
             return;
         }
-        Path savesDir = Minecraft.getInstance().getLevelSource().getBaseDir();
         Thread.ofVirtual().start(() -> {
             Map<String, String> newSizes = new HashMap<>();
-            try (Stream<Path> dirs = Files.list(savesDir)) {
+            try (Stream<Path> dirs = Files.list(savesDirectory)) {
                 dirs.filter(Files::isDirectory).forEach(dir -> {
                     String levelId = dir.getFileName().toString();
                     try {
