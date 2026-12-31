@@ -117,3 +117,27 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
         task.systemProperty 'alumite.perf.lowEnd', 'true'
     }
 }
+
+// Dev clients skip the accessibility onboarding screen, which Minecraft shows while options.txt lacks
+// onboardAccessibility:false. Only that line is set here; every other option is left as it is.
+tasks.matching { it.name == 'runClient' }.configureEach { task ->
+    task.doFirst {
+        File optionsFile = new File(loom.runs.getByName('client').runDirectory.get().asFile, 'options.txt')
+        List<String> existingLines = optionsFile.exists() ? optionsFile.readLines() : []
+        boolean flagFound = false
+        List<String> updatedLines = existingLines.collect { String line ->
+            if (line.startsWith('onboardAccessibility:')) {
+                flagFound = true
+                return 'onboardAccessibility:false'
+            }
+            return line
+        }
+        if (!flagFound) {
+            updatedLines << 'onboardAccessibility:false'
+        }
+        if (updatedLines != existingLines) {
+            optionsFile.parentFile.mkdirs()
+            optionsFile.text = updatedLines.join('\n') + '\n'
+        }
+    }
+}
