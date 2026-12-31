@@ -31,6 +31,7 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | P4-T04 | pass (also `:core:build`) | pass | not run | `mc/` capability directories; largest dependency cycle 7 | `9a7ace3c` |
 | P5-T01, T02 | pass (26.3); 26.4.1 compiles | pass (26.3) | not run | 26.4.1 not yet booted | `a0e751f6` |
 | P6-T01, T02 | pass (26.3); 26.2 and 26.4.1 compile with devtools | pass (26.3) | not run | 26.2 mixins not yet verified, 26.2 not yet booted | `f737a340` |
+| P7-T01, T02 | pass (26.3); 26.2 and 26.4.1 compile; 26.1.2 fails only in `GuiRendererMixin` (P7-T03) | pass (26.3) | not run | 26.1.2 not yet booted | `97b9d53b` |
 
 ## Not verified
 
