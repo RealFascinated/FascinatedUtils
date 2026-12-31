@@ -45,6 +45,19 @@ dependencies {
     compileOnly "org.projectlombok:lombok:${project.lombok_version}"
     annotationProcessor "org.projectlombok:lombok:${project.lombok_version}"
     compileOnly files('libs/iris-fabric-1.12.3+mc26.3.jar')
+
+    testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+    testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+// Tests run in their own directory so they never touch run/, the dev client's working directory.
+def testWorkingDirectory = layout.buildDirectory.dir("test-run").get().asFile
+test {
+    useJUnitPlatform()
+    workingDir = testWorkingDirectory
+    doFirst {
+        testWorkingDirectory.mkdirs()
+    }
 }
 
 processResources {
