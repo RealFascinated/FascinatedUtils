@@ -36,7 +36,16 @@ public class WaypointRepository {
      * Resolves the waypoints file and loads its waypoints. Must run once at client startup before any waypoint is read.
      */
     public static void init() {
-        waypointsFile = ModConfig.getDirectory().resolve("waypoints.json");
+        init(ModConfig.getDirectory().resolve("waypoints.json"));
+    }
+
+    /**
+     * Loads waypoints from the given file. Split out from {@link #init()} so tests can point it at a temporary file.
+     *
+     * @param file the waypoints file to read and save to
+     */
+    static void init(Path file) {
+        waypointsFile = file;
         loadWaypoints();
     }
 

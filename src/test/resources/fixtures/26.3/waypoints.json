@@ -1,0 +1,22 @@
+[
+  {
+    "id": "206b10d4-993a-4df3-bd99-ed9106c0edb3",
+    "type": "DEATH",
+    "name": "Death",
+    "world_key": "mp:unknown",
+    "x": 120.5,
+    "y": 64.0,
+    "z": -33.25,
+    "dimension": "minecraft:overworld",
+    "color": {
+      "r": 255,
+      "g": 50,
+      "b": 50,
+      "a": 255,
+      "rainbow": false
+    },
+    "visible": true,
+    "show_beam": true,
+    "show_distance": true
+  }
+]
