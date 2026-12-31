@@ -25,6 +25,8 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | P3-T12 | pass | pass | not run | dependency cycle meter runs; entry point and perf classes left for T15 | `a8bfa8ff` |
 | P3-T14 | pass | pass | viewed before merge: boss bar, sidebar, pause overlay, waypoint beam | reach and world size checked live on the worker tree | `d454bffc` |
 | P3-T15 | pass | pass | not run | devtools mod loads in the dev client; largest dependency cycle 10 | `06da273c` |
+| P3-T16 | pass | pass | not run | move list; its 158 "stays" entries led to the seam fixes below | `0a010905` |
+| Seam fixes U0 to U4 (extra to the plan) | pass | pass | U3 captured 15 scenes, 3 viewed; top-left HUD overlap is also in the baseline | parity tests for easing and asset id parsing | `62dbc8e7`, `2d4ac118`, `b9ae6dd3`, `19974176`, `ace11e56` |
 
 ## Not verified
 
