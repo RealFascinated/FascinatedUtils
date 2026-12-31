@@ -416,6 +416,9 @@
   "alumite.setting.category.performance": "Performance",
   "alumite.setting.category.turbo_rendering": "Turbo Rendering",
   "alumite.setting.lock_reason.requires_mac_os": "This Setting Requires macOS",
+  "alumite.capability.entity_culling.unavailable": "Entity culling is not available on this Minecraft version",
+  "alumite.capability.particle_culling.unavailable": "Particle culling is not available on this Minecraft version",
+  "alumite.capability.weather_cache.unavailable": "Weather caching is not available on this Minecraft version",
 
   "alumite.module.itemtooltip.item_size": "Size: %s",
 

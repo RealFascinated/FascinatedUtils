@@ -10,7 +10,6 @@ import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.platform.hud.EquipmentView;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
-import cc.fascinated.fascinatedutils.platform.hud.MinecraftEquipmentView;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
@@ -21,7 +20,7 @@ import java.util.List;
 
 public class ArmorHudPanel extends HudPanel {
 
-    private static final EquipmentView EQUIPMENT_VIEW = new MinecraftEquipmentView();
+    private final EquipmentView equipmentView;
     private static final int OFF_HAND_ROW_INDEX = 4;
     private static final int MAIN_HAND_ROW_INDEX = 5;
     private static final int ICON_GAP_PX = 2;
@@ -29,8 +28,9 @@ public class ArmorHudPanel extends HudPanel {
 
     private final ArmorModule armorModule;
 
-    public ArmorHudPanel(ArmorModule armorModule) {
+    public ArmorHudPanel(ArmorModule armorModule, EquipmentView equipmentView) {
         super(armorModule, "armor_hud", 0f);
+        this.equipmentView = equipmentView;
         this.armorModule = armorModule;
     }
 
@@ -42,19 +42,19 @@ public class ArmorHudPanel extends HudPanel {
         for (int rowIndex = 0; rowIndex < ArmorModule.ARMOR_HUD_ROW_COUNT; rowIndex++) {
             signature.add(isSlotRowShown(rowIndex));
         }
-        EQUIPMENT_VIEW.hashInto(signature);
+        equipmentView.hashInto(signature);
     }
 
     @Override
     protected @Nullable UiNode compose(HudComposeContext context) {
-        List<EquipmentView.Row> equipment = EQUIPMENT_VIEW.read();
+        List<EquipmentView.Row> equipment = equipmentView.read();
         boolean hasVisibleEquippedStack = hasAnyVisibleEquippedStack(equipment);
         boolean showEditorPreview = context.editorMode() && !hasVisibleEquippedStack;
         if (!showEditorPreview && !hasVisibleEquippedStack) {
             return null;
         }
         if (showEditorPreview) {
-            equipment = EQUIPMENT_VIEW.readPreview();
+            equipment = equipmentView.readPreview();
         }
 
         boolean alignRight = context.contentAlignment() == 1f;

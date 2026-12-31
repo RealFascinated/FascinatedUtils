@@ -1,8 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.music;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftSoundControl;
 import cc.fascinated.fascinatedutils.platform.client.SoundControl;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -16,8 +14,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 @Getter
 public class MusicModule extends Module {
 
-    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
-    private static final SoundControl SOUND_CONTROL = new MinecraftSoundControl();
+    private final ClientView clientView;
+    private final SoundControl soundControl;
 
     private final LegacyMusicFeature legacyMusicFeature;
 
@@ -25,8 +23,10 @@ public class MusicModule extends Module {
 
     private volatile boolean disconnectMusicRetainActive;
 
-    public MusicModule(Translator translator) {
+    public MusicModule(Translator translator, ClientView clientView, SoundControl soundControl) {
         super(translator, ModuleId.MUSIC, "Music", ModuleCategory.GENERAL);
+        this.clientView = clientView;
+        this.soundControl = soundControl;
         legacyMusicFeature = new LegacyMusicFeature(this);
         addSetting(continueMusicAfterLeaving);
     }
@@ -47,7 +47,7 @@ public class MusicModule extends Module {
      * @return {@code true} when there is no loaded level, retain mode is on, and the setting is active
      */
     public boolean shouldSuppressStoppingCurrentMusicTrack() {
-        return !CLIENT_VIEW.inWorld() && disconnectMusicRetainActive && shouldContinueMusicAfterLeavingSession();
+        return !clientView.inWorld() && disconnectMusicRetainActive && shouldContinueMusicAfterLeavingSession();
     }
 
     public void activateDisconnectMusicRetain() {
@@ -70,7 +70,7 @@ public class MusicModule extends Module {
             boolean wasRetaining = disconnectMusicRetainActive;
             clearDisconnectMusicRetain();
             if (wasRetaining && shouldContinueMusicAfterLeavingSession()) {
-                SOUND_CONTROL.stopAllExceptMusic();
+                soundControl.stopAllExceptMusic();
             }
             else {
                 vanillaStopAll.run();
@@ -83,6 +83,6 @@ public class MusicModule extends Module {
             return;
         }
         activateDisconnectMusicRetain();
-        SOUND_CONTROL.stopAllExceptMusic();
+        soundControl.stopAllExceptMusic();
     }
 }

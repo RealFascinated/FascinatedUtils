@@ -2,7 +2,8 @@ package cc.fascinated.fascinatedutils.systems.modules;
 
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
-import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
+import cc.fascinated.fascinatedutils.platform.GameViews;
+import cc.fascinated.fascinatedutils.platform.Platform;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -87,49 +88,52 @@ public class ModuleRegistry {
      * @param sprintHeld checks whether the vanilla sprint input is physically held
      * @param assets resolves GUI asset handles for the modules
      */
-    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator, Keybinds keybinds, BooleanSupplier sprintHeld, GuiAssets assets, ScreenContext screenContext) {
+    public void initialize(Path dataDirectory, Platform platform, GameViews gameViews, BooleanSupplier sprintHeld, ScreenContext screenContext) {
         if (initialized) {
             return;
         }
+        Translator translator = platform.translator();
+        GuiAssets assets = platform.assets();
+        Keybinds keybinds = platform.keybinds();
 
-        modules.add(new ScoreboardModule(translator));
-        modules.add(new StatusEffectsModule(translator, assets));
+        modules.add(new ScoreboardModule(translator, gameViews.sidebar()));
+        modules.add(new StatusEffectsModule(translator, assets, gameViews.statusEffects()));
         modules.add(new MovementModule(translator, sprintHeld));
         modules.add(new TitlesModule(translator));
-        modules.add(new ChatModule(translator, dataDirectory, chatDecorator));
+        modules.add(new ChatModule(translator, dataDirectory, platform.chatDecorator(), platform.chatLog(), platform.session(), platform.client()));
         modules.add(new ZoomModule(translator, keybinds));
-        modules.add(new FreelookModule(translator, keybinds));
+        modules.add(new FreelookModule(translator, keybinds, platform.camera()));
         modules.add(new TabModule(translator));
-        modules.add(new VibrancyModule(translator));
+        modules.add(new VibrancyModule(translator, platform.shaders(), platform.resources()));
         modules.add(new BlurModule(translator));
         modules.add(new HurtcamModule(translator));
-        modules.add(new BossbarModule(translator, assets));
+        modules.add(new BossbarModule(translator, assets, gameViews.bossBars()));
         modules.add(new InventoryTweaksModule(translator));
-        modules.add(new HypixelModule(translator));
+        modules.add(new HypixelModule(translator, platform.client(), platform.mainThread(), platform.playerActions()));
         modules.add(new FogCustomizerModule(translator));
         modules.add(new FpsWidget(translator));
         modules.add(new CpsWidget(translator));
         modules.add(new TpsWidget(translator));
         modules.add(new SystemCpuUsageWidget(translator));
         modules.add(new ClockWidget(translator));
-        modules.add(new DaysCounterWidget(translator));
+        modules.add(new DaysCounterWidget(translator, platform.client(), platform.player()));
         modules.add(new MemoryWidget(translator));
-        modules.add(new CoordinatesWidget(translator));
-        modules.add(new PingWidget(translator));
-        modules.add(new ArmorModule(translator));
-        modules.add(new WawlaWidget(translator));
+        modules.add(new CoordinatesWidget(translator, platform.player()));
+        modules.add(new PingWidget(translator, platform.client()));
+        modules.add(new ArmorModule(translator, gameViews.equipment()));
+        modules.add(new WawlaWidget(translator, gameViews.targetProbe()));
         modules.add(new TimeChangerModule(translator));
         modules.add(new BlockOutlineModule(translator));
         modules.add(new SoundFilterModule(translator));
         modules.add(new ParticleFilterModule(translator));
-        modules.add(new SpeedWidget(translator));
-        modules.add(new ReachWidget(translator));
+        modules.add(new SpeedWidget(translator, platform.client(), platform.player()));
+        modules.add(new ReachWidget(translator, platform.client()));
         modules.add(new FullbrightModule(translator));
         modules.add(new ItemTooltipModule(translator));
         modules.add(new ContainerPreviewModule(translator));
         modules.add(new WaypointsModule(translator, keybinds, screenContext));
-        modules.add(new WorldSizeModule(translator));
-        modules.add(new MusicModule(translator));
+        modules.add(new WorldSizeModule(translator, platform.client()));
+        modules.add(new MusicModule(translator, platform.client(), platform.sounds()));
         modules.add(new McUtilsModule(translator));
 
         Set<String> registeredModuleKeys = new HashSet<>();

@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.event;
 
-import cc.fascinated.fascinatedutils.client.Client;
+import cc.fascinated.fascinatedutils.client.AlumiteClient;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
@@ -24,12 +24,12 @@ import java.util.List;
 public class ClientTickDispatchPerfTest extends PerfTest {
 
     public ClientTickDispatchPerfTest() {
-        super("client.tick_dispatch", "Client.dispatchEndClientTick in the idle world: keybinds plus every tick listener");
+        super("client.tick_dispatch", "AlumiteClient.dispatchEndClientTick in the idle world: keybinds plus every tick listener");
     }
 
     @Override
     public void runOnce() {
-        Client.dispatchEndClientTick(Minecraft.getInstance());
+        AlumiteClient.dispatchEndClientTick(Minecraft.getInstance());
     }
 
     @Override

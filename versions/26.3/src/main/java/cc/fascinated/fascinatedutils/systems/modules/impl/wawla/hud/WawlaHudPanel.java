@@ -14,7 +14,6 @@ import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiColor;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
-import cc.fascinated.fascinatedutils.platform.hud.MinecraftTargetProbe;
 import cc.fascinated.fascinatedutils.platform.hud.TargetProbe;
 import cc.fascinated.fascinatedutils.platform.hud.TargetProbe.Target;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
@@ -40,7 +39,7 @@ public class WawlaHudPanel extends HudPanel {
     private static final String SUBTITLE_OPEN = "<color:" + Colors.rgbHex(SUBTITLE_COLOR) + ">";
     private static final String SOURCE_OPEN = "<i><color:" + Colors.rgbHex(SOURCE_COLOR) + ">";
 
-    private static final TargetProbe TARGET_PROBE = new MinecraftTargetProbe();
+    private final TargetProbe targetProbe;
 
     private final FadeInAnim fadeAnim = new FadeInAnim(100f);
     private final FadeInAnim breakBarAnim = new FadeInAnim(150f);
@@ -48,13 +47,14 @@ public class WawlaHudPanel extends HudPanel {
     private float smoothedBreakProgress;
     private float secondsWithoutTarget;
 
-    public WawlaHudPanel(WawlaWidget wawlaWidget) {
+    public WawlaHudPanel(WawlaWidget wawlaWidget, TargetProbe targetProbe) {
         super(wawlaWidget, "wawla", 0f);
+        this.targetProbe = targetProbe;
     }
 
     @Override
     protected void tick(float deltaSeconds, boolean editorMode) {
-        Target displayTarget = editorMode ? TARGET_PROBE.readPreview() : TARGET_PROBE.read();
+        Target displayTarget = editorMode ? targetProbe.readPreview() : targetProbe.read();
 
         fadeAnim.tick(deltaSeconds);
         breakBarAnim.tick(deltaSeconds);
@@ -97,7 +97,7 @@ public class WawlaHudPanel extends HudPanel {
         }
         // The break bar's fill and both fades are read live while drawing, so only its presence and the target's content count.
         signature.add(true).add(breakBarAnim.isVisible());
-        TARGET_PROBE.hashInto(signature);
+        targetProbe.hashInto(signature);
     }
 
     @Override

@@ -8,6 +8,7 @@ import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.hud.BossbarHudPanel;
+import cc.fascinated.fascinatedutils.platform.hud.BossBarView;
 
 public class BossbarModule extends HudHostModule {
 
@@ -15,11 +16,11 @@ public class BossbarModule extends HudHostModule {
 
     private final BooleanSetting hideBar = BooleanSetting.builder().id("hide_bar").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
-    public BossbarModule(Translator translator, GuiAssets assets) {
+    public BossbarModule(Translator translator, GuiAssets assets, BossBarView bossBarView) {
         super(translator, ModuleId.BOSSBAR, "bossbar", "Bossbar", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP).defaultXOffset(0).defaultYOffset(5).build());
         addSetting(hideBar);
         addAppearanceSettings(false);
-        registerHudPanel(new BossbarHudPanel(this, assets));
+        registerHudPanel(new BossbarHudPanel(this, assets, bossBarView));
     }
 
     @Override

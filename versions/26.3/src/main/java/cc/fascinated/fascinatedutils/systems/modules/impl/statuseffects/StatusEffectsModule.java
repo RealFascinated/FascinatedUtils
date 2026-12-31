@@ -10,6 +10,7 @@ import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.hud.StatusEffectsHudPanel;
 import lombok.AllArgsConstructor;
+import cc.fascinated.fascinatedutils.platform.hud.StatusEffectView;
 
 public class StatusEffectsModule extends HudHostModule {
 
@@ -22,7 +23,7 @@ public class StatusEffectsModule extends HudHostModule {
     private final EnumSetting<SortMode> sortMode = EnumSetting.<SortMode>builder().id("sort_mode").defaultValue(SortMode.REMAINING_TIME).valueFormatter(SortMode::label).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
     private final EnumSetting<DisplayMode> displayMode = EnumSetting.<DisplayMode>builder().id("display_mode").defaultValue(DisplayMode.DETAILED).valueFormatter(DisplayMode::label).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
-    public StatusEffectsModule(Translator translator, GuiAssets assets) {
+    public StatusEffectsModule(Translator translator, GuiAssets assets, StatusEffectView statusEffectView) {
         super(translator, ModuleId.STATUS_EFFECTS, "status_effects", "Status Effects", HudDefaults.builder().build());
         addAppearanceSettings(false);
         addSetting(showAmplifier);
@@ -30,7 +31,7 @@ public class StatusEffectsModule extends HudHostModule {
         addSetting(flashTimeWhenEnding);
         addSetting(sortMode);
         addSetting(displayMode);
-        registerHudPanel(new StatusEffectsHudPanel(this, assets));
+        registerHudPanel(new StatusEffectsHudPanel(this, assets, statusEffectView));
     }
 
     public boolean effectsShowAmplifier() {

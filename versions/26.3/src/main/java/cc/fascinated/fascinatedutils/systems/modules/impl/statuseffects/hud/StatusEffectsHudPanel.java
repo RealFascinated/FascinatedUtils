@@ -6,7 +6,6 @@ import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
-import cc.fascinated.fascinatedutils.platform.hud.MinecraftStatusEffectView;
 import cc.fascinated.fascinatedutils.platform.hud.StatusEffectView;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -28,7 +27,7 @@ import java.util.List;
 
 public class StatusEffectsHudPanel extends HudPanel {
 
-    private static final StatusEffectView STATUS_EFFECT_VIEW = new MinecraftStatusEffectView();
+    private final StatusEffectView statusEffectView;
     private static final int ICON_SIZE = 18;
     private static final int ICON_TEXT_GAP = 5;
     private static final int TEXT_LINE_GAP = 1;
@@ -41,8 +40,9 @@ public class StatusEffectsHudPanel extends HudPanel {
     private final Map<AssetId, SpriteRef> effectSprites = new HashMap<>();
     private final StatusEffectsModule statusEffectsModule;
 
-    public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule, GuiAssets assets) {
+    public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule, GuiAssets assets, StatusEffectView statusEffectView) {
         super(statusEffectsModule, "status_effects", 56f);
+        this.statusEffectView = statusEffectView;
         this.statusEffectsModule = statusEffectsModule;
         this.assets = assets;
         previewSpeedIcon = assets.sprite(new AssetId("minecraft", "mob_effect/speed"));
@@ -78,7 +78,7 @@ public class StatusEffectsHudPanel extends HudPanel {
         signature.add(statusEffectsModule.effectsShowDurationSetting()).add(statusEffectsModule.effectsDisplayMode())
                 .add(statusEffectsModule.effectsShowAmplifier()).add(statusEffectsModule.effectsSortMode())
                 .add(statusEffectsModule.effectsFlashEndingSeconds());
-        STATUS_EFFECT_VIEW.hashInto(signature);
+        statusEffectView.hashInto(signature);
     }
 
     @Override
@@ -156,7 +156,7 @@ public class StatusEffectsHudPanel extends HudPanel {
     private List<EffectRow> resolveEffectRows(boolean editorMode) {
         boolean includeAmplifier = statusEffectsModule.effectsShowAmplifier();
 
-        List<StatusEffectView.Effect> activeEffects = new ArrayList<>(STATUS_EFFECT_VIEW.read());
+        List<StatusEffectView.Effect> activeEffects = new ArrayList<>(statusEffectView.read());
         if (!activeEffects.isEmpty()) {
             if (statusEffectsModule.effectsSortMode() == SortMode.ALPHABETICAL) {
                 activeEffects.sort(Comparator.comparing(StatusEffectView.Effect::name, String.CASE_INSENSITIVE_ORDER));

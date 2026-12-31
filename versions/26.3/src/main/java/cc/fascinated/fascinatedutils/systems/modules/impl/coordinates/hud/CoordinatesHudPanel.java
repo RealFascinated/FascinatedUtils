@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.hud;
 
-import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
@@ -35,7 +34,7 @@ public class CoordinatesHudPanel extends HudPanel {
     private static final int PREVIEW_COMPASS_INDEX = 2;
     private static final String COMPASS_TRANSLATION_PREFIX = "alumite.module.coordinates.compass.";
     private static final String PREVIEW_BIOME_ID = "minecraft:river";
-    private static final PlayerView PLAYER_VIEW = new MinecraftPlayerView();
+    private final PlayerView playerView;
 
     private final CoordinatesWidget coordinatesWidget;
     private String lastBiomeId;
@@ -43,8 +42,9 @@ public class CoordinatesHudPanel extends HudPanel {
     private String[] compassLabels;
     private int compassLanguageGeneration;
 
-    public CoordinatesHudPanel(CoordinatesWidget coordinatesWidget) {
+    public CoordinatesHudPanel(CoordinatesWidget coordinatesWidget, PlayerView playerView) {
         super(coordinatesWidget, "coordinates", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
+        this.playerView = playerView;
         this.coordinatesWidget = coordinatesWidget;
     }
 
@@ -86,13 +86,13 @@ public class CoordinatesHudPanel extends HudPanel {
     @Override
     protected void hashInputs(HudInputSignature signature) {
         signature.add(Math.round(coordinatesWidget.coordinatesHudBlockDecimals())).add(coordinatesWidget.coordinatesHudLayout());
-        if (!PLAYER_VIEW.present()) {
+        if (!playerView.present()) {
             signature.add(false);
             return;
         }
-        signature.add(true).add(PLAYER_VIEW.x()).add(PLAYER_VIEW.y()).add(PLAYER_VIEW.z()).add(compassIndexFromYaw(PLAYER_VIEW.yaw()));
+        signature.add(true).add(playerView.x()).add(playerView.y()).add(playerView.z()).add(compassIndexFromYaw(playerView.yaw()));
         if (coordinatesWidget.coordinatesHudLayout() != CoordinatesLayout.HORIZONTAL) {
-            signature.add(PLAYER_VIEW.biome());
+            signature.add(playerView.biome());
         }
     }
 
@@ -103,12 +103,12 @@ public class CoordinatesHudPanel extends HudPanel {
         double coordZ;
         String biomeId;
         int facingIndex;
-        if (PLAYER_VIEW.present()) {
-            coordX = PLAYER_VIEW.x();
-            coordY = PLAYER_VIEW.y();
-            coordZ = PLAYER_VIEW.z();
-            biomeId = PLAYER_VIEW.biome();
-            facingIndex = compassIndexFromYaw(PLAYER_VIEW.yaw());
+        if (playerView.present()) {
+            coordX = playerView.x();
+            coordY = playerView.y();
+            coordZ = playerView.z();
+            biomeId = playerView.biome();
+            facingIndex = compassIndexFromYaw(playerView.yaw());
         }
         else if (context.editorMode()) {
             coordX = 12.375;

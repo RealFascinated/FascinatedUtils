@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.renderer.pipeline;
 
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
@@ -42,7 +42,7 @@ public class FascinatedUiPipelines {
     public static final RenderPipeline ROUNDED_RECT_TEXTURED = register("pipeline/rounded_rect_textured", true);
 
     private static RenderPipeline register(String pipelinePath, boolean textured) {
-        RenderPipeline.Builder builder = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withLocation(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "core/fui_rounded_rect")).withVertexBinding(0, ROUNDED_RECT_FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+        RenderPipeline.Builder builder = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withLocation(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withVertexBinding(0, ROUNDED_RECT_FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
         if (textured) {
             builder.withShaderDefine("TEXTURED").withBindGroupLayout(BindGroupLayouts.SAMPLER0);
         }

@@ -55,12 +55,13 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
     private void alumite$onAddMessage(Component contents, @Nullable MessageSignature signature, GuiMessageSource source, @Nullable GuiMessageTag tag, CallbackInfo ci) {
         long start = ALUMITE$ADD_MESSAGE.begin();
         try {
-            if (alumite$reentry || ChatHistory.INSTANCE.isReplaying()) {
+            ChatHistory chatHistory = ModuleRegistry.INSTANCE.getModule(ChatModule.class).orElseThrow().getHistory();
+            if (alumite$reentry || chatHistory.isReplaying()) {
                 ChatSearch.INSTANCE.setAddingMessage(true);
                 return;
             }
 
-            ChatHistory.INSTANCE.replayIfNewConnection();
+            chatHistory.replayIfNewConnection();
 
             TextLine original = new MinecraftTextLine(contents);
             ChatMessageEvent event = new ChatMessageEvent(original, source);

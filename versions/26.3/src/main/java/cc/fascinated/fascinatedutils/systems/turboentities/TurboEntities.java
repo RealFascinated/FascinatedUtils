@@ -75,7 +75,7 @@ public class TurboEntities {
 
     private int cullSnapshotTickCounter;
     private final CullGameState gameState = new CullGameState();
-    private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboEntities().isEnabled(), gameState::inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
+    private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboEntities().isEnabled() && !Settings.INSTANCE.getTurboEntities().isLocked(), gameState::inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
 
     /**
      * Duration of the most recent cull snapshot capture on the client thread.

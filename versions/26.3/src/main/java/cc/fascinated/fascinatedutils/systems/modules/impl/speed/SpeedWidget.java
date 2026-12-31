@@ -1,8 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.speed;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -19,8 +17,8 @@ public class SpeedWidget extends HudHostModule {
 
     private static final int BUFFER_SIZE = 20;
     private static final double MAX_TICK_DISTANCE = 16.0;
-    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
-    private static final PlayerView PLAYER_VIEW = new MinecraftPlayerView();
+    private final ClientView clientView;
+    private final PlayerView playerView;
 
     private final BooleanSetting includeVertical = BooleanSetting.builder().id("include_vertical").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
     private final BooleanSetting showPeak = BooleanSetting.builder().id("show_peak").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
@@ -37,8 +35,10 @@ public class SpeedWidget extends HudHostModule {
     private float currentSpeed = Float.NaN;
 
 
-    public SpeedWidget(Translator translator) {
+    public SpeedWidget(Translator translator, ClientView clientView, PlayerView playerView) {
         super(translator, ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
+        this.clientView = clientView;
+        this.playerView = playerView;
         addAppearanceSettings(true);
         addSetting(includeVertical);
         addSetting(showPeak);
@@ -48,14 +48,14 @@ public class SpeedWidget extends HudHostModule {
 
     @EventHandler
     private void alumite$onClientTick(ClientTickEvent event) {
-        if (!CLIENT_VIEW.inWorld() || !PLAYER_VIEW.present()) {
+        if (!clientView.inWorld() || !playerView.present()) {
             reset();
             return;
         }
-        double playerX = PLAYER_VIEW.x();
-        double playerY = PLAYER_VIEW.y();
-        double playerZ = PLAYER_VIEW.z();
-        int playerGeneration = PLAYER_VIEW.generation();
+        double playerX = playerView.x();
+        double playerY = playerView.y();
+        double playerZ = playerView.z();
+        int playerGeneration = playerView.generation();
         if (!hasLastPosition || playerGeneration != lastPlayerGeneration) {
             // New player instance (respawn) or level (dimension change): the position delta is not movement.
             lastPlayerGeneration = playerGeneration;

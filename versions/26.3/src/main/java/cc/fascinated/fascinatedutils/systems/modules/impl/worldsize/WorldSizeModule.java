@@ -16,14 +16,15 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
 
 public class WorldSizeModule extends Module {
 
     private volatile Map<String, String> worldSizes = Map.of();
 
-    public WorldSizeModule(Translator translator) {
+    public WorldSizeModule(Translator translator, ClientView clientView) {
         super(translator, ModuleId.WORLD_SIZE, "World Size", ModuleCategory.GENERAL, true);
-        addRestriction(ModuleRestriction.singleplayerOnly());
+        addRestriction(ModuleRestriction.singleplayerOnly(clientView));
     }
 
     /**

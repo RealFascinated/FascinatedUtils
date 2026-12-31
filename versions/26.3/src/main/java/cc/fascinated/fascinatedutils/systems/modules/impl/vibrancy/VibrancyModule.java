@@ -1,8 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy;
 
-import cc.fascinated.fascinatedutils.platform.capability.MinecraftShaderPackStatus;
 import cc.fascinated.fascinatedutils.platform.capability.ShaderPackStatus;
-import cc.fascinated.fascinatedutils.platform.environment.MinecraftResourceReload;
 import cc.fascinated.fascinatedutils.platform.environment.ResourceReload;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -17,8 +15,8 @@ import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 public class VibrancyModule extends Module {
-    private static final ShaderPackStatus SHADER_PACK_STATUS = new MinecraftShaderPackStatus();
-    private static final ResourceReload RESOURCE_RELOAD = new MinecraftResourceReload();
+    private final ShaderPackStatus shaderPackStatus;
+    private final ResourceReload resourceReload;
 
     /**
      * Post effect id the module appends to the game renderer's requested post effects while enabled.
@@ -32,8 +30,10 @@ public class VibrancyModule extends Module {
     @Nullable
     private Boolean lastIrisPackInUse;
 
-    public VibrancyModule(Translator translator) {
+    public VibrancyModule(Translator translator, ShaderPackStatus shaderPackStatus, ResourceReload resourceReload) {
         super(translator, ModuleId.VIBRANCY, "Vibrancy", ModuleCategory.GENERAL);
+        this.shaderPackStatus = shaderPackStatus;
+        this.resourceReload = resourceReload;
         addRestriction(ModuleRestriction.when(this::isIrisShaderPackInUse, Component.translatable("alumite.module.vibrancy.restriction.shaders")));
     }
 
@@ -42,7 +42,7 @@ public class VibrancyModule extends Module {
         if (isUserEnabled() && isIrisShaderPackStateChange()) {
             boolean shadersOn = isIrisShaderPackInUse();
             Toast.show(getTranslator()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).info();
-            RESOURCE_RELOAD.reload();
+            resourceReload.reload();
         }
     }
 
@@ -62,7 +62,7 @@ public class VibrancyModule extends Module {
     }
 
     private boolean isIrisShaderPackInUse() {
-        return SHADER_PACK_STATUS.isActive();
+        return shaderPackStatus.isActive();
     }
 
     @Override

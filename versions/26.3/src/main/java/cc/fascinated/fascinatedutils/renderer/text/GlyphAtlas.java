@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.renderer.text;
 
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.renderer.state.GlyphRunRenderState;
 import cc.fascinated.fascinatedutils.renderer.MeshRenderer;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -141,7 +141,7 @@ public class GlyphAtlas {
 
     private void bake() throws IOException {
         byte[] fontBytes;
-        Identifier fontId = Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, resourcePath);
+        Identifier fontId = Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, resourcePath);
         try (InputStream stream = Minecraft.getInstance().getResourceManager().open(fontId)) {
             fontBytes = stream.readAllBytes();
         }
@@ -196,7 +196,7 @@ public class GlyphAtlas {
                 }
             }
             String textureName = resourcePath;
-            texture = new DynamicTexture(() -> AlumiteMod.MOD_ID + "/glyph_atlas/" + textureName, image);
+            texture = new DynamicTexture(() -> BuildInfo.MOD_ID + "/glyph_atlas/" + textureName, image);
             texture.upload();
             textureSetup = MeshRenderer.linearTextureSetup(texture);
         }

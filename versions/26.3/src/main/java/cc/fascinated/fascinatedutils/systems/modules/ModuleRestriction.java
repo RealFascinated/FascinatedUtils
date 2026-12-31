@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
 import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
@@ -14,8 +13,6 @@ import java.util.function.BooleanSupplier;
  * Register one with {@link Module#addRestriction(ModuleRestriction)}; the module resumes once it stops holding.
  */
 public class ModuleRestriction {
-
-    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
 
     private final BooleanSupplier violated;
     private final Component reason;
@@ -61,8 +58,8 @@ public class ModuleRestriction {
      *
      * @return the restriction
      */
-    public static ModuleRestriction singleplayerOnly() {
-        return when(() -> CLIENT_VIEW.inWorld() && !CLIENT_VIEW.isSingleplayer(),
+    public static ModuleRestriction singleplayerOnly(ClientView clientView) {
+        return when(() -> clientView.inWorld() && !clientView.isSingleplayer(),
                 Component.translatable("alumite.module.restriction.singleplayer_only"));
     }
 
@@ -71,8 +68,8 @@ public class ModuleRestriction {
      *
      * @return the restriction
      */
-    public static ModuleRestriction multiplayerOnly() {
-        return when(() -> CLIENT_VIEW.inWorld() && CLIENT_VIEW.isSingleplayer(),
+    public static ModuleRestriction multiplayerOnly(ClientView clientView) {
+        return when(() -> clientView.inWorld() && clientView.isSingleplayer(),
                 Component.translatable("alumite.module.restriction.multiplayer_only"));
     }
 

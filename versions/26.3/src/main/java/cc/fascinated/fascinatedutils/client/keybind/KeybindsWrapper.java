@@ -3,7 +3,7 @@ package cc.fascinated.fascinatedutils.client.keybind;
 import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
 import cc.fascinated.fascinatedutils.platform.input.InputBinding;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -18,7 +18,7 @@ import java.util.Map;
 public class KeybindsWrapper implements Keybinds {
     private static final Logger LOGGER = LoggerFactory.getLogger(KeybindsWrapper.class);
     public static final KeybindsWrapper INSTANCE = new KeybindsWrapper();
-    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, AlumiteMod.MOD_ID));
+    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, BuildInfo.MOD_ID));
 
     private final Map<KeyMapping, Runnable> keybindCallbacks = new LinkedHashMap<>();
 

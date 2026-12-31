@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.hud;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
-import cc.fascinated.fascinatedutils.platform.hud.MinecraftSidebarView;
 import cc.fascinated.fascinatedutils.platform.hud.SidebarView;
 import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -19,27 +18,28 @@ import java.util.List;
 
 public class ScoreboardHudPanel extends HudPanel {
 
-    private static final SidebarView SIDEBAR_VIEW = new MinecraftSidebarView();
+    private final SidebarView sidebarView;
     private static final TextLine VALUE_SEPARATOR = AdventureText.line(Component.text(": "));
     private static final int MAX_ROWS = 15;
     private static final int PREVIEW_PLAYER_COUNT = 4;
 
     private final ScoreboardModule scoreboardModule;
 
-    public ScoreboardHudPanel(ScoreboardModule scoreboardModule) {
+    public ScoreboardHudPanel(ScoreboardModule scoreboardModule, SidebarView sidebarView) {
         super(scoreboardModule, "scoreboard", 0f);
+        this.sidebarView = sidebarView;
         this.scoreboardModule = scoreboardModule;
     }
 
     @Override
     protected void hashInputs(HudInputSignature signature) {
         signature.add(scoreboardModule.scoreboardHideScoreLines());
-        SIDEBAR_VIEW.hashInto(signature);
+        sidebarView.hashInto(signature);
     }
 
     @Override
     protected @Nullable UiNode compose(HudComposeContext context) {
-        SidebarView.Snapshot sidebar = SIDEBAR_VIEW.read();
+        SidebarView.Snapshot sidebar = sidebarView.read();
         if (sidebar.title() == null) {
             return context.editorMode() ? previewColumn(context) : null;
         }

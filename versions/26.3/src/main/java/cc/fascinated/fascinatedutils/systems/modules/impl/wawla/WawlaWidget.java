@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.*;
+import cc.fascinated.fascinatedutils.platform.hud.TargetProbe;
 
 public class WawlaWidget extends HudHostModule {
 
@@ -30,7 +31,7 @@ public class WawlaWidget extends HudHostModule {
     private static final List<WawlaEntityExtension<?>> ENTITY_EXTENSIONS = new ArrayList<>();
 
 
-    public WawlaWidget(Translator translator) {
+    public WawlaWidget(Translator translator, TargetProbe targetProbe) {
         super(translator, ModuleId.WAWLA_WIDGET, "wawla", "WAWLA", HudDefaults.builder().build());
         addAppearanceSettings(false);
 
@@ -54,7 +55,7 @@ public class WawlaWidget extends HudHostModule {
         registerBlockExtension(new FarmlandExtension((FarmlandBlock) Blocks.FARMLAND));
 
         registerEntityExtension(new HealthExtension());
-        registerHudPanel(new WawlaHudPanel(this));
+        registerHudPanel(new WawlaHudPanel(this, targetProbe));
     }
 
     /**

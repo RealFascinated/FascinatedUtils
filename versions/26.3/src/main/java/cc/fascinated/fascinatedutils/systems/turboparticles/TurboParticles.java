@@ -28,7 +28,7 @@ public class TurboParticles {
     @Getter
     private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
     private final CullGameState gameState = new CullGameState();
-    private final CullThreadLifecycle<ParticleCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboParticles().isEnabled(), gameState::inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-ParticleCulling", () -> {
+    private final CullThreadLifecycle<ParticleCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboParticles().isEnabled() && !Settings.INSTANCE.getTurboParticles().isLocked(), gameState::inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-ParticleCulling", () -> {
         snapshotTick = -1;
         captureTickCounter = 0;
     });

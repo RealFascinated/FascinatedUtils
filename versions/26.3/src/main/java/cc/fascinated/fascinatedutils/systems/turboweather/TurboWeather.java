@@ -29,7 +29,7 @@ public class TurboWeather {
      * @param levelIdentity the level the weather is extracted for; a different identity empties the caches
      */
     public void beginFrame(long gameTime, Object levelIdentity) {
-        enabled = Settings.INSTANCE.getTurboWeather().isEnabled();
+        enabled = Settings.INSTANCE.getTurboWeather().isEnabled() && !Settings.INSTANCE.getTurboWeather().isLocked();
         if (!enabled) {
             // Forget the level so re-enabling starts from an empty cache.
             heights.forget();

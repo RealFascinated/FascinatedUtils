@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.freelook;
 
 import cc.fascinated.fascinatedutils.platform.client.CameraControl;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftCameraControl;
 import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -16,7 +15,7 @@ import meteordevelopment.orbit.EventHandler;
 @Getter
 public class FreelookModule extends Module {
     private static final float MAX_PITCH = 90f;
-    private static final CameraControl CAMERA_CONTROL = new MinecraftCameraControl();
+    private final CameraControl cameraControl;
 
     private final BindingHandle freelookKeyBinding;
     private final KeybindSetting freelookKeySetting;
@@ -25,8 +24,9 @@ public class FreelookModule extends Module {
     private float freelookPitch = 0f;
     private boolean wasActive = false;
 
-    public FreelookModule(Translator translator, Keybinds keybinds) {
+    public FreelookModule(Translator translator, Keybinds keybinds, CameraControl cameraControl) {
         super(translator, ModuleId.FREELOOK, "Freelook", ModuleCategory.GENERAL, true);
+        this.cameraControl = cameraControl;
         freelookKeyBinding = keybinds.register("key.alumite.freelook", "key.keyboard.z");
         freelookKeySetting = KeybindSetting.builder().id("freelook_key").defaultValue("").binding(freelookKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();
         addSetting(freelookKeySetting);
@@ -49,12 +49,12 @@ public class FreelookModule extends Module {
         }
         wasActive = active;
         if (active) {
-            CAMERA_CONTROL.beginFreelook();
+            cameraControl.beginFreelook();
         }
         else {
             freelookYaw = 0f;
             freelookPitch = 0f;
-            CAMERA_CONTROL.endFreelook();
+            cameraControl.endFreelook();
         }
     }
 }

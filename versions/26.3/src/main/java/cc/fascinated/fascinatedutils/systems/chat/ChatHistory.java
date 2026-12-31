@@ -1,10 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.chat;
 
 import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatHistoryText;
-import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatLog;
 import cc.fascinated.fascinatedutils.platform.client.ChatLog;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -28,10 +26,9 @@ import java.util.Optional;
 
 @Slf4j
 public class ChatHistory {
-    public static ChatHistory INSTANCE;
 
-    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
-    private static final ChatLog CHAT_LOG = new MinecraftChatLog();
+    private final ClientView clientView;
+    private final ChatLog chatLog;
 
     private final Path historyPath;
 
@@ -50,11 +47,12 @@ public class ChatHistory {
     @Getter
     private boolean replaying;
 
-    public ChatHistory(Path dataDirectory) {
+    public ChatHistory(Path dataDirectory, ClientView clientView, ChatLog chatLog) {
+        this.clientView = clientView;
+        this.chatLog = chatLog;
         historyPath = dataDirectory.resolve("chat_history.jsonl");
         load();
         FascinatedEventBus.INSTANCE.subscribe(this);
-        INSTANCE = this;
     }
 
     /**
@@ -94,7 +92,7 @@ public class ChatHistory {
      * Restores saved messages the first time it is called for a new server connection, so they appear before any message the server sends.
      */
     public void replayIfNewConnection() {
-        int connectionGeneration = CLIENT_VIEW.connectionGeneration();
+        int connectionGeneration = clientView.connectionGeneration();
         if (connectionGeneration == lastConnectionGeneration) {
             return;
         }
@@ -118,9 +116,9 @@ public class ChatHistory {
         replaying = true;
         try {
             for (TextLine entry : snapshot) {
-                CHAT_LOG.addDirect(entry);
+                chatLog.addDirect(entry);
             }
-            CHAT_LOG.addSessionMarker();
+            chatLog.addSessionMarker();
         } finally {
             replaying = false;
         }

@@ -7,7 +7,6 @@ import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
 import cc.fascinated.fascinatedutils.platform.hud.BossBarView;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
-import cc.fascinated.fascinatedutils.platform.hud.MinecraftBossBarView;
 import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
@@ -24,7 +23,7 @@ import java.util.List;
 
 public class BossbarHudPanel extends HudPanel {
 
-    private static final BossBarView BOSS_BAR_VIEW = new MinecraftBossBarView();
+    private final BossBarView bossBarView;
     private static final int BAR_WIDTH = (int) BossbarModule.BOSS_BAR_WIDTH;
     private static final int BAR_HEIGHT = 5;
     private static final int NAME_BAR_GAP = 2;
@@ -44,8 +43,9 @@ public class BossbarHudPanel extends HudPanel {
 
     private final BossbarModule bossbarModule;
 
-    public BossbarHudPanel(BossbarModule bossbarModule, GuiAssets assets) {
+    public BossbarHudPanel(BossbarModule bossbarModule, GuiAssets assets, BossBarView bossBarView) {
         super(bossbarModule, "bossbar", BossbarModule.BOSS_BAR_WIDTH);
+        this.bossBarView = bossBarView;
         this.bossbarModule = bossbarModule;
         barBackgroundSprites = sprites(assets, "pink_background", "blue_background", "red_background", "green_background", "yellow_background", "purple_background", "white_background");
         barProgressSprites = sprites(assets, "pink_progress", "blue_progress", "red_progress", "green_progress", "yellow_progress", "purple_progress", "white_progress");
@@ -91,11 +91,11 @@ public class BossbarHudPanel extends HudPanel {
     @Override
     protected void hashInputs(HudInputSignature signature) {
         signature.add(bossbarModule.bossbarHudHideBarGraphic());
-        BOSS_BAR_VIEW.hashInto(signature);
+        bossBarView.hashInto(signature);
     }
 
     private List<BossRow> resolveRows(boolean editorMode) {
-        List<BossBarView.Bar> bars = BOSS_BAR_VIEW.read();
+        List<BossBarView.Bar> bars = bossBarView.read();
         if (bars.isEmpty()) {
             if (editorMode) {
                 return List.of(new BossRow(AdventureText.line(Component.text(hudText("preview_name"))), PREVIEW_PROGRESS, PREVIEW_COLOR_ORDINAL, PREVIEW_OVERLAY_ORDINAL));
@@ -105,7 +105,7 @@ public class BossbarHudPanel extends HudPanel {
 
         // Vanilla stops stacking bars a third of the way down the screen; measure that in HUD canvas pixels.
         float maxY = HudLayoutCanvas.height() / 3f;
-        float stride = BOSS_BAR_VIEW.lineHeight() + NAME_BAR_GAP + BAR_HEIGHT + ROW_GAP;
+        float stride = bossBarView.lineHeight() + NAME_BAR_GAP + BAR_HEIGHT + ROW_GAP;
         List<BossRow> newRows = new ArrayList<>();
         float yOffset = FIRST_ROW_OFFSET;
         for (BossBarView.Bar bar : bars) {

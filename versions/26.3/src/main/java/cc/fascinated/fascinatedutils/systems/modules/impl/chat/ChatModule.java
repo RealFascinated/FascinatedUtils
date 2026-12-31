@@ -1,9 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.chat;
 
-import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatLog;
 import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
 import cc.fascinated.fascinatedutils.platform.client.ChatLog;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftSessionService;
 import cc.fascinated.fascinatedutils.platform.client.SessionService;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -20,11 +18,12 @@ import lombok.Getter;
 
 import java.time.LocalTime;
 import java.nio.file.Path;
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
 
 @Getter
 public class ChatModule extends Module {
-    private static final ChatLog CHAT_LOG = new MinecraftChatLog();
-    private static final SessionService SESSION_SERVICE = new MinecraftSessionService();
+    private final ChatLog chatLog;
+    private final SessionService session;
 
     private final BooleanSetting timestamps = BooleanSetting.builder().id("timestamps").defaultValue(true).build();
     private final BooleanSetting stackDuplicates = BooleanSetting.builder().id("stack_duplicates").defaultValue(true).build();
@@ -33,7 +32,7 @@ public class ChatModule extends Module {
     private final BooleanSetting chatSearch = BooleanSetting.builder().id("chat_search").defaultValue(true).build();
     private final BooleanSetting saveHistory = BooleanSetting.builder().id("save_history").defaultValue(true).build();
 
-    @Getter(AccessLevel.NONE)
+    @Getter
     private final ChatHistory history;
     @Getter(AccessLevel.NONE)
     private final ChatDecorator decorator;
@@ -44,10 +43,12 @@ public class ChatModule extends Module {
     @Getter(AccessLevel.NONE)
     private int duplicateCount = 1;
 
-    public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator) {
+    public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator, ChatLog chatLog, SessionService session, ClientView clientView) {
         super(translator, ModuleId.CHAT, "Chat", ModuleCategory.GENERAL);
+        this.chatLog = chatLog;
+        this.session = session;
         this.decorator = decorator;
-        history = new ChatHistory(dataDirectory);
+        history = new ChatHistory(dataDirectory, clientView, chatLog);
         addSetting(timestamps);
         addSetting(stackDuplicates);
         addSetting(highlightMentions);
@@ -67,7 +68,7 @@ public class ChatModule extends Module {
         String plainText = contents.plain();
         boolean stacked = stackIfDuplicate(plainText);
 
-        String mention = highlightMentions.isEnabled() ? SESSION_SERVICE.username() : "";
+        String mention = highlightMentions.isEnabled() ? session.username() : "";
         String timestamp = timestamps.isEnabled() ? Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.now()) : "";
         TextLine result = decorator.decorate(contents, timestamp, duplicateCount, mention, mentionColor.getResolvedArgb());
 
@@ -91,8 +92,8 @@ public class ChatModule extends Module {
     private boolean stackIfDuplicate(String plainText) {
         boolean sameAsLast = stackDuplicates.isEnabled() && !plainText.isBlank() && plainText.equals(lastPlainText);
         lastPlainText = plainText;
-        if (sameAsLast && lastShownMessage != null && CHAT_LOG.newestIs(lastShownMessage)) {
-            CHAT_LOG.removeNewest();
+        if (sameAsLast && lastShownMessage != null && chatLog.newestIs(lastShownMessage)) {
+            chatLog.removeNewest();
             duplicateCount++;
             return true;
         }

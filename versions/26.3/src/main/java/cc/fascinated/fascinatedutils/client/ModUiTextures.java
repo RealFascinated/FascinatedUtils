@@ -5,7 +5,7 @@ import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.Getter;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleIcons;
@@ -42,7 +42,7 @@ public enum ModUiTextures {
     private SpriteRef sprite;
 
     ModUiTextures(String spritePath) {
-        this.asset = new AssetId(AlumiteMod.MOD_ID, spritePath);
+        this.asset = new AssetId(BuildInfo.MOD_ID, spritePath);
     }
 
     public TextureRef texture() {
@@ -92,7 +92,7 @@ public enum ModUiTextures {
      */
     public static void registerSprite(Minecraft mc, Identifier spriteId) {
         Identifier resourceId = Identifier.fromNamespaceAndPath(
-                AlumiteMod.MOD_ID, "textures/gui/sprites/" + spriteId.getPath() + ".png");
+                BuildInfo.MOD_ID, "textures/gui/sprites/" + spriteId.getPath() + ".png");
         try {
             Resource resource = mc.getResourceManager().getResourceOrThrow(resourceId);
             try (InputStream stream = resource.open()) {

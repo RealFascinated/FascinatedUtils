@@ -1,0 +1,24 @@
+package cc.fascinated.fascinatedutils.platform;
+
+import cc.fascinated.fascinatedutils.platform.hud.BossBarView;
+import cc.fascinated.fascinatedutils.platform.hud.EquipmentView;
+import cc.fascinated.fascinatedutils.platform.hud.SidebarView;
+import cc.fascinated.fascinatedutils.platform.hud.StatusEffectView;
+import cc.fascinated.fascinatedutils.platform.hud.TargetProbe;
+
+/**
+ * Game views that only one feature reads. They travel separately from {@link Platform} so that it does not grow per feature.
+ *
+ * @param sidebar the scoreboard sidebar
+ * @param targetProbe reads the entity or block under the crosshair
+ * @param equipment the local player's equipped items
+ * @param bossBars the boss bars on screen
+ * @param statusEffects the local player's active status effects
+ */
+public record GameViews(
+        SidebarView sidebar,
+        TargetProbe targetProbe,
+        EquipmentView equipment,
+        BossBarView bossBars,
+        StatusEffectView statusEffects) {
+}

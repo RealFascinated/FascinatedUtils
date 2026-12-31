@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.settings;
 
+import cc.fascinated.fascinatedutils.platform.capability.Capability;
+import cc.fascinated.fascinatedutils.platform.capability.PlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -22,6 +24,7 @@ public class Settings {
     public static Settings INSTANCE;
 
     private final Translator translator;
+    private final PlatformCapabilities capabilities;
 
     private static final String CATEGORY_GENERAL = "alumite.setting.category.general";
     private static final String CATEGORY_PERFORMANCE = "alumite.setting.category.performance";
@@ -75,16 +78,22 @@ public class Settings {
 
     private final BooleanSetting turboEntities = BooleanSetting.builder().id("turbo_entities")
             .defaultValue(true)
+            .locked(() -> !isSupported(Capability.ENTITY_CULLING))
+            .lockedReason(() -> unavailableReason(Capability.ENTITY_CULLING))
             .categoryDisplayKey(CATEGORY_TURBO_RENDERING)
             .build();
 
     private final BooleanSetting turboParticles = BooleanSetting.builder().id("turbo_particles")
             .defaultValue(true)
+            .locked(() -> !isSupported(Capability.PARTICLE_CULLING))
+            .lockedReason(() -> unavailableReason(Capability.PARTICLE_CULLING))
             .categoryDisplayKey(CATEGORY_TURBO_RENDERING)
             .build();
 
     private final BooleanSetting turboWeather = BooleanSetting.builder().id("turbo_weather")
             .defaultValue(true)
+            .locked(() -> !isSupported(Capability.WEATHER_CACHE))
+            .lockedReason(() -> unavailableReason(Capability.WEATHER_CACHE))
             .categoryDisplayKey(CATEGORY_TURBO_RENDERING)
             .build();
 
@@ -93,8 +102,9 @@ public class Settings {
             .valueFormatter(sort -> sort.displayName(getTranslator()))
             .build();
 
-    public Settings(Translator translator, Keybinds keybinds, ScreenContext screenContext) {
+    public Settings(Translator translator, PlatformCapabilities capabilities, Keybinds keybinds, ScreenContext screenContext) {
         this.translator = translator;
+        this.capabilities = capabilities;
         shellOpenKeybind = new KeybindSetting("settings_keybind", keybinds.register(
                 "key.alumite.settings_keybind",
                 "key.keyboard.right.shift",
@@ -123,6 +133,26 @@ public class Settings {
             reduceMacOSResolution.setValue(false);
         }
         INSTANCE = this;
+    }
+
+    /**
+     * Checks whether this platform provides a capability that a setting depends on.
+     *
+     * @param capability the capability the setting needs
+     * @return whether the platform supports the capability
+     */
+    private boolean isSupported(Capability capability) {
+        return capabilities.supports(capability);
+    }
+
+    /**
+     * Translates why a capability is unavailable, for the greyed-out settings that need it.
+     *
+     * @param capability the capability the setting needs
+     * @return the translated reason, or an empty string when the capability is supported
+     */
+    private String unavailableReason(Capability capability) {
+        return capabilities.unavailableReason(capability).map(getTranslator()::translate).orElse("");
     }
 
     private void addSetting(Setting<?> setting) {

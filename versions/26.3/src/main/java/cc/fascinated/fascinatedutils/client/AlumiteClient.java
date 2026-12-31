@@ -7,7 +7,25 @@ import cc.fascinated.fascinatedutils.platform.gui.MinecraftWindowMetrics;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import cc.fascinated.fascinatedutils.platform.environment.Desktop;
+import cc.fascinated.fascinatedutils.platform.Platform;
+import cc.fascinated.fascinatedutils.platform.GameViews;
+import cc.fascinated.fascinatedutils.platform.capability.MinecraftShaderPackStatus;
+import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatLog;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftCameraControl;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftMainThread;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerActions;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftSessionService;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftSoundControl;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftWorldIdentity;
+import cc.fascinated.fascinatedutils.platform.environment.MinecraftResourceReload;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftBossBarView;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftEquipmentView;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftSidebarView;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftStatusEffectView;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftTargetProbe;
+import cc.fascinated.fascinatedutils.platform.capability.MinecraftPlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.environment.MinecraftDesktop;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
@@ -22,7 +40,7 @@ import net.fabricmc.loader.api.metadata.ModOrigin;
 import net.fabricmc.loader.api.FabricLoader;
 import cc.fascinated.fascinatedutils.platform.environment.ModInstall;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.api.Alumite;
 import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
@@ -72,9 +90,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Optional;
 
 @Slf4j
-public class Client implements ClientModInitializer {
+public class AlumiteClient implements ClientModInitializer {
     private static final PerfProbe.Section CLIENT_TICK_SECTION = PerfProbe.INSTANCE.section("client.tick");
-    private static final Desktop DESKTOP = new MinecraftDesktop();
 
     /**
      * Resolves the game's screenshots folder, which the screenshot manager reads and the screens open.
@@ -120,7 +137,7 @@ public class Client implements ClientModInitializer {
      */
     private static void registerGuiResourceReloadListener(MinecraftGuiAssets assets, MinecraftTextService textService) {
         ResourceLoader resourceLoader = ResourceLoader.get(PackType.CLIENT_RESOURCES);
-        Identifier listenerId = Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "mini_message_width_cache");
+        Identifier listenerId = Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "mini_message_width_cache");
         resourceLoader.registerReloadListener(listenerId, (sharedState, prepareExecutor, barrier, applyExecutor) -> barrier.wait(null).thenRunAsync(() -> {
             ModUiTextures.loadTextures(Minecraft.getInstance());
             assets.clearResolvedAssets();
@@ -150,14 +167,21 @@ public class Client implements ClientModInitializer {
         MinecraftGuiAssets assets = new MinecraftGuiAssets();
         ModUiTextures.initialize(assets);
         MinecraftTextService textService = new MinecraftTextService();
+        Platform platform = new Platform(buildInfo, install, new MinecraftPlatformCapabilities(), translator,
+                new MinecraftWindowMetrics(), KeybindsWrapper.INSTANCE, textService, assets, new MinecraftChatDecorator(),
+                new MinecraftDesktop(), new MinecraftClientView(), new MinecraftPlayerView(), new MinecraftPlayerActions(),
+                new MinecraftSessionService(), new MinecraftChatLog(), new MinecraftCameraControl(), new MinecraftSoundControl(),
+                new MinecraftMainThread(), new MinecraftWorldIdentity(), new MinecraftShaderPackStatus(), new MinecraftResourceReload());
+        GameViews gameViews = new GameViews(new MinecraftSidebarView(), new MinecraftTargetProbe(), new MinecraftEquipmentView(),
+                new MinecraftBossBarView(), new MinecraftStatusEffectView());
         MinecraftInput input = new MinecraftInput();
         MinecraftTextInput textInput = new MinecraftTextInput();
-        UiScale uiScale = new UiScale(new MinecraftWindowMetrics(), () -> Settings.INSTANCE.getHudScale().getValue().doubleValue());
+        UiScale uiScale = new UiScale(platform.window(), () -> Settings.INSTANCE.getHudScale().getValue().doubleValue());
         GuiScreens screens = new GuiScreens(uiScale, input, textService, textInput);
         ScreenContext screenContext = new ScreenContext(screens, uiScale, textInput,
-                () -> DESKTOP.openFolder(screenshotsDirectory()));
+                () -> platform.desktop().openFolder(screenshotsDirectory()));
         new UiOverlays(textService);
-        new Settings(translator, KeybindsWrapper.INSTANCE, screenContext);
+        new Settings(translator, platform.capabilities(), KeybindsWrapper.INSTANCE, screenContext);
         new ActionsOverlay(screenContext, translator, input);
         Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
         Alumite alumite = new Alumite(buildInfo, install.dataDirectory());
@@ -185,15 +209,15 @@ public class Client implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             eventBus.post(new ClientStoppingEvent(client));
         });
-        ClientTickEvents.END_CLIENT_TICK.register(Client::dispatchEndClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(AlumiteClient::dispatchEndClientTick);
         registerGuiResourceReloadListener(assets, textService);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             PerfCommand.register(dispatcher);
         });
 
         registerItemTooltipCallback();
-        ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), translator, new MinecraftChatDecorator(), KeybindsWrapper.INSTANCE,
-                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), assets, screenContext);
+        ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), platform, gameViews,
+                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), screenContext);
         new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate).init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();

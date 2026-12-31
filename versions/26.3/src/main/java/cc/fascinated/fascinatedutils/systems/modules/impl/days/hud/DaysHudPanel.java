@@ -1,8 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.days.hud;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
@@ -13,22 +11,24 @@ import java.util.concurrent.TimeUnit;
 
 public class DaysHudPanel extends MiniMessageHudPanel {
 
-    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
-    private static final PlayerView PLAYER_VIEW = new MinecraftPlayerView();
+    private final ClientView clientView;
+    private final PlayerView playerView;
     private static final long UPDATE_INTERVAL_NANOS = TimeUnit.MILLISECONDS.toNanos(500L);
 
-    public DaysHudPanel(DaysCounterWidget daysWidget) {
+    public DaysHudPanel(DaysCounterWidget daysWidget, ClientView clientView, PlayerView playerView) {
         super(daysWidget, "days", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
+        this.clientView = clientView;
+        this.playerView = playerView;
     }
 
     @Override
     protected List<String> computeMiniMessageLines(float deltaSeconds, boolean editorMode) {
-        if (editorMode && !CLIENT_VIEW.inWorld()) {
+        if (editorMode && !clientView.inWorld()) {
             return List.of(hudText("day") + " <white>124");
         }
-        if (!CLIENT_VIEW.inWorld()) {
+        if (!clientView.inWorld()) {
             return List.of("<grey>" + hudText("day") + " —</grey>");
         }
-        return List.of(hudText("day") + " <white>" + PLAYER_VIEW.worldDay());
+        return List.of(hudText("day") + " <white>" + playerView.worldDay());
     }
 }

@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.renderer.world;
 
 import lombok.experimental.UtilityClass;
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -21,7 +21,7 @@ import net.minecraft.resources.Identifier;
 @UtilityClass
 public class FascinatedWorldRenderTypes {
 
-    private static final RenderPipeline WORLD_BEAM_PIPELINE = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.GLOBALS).withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withVertexShader("core/position_color").withFragmentShader("core/position_color").withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).withCull(false).withLocation(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "pipeline/world_beam")).build();
+    private static final RenderPipeline WORLD_BEAM_PIPELINE = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.GLOBALS).withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withVertexShader("core/position_color").withFragmentShader("core/position_color").withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).withCull(false).withLocation(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "pipeline/world_beam")).build();
 
     /**
      * Iris-compatible replacement for {@code RenderTypes.debugFilledBox()}.

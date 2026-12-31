@@ -4,7 +4,7 @@ import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.TextureSink;
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.gui.core.PixelSize;
 
@@ -202,7 +202,7 @@ public class TextureManager {
             final NativeImage finalImage = image;
             Minecraft.getInstance().execute(() -> {
                 try {
-                    AssetId asset = new AssetId(AlumiteMod.MOD_ID, key.texturePath());
+                    AssetId asset = new AssetId(BuildInfo.MOD_ID, key.texturePath());
                     registerTexture(id, asset, finalImage, (long) finalImage.getWidth() * finalImage.getHeight() * finalImage.format().components());
                 } catch (RuntimeException exception) {
                     finalImage.close();

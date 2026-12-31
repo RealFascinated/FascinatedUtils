@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.reach;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -13,14 +12,15 @@ import meteordevelopment.orbit.EventHandler;
 
 public class ReachWidget extends HudHostModule {
 
-    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
+    private final ClientView clientView;
 
     @Getter
     private float lastEntityReach = Float.NaN;
 
 
-    public ReachWidget(Translator translator) {
+    public ReachWidget(Translator translator, ClientView clientView) {
         super(translator, ModuleId.REACH_WIDGET, "reach", "Reach", HudDefaults.builder().build());
+        this.clientView = clientView;
         addAppearanceSettings(true);
         registerHudPanel(new ReachHudPanel(this));
     }
@@ -36,7 +36,7 @@ public class ReachWidget extends HudHostModule {
 
     @EventHandler
     private void alumite$onClientTick(ClientTickEvent event) {
-        if (!CLIENT_VIEW.inWorld()) {
+        if (!clientView.inWorld()) {
             lastEntityReach = Float.NaN;
         }
     }

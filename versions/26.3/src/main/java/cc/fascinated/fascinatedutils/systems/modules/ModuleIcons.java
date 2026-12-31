@@ -5,7 +5,7 @@ import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import java.util.HashMap;
 import java.util.function.Consumer;
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 
 import java.util.List;
 import java.util.Map;
@@ -86,7 +86,7 @@ public class ModuleIcons {
     }
 
     private AssetId assetId(String slug) {
-        return new AssetId(AlumiteMod.MOD_ID, "ui/module/" + slug);
+        return new AssetId(BuildInfo.MOD_ID, "ui/module/" + slug);
     }
 
     /**

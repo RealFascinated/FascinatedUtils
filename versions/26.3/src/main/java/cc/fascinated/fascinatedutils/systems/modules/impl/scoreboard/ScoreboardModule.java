@@ -7,16 +7,17 @@ import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.hud.ScoreboardHudPanel;
+import cc.fascinated.fascinatedutils.platform.hud.SidebarView;
 
 public class ScoreboardModule extends HudHostModule {
 
     private final BooleanSetting hideScoreboardLines = BooleanSetting.builder().id("hide_scoreboard_lines").defaultValue(true).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
-    public ScoreboardModule(Translator translator) {
+    public ScoreboardModule(Translator translator, SidebarView sidebarView) {
         super(translator, ModuleId.SCOREBOARD, "scoreboard", "Scoreboard", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.RIGHT).defaultXOffset(0).defaultYOffset(0).build());
         addSetting(hideScoreboardLines);
         addAppearanceSettings(false);
-        registerHudPanel(new ScoreboardHudPanel(this));
+        registerHudPanel(new ScoreboardHudPanel(this, sidebarView));
     }
 
     public boolean scoreboardHideScoreLines() {

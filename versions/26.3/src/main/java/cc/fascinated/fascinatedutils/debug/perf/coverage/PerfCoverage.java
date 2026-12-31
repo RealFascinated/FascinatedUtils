@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.coverage;
 
 import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.debug.perf.PerfIds;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
@@ -377,7 +377,7 @@ public class PerfCoverage {
 
     private Set<String> modClassNames() {
         Set<String> names = new TreeSet<>();
-        ModContainer container = FabricLoader.getInstance().getModContainer(AlumiteMod.MOD_ID).orElseThrow();
+        ModContainer container = FabricLoader.getInstance().getModContainer(BuildInfo.MOD_ID).orElseThrow();
         String packagePath = ROOT_PACKAGE.replace('.', '/');
         List<Path> roots = new ArrayList<>(container.getRootPaths());
         try {
