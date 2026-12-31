@@ -56,4 +56,8 @@ def mergeLang = tasks.register('mergeLang') {
         }
     }
 }
-sourceSets.main.output.dir(langOutput, builtBy: mergeLang)
+// Merged into the resources output rather than added as a second output directory: dev runs only load the mod's
+// classes and resources directories, so a separate directory leaves every translation key untranslated in them.
+tasks.named('processResources') {
+    from(mergeLang)
+}
