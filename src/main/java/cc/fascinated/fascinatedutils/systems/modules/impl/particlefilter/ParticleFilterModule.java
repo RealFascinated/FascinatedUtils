@@ -24,7 +24,7 @@ public class ParticleFilterModule extends Module {
     private final Map<ParticleType<?>, BooleanSetting> togglesByType = new IdentityHashMap<>();
 
     public ParticleFilterModule() {
-        super("Particle Filter", ModuleCategory.GENERAL);
+        super("particlefilter", "Particle Filter", ModuleCategory.GENERAL);
         initParticleToggles();
     }
 

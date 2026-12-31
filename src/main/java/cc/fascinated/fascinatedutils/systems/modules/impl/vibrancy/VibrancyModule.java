@@ -27,7 +27,7 @@ public class VibrancyModule extends Module {
     private Boolean lastIrisPackInUse;
 
     public VibrancyModule() {
-        super("Vibrancy", ModuleCategory.GENERAL);
+        super("vibrancy", "Vibrancy", ModuleCategory.GENERAL);
         addRestriction(ModuleRestriction.when(this::isIrisShaderPackInUse, Component.translatable("alumite.module.vibrancy.restriction.shaders")));
     }
 

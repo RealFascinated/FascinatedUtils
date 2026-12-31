@@ -26,7 +26,7 @@ public class ParticleFilterPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.module(ParticleFilterModule.class));
+        return List.of(PerfCoverage.module("particlefilter"));
     }
 
     @Override

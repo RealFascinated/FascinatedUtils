@@ -20,7 +20,7 @@ public class StatusEffectsModule extends HudHostModule {
     private final EnumSetting<DisplayMode> displayMode = EnumSetting.<DisplayMode>builder().id("display_mode").defaultValue(DisplayMode.DETAILED).valueFormatter(DisplayMode::label).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public StatusEffectsModule() {
-        super("status_effects", "Status Effects", HudDefaults.builder().build());
+        super("statuseffects", "status_effects", "Status Effects", HudDefaults.builder().build());
         addAppearanceSettings(false);
         addSetting(showAmplifier);
         addSetting(showDuration);

@@ -15,7 +15,7 @@ public class FpsWidget extends HudHostModule {
 
 
     public FpsWidget() {
-        super("fps", "FPS", defaults());
+        super("fpswidget", "fps", "FPS", defaults());
         addAppearanceSettings(true);
         addSetting(showOnePercentLows);
         addSetting(showPointOnePercentLows);

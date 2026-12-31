@@ -42,7 +42,7 @@ public class ChatModule extends Module {
     private int duplicateCount = 1;
 
     public ChatModule() {
-        super("Chat", ModuleCategory.GENERAL);
+        super("chat", "Chat", ModuleCategory.GENERAL);
         addSetting(timestamps);
         addSetting(stackDuplicates);
         addSetting(highlightMentions);

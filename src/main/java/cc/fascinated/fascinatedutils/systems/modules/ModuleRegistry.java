@@ -51,9 +51,11 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Getter
 public class ModuleRegistry {
@@ -116,7 +118,11 @@ public class ModuleRegistry {
         modules.add(new MusicModule());
         modules.add(new McUtilsModule());
 
+        Set<String> registeredModuleKeys = new HashSet<>();
         for (Module module : modules) {
+            if (!registeredModuleKeys.add(module.getModuleKey())) {
+                throw new IllegalStateException("Duplicate module id '" + module.getModuleKey() + "'");
+            }
             FascinatedEventBus.INSTANCE.subscribe(module);
             modulesByClass.putIfAbsent(module.getClass(), Optional.of(module));
 

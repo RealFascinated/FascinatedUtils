@@ -56,7 +56,7 @@ public class BlockOutlineRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.module(BlockOutlineModule.class), PerfCoverage.renderer("WorldBoxFaces"));
+        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.module("blockoutline"), PerfCoverage.renderer("WorldBoxFaces"));
     }
 
     /**

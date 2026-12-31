@@ -15,7 +15,7 @@ public class ClockWidget extends HudHostModule {
     private final BooleanSetting showSeconds = BooleanSetting.builder().id("show_seconds").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public ClockWidget() {
-        super("clock", "Clock", HudDefaults.builder().build());
+        super("clockwidget", "clock", "Clock", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(clockFormat);
         addSetting(showSeconds);

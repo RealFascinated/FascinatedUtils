@@ -20,7 +20,7 @@ public class WorldSizeModule extends Module {
     private volatile Map<String, String> worldSizes = Map.of();
 
     public WorldSizeModule() {
-        super("World Size", ModuleCategory.GENERAL, true);
+        super("worldsize", "World Size", ModuleCategory.GENERAL, true);
         addRestriction(ModuleRestriction.singleplayerOnly());
     }
 

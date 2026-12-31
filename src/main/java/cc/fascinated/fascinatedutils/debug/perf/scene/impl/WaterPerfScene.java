@@ -30,6 +30,6 @@ public class WaterPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("fogcustomizer.WaterFogModifierMixin"), PerfCoverage.module(FogCustomizerModule.class));
+        return List.of(PerfCoverage.mixin("fogcustomizer.WaterFogModifierMixin"), PerfCoverage.module("fogcustomizer"));
     }
 }

@@ -17,7 +17,7 @@ public class InventoryTweaksModule extends Module {
     private final ScrollMove scrollMoveFeature;
 
     public InventoryTweaksModule() {
-        super("Inventory Tweaks", ModuleCategory.GENERAL);
+        super("inventorytweaks", "Inventory Tweaks", ModuleCategory.GENERAL);
 
         addSetting(quickMove);
         addSetting(scrollMove);

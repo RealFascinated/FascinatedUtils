@@ -17,7 +17,7 @@ public class HypixelModule extends Module {
     private final BooleanSetting autoGG = BooleanSetting.builder().id("auto_gg").defaultValue(false).build();
 
     public HypixelModule() {
-        super("Hypixel", ModuleCategory.GENERAL);
+        super("hypixel", "Hypixel", ModuleCategory.GENERAL);
         addSetting(autoGG);
         addRestriction(ModuleRestriction.serverOnly("Hypixel", this::isOnHypixel));
 

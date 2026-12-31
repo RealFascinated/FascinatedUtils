@@ -26,7 +26,7 @@ public class BlurModule extends Module {
     private boolean blurApplied = false;
 
     public BlurModule() {
-        super("Blur", ModuleCategory.GENERAL);
+        super("blur", "Blur", ModuleCategory.GENERAL);
         addSetting(blurStrength);
         addSetting(animationEnabled);
         addSetting(animationSpeed);

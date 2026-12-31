@@ -32,7 +32,7 @@ public class BlockOutlineModule extends Module {
     private final BooleanSetting showBlockColor = BooleanSetting.builder().id("show_block_color").defaultValue(false).build();
 
     public BlockOutlineModule() {
-        super("Block Outline", ModuleCategory.GENERAL);
+        super("blockoutline", "Block Outline", ModuleCategory.GENERAL);
         showOutline.addSubSetting(outlineColor);
         showBlockColor.addSubSetting(blockColor);
         addSetting(showOutline);

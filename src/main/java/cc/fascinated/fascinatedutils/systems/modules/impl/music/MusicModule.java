@@ -20,7 +20,7 @@ public class MusicModule extends Module {
     private volatile boolean disconnectMusicRetainActive;
 
     public MusicModule() {
-        super("Music", ModuleCategory.GENERAL);
+        super("music", "Music", ModuleCategory.GENERAL);
         legacyMusicFeature = new LegacyMusicFeature(this);
         addSetting(continueMusicAfterLeaving);
     }

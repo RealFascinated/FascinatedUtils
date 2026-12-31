@@ -26,7 +26,7 @@ public class FreelookModule extends Module {
     private CameraType savedCameraType = null;
 
     public FreelookModule() {
-        super("Freelook", ModuleCategory.GENERAL, true);
+        super("freelook", "Freelook", ModuleCategory.GENERAL, true);
         addSetting(freelookKeySetting);
     }
 

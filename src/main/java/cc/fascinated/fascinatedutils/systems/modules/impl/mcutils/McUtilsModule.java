@@ -52,7 +52,7 @@ public class McUtilsModule extends HudHostModule {
 
 
     public McUtilsModule() {
-        super("mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
+        super("mcutils", "mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
         addSetting(submitPlayers);
         addSetting(showHud);
         addAppearanceSettings(true);

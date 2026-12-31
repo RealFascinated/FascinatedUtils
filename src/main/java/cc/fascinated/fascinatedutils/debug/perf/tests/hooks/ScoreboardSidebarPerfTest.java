@@ -25,6 +25,6 @@ public class ScoreboardSidebarPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ScoreboardModule.class));
+        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module("scoreboard"));
     }
 }

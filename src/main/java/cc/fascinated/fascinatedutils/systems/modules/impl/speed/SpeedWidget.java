@@ -32,7 +32,7 @@ public class SpeedWidget extends HudHostModule {
 
 
     public SpeedWidget() {
-        super("speed", "Speed", HudDefaults.builder().build());
+        super("speedwidget", "speed", "Speed", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(includeVertical);
         addSetting(showPeak);

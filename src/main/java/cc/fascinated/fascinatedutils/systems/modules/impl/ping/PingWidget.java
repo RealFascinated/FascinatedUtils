@@ -14,7 +14,7 @@ public class PingWidget extends HudHostModule {
 
 
     public PingWidget() {
-        super("ping", "Ping", HudDefaults.builder().build());
+        super("pingwidget", "ping", "Ping", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(usePingColor);
         registerHudPanel(new PingHudPanel(this));

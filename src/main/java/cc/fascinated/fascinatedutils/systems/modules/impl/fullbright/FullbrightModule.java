@@ -11,7 +11,7 @@ public class FullbrightModule extends Module {
     private final SliderSetting brightness = SliderSetting.builder().id("brightness").defaultValue(1f).minValue(0.1f).maxValue(1f).step(0.1f).build();
 
     public FullbrightModule() {
-        super("Fullbright", ModuleCategory.GENERAL);
+        super("fullbright", "Fullbright", ModuleCategory.GENERAL);
         addSetting(brightness);
     }
 }

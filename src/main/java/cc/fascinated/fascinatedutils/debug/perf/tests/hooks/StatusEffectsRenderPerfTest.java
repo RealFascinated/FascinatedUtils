@@ -25,6 +25,6 @@ public class StatusEffectsRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(StatusEffectsModule.class));
+        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module("statuseffects"));
     }
 }

@@ -13,7 +13,7 @@ public class MemoryWidget extends HudHostModule {
 
 
     public MemoryWidget() {
-        super("process_memory", "Process Memory", HudDefaults.builder().build());
+        super("memorywidget", "process_memory", "Process Memory", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(memoryFormat);
         registerHudPanel(new MemoryHudPanel(this));

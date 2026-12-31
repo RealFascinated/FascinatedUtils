@@ -70,6 +70,6 @@ public class InventoryPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("inventorytweaks.AbstractContainerScreenMixin"), PerfCoverage.mixin("inventorytweaks.InventoryItemBreakMixin"), PerfCoverage.mixin("ContainerEventHandlerMixin"), PerfCoverage.mixin("blur.ScreenMixin"), PerfCoverage.mixin("blur.OptionsMixin"), PerfCoverage.module(InventoryTweaksModule.class), PerfCoverage.module(ItemTooltipModule.class), PerfCoverage.module(BlurModule.class));
+        return List.of(PerfCoverage.mixin("inventorytweaks.AbstractContainerScreenMixin"), PerfCoverage.mixin("inventorytweaks.InventoryItemBreakMixin"), PerfCoverage.mixin("ContainerEventHandlerMixin"), PerfCoverage.mixin("blur.ScreenMixin"), PerfCoverage.mixin("blur.OptionsMixin"), PerfCoverage.module("inventorytweaks"), PerfCoverage.module("itemtooltip"), PerfCoverage.module("blur"));
     }
 }

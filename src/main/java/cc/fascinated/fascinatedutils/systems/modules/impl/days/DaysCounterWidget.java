@@ -8,7 +8,7 @@ public class DaysCounterWidget extends HudHostModule {
 
 
     public DaysCounterWidget() {
-        super("days_counter", "Days Counter", HudDefaults.builder().build());
+        super("dayscounterwidget", "days_counter", "Days Counter", HudDefaults.builder().build());
         addAppearanceSettings(true);
         registerHudPanel(new DaysHudPanel(this));
     }

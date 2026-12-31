@@ -14,7 +14,7 @@ public class CpsWidget extends HudHostModule {
 
 
     public CpsWidget() {
-        super("cps", "CPS", HudDefaults.builder().build());
+        super("cpswidget", "cps", "CPS", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(splitMouseButtons);
         registerHudPanel(new CpsHudPanel(this));

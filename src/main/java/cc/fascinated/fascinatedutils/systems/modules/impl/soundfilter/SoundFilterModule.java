@@ -20,7 +20,7 @@ public class SoundFilterModule extends Module {
     private final Map<String, BooleanSetting> togglesById = new HashMap<>();
 
     public SoundFilterModule() {
-        super("Sound Filter", ModuleCategory.GENERAL);
+        super("soundfilter", "Sound Filter", ModuleCategory.GENERAL);
         initSoundToggles();
     }
 

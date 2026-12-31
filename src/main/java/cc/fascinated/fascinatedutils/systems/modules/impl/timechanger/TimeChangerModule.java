@@ -19,7 +19,7 @@ public class TimeChangerModule extends Module {
     }).build();
 
     public TimeChangerModule() {
-        super("Time Changer", ModuleCategory.GENERAL);
+        super("timechanger", "Time Changer", ModuleCategory.GENERAL);
         addSetting(worldTime);
     }
 }

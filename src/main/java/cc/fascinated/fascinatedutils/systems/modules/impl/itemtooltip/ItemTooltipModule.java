@@ -20,7 +20,7 @@ public class ItemTooltipModule extends Module {
     private final BooleanSetting showItemSize = BooleanSetting.builder().id("show_item_size").defaultValue(true).build();
 
     public ItemTooltipModule() {
-        super("Item Tooltip", ModuleCategory.GENERAL);
+        super("itemtooltip", "Item Tooltip", ModuleCategory.GENERAL);
         addSetting(gapAboveInfo);
         addSetting(showItemSize);
     }

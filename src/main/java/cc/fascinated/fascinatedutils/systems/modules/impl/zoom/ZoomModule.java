@@ -37,7 +37,7 @@ public class ZoomModule extends Module {
     private float appliedZoomScaleTickStart = 1f;
 
     public ZoomModule() {
-        super("Zoom", ModuleCategory.GENERAL, true);
+        super("zoom", "Zoom", ModuleCategory.GENERAL, true);
         addSetting(zoomKeySetting);
         addSetting(zoomLevel);
         addSetting(scrollToZoom);

@@ -77,30 +77,31 @@ public abstract class Module implements GsonSerializable<Module> {
     private long lastUsedMillis;
     private final List<ModuleRestriction> restrictions = new ArrayList<>();
 
-    public Module(String displayName, ModuleCategory category, boolean defaultEnabled) {
-        this.moduleKey = idFromModuleClass(getClass());
+    /**
+     * Creates a module with an explicit persisted id.
+     *
+     * @param id the persisted key; it must stay stable across releases because settings are stored under it
+     * @param displayName the fallback name shown when no translation exists
+     * @param category the category the module is listed under
+     * @param defaultEnabled whether the module is enabled before any saved state is loaded
+     */
+    public Module(String id, String displayName, ModuleCategory category, boolean defaultEnabled) {
+        this.moduleKey = id;
         this.displayName = displayName;
         this.category = category;
         this.defaultEnabled = defaultEnabled;
         this.enabled = defaultEnabled;
     }
 
-    public Module(String displayName, ModuleCategory category) {
-        this(displayName, category, false);
-    }
-
     /**
-     * Derives a stable module key from the concrete module class.
+     * Creates a disabled-by-default module with an explicit persisted id.
      *
-     * @param moduleClass the module implementation class
-     * @return a lowercase key suitable for persistence
+     * @param id the persisted key; it must stay stable across releases
+     * @param displayName the fallback name shown when no translation exists
+     * @param category the category the module is listed under
      */
-    public static String idFromModuleClass(Class<?> moduleClass) {
-        String simple = moduleClass.getSimpleName();
-        if (simple.endsWith("Module") && simple.length() > "Module".length()) {
-            simple = simple.substring(0, simple.length() - "Module".length());
-        }
-        return simple.toLowerCase(Locale.ROOT);
+    public Module(String id, String displayName, ModuleCategory category) {
+        this(id, displayName, category, false);
     }
 
     /**

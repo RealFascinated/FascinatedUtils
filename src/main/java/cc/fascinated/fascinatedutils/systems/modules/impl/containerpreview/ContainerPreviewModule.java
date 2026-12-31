@@ -26,7 +26,7 @@ import java.util.List;
 public class ContainerPreviewModule extends Module {
 
     public ContainerPreviewModule() {
-        super("Container Preview", ModuleCategory.GENERAL);
+        super("containerpreview", "Container Preview", ModuleCategory.GENERAL);
     }
 
     /**

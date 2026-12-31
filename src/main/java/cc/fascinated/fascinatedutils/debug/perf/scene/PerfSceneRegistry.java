@@ -117,7 +117,7 @@ public class PerfSceneRegistry {
         register(new ScreenPerfScene("screenshots", "Screenshot gallery", ScreenshotScreen::new, List.of(PerfCoverage.screen(ScreenshotScreen.class), PerfCoverage.system("screenshot"), PerfCoverage.system("TextureManager"))));
         register(new ScreenPerfScene("waypoints", "Waypoint list", WaypointsScreen::new, List.of(PerfCoverage.screen(WaypointsScreen.class), PerfCoverage.system("waypoint"))));
         register(new ScreenPerfScene("waypoint_edit", "Create waypoint form", () -> new CreateEditWaypointScreen(CreateEditWaypointScreen.Type.CREATE, null), List.of(PerfCoverage.screen(CreateEditWaypointScreen.class))));
-        register(new ScreenPerfScene("select_world", "Vanilla world list with world sizes", () -> new SelectWorldScreen(new TitleScreen()), List.of(PerfCoverage.mixin("worldsize.SelectWorldScreenMixin"), PerfCoverage.mixin("worldsize.WorldListEntryMixin"), PerfCoverage.mixin("worldsize.WorldSelectionListMixin"), PerfCoverage.module(WorldSizeModule.class))));
+        register(new ScreenPerfScene("select_world", "Vanilla world list with world sizes", () -> new SelectWorldScreen(new TitleScreen()), List.of(PerfCoverage.mixin("worldsize.SelectWorldScreenMixin"), PerfCoverage.mixin("worldsize.WorldListEntryMixin"), PerfCoverage.mixin("worldsize.WorldSelectionListMixin"), PerfCoverage.module("worldsize"))));
         register(new ScreenPerfScene("title", "Vanilla title screen with the mod's additions", TitleScreen::new, List.of()));
 
         List<String> allScenes = new ArrayList<>(scenes.keySet());

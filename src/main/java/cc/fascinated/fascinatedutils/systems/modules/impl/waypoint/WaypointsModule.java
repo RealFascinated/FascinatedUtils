@@ -40,7 +40,7 @@ public class WaypointsModule extends Module {
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
     public WaypointsModule() {
-        super("Waypoints", ModuleCategory.GENERAL);
+        super("waypoints", "Waypoints", ModuleCategory.GENERAL);
         addSetting(waypointsKeybind);
         addSetting(showBeam);
         addSetting(labelOnLook);

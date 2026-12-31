@@ -28,7 +28,7 @@ public class TpsWidget extends HudHostModule {
 
 
     public TpsWidget() {
-        super("tps", "TPS", HudDefaults.builder().build());
+        super("tpswidget", "tps", "TPS", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(showMspt);
         addSetting(useTpsColor);

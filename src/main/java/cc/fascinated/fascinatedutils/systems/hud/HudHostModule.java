@@ -45,8 +45,8 @@ public abstract class HudHostModule extends Module {
     private BooleanSetting textShadow;
     private BooleanSetting removeMinimumWidth;
 
-    protected HudHostModule(String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
-        super(displayName, ModuleCategory.HUD, defaults.defaultState());
+    protected HudHostModule(String id, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
+        super(id, displayName, ModuleCategory.HUD, defaults.defaultState());
         this.settingsTranslationSuffix = settingsTranslationSuffix;
         this.hudDefaults = defaults;
         setEnabled(defaults.defaultState());

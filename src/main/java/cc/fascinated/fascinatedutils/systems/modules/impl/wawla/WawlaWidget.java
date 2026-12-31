@@ -46,7 +46,7 @@ public class WawlaWidget extends HudHostModule {
 
 
     public WawlaWidget() {
-        super("wawla", "WAWLA", HudDefaults.builder().build());
+        super("wawlawidget", "wawla", "WAWLA", HudDefaults.builder().build());
         addAppearanceSettings(false);
 
         registerBlockExtension(new CropGrowthExtension((CropBlock) Blocks.WHEAT));

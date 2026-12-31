@@ -30,7 +30,7 @@ public class MovementModule extends HudHostModule {
 
 
     public MovementModule() {
-        super("movement", "Movement", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
+        super("movement", "movement", "Movement", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
         addAppearanceSettings(true);
         addSetting(toggleSprint);
         addSetting(toggleSneak);

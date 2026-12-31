@@ -15,7 +15,7 @@ public class ReachWidget extends HudHostModule {
 
 
     public ReachWidget() {
-        super("reach", "Reach", HudDefaults.builder().build());
+        super("reachwidget", "reach", "Reach", HudDefaults.builder().build());
         addAppearanceSettings(true);
         registerHudPanel(new ReachHudPanel(this));
     }

@@ -13,8 +13,6 @@ import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.HypixelModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -75,8 +73,8 @@ public class PerfCoverage {
             Map.entry(mixin("screenshot.ScreenshotMixin"), "taking a screenshot writes a file into the user's screenshots folder"),
             Map.entry(screen("ScreenshotViewerScreen"), "needs an existing screenshot file to open"),
             Map.entry(mixin("turboentities.MapRendererBackCullingMixin"), "needs server-side map data for a filled map in an item frame"),
-            Map.entry(module(McUtilsModule.class), "sends player names to the mcutils web API"),
-            Map.entry(module(HypixelModule.class), "only active on the Hypixel server"),
+            Map.entry(module("mcutils"), "sends player names to the mcutils web API"),
+            Map.entry(module("hypixel"), "only active on the Hypixel server"),
             Map.entry(common("ClientUtils"), "only used for macOS checks"),
             Map.entry(common("AlumiteEnvironment"), "only used by the updater and texture downloads"),
             Map.entry(system("updater"), "checks and downloads releases over the network at exit"),
@@ -100,11 +98,11 @@ public class PerfCoverage {
     /**
      * Inventory id for a module.
      *
-     * @param moduleClass the module class
+     * @param moduleKey the persisted module id
      * @return the coverage id
      */
-    public static String module(Class<? extends Module> moduleClass) {
-        return module(Module.idFromModuleClass(moduleClass));
+    public static String module(String moduleKey) {
+        return "module:" + moduleKey;
     }
 
     /**
@@ -175,10 +173,6 @@ public class PerfCoverage {
      */
     public static String keybind(String translationKey) {
         return "keybind:" + translationKey;
-    }
-
-    private static String module(String moduleKey) {
-        return "module:" + moduleKey;
     }
 
     private static String listener(String simpleName) {
