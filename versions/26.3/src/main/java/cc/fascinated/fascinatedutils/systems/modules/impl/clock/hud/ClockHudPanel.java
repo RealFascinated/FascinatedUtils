@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.clock.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.clock.ClockWidget;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
@@ -15,9 +16,11 @@ public class ClockHudPanel extends MiniMessageHudPanel {
 
     private final Map<String, DateTimeFormatter> formatterCache = new HashMap<>();
     private final ClockWidget clockWidget;
+    private final Settings settings;
 
-    public ClockHudPanel(ClockWidget clockWidget) {
-        super(clockWidget, "clock", 0f);
+    public ClockHudPanel(ClockWidget clockWidget, TextService textService, Settings settings) {
+        super(clockWidget, textService, "clock", 0f);
+        this.settings = settings;
         this.clockWidget = clockWidget;
     }
 
@@ -32,7 +35,7 @@ public class ClockHudPanel extends MiniMessageHudPanel {
      * @return the pattern to format the current date and time with
      */
     private String buildPattern() {
-        TimeFormat timeFormat = Settings.INSTANCE.getTimeFormat().getValue();
+        TimeFormat timeFormat = settings.getTimeFormat().getValue();
         String timePattern = clockWidget.showSecondsSetting().isEnabled() ? timeFormat.getPatternWithSeconds() : timeFormat.getPattern();
         String datePattern = clockWidget.clockFormatSetting().getValue().getDatePattern();
         return datePattern.isEmpty() ? timePattern : datePattern + ", " + timePattern;

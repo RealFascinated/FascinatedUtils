@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.armor;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.config.ConfigVersion;
@@ -32,8 +33,8 @@ public class ArmorModule extends HudHostModule {
     private final BooleanSetting colorOffHandDurability = BooleanSetting.builder().id("color_off_hand_durability").defaultValue(true).categoryDisplayKey(Module.APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
-    public ArmorModule(Translator translator, EquipmentView equipmentView) {
-        super(translator, ModuleId.ARMOR, "armor_hud", "Armor HUD", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.BOTTOM_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
+    public ArmorModule(Translator translator, EquipmentView equipmentView, TextService textService) {
+        super(translator, textService, ModuleId.ARMOR, "armor_hud", "Armor HUD", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.BOTTOM_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
         addAppearanceSettings(false);
         int offHandSlotIndex = 4;
         for (int slotIndex = 0; slotIndex < ARMOR_HUD_ROW_COUNT; slotIndex++) {
@@ -46,7 +47,7 @@ public class ArmorModule extends HudHostModule {
         addSetting(colorMainHandDurability);
         addSetting(colorOffHandDurability);
         slotRowVisibility[offHandSlotIndex].addSubSetting(showOffHandNextToMainHand);
-        registerHudPanel(new ArmorHudPanel(this, equipmentView));
+        registerHudPanel(new ArmorHudPanel(this, textService, equipmentView));
     }
 
     public boolean armorHudSlotRowEnabled(int rowIndex) {

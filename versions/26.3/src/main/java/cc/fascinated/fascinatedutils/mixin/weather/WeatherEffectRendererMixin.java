@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.weather;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -40,12 +41,12 @@ public class WeatherEffectRendererMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void alumite$beginWeatherFrame(ClientLevel level, float partialTicks, Vec3 cameraPosition, WeatherRenderState renderState, CallbackInfo callbackInfo) {
-        TurboWeather.INSTANCE.beginFrame(level.getGameTime(), level);
+        AlumiteRuntime.INSTANCE.getTurboWeather().beginFrame(level.getGameTime(), level);
     }
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I"))
     private int alumite$cachedHeight(ClientLevel level, Heightmap.Types types, int x, int z, Operation<Integer> original) {
-        TurboWeather weather = TurboWeather.INSTANCE;
+        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
         if (!weather.isEnabled()) {
             return original.call(level, types, x, z);
         }
@@ -58,7 +59,7 @@ public class WeatherEffectRendererMixin {
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getPrecipitationAt(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
     private Biome.Precipitation alumite$cachedPrecipitation(ClientLevel level, BlockPos pos, Operation<Biome.Precipitation> original) {
-        TurboWeather weather = TurboWeather.INSTANCE;
+        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
         if (!weather.isEnabled()) {
             return original.call(level, pos);
         }
@@ -73,7 +74,7 @@ public class WeatherEffectRendererMixin {
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/LightCoordsUtil;getLightCoords(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/core/BlockPos;)I"))
     private int alumite$cachedLight(BlockAndLightGetter getter, BlockPos pos, Operation<Integer> original) {
-        TurboWeather weather = TurboWeather.INSTANCE;
+        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
         if (!weather.isEnabled()) {
             return original.call(getter, pos);
         }

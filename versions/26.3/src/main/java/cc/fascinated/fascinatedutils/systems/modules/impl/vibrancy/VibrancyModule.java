@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy;
 
+import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.platform.capability.ShaderPackStatus;
 import cc.fascinated.fascinatedutils.platform.environment.ResourceReload;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
@@ -17,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 public class VibrancyModule extends Module {
     private final ShaderPackStatus shaderPackStatus;
     private final ResourceReload resourceReload;
+    private final ToastManager toastManager;
 
     /**
      * Post effect id the module appends to the game renderer's requested post effects while enabled.
@@ -30,8 +32,9 @@ public class VibrancyModule extends Module {
     @Nullable
     private Boolean lastIrisPackInUse;
 
-    public VibrancyModule(Translator translator, ShaderPackStatus shaderPackStatus, ResourceReload resourceReload) {
+    public VibrancyModule(Translator translator, ShaderPackStatus shaderPackStatus, ResourceReload resourceReload, ToastManager toastManager) {
         super(translator, ModuleId.VIBRANCY, "Vibrancy", ModuleCategory.GENERAL);
+        this.toastManager = toastManager;
         this.shaderPackStatus = shaderPackStatus;
         this.resourceReload = resourceReload;
         addRestriction(ModuleRestriction.when(this::isIrisShaderPackInUse, Component.translatable("alumite.module.vibrancy.restriction.shaders")));
@@ -41,7 +44,7 @@ public class VibrancyModule extends Module {
     private void onClientTickEvent(ClientTickEvent event) {
         if (isUserEnabled() && isIrisShaderPackStateChange()) {
             boolean shadersOn = isIrisShaderPackInUse();
-            Toast.show(getTranslator()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).info();
+            Toast.show(toastManager, getTranslator()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).info();
             resourceReload.reload();
         }
     }

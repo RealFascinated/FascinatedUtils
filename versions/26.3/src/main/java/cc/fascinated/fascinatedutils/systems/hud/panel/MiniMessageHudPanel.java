@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud.panel;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
@@ -20,8 +21,8 @@ public abstract class MiniMessageHudPanel extends HudPanel {
     private long lastMiniMessageSampleNanos;
     private int linesVersion;
 
-    protected MiniMessageHudPanel(HudHostModule hostModule, String panelId, float baseMinWidth) {
-        this(hostModule, panelId, baseMinWidth, DEFAULT_UPDATE_INTERVAL_NANOS);
+    protected MiniMessageHudPanel(HudHostModule hostModule, TextService textService, String panelId, float baseMinWidth) {
+        this(hostModule, textService, panelId, baseMinWidth, DEFAULT_UPDATE_INTERVAL_NANOS);
     }
 
     /**
@@ -32,8 +33,8 @@ public abstract class MiniMessageHudPanel extends HudPanel {
      * @param baseMinWidth        width from the HUD panel registration
      * @param lineUpdateIntervalNanos minimum nanoseconds between {@link #computeMiniMessageLines} calls; {@code 0L} refreshes every frame
      */
-    protected MiniMessageHudPanel(HudHostModule hostModule, String panelId, float baseMinWidth, long lineUpdateIntervalNanos) {
-        super(hostModule, panelId, baseMinWidth);
+    protected MiniMessageHudPanel(HudHostModule hostModule, TextService textService, String panelId, float baseMinWidth, long lineUpdateIntervalNanos) {
+        super(hostModule, textService, panelId, baseMinWidth);
         this.baseMinWidthValue = baseMinWidth;
         this.lineUpdateIntervalNanos = lineUpdateIntervalNanos;
     }

@@ -1,12 +1,10 @@
 package cc.fascinated.fascinatedutils.mixin;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
-import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
-import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blur.BlurModule;
@@ -141,8 +139,8 @@ public abstract class GameRendererMixin {
         long overlayStart = ALUMITE$OVERLAY_PASS.begin();
         FrameCounter.getInstance().onFrame();
 
-        float uiWidth = UiScale.INSTANCE.uiWidth();
-        float uiHeight = UiScale.INSTANCE.uiHeight();
+        float uiWidth = AlumiteRuntime.INSTANCE.getUiScale().uiWidth();
+        float uiHeight = AlumiteRuntime.INSTANCE.getUiScale().uiHeight();
         // Real-time delta: the game-time delta is 0 while a singleplayer game is paused, which froze toasts and animations.
         float deltaSeconds = deltaTracker.getRealtimeDeltaTicks() / 20f;
         int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
@@ -156,12 +154,12 @@ public abstract class GameRendererMixin {
         }
 
         if (alumite$toastCanvas == null) {
-            alumite$toastCanvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+            alumite$toastCanvas = new Renderer2D(AlumiteRuntime.INSTANCE.getUiOverlays().getTextService());
         }
         alumite$toastCanvas.rebind(drawContext);
-        ToastManager.INSTANCE.render(alumite$toastCanvas, uiWidth, uiHeight, UiScale.INSTANCE.uiPointerX(), UiScale.INSTANCE.uiPointerY(), deltaSeconds);
+        AlumiteRuntime.INSTANCE.getToastManager().render(alumite$toastCanvas, uiWidth, uiHeight, AlumiteRuntime.INSTANCE.getUiScale().uiPointerX(), AlumiteRuntime.INSTANCE.getUiScale().uiPointerY(), deltaSeconds);
         // Every overlay has rendered this frame; input arriving before the next one sees them as live.
-        UiOverlays.INSTANCE.endFrame();
+        AlumiteRuntime.INSTANCE.getUiOverlays().endFrame();
         if (alumite$hasQueuedGui(gameRenderState.guiRenderState)) {
             GpuTexture depthTexture = minecraft.gameRenderer.mainRenderTarget().getDepthTexture();
             if (depthTexture != null) {

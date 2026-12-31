@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.mixin.macosresolution;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.util.ClientUtils;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import com.mojang.blaze3d.platform.Window;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,7 +20,7 @@ public class WindowMixin {
 
     @Inject(method = "refreshFramebufferSize", at = @At(value = "RETURN"))
     private void alumite$afterUpdateFrameBufferSize(CallbackInfo ci) {
-        BooleanSetting reduceMacOSResolution = Settings.INSTANCE.getReduceMacOSResolution();
+        BooleanSetting reduceMacOSResolution = AlumiteRuntime.INSTANCE.getSettings().getReduceMacOSResolution();
 
         // prevents mis-scaled startup screen
         if (ClientUtils.isMacOS() && reduceMacOSResolution.isEnabled()) {

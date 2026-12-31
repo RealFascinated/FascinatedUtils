@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.ui;
 
-import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
@@ -34,7 +34,7 @@ public class TextWidthCacheChurnPerfTest extends PerfTest {
         for (int index = 0; index < HOT_STRINGS; index++) {
             hotInputs[index] = String.format(Locale.ROOT, "Module %d: value %d ms", index, index % 300);
         }
-        MinecraftTextService textService = UiOverlays.INSTANCE.getTextService();
+        MinecraftTextService textService = AlumiteRuntime.INSTANCE.getUiOverlays().getTextService();
         guiRenderer = new AlumiteGuiRenderer(new Renderer2D(textService), false, textService);
     }
 

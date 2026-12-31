@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.hud;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.HudOverlaysPerfScene;
@@ -28,7 +29,7 @@ public class HudRenderPerfTest extends PerfTest {
     public void runOnce() {
         renderState.reset();
         GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(Minecraft.getInstance(), renderState, 0, 0);
-        HudModuleWidgetsElement.INSTANCE.extractRenderState(graphics, DeltaTracker.ONE);
+        AlumiteRuntime.INSTANCE.getHudModuleWidgets().extractRenderState(graphics, DeltaTracker.ONE);
     }
 
     @Override

@@ -15,8 +15,18 @@ public class HudPanelMerger {
     private static final float EDGE_EPSILON = 0.6f;
     private static final float SCALE_EPSILON = 0.001f;
 
+    private final Settings settings;
     private boolean lastMerging;
     private long lastSignature;
+
+    /**
+     * Creates a merger that reads the seamless panels setting on every update.
+     *
+     * @param settings the global settings holding the seamless panels toggle
+     */
+    public HudPanelMerger(Settings settings) {
+        this.settings = settings;
+    }
 
     /**
      * Finds HUD panels whose edges touch and records, per panel, which corners must be square so the touching
@@ -27,7 +37,7 @@ public class HudPanelMerger {
      * @param enabled false to only clear previous merge state (for example in the HUD editor)
      */
     public void update(List<HudPanel> panels, boolean enabled) {
-        boolean merging = enabled && Settings.INSTANCE.getSeamlessPanels().isEnabled();
+        boolean merging = enabled && settings.getSeamlessPanels().isEnabled();
         if (!merging) {
             for (HudPanel panel : panels) {
                 panel.getHudState().setSquaredCornerMask(RectCornerRoundMask.NONE);

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -18,8 +19,8 @@ public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
 
     private final SystemCpuUsageWidget systemCpuWidget;
 
-    public SystemCpuUsageHudPanel(SystemCpuUsageWidget systemCpuUsageWidget) {
-        super(systemCpuUsageWidget, "system_cpu", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
+    public SystemCpuUsageHudPanel(SystemCpuUsageWidget systemCpuUsageWidget, TextService textService) {
+        super(systemCpuUsageWidget, textService, "system_cpu", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
         this.systemCpuWidget = systemCpuUsageWidget;
     }
 

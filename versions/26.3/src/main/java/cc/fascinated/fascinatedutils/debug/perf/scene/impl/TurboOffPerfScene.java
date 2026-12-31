@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScenario;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
@@ -33,7 +34,7 @@ public class TurboOffPerfScene extends PerfScene {
 
     @Override
     public void setup(PerfSceneContext context) {
-        Settings settings = Settings.INSTANCE;
+        Settings settings = AlumiteRuntime.INSTANCE.getSettings();
         BooleanSetting turboEntities = settings.getTurboEntities();
         BooleanSetting turboParticles = settings.getTurboParticles();
         BooleanSetting turboWeather = settings.getTurboWeather();
@@ -85,7 +86,7 @@ public class TurboOffPerfScene extends PerfScene {
             // Setup never ran (the runner can tear down after a failure before setup), so nothing was changed.
             return;
         }
-        Settings settings = Settings.INSTANCE;
+        Settings settings = AlumiteRuntime.INSTANCE.getSettings();
         settings.getTurboEntities().setValue(previousTurboEntities);
         settings.getTurboParticles().setValue(previousTurboParticles);
         settings.getTurboWeather().setValue(previousTurboWeather);

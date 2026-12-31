@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.turboentities;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;
@@ -14,7 +15,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 
 @Mixin(AbstractSignRenderer.class)
 public class SignBackCullingMixin {
@@ -27,7 +27,7 @@ public class SignBackCullingMixin {
 
     @Inject(method = "submitSignText", at = @At("HEAD"), cancellable = true)
     private void alumite$cullSignText(SignRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, SignText signText, CallbackInfo info) {
-        if (!TurboEntities.INSTANCE.isEnabled()) {
+        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled()) {
             return;
         }
 
@@ -42,7 +42,7 @@ public class SignBackCullingMixin {
         double toCameraZ = cameraPos.z - state.blockPos.getZ() - 0.5;
 
         double dot = toCameraX * normal.x() + toCameraY * normal.y() + toCameraZ * normal.z();
-        if (TurboEntities.INSTANCE.signCounters.cullIfFacingAway(dot, FACING_EPSILON)) {
+        if (AlumiteRuntime.INSTANCE.getTurboEntities().signCounters.cullIfFacingAway(dot, FACING_EPSILON)) {
             info.cancel();
         }
     }

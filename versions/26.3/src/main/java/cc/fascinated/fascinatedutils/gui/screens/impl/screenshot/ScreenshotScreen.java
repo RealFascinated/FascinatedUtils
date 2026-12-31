@@ -94,7 +94,7 @@ public class ScreenshotScreen extends UiScreen {
                             buttonRow.addChild(new ButtonNode()
                                     .size(BUTTON_SIZE, CELL_BTN_HEIGHT)
                                     .setIconCenter(ModUiTextures.COPY.texture())
-                                    .setOnPress(() -> screenshot.copyToClipboard(translator))
+                                    .setOnPress(() -> screenshot.copyToClipboard(translator, context.toasts()))
                                     .setTooltip(() -> translator.translate("alumite.screenshot.viewer.copy"))
                                     );
 

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.bossbar;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -16,11 +17,11 @@ public class BossbarModule extends HudHostModule {
 
     private final BooleanSetting hideBar = BooleanSetting.builder().id("hide_bar").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
-    public BossbarModule(Translator translator, GuiAssets assets, BossBarView bossBarView) {
-        super(translator, ModuleId.BOSSBAR, "bossbar", "Bossbar", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP).defaultXOffset(0).defaultYOffset(5).build());
+    public BossbarModule(Translator translator, GuiAssets assets, BossBarView bossBarView, TextService textService) {
+        super(translator, textService, ModuleId.BOSSBAR, "bossbar", "Bossbar", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP).defaultXOffset(0).defaultYOffset(5).build());
         addSetting(hideBar);
         addAppearanceSettings(false);
-        registerHudPanel(new BossbarHudPanel(this, assets, bossBarView));
+        registerHudPanel(new BossbarHudPanel(this, textService, assets, bossBarView));
     }
 
     @Override

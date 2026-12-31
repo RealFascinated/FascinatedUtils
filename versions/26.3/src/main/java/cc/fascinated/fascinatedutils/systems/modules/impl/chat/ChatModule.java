@@ -37,14 +37,17 @@ public class ChatModule extends Module {
     @Getter(AccessLevel.NONE)
     private final ChatDecorator decorator;
     @Getter(AccessLevel.NONE)
+    private final Settings settings;
+    @Getter(AccessLevel.NONE)
     private String lastPlainText = "";
     @Getter(AccessLevel.NONE)
     private TextLine lastShownMessage;
     @Getter(AccessLevel.NONE)
     private int duplicateCount = 1;
 
-    public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator, ChatLog chatLog, SessionService session, ClientView clientView) {
+    public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator, ChatLog chatLog, SessionService session, ClientView clientView, Settings settings) {
         super(translator, ModuleId.CHAT, "Chat", ModuleCategory.GENERAL);
+        this.settings = settings;
         this.chatLog = chatLog;
         this.session = session;
         this.decorator = decorator;
@@ -69,7 +72,7 @@ public class ChatModule extends Module {
         boolean stacked = stackIfDuplicate(plainText);
 
         String mention = highlightMentions.isEnabled() ? session.username() : "";
-        String timestamp = timestamps.isEnabled() ? Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.now()) : "";
+        String timestamp = timestamps.isEnabled() ? settings.getTimeFormat().getValue().format(LocalTime.now()) : "";
         TextLine result = decorator.decorate(contents, timestamp, duplicateCount, mention, mentionColor.getResolvedArgb());
 
         if (saveHistory.isEnabled()) {

@@ -37,6 +37,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class CreateEditWaypointScreen extends UiScreen {
     private final Translator translator;
+    private final WaypointRepository waypointRepository;
 
     private static final int WIDTH = 500;
     private static final int CONTENT_PADDING = UiMetrics.SPACE_MD;
@@ -67,9 +68,10 @@ public class CreateEditWaypointScreen extends UiScreen {
      * @param type     whether a waypoint is created or edited
      * @param waypoint the waypoint to edit, ignored when creating
      */
-    public CreateEditWaypointScreen(ScreenContext context, Translator translator, Type type, @Nullable Waypoint waypoint) {
+    public CreateEditWaypointScreen(ScreenContext context, Translator translator, WaypointRepository waypointRepository, Type type, @Nullable Waypoint waypoint) {
         super(context);
         this.translator = translator;
+        this.waypointRepository = waypointRepository;
         this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "waypoint.colorpicker.open");
         this.type = type;
         this.editWaypoint = waypoint;
@@ -199,7 +201,7 @@ public class CreateEditWaypointScreen extends UiScreen {
 
     private void save(LocalPlayer player, String name, double x, double y, double z, SettingColor color) {
         if (type == Type.CREATE || editWaypoint == null) {
-            WaypointRepository.create(name, WaypointType.NORMAL, x, y, z, player.level().dimension().identifier().toString(), color);
+            waypointRepository.create(name, WaypointType.NORMAL, x, y, z, player.level().dimension().identifier().toString(), color);
         }
         else {
             editWaypoint.setName(name);
@@ -207,7 +209,7 @@ public class CreateEditWaypointScreen extends UiScreen {
             editWaypoint.setY(y);
             editWaypoint.setZ(z);
             editWaypoint.setColor(color.copy());
-            WaypointRepository.save();
+            waypointRepository.save();
         }
         returnToParent();
     }

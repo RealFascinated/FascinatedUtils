@@ -30,8 +30,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class WaypointLabelHudElement implements HudElement {
-    public static final WaypointLabelHudElement INSTANCE = new WaypointLabelHudElement();
-
     private static final int LABEL_FILL_ARGB = 0xA0000000;
     private static final int LABEL_TEXT_ARGB = 0xFFFFFFFF;
 
@@ -46,14 +44,27 @@ public class WaypointLabelHudElement implements HudElement {
     private record ProjectedLabel(String text, float centerX, float centerY, int borderArgb) {}
 
     private final List<ProjectedLabel> labels = new ArrayList<>();
-    private final Renderer2D canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
-    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(UiOverlays.INSTANCE.getTextService(), stateStore -> composeLabels()).recomposeEveryFrame(true), UiOverlays.ORDER_WORLD);
+    private final Renderer2D canvas;
+    private final UiOverlay overlay;
+    private final UiScale uiScale;
+    private final WaypointRepository waypointRepository;
     private volatile float lastFovDegrees = 70f;
     private float canvasWidth;
     private float canvasHeight;
     private int labelPadding;
 
-    private WaypointLabelHudElement() {
+    /**
+     * Creates the label element and subscribes it to the client FOV event.
+     *
+     * @param uiOverlays         the overlay registry the labels draw through
+     * @param uiScale            the canvas scale the labels are projected on
+     * @param waypointRepository the waypoints of the current world
+     */
+    public WaypointLabelHudElement(UiOverlays uiOverlays, UiScale uiScale, WaypointRepository waypointRepository) {
+        this.canvas = new Renderer2D(uiOverlays.getTextService());
+        this.overlay = uiOverlays.register(new UiOverlay(uiOverlays, stateStore -> composeLabels()).recomposeEveryFrame(true), UiOverlays.ORDER_WORLD);
+        this.uiScale = uiScale;
+        this.waypointRepository = waypointRepository;
         FascinatedEventBus.INSTANCE.subscribe(this);
     }
 
@@ -74,19 +85,19 @@ public class WaypointLabelHudElement implements HudElement {
             return;
         }
 
-        List<Waypoint> waypoints = WaypointRepository.getForCurrentWorldKey();
+        List<Waypoint> waypoints = waypointRepository.getForCurrentWorldKey();
         if (waypoints.isEmpty()) {
             return;
         }
 
-        canvasWidth = UiScale.INSTANCE.uiWidth();
-        canvasHeight = UiScale.INSTANCE.uiHeight();
+        canvasWidth = uiScale.uiWidth();
+        canvasHeight = uiScale.uiHeight();
         WaypointsModule module = enabledModule.get();
         labelPadding = Math.round(module.getLabelPadding().getValue().floatValue());
         projectLabels(minecraft, module, waypoints);
         if (!labels.isEmpty()) {
             canvas.rebind(graphics);
-            overlay.render(canvas, canvasWidth, canvasHeight, UiScale.INSTANCE.uiPointerX(), UiScale.INSTANCE.uiPointerY(), tickCounter.getRealtimeDeltaTicks() / 20f);
+            overlay.render(canvas, canvasWidth, canvasHeight, uiScale.uiPointerX(), uiScale.uiPointerY(), tickCounter.getRealtimeDeltaTicks() / 20f);
         }
     }
 

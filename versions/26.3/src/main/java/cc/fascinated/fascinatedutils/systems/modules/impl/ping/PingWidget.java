@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.ping;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -16,12 +17,12 @@ public class PingWidget extends HudHostModule {
     private final BooleanSetting usePingColor = BooleanSetting.builder().id("use_ping_color").defaultValue(true).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
-    public PingWidget(Translator translator, ClientView clientView) {
-        super(translator, ModuleId.PING_WIDGET, "ping", "Ping", HudDefaults.builder().build());
+    public PingWidget(Translator translator, ClientView clientView, TextService textService) {
+        super(translator, textService, ModuleId.PING_WIDGET, "ping", "Ping", HudDefaults.builder().build());
         this.clientView = clientView;
         addAppearanceSettings(true);
         addSetting(usePingColor);
-        registerHudPanel(new PingHudPanel(this));
+        registerHudPanel(new PingHudPanel(this, textService));
     }
 
     /**

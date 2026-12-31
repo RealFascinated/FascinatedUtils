@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tps.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.color.TpsColors;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -16,8 +17,8 @@ public class TpsHudPanel extends MiniMessageHudPanel {
 
     private final TpsWidget tpsWidget;
 
-    public TpsHudPanel(TpsWidget tpsWidget) {
-        super(tpsWidget, "tps", TpsWidget.MIN_WIDTH_WITH_MSPT, UPDATE_INTERVAL_NANOS);
+    public TpsHudPanel(TpsWidget tpsWidget, TextService textService) {
+        super(tpsWidget, textService, "tps", TpsWidget.MIN_WIDTH_WITH_MSPT, UPDATE_INTERVAL_NANOS);
         this.tpsWidget = tpsWidget;
     }
 

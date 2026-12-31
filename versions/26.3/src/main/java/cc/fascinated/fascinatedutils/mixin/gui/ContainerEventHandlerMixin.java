@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.gui;
 
-import cc.fascinated.fascinatedutils.gui.screens.impl.ActionsOverlay;
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -14,14 +14,14 @@ public interface ContainerEventHandlerMixin {
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void alumite$onPauseMenuButtonClicked(MouseButtonEvent event, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
-        if (this instanceof PauseScreen && ActionsOverlay.INSTANCE.mouseClicked(event)) {
+        if (this instanceof PauseScreen && AlumiteRuntime.INSTANCE.getActionsOverlay().mouseClicked(event)) {
             cir.setReturnValue(true);
         }
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
     private void alumite$onPauseMenuButtonReleased(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (this instanceof PauseScreen && ActionsOverlay.INSTANCE.mouseReleased(event)) {
+        if (this instanceof PauseScreen && AlumiteRuntime.INSTANCE.getActionsOverlay().mouseReleased(event)) {
             cir.setReturnValue(true);
         }
     }

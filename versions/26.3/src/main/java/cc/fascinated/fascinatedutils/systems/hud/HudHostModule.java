@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
@@ -46,9 +47,12 @@ public abstract class HudHostModule extends Module {
     private SliderSetting padding;
     private BooleanSetting textShadow;
     private BooleanSetting removeMinimumWidth;
+    /** Measures and lays out text for every panel this module hosts. */
+    protected final TextService textService;
 
-    protected HudHostModule(Translator translator, ModuleId moduleId, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
+    protected HudHostModule(Translator translator, TextService textService, ModuleId moduleId, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
         super(translator, moduleId, displayName, ModuleCategory.HUD, defaults.defaultState());
+        this.textService = textService;
         this.settingsTranslationSuffix = settingsTranslationSuffix;
         this.hudDefaults = defaults;
         setEnabled(defaults.defaultState());

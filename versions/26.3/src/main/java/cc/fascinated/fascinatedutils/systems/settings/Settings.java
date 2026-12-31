@@ -12,7 +12,6 @@ import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModuleSort;
-import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import lombok.Getter;
 import net.minecraft.util.Util;
 
@@ -21,8 +20,6 @@ import java.util.List;
 
 @Getter
 public class Settings {
-    public static Settings INSTANCE;
-
     private final Translator translator;
     private final PlatformCapabilities capabilities;
 
@@ -102,13 +99,13 @@ public class Settings {
             .valueFormatter(sort -> sort.displayName(getTranslator()))
             .build();
 
-    public Settings(Translator translator, PlatformCapabilities capabilities, Keybinds keybinds, ScreenContext screenContext) {
+    public Settings(Translator translator, PlatformCapabilities capabilities, Keybinds keybinds, ScreenContext screenContext, Runnable toggleHudEditMode) {
         this.translator = translator;
         this.capabilities = capabilities;
         shellOpenKeybind = new KeybindSetting("settings_keybind", keybinds.register(
                 "key.alumite.settings_keybind",
                 "key.keyboard.right.shift",
-                () -> HudManager.INSTANCE.setEditMode(!HudManager.INSTANCE.isEditMode())
+                toggleHudEditMode
         ));
         screenshotsKeybind = new KeybindSetting("screenshots_keybind", keybinds.register(
                 "key.alumite.screenshots_keybind",
@@ -132,7 +129,6 @@ public class Settings {
         if (Util.getPlatform() != Util.OS.OSX && reduceMacOSResolution.isEnabled()) {
             reduceMacOSResolution.setValue(false);
         }
-        INSTANCE = this;
     }
 
     /**

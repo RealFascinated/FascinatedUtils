@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.debug;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.timing.ValueSmoother;
 import cc.fascinated.fascinatedutils.mixin.accessor.DebugScreenEntriesInvokerMixin;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
@@ -96,11 +96,11 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     }
 
     private static List<String> turboEntitiesLines(double deltaSeconds) {
-        TurboEntities turboEntities = TurboEntities.INSTANCE;
+        TurboEntities turboEntities = AlumiteRuntime.INSTANCE.getTurboEntities();
         EntitiesCullTask cullTask = turboEntities.getCullTask();
         if (cullTask == null) {
             resetSmoothers("entities.");
-            return List.of(PREFIX + "Turbo Entities " + inactiveStatus(Settings.INSTANCE.getTurboEntities().isEnabled()));
+            return List.of(PREFIX + "Turbo Entities " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboEntities().isEnabled()));
         }
         int consideredBlockEntities = cullTask.getConsideredBlockEntityCount();
         int visibleBlockEntities = consideredBlockEntities - cullTask.getCulledBlockEntityCount();
@@ -128,11 +128,11 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     }
 
     private static List<String> turboParticlesLines(double deltaSeconds) {
-        TurboParticles particles = TurboParticles.INSTANCE;
+        TurboParticles particles = AlumiteRuntime.INSTANCE.getTurboParticles();
         ParticleCullTask particleCullTask = particles.getCullTask();
         if (particleCullTask == null) {
             resetSmoothers("particles.");
-            return List.of(PREFIX + "Turbo Particles " + inactiveStatus(Settings.INSTANCE.getTurboParticles().isEnabled()));
+            return List.of(PREFIX + "Turbo Particles " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboParticles().isEnabled()));
         }
         int consideredParticles = particleCullTask.getConsideredParticleCount();
         int visibleParticles = consideredParticles - particleCullTask.getCulledParticleCount();
@@ -142,10 +142,10 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     }
 
     private static List<String> turboWeatherLines(double deltaSeconds) {
-        TurboWeather weather = TurboWeather.INSTANCE;
+        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
         if (!weather.isEnabled()) {
             resetSmoothers("weather.");
-            return List.of(PREFIX + "Turbo Weather " + inactiveStatus(Settings.INSTANCE.getTurboWeather().isEnabled()));
+            return List.of(PREFIX + "Turbo Weather " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboWeather().isEnabled()));
         }
         TurboWeather.ColumnTable heights = weather.heights();
         TurboWeather.ColumnTable precipitations = weather.precipitations();

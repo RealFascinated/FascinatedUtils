@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import meteordevelopment.orbit.EventHandler;
 
+import cc.fascinated.fascinatedutils.platform.client.SessionService;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.nio.file.Path;
@@ -18,16 +19,13 @@ import java.nio.file.Path;
 @Accessors(fluent = true)
 public class Alumite {
 
-    public static Alumite INSTANCE;
-
     private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     @Getter
     private final AlumiteHttpClient http;
     private final AlumiteAuthManager authManager;
 
-    public Alumite(BuildInfo buildInfo, Path dataDirectory) {
-        INSTANCE = this;
-        this.authManager = new AlumiteAuthManager(new AlumiteTokenStore(dataDirectory), this);
+    public Alumite(BuildInfo buildInfo, Path dataDirectory, SessionService sessionService) {
+        this.authManager = new AlumiteAuthManager(new AlumiteTokenStore(dataDirectory), this, sessionService);
         this.http = new AlumiteHttpClient(httpClient, AlumiteEnvironment.userAgent(buildInfo), Constants.GSON, authManager::accessToken, authManager::tryRefreshActive);
     }
 

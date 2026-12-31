@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import java.util.HashMap;
 import java.util.Map;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
@@ -40,8 +41,8 @@ public class StatusEffectsHudPanel extends HudPanel {
     private final Map<AssetId, SpriteRef> effectSprites = new HashMap<>();
     private final StatusEffectsModule statusEffectsModule;
 
-    public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule, GuiAssets assets, StatusEffectView statusEffectView) {
-        super(statusEffectsModule, "status_effects", 56f);
+    public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule, TextService textService, GuiAssets assets, StatusEffectView statusEffectView) {
+        super(statusEffectsModule, textService, "status_effects", 56f);
         this.statusEffectView = statusEffectView;
         this.statusEffectsModule = statusEffectsModule;
         this.assets = assets;

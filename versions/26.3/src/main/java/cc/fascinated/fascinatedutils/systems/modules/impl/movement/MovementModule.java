@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.movement;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
@@ -33,8 +34,8 @@ public class MovementModule extends HudHostModule {
     private final SliderSetting flightSpeedModifier = SliderSetting.builder().id("flight_speed_modifier").defaultValue(2f).minValue(1f).maxValue(10f).step(1f).categoryDisplayKey("alumite.setting.category.flight_speed").build();
 
 
-    public MovementModule(Translator translator, BooleanSupplier sprintHeld) {
-        super(translator, ModuleId.MOVEMENT, "movement", "Movement", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
+    public MovementModule(Translator translator, BooleanSupplier sprintHeld, TextService textService) {
+        super(translator, textService, ModuleId.MOVEMENT, "movement", "Movement", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
         this.sprintHeld = sprintHeld;
         addAppearanceSettings(true);
         addSetting(toggleSprint);
@@ -42,7 +43,7 @@ public class MovementModule extends HudHostModule {
         addSetting(enableFlightSpeedModifier);
         addSetting(flightSpeedModifier);
         enableFlightSpeedModifier.addSubSetting(flightSpeedModifier);
-        registerHudPanel(new MovementHudPanel(this));
+        registerHudPanel(new MovementHudPanel(this, textService));
     }
 
     private static BooleanSetting toggleSetting(String id, Function<Options, OptionInstance<Boolean>> optionResolver) {

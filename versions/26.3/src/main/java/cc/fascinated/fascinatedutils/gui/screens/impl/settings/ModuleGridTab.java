@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
 import cc.fascinated.fascinatedutils.gui.components.SurfaceCard;
@@ -53,6 +54,7 @@ public class ModuleGridTab implements SettingsTab {
 
     private final SettingsTabContext context;
     private final Translator translator;
+    private final Settings settings;
 
     @Override
     public void buildHeader(PositionedNode<?> header) {
@@ -72,7 +74,7 @@ public class ModuleGridTab implements SettingsTab {
         }
         header.addChild(chips);
         header.addChild(new SpacerNode());
-        EnumSetting<ModuleSort> sort = Settings.INSTANCE.getModuleSort();
+        EnumSetting<ModuleSort> sort = settings.getModuleSort();
         header.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.sort", sort.getValue().displayName(translator)))
                 .setVariant(ButtonNode.ButtonVariant.DEFAULT)
                 .setOnPress(() -> {
@@ -102,7 +104,7 @@ public class ModuleGridTab implements SettingsTab {
                 .filter(module -> searchLower.isEmpty() || module.matchesSearch(searchLower))
                 .toList());
         Comparator<Module> byName = (left, right) -> String.CASE_INSENSITIVE_ORDER.compare(left.getDisplayName(), right.getDisplayName());
-        switch (Settings.INSTANCE.getModuleSort().getValue()) {
+        switch (settings.getModuleSort().getValue()) {
             case LAST_USED -> modules.sort(Comparator.comparingLong(Module::getLastUsedMillis).reversed().thenComparing(byName));
             case ENABLED_FIRST -> modules.sort(Comparator.comparing((Module module) -> !module.isEnabled()).thenComparing(byName));
             default -> modules.sort(byName);

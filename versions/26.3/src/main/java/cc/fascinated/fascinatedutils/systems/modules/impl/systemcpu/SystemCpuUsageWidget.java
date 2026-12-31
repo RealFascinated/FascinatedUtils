@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -17,12 +18,12 @@ public class SystemCpuUsageWidget extends HudHostModule {
     private final OperatingSystemMXBean operatingSystemBean;
 
 
-    public SystemCpuUsageWidget(Translator translator) {
-        super(translator, ModuleId.SYSTEM_CPU_USAGE_WIDGET, "system_cpu", "System CPU Usage", HudDefaults.builder().build());
+    public SystemCpuUsageWidget(Translator translator, TextService textService) {
+        super(translator, textService, ModuleId.SYSTEM_CPU_USAGE_WIDGET, "system_cpu", "System CPU Usage", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(useCpuColor);
         this.operatingSystemBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
-        registerHudPanel(new SystemCpuUsageHudPanel(this));
+        registerHudPanel(new SystemCpuUsageHudPanel(this, textService));
     }
 
     public float sampleSystemCpuPercent() {

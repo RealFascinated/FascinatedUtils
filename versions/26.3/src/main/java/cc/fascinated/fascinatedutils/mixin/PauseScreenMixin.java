@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin;
 
-import cc.fascinated.fascinatedutils.gui.screens.impl.ActionsOverlay;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,7 +32,7 @@ public abstract class PauseScreenMixin {
 
     @Inject(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/CommonComponents;disconnectButtonLabel(Z)Lnet/minecraft/network/chat/Component;", shift = At.Shift.BEFORE))
     private void alumite$addServerListRowBeforeDisconnect(CallbackInfo callbackInfo, @Local(ordinal = 0) GridLayout.RowHelper helper) {
-        if (Settings.INSTANCE.getShowServerListInPauseMenu().isEnabled()) {
+        if (AlumiteRuntime.INSTANCE.getSettings().getShowServerListInPauseMenu().isEnabled()) {
             PauseScreen self = (PauseScreen) (Object) this;
             Minecraft client = Minecraft.getInstance();
             helper.addChild(Button.builder(Component.translatable("alumite.setting.pause_menu.server_list"), button -> client.gui.setScreen(new JoinMultiplayerScreen(self))).width(204).build(), 2);
@@ -42,14 +41,14 @@ public abstract class PauseScreenMixin {
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void alumite$drawPauseMenuOverlay(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callbackInfo) {
-        ActionsOverlay.INSTANCE.render(graphics);
+        AlumiteRuntime.INSTANCE.getActionsOverlay().render(graphics);
     }
 
     @Inject(method = "createPauseMenu", at = @At("RETURN"))
     private void alumite$wrapDisconnectWithConfirm(CallbackInfo callbackInfo) {
         // The pause menu is rebuilt on resize and gets a fresh button label, so a pending confirmation must not survive.
         this.awaitingConfirm = false;
-        if (!Settings.INSTANCE.getConfirmDisconnect().isEnabled() || Minecraft.getInstance().hasSingleplayerServer() || this.disconnectButton == null) {
+        if (!AlumiteRuntime.INSTANCE.getSettings().getConfirmDisconnect().isEnabled() || Minecraft.getInstance().hasSingleplayerServer() || this.disconnectButton == null) {
             return;
         }
 

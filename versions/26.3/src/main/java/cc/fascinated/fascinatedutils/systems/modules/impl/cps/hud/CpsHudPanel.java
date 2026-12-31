@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.cps.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.impl.cps.MouseClickRateTracker;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -12,8 +13,8 @@ public class CpsHudPanel extends MiniMessageHudPanel {
 
     private final CpsWidget cpsWidget;
 
-    public CpsHudPanel(CpsWidget cpsWidget) {
-        super(cpsWidget, "cps", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
+    public CpsHudPanel(CpsWidget cpsWidget, TextService textService) {
+        super(cpsWidget, textService, "cps", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
         this.cpsWidget = cpsWidget;
     }
 

@@ -23,7 +23,6 @@ import net.minecraft.world.entity.EntityTypes;
 import java.util.Map;
 
 public class TurboEntities {
-    public static final TurboEntities INSTANCE = new TurboEntities();
     public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(EntityTypes.ITEM, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.EXPERIENCE_ORB, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.ARMOR_STAND, CullDistances.DECORATION_RENDER_DISTANCE_SQ, EntityTypes.ITEM_DISPLAY, CullDistances.DECORATION_RENDER_DISTANCE_SQ);
 
     /**
@@ -75,7 +74,18 @@ public class TurboEntities {
 
     private int cullSnapshotTickCounter;
     private final CullGameState gameState = new CullGameState();
-    private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboEntities().isEnabled() && !Settings.INSTANCE.getTurboEntities().isLocked(), gameState::inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
+    private final Settings settings;
+    private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle;
+
+    /**
+     * Creates the culling lifecycle, which only runs its cull thread while the setting is on and supported.
+     *
+     * @param settings the global settings holding the turbo entities toggle
+     */
+    public TurboEntities(Settings settings) {
+        this.settings = settings;
+        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboEntities().isEnabled() && !settings.getTurboEntities().isLocked(), gameState::inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
+    }
 
     /**
      * Duration of the most recent cull snapshot capture on the client thread.

@@ -41,16 +41,31 @@ public class ActionsOverlay {
     private final List<Action> actions;
     private final Translator translator;
     private final MinecraftInput input;
+    private final UiScale uiScale;
+    private final UiOverlays uiOverlays;
 
-    public ActionsOverlay(ScreenContext screenContext, Translator translator, MinecraftInput input) {
+    /**
+     * Creates the pause menu button panel. It is drawn by the pause screen mixin and opens the HUD editor and screenshots.
+     *
+     * @param screenContext the screen host the screenshot browser opens on
+     * @param translator    the translator for button labels
+     * @param input         the pointer input the buttons are pressed through
+     * @param uiScale       the canvas scale the pointer is read on
+     * @param uiOverlays    the overlay registry that supplies the text service
+     * @param hudManager    the HUD whose editor the first button opens
+     */
+    public ActionsOverlay(ScreenContext screenContext, Translator translator, MinecraftInput input, UiScale uiScale,
+                          UiOverlays uiOverlays, HudManager hudManager) {
         this.translator = translator;
         this.input = input;
+        this.uiScale = uiScale;
+        this.uiOverlays = uiOverlays;
         this.actions = List.of(
                 new Action(
                         "hud-editor",
                         "alumite.actions.hud_editor",
                         ModUiTextures.SETTINGS.texture(),
-                        () -> HudManager.INSTANCE.openEditor()
+                        hudManager::openEditor
                 ),
                 new Action(
                         "screenshots",
@@ -60,10 +75,7 @@ public class ActionsOverlay {
                 )
         );
         host.setComposer(overlayHost -> composeRoot());
-        INSTANCE = this;
     }
-
-    public static ActionsOverlay INSTANCE;
 
     private final UiHost host = new UiHost();
     private Renderer2D canvas;
@@ -102,14 +114,14 @@ public class ActionsOverlay {
      * @param graphics the graphics extractor of the pause screen being drawn
      */
     public void render(GuiGraphicsExtractor graphics) {
-        float uiWidth = UiScale.INSTANCE.screenWidth();
-        float uiHeight = UiScale.INSTANCE.screenHeight();
-        float pointerX = UiScale.INSTANCE.screenPointerX();
-        float pointerY = UiScale.INSTANCE.screenPointerY();
+        float uiWidth = uiScale.screenWidth();
+        float uiHeight = uiScale.screenHeight();
+        float pointerX = uiScale.screenPointerX();
+        float pointerY = uiScale.screenPointerY();
 
         if (renderer == null) {
-            canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
-            renderer = new AlumiteGuiRenderer(canvas, true, UiOverlays.INSTANCE.getTextService());
+            canvas = new Renderer2D(uiOverlays.getTextService());
+            renderer = new AlumiteGuiRenderer(canvas, true, uiOverlays.getTextService());
         }
         canvas.rebind(graphics);
         renderer.rebind(canvas, true);
@@ -131,8 +143,8 @@ public class ActionsOverlay {
      * @return true when the overlay consumed the press
      */
     public boolean mouseClicked(MouseButtonEvent event) {
-        float pointerX = UiScale.INSTANCE.screenPointerX();
-        float pointerY = UiScale.INSTANCE.screenPointerY();
+        float pointerX = uiScale.screenPointerX();
+        float pointerY = uiScale.screenPointerY();
         return host.dispatch(input.pointerPress(pointerX, pointerY, event.button()));
     }
 
@@ -143,8 +155,8 @@ public class ActionsOverlay {
      * @return true when the overlay consumed the release
      */
     public boolean mouseReleased(MouseButtonEvent event) {
-        float pointerX = UiScale.INSTANCE.screenPointerX();
-        float pointerY = UiScale.INSTANCE.screenPointerY();
+        float pointerX = uiScale.screenPointerX();
+        float pointerY = uiScale.screenPointerY();
         return host.dispatch(input.pointerRelease(pointerX, pointerY, event.button()));
     }
 

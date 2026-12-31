@@ -16,6 +16,7 @@ import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlay;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
@@ -24,6 +25,7 @@ import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
@@ -34,19 +36,19 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 public class HudManager {
-    public static HudManager INSTANCE;
-
     private final BuildInfo buildInfo;
     private final BooleanSupplier updateAvailable;
+    private final UiScale uiScale;
+    private final Settings settings;
 
     private static final PerfProbe.Section RENDER_SECTION = PerfProbe.INSTANCE.section("hud.render");
 
     private final List<HudPanel> widgets = new ArrayList<>();
     private final List<HudPanel> widgetsView = Collections.unmodifiableList(widgets);
-    private final HudPanelMerger panelMerger = new HudPanelMerger();
-    private final HudLayerNode layer = new HudLayerNode(panelMerger);
+    private final HudPanelMerger panelMerger;
+    private final HudLayerNode layer;
     private final List<HudPanelNode> frameNodes = new ArrayList<>();
-    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(UiOverlays.INSTANCE.getTextService(), this::composeHud).recomposeEveryFrame(true), UiOverlays.ORDER_HUD);
+    private final UiOverlay overlay;
     private float frameDeltaSeconds;
     @Getter
     private boolean editMode;
@@ -60,13 +62,29 @@ public class HudManager {
     // The open editor, so leaving edit mode can close it.
     private @Nullable HudEditorScreen editorScreen;
 
-    public HudManager(ScreenContext screenContext, Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+    /**
+     * Creates the HUD and subscribes it to lifecycle events. Its overlay is registered on the HUD layer order.
+     *
+     * @param screenContext   the screen host the editor opens on
+     * @param translator      the translator for panel and editor text
+     * @param buildInfo       the mod build details shown by the settings screen
+     * @param updateAvailable reports whether a newer Alumite release is available
+     * @param uiScale         the canvas scale the HUD is laid out on
+     * @param uiOverlays      the overlay registry the HUD draws through
+     * @param settings        the global settings, which decide whether panels merge
+     */
+    public HudManager(ScreenContext screenContext, Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable,
+                      UiScale uiScale, UiOverlays uiOverlays, Settings settings) {
         this.screenContext = screenContext;
         this.translator = translator;
         this.buildInfo = buildInfo;
         this.updateAvailable = updateAvailable;
+        this.uiScale = uiScale;
+        this.settings = settings;
+        this.panelMerger = new HudPanelMerger(settings);
+        this.layer = new HudLayerNode(panelMerger);
+        this.overlay = uiOverlays.register(new UiOverlay(uiOverlays, this::composeHud).recomposeEveryFrame(true), UiOverlays.ORDER_HUD);
         FascinatedEventBus.INSTANCE.subscribe(this);
-        INSTANCE = this;
     }
 
     /**
@@ -75,7 +93,7 @@ public class HudManager {
      * @return a new, unopened editor screen
      */
     public HudEditorScreen createEditorScreen() {
-        return new HudEditorScreen(screenContext, translator, buildInfo, updateAvailable);
+        return new HudEditorScreen(screenContext, translator, buildInfo, updateAvailable, this, uiScale, settings);
     }
 
     /**
@@ -122,8 +140,8 @@ public class HudManager {
      * same layer is returned every frame, so while nothing changed the host neither reconciles nor lays out anew.
      */
     private UiNode composeHud(UiStateStore stateStore) {
-        float canvasWidth = HudLayoutCanvas.width();
-        float canvasHeight = HudLayoutCanvas.height();
+        float canvasWidth = HudLayoutCanvas.width(uiScale);
+        float canvasHeight = HudLayoutCanvas.height(uiScale);
         frameNodes.clear();
         for (int widgetIndex = 0; widgetIndex < widgets.size(); widgetIndex++) {
             HudPanel widget = widgets.get(widgetIndex);

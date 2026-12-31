@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.wawla.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.util.StringUtils;
 import cc.fascinated.fascinatedutils.gui.anim.FadeInAnim;
@@ -47,8 +48,8 @@ public class WawlaHudPanel extends HudPanel {
     private float smoothedBreakProgress;
     private float secondsWithoutTarget;
 
-    public WawlaHudPanel(WawlaWidget wawlaWidget, TargetProbe targetProbe) {
-        super(wawlaWidget, "wawla", 0f);
+    public WawlaHudPanel(WawlaWidget wawlaWidget, TextService textService, TargetProbe targetProbe) {
+        super(wawlaWidget, textService, "wawla", 0f);
         this.targetProbe = targetProbe;
     }
 

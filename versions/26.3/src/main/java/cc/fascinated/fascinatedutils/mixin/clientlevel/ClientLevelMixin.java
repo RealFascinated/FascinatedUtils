@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.mixin.clientlevel;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
-import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -73,21 +73,21 @@ public class ClientLevelMixin {
 
     @Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
     private void alumite$skipCulledEntityTick(Entity entity, CallbackInfo info) {
-        if (!TurboEntities.INSTANCE.isEnabled()) {
+        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled()) {
             return;
         }
 
-        EntitiesCullTask cullTask = TurboEntities.INSTANCE.getCullTask();
+        EntitiesCullTask cullTask = AlumiteRuntime.INSTANCE.getTurboEntities().getCullTask();
         if (cullTask == null) {
             return;
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        Frustum viewFrustum = TurboEntities.INSTANCE.getViewFrustum();
+        Frustum viewFrustum = AlumiteRuntime.INSTANCE.getTurboEntities().getViewFrustum();
         boolean culled = entity instanceof Cullable cullable && cullable.alumite$isCulled()
                 || viewFrustum != null && !viewFrustum.isVisible(entity.getBoundingBox().inflate(1.0));
         if (entity == minecraft.player || entity == minecraft.getCameraEntity() || entity.isVehicle() || entity.isPassenger() || !culled) {
-            TurboEntities.INSTANCE.incrementTickedEntities();
+            AlumiteRuntime.INSTANCE.getTurboEntities().incrementTickedEntities();
             return;
         }
 
@@ -96,7 +96,7 @@ public class ClientLevelMixin {
         // animation state catch up instead of snapping. The interval is offset by entity id so entities that spawned
         // together don't all take their full tick on the same game tick.
         if (!(entity instanceof LivingEntity) || (entity.tickCount + entity.getId()) % FULL_TICK_INTERVAL == 0) {
-            TurboEntities.INSTANCE.incrementTickedEntities();
+            AlumiteRuntime.INSTANCE.getTurboEntities().incrementTickedEntities();
             return;
         }
 
@@ -115,7 +115,7 @@ public class ClientLevelMixin {
                 minecraft.level.playLocalSound(warden.getX(), warden.getY(), warden.getZ(), SoundEvents.WARDEN_HEARTBEAT, warden.getSoundSource(), 5.0F, warden.getVoicePitch(), false);
             }
         }
-        TurboEntities.INSTANCE.incrementSkippedEntityTicks();
+        AlumiteRuntime.INSTANCE.getTurboEntities().incrementSkippedEntityTicks();
         info.cancel();
     }
 

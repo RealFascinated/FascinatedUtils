@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.screenshot;
 
+import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.toast.Toast;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
@@ -54,7 +55,7 @@ public class Screenshot {
     /**
      * Copies this screenshot image to the system clipboard.
      */
-    public void copyToClipboard(Translator translator) {
+    public void copyToClipboard(Translator translator, ToastManager toastManager) {
         Constants.EXECUTORS.execute(() -> {
             try {
                 BufferedImage img = ImageIO.read(path.toFile());
@@ -80,7 +81,7 @@ public class Screenshot {
                     }
                 };
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(transferable, null);
-                Toast.show(translator).message(translator.translate("alumite.screenshot.copied")).info();
+                Toast.show(toastManager, translator).message(translator.translate("alumite.screenshot.copied")).info();
             } catch (Exception exception) {
                 log.warn("Failed to copy screenshot {} to clipboard", path, exception);
             }

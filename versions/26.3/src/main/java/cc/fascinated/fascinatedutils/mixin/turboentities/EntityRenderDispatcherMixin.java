@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.turboentities;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -18,7 +19,7 @@ public class EntityRenderDispatcherMixin {
     // Entities on their first tick are left alone so vanilla still seeds their previous position.
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private <E extends Entity> void alumite$skipCulledEntity(E entity, Frustum culler, double camX, double camY, double camZ, float partialTicks, CallbackInfoReturnable<Boolean> info) {
-        if (!TurboEntities.INSTANCE.isEnabled() || entity.tickCount == 0) {
+        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled() || entity.tickCount == 0) {
             return;
         }
 

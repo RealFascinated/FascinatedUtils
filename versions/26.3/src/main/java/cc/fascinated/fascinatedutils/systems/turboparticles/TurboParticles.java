@@ -15,7 +15,6 @@ import meteordevelopment.orbit.EventHandler;
  * Turbo Particles: background frustum + occlusion culling for billboard particles.
  */
 public class TurboParticles {
-    public static final TurboParticles INSTANCE = new TurboParticles();
     // Particles move every tick, but their occlusion state changes slowly, so a pass every other tick halves the cull
     // cost with at most one tick of extra latency.
     private static final int CULL_SNAPSHOT_CAPTURE_RATE_TICKS = 2;
@@ -28,10 +27,21 @@ public class TurboParticles {
     @Getter
     private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
     private final CullGameState gameState = new CullGameState();
-    private final CullThreadLifecycle<ParticleCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboParticles().isEnabled() && !Settings.INSTANCE.getTurboParticles().isLocked(), gameState::inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-ParticleCulling", () -> {
-        snapshotTick = -1;
-        captureTickCounter = 0;
-    });
+    private final Settings settings;
+    private final CullThreadLifecycle<ParticleCullTask> cullLifecycle;
+
+    /**
+     * Creates the culling lifecycle, which only runs its cull thread while the setting is on and supported.
+     *
+     * @param settings the global settings holding the turbo particles toggle
+     */
+    public TurboParticles(Settings settings) {
+        this.settings = settings;
+        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboParticles().isEnabled() && !settings.getTurboParticles().isLocked(), gameState::inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-ParticleCulling", () -> {
+            snapshotTick = -1;
+            captureTickCounter = 0;
+        });
+    }
 
     /**
      * Fast gate for mixins: avoids walking {@link Settings} for every particle; refreshed each client tick.

@@ -5,8 +5,7 @@ import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -16,16 +15,27 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.NonNull;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class HudModuleWidgetsElement implements HudElement {
-    public static final HudModuleWidgetsElement INSTANCE = new HudModuleWidgetsElement(HudManager.INSTANCE);
-
     private final HudManager hudManager;
+    private final UiScale uiScale;
 
     /**
      * Canvas that draws the HUD into the frame's draw context; rebound every frame.
      */
-    private final Renderer2D canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+    private final Renderer2D canvas;
+
+    /**
+     * Creates the element that draws the HUD's module widgets as one Fabric HUD element.
+     *
+     * @param hudManager the HUD whose panels it draws
+     * @param uiScale    the canvas scale the HUD is laid out on
+     * @param uiOverlays the overlay registry that supplies the text service
+     */
+    public HudModuleWidgetsElement(HudManager hudManager, UiScale uiScale, UiOverlays uiOverlays) {
+        this.hudManager = hudManager;
+        this.uiScale = uiScale;
+        this.canvas = new Renderer2D(uiOverlays.getTextService());
+    }
 
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, @NonNull DeltaTracker tickCounter) {
@@ -44,8 +54,8 @@ public class HudModuleWidgetsElement implements HudElement {
         if (!(deltaSeconds >= 0f)) {
             deltaSeconds = 0f;
         }
-        float canvasWidth = HudLayoutCanvas.width();
-        float canvasHeight = HudLayoutCanvas.height();
+        float canvasWidth = HudLayoutCanvas.width(uiScale);
+        float canvasHeight = HudLayoutCanvas.height(uiScale);
         HudFrameProfiler hudProfiler = HudFrameProfiler.INSTANCE;
         canvas.rebind(graphics);
         hudProfiler.beginFrame(graphics.guiRenderState);

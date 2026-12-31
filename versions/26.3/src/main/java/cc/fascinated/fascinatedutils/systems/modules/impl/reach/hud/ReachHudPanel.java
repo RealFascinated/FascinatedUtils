@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.reach.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
@@ -12,8 +13,8 @@ public class ReachHudPanel extends MiniMessageHudPanel {
 
     private final ReachWidget reachWidget;
 
-    public ReachHudPanel(ReachWidget reachWidget) {
-        super(reachWidget, "reach", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
+    public ReachHudPanel(ReachWidget reachWidget, TextService textService) {
+        super(reachWidget, textService, "reach", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
         this.reachWidget = reachWidget;
     }
 

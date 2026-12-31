@@ -7,18 +7,13 @@ import java.util.function.DoubleSupplier;
 
 /**
  * Converts window and pointer coordinates into the screen and HUD canvases, which differ by their scale rules.
- * Reached through {@link #INSTANCE} until the entrypoint injects it everywhere.
+ * Built once by the client entrypoint and passed to every class that draws or measures a canvas.
  */
 public class UiScale {
     public static final float BASE_SCALE = 2f;
     private static final int MIN_ROOMY_HEIGHT = 480;
     private static final float HEIGHT_PER_SCALE_STEP = 540f;
     private static final float GUI_SCALE_FRACTION = 0.5f;
-
-    /**
-     * The scale built by the client entrypoint, read by the mixins and by code that cannot receive it by constructor.
-     */
-    public static UiScale INSTANCE;
 
     private int cachedWindowWidth = -1;
     private int cachedWindowHeight = -1;
@@ -30,7 +25,7 @@ public class UiScale {
     private final DoubleSupplier hudScaleSetting;
 
     /**
-     * Creates the scale and makes it the shared {@link #INSTANCE}.
+     * Creates the scale over the window metrics and the HUD scale setting.
      *
      * @param window          the window metrics the canvases are derived from
      * @param hudScaleSetting the HUD scale setting, read on every HUD canvas query
@@ -38,7 +33,6 @@ public class UiScale {
     public UiScale(WindowMetrics window, DoubleSupplier hudScaleSetting) {
         this.window = window;
         this.hudScaleSetting = hudScaleSetting;
-        INSTANCE = this;
     }
 
     /**

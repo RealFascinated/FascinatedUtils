@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -26,6 +27,7 @@ public class HudEditorPanelNode extends UiNode {
      * Panel edited by this node.
      */
     @Getter
+    private final UiScale uiScale;
     private final HudPanel panel;
     private final HudEditorPointerSession session;
     private final Supplier<HudPanel> actionOwner;
@@ -46,7 +48,8 @@ public class HudEditorPanelNode extends UiNode {
      * @param actionOwner     supplies the panel that currently shows the settings and close buttons
      * @param showScaleHandle whether the scale handle is shown
      */
-    public HudEditorPanelNode(Translator translator, HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Runnable openSettings, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
+    public HudEditorPanelNode(Translator translator, UiScale uiScale, HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Runnable openSettings, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
+        this.uiScale = uiScale;
         this.panel = panel;
         this.panelNode = panelNode;
         this.session = session;
@@ -78,8 +81,8 @@ public class HudEditorPanelNode extends UiNode {
 
     @Override
     public void layout(AlumiteGuiRenderer renderFrame, int positionX, int positionY, int width, int height) {
-        int parentWidth = Math.round(HudLayoutCanvas.width());
-        int parentHeight = Math.round(HudLayoutCanvas.height());
+        int parentWidth = Math.round(HudLayoutCanvas.width(uiScale));
+        int parentHeight = Math.round(HudLayoutCanvas.height(uiScale));
         panelNode.layout(renderFrame, 0, 0, parentWidth, parentHeight);
         bounds().set(panelNode.bounds().positionX(), panelNode.bounds().positionY(), panelNode.bounds().width(), panelNode.bounds().height());
 

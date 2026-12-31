@@ -8,7 +8,6 @@ import java.lang.ref.WeakReference;
 import java.util.Arrays;
 
 public class TurboWeather {
-    public static final TurboWeather INSTANCE = new TurboWeather();
     private static final int TABLE_BITS = 6;
     private static final int TABLE_MASK = (1 << TABLE_BITS) - 1;
     private static final int TABLE_SIZE = 1 << (TABLE_BITS * 2);
@@ -19,8 +18,18 @@ public class TurboWeather {
     private final ColumnTable precipitations = new ColumnTable();
     private final ColumnTable lights = new ColumnTable();
 
+    private final Settings settings;
     @Getter
     private boolean enabled;
+
+    /**
+     * Creates the weather cache, which stays empty while the turbo weather setting is off.
+     *
+     * @param settings the global settings holding the turbo weather toggle
+     */
+    public TurboWeather(Settings settings) {
+        this.settings = settings;
+    }
 
     /**
      * Prepares the caches for one weather extraction pass.
@@ -29,7 +38,7 @@ public class TurboWeather {
      * @param levelIdentity the level the weather is extracted for; a different identity empties the caches
      */
     public void beginFrame(long gameTime, Object levelIdentity) {
-        enabled = Settings.INSTANCE.getTurboWeather().isEnabled() && !Settings.INSTANCE.getTurboWeather().isLocked();
+        enabled = settings.getTurboWeather().isEnabled() && !settings.getTurboWeather().isLocked();
         if (!enabled) {
             // Forget the level so re-enabling starts from an empty cache.
             heights.forget();

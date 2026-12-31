@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.clock;
 
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
@@ -15,12 +17,12 @@ public class ClockWidget extends HudHostModule {
     private final EnumSetting<ClockFormat> clockFormat = EnumSetting.<ClockFormat>builder().id("clock_format").defaultValue(ClockFormat.DMY).valueFormatter(format -> format.displayName(getTranslator())).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
     private final BooleanSetting showSeconds = BooleanSetting.builder().id("show_seconds").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
-    public ClockWidget(Translator translator) {
-        super(translator, ModuleId.CLOCK_WIDGET, "clock", "Clock", HudDefaults.builder().build());
+    public ClockWidget(Translator translator, Settings settings, TextService textService) {
+        super(translator, textService, ModuleId.CLOCK_WIDGET, "clock", "Clock", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(clockFormat);
         addSetting(showSeconds);
-        registerHudPanel(new ClockHudPanel(this));
+        registerHudPanel(new ClockHudPanel(this, textService, settings));
     }
 
     /**

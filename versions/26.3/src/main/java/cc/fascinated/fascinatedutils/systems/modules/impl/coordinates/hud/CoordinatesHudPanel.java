@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
@@ -42,8 +43,8 @@ public class CoordinatesHudPanel extends HudPanel {
     private String[] compassLabels;
     private int compassLanguageGeneration;
 
-    public CoordinatesHudPanel(CoordinatesWidget coordinatesWidget, PlayerView playerView) {
-        super(coordinatesWidget, "coordinates", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
+    public CoordinatesHudPanel(CoordinatesWidget coordinatesWidget, TextService textService, PlayerView playerView) {
+        super(coordinatesWidget, textService, "coordinates", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
         this.playerView = playerView;
         this.coordinatesWidget = coordinatesWidget;
     }

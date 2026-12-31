@@ -1,12 +1,12 @@
 package cc.fascinated.fascinatedutils.mixin.waypoints;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.renderer.world.WorldBoxFaces;
 import cc.fascinated.fascinatedutils.systems.waypoint.Waypoint;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointsModule;
-import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -51,7 +51,7 @@ public class LevelRendererMixin {
             }
 
             String dimension = minecraft.level.dimension().identifier().toString();
-            List<Waypoint> waypoints = WaypointRepository.getForCurrentWorldKey();
+            List<Waypoint> waypoints = AlumiteRuntime.INSTANCE.getWaypointRepository().getForCurrentWorldKey();
             if (waypoints.isEmpty()) {
                 return;
             }

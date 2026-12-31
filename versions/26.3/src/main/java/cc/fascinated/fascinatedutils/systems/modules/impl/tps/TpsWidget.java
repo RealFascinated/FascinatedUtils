@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tps;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -29,12 +30,12 @@ public class TpsWidget extends HudHostModule {
     private boolean lastSampleIntegratedServer;
 
 
-    public TpsWidget(Translator translator) {
-        super(translator, ModuleId.TPS_WIDGET, "tps", "TPS", HudDefaults.builder().build());
+    public TpsWidget(Translator translator, TextService textService) {
+        super(translator, textService, ModuleId.TPS_WIDGET, "tps", "TPS", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(showMspt);
         addSetting(useTpsColor);
-        registerHudPanel(new TpsHudPanel(this));
+        registerHudPanel(new TpsHudPanel(this, textService));
     }
 
     @EventHandler

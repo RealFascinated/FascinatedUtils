@@ -27,6 +27,8 @@ public class HudComposeContext {
     private final TextService textService;
     private float deltaSeconds;
     private boolean editorMode;
+    private float canvasWidth;
+    private float canvasHeight;
     private boolean padded = true;
     private DoubleSupplier opacity = OPAQUE;
 
@@ -35,8 +37,10 @@ public class HudComposeContext {
         this.textService = textService;
     }
 
-    void begin(float deltaSeconds, boolean editorMode) {
+    void begin(float deltaSeconds, boolean editorMode, float canvasWidth, float canvasHeight) {
         this.deltaSeconds = deltaSeconds;
+        this.canvasWidth = canvasWidth;
+        this.canvasHeight = canvasHeight;
         this.editorMode = editorMode;
         this.padded = true;
         this.opacity = OPAQUE;
@@ -67,6 +71,24 @@ public class HudComposeContext {
      */
     public float deltaSeconds() {
         return deltaSeconds;
+    }
+
+    /**
+     * Width of the HUD canvas this compose pass lays out against.
+     *
+     * @return the canvas width in HUD pixels
+     */
+    public float canvasWidth() {
+        return canvasWidth;
+    }
+
+    /**
+     * Height of the HUD canvas this compose pass lays out against.
+     *
+     * @return the canvas height in HUD pixels
+     */
+    public float canvasHeight() {
+        return canvasHeight;
     }
 
     /**

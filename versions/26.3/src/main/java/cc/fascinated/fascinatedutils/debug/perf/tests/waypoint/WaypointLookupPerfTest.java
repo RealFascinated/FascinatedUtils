@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.waypoint;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.systems.waypoint.Waypoint;
@@ -19,7 +20,7 @@ public class WaypointLookupPerfTest extends PerfTest {
 
     @Override
     public void runOnce() {
-        lastResult = WaypointRepository.getForCurrentWorldKey();
+        lastResult = AlumiteRuntime.INSTANCE.getWaypointRepository().getForCurrentWorldKey();
     }
 
     @Override

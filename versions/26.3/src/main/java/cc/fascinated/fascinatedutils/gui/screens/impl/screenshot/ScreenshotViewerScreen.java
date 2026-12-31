@@ -127,7 +127,7 @@ public class ScreenshotViewerScreen extends UiScreen {
         barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.copy"))
                 .height(BUTTON_HEIGHT)
                 .setLeftIcon(ModUiTextures.COPY.texture())
-                .setOnPress(() -> screenshot.copyToClipboard(translator))
+                .setOnPress(() -> screenshot.copyToClipboard(translator, context.toasts()))
                 );
         barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.delete"))
                 .height(BUTTON_HEIGHT)

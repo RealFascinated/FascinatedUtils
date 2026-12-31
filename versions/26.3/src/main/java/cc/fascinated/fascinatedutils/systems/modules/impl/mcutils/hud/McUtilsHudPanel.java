@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
@@ -17,8 +18,8 @@ public class McUtilsHudPanel extends MiniMessageHudPanel {
 
     private final McUtilsModule module;
 
-    public McUtilsHudPanel(McUtilsModule module) {
-        super(module, "mcutils", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
+    public McUtilsHudPanel(McUtilsModule module, TextService textService) {
+        super(module, textService, "mcutils", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
         this.module = module;
     }
 

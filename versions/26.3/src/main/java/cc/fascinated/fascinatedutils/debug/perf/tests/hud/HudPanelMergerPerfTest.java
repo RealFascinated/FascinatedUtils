@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.hud;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.HudOverlaysPerfScene;
-import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 
@@ -15,7 +15,7 @@ import java.util.List;
  * left on the panels, so the next frame starts unmerged.
  */
 public class HudPanelMergerPerfTest extends PerfTest {
-    private final HudPanelMerger panelMerger = new HudPanelMerger();
+    private final HudPanelMerger panelMerger = new HudPanelMerger(AlumiteRuntime.INSTANCE.getSettings());
     private List<HudPanel> panels = List.of();
 
     public HudPanelMergerPerfTest() {
@@ -24,7 +24,7 @@ public class HudPanelMergerPerfTest extends PerfTest {
 
     @Override
     public void setup() {
-        panels = HudManager.INSTANCE.visibleWidgets();
+        panels = AlumiteRuntime.INSTANCE.getHudManager().visibleWidgets();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.turboentities;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -9,16 +10,15 @@ import net.minecraft.client.renderer.entity.DisplayRenderer;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 
 @Mixin(DisplayRenderer.BlockDisplayRenderer.class)
 public class BlockDisplayRendererMixin {
     @WrapOperation(method = "extractRenderState(Lnet/minecraft/world/entity/Display$BlockDisplay;Lnet/minecraft/client/renderer/entity/state/BlockDisplayEntityRenderState;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelResolver;update(Lnet/minecraft/client/renderer/block/BlockModelRenderState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/model/BlockDisplayContext;)V"))
     private void alumite$cachedBlockModel(BlockModelResolver resolver, BlockModelRenderState target, BlockState state, BlockDisplayContext context, Operation<Void> original) {
-        if (!TurboEntities.INSTANCE.isEnabled()) {
+        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled()) {
             original.call(resolver, target, state, context);
             return;
         }
-        TurboEntities.INSTANCE.getBlockModelCache().resolve(resolver, target, state, context);
+        AlumiteRuntime.INSTANCE.getTurboEntities().getBlockModelCache().resolve(resolver, target, state, context);
     }
 }

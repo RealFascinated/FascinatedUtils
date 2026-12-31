@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.turboentities;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
-import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -21,7 +21,7 @@ public abstract class BlockEntityRenderDispatcherMixin {
 
     @Inject(method = "tryExtractRenderState", at = @At("HEAD"), cancellable = true)
     private void alumite$tryExtractRenderState(BlockEntity blockEntity, float partialTicks, CrumblingOverlay breakProgress, boolean isGloballyRendered, CallbackInfoReturnable<BlockEntityRenderState> info) {
-        if (!TurboEntities.INSTANCE.isEnabled()) {
+        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled()) {
             return;
         }
 

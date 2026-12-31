@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -23,15 +24,15 @@ public class StatusEffectsModule extends HudHostModule {
     private final EnumSetting<SortMode> sortMode = EnumSetting.<SortMode>builder().id("sort_mode").defaultValue(SortMode.REMAINING_TIME).valueFormatter(SortMode::label).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
     private final EnumSetting<DisplayMode> displayMode = EnumSetting.<DisplayMode>builder().id("display_mode").defaultValue(DisplayMode.DETAILED).valueFormatter(DisplayMode::label).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
-    public StatusEffectsModule(Translator translator, GuiAssets assets, StatusEffectView statusEffectView) {
-        super(translator, ModuleId.STATUS_EFFECTS, "status_effects", "Status Effects", HudDefaults.builder().build());
+    public StatusEffectsModule(Translator translator, GuiAssets assets, StatusEffectView statusEffectView, TextService textService) {
+        super(translator, textService, ModuleId.STATUS_EFFECTS, "status_effects", "Status Effects", HudDefaults.builder().build());
         addAppearanceSettings(false);
         addSetting(showAmplifier);
         addSetting(showDuration);
         addSetting(flashTimeWhenEnding);
         addSetting(sortMode);
         addSetting(displayMode);
-        registerHudPanel(new StatusEffectsHudPanel(this, assets, statusEffectView));
+        registerHudPanel(new StatusEffectsHudPanel(this, textService, assets, statusEffectView));
     }
 
     public boolean effectsShowAmplifier() {

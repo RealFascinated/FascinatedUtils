@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.movement.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.movement.MovementModule;
 
@@ -7,8 +8,8 @@ import java.util.List;
 
 public class MovementHudPanel extends MiniMessageHudPanel {
 
-    public MovementHudPanel(MovementModule movementModule) {
-        super(movementModule, "movement", 0f);
+    public MovementHudPanel(MovementModule movementModule, TextService textService) {
+        super(movementModule, textService, "movement", 0f);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
@@ -14,7 +15,6 @@ import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.SpriteProgressBarNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
-import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.BossbarModule;
 import org.jspecify.annotations.Nullable;
 
@@ -43,8 +43,8 @@ public class BossbarHudPanel extends HudPanel {
 
     private final BossbarModule bossbarModule;
 
-    public BossbarHudPanel(BossbarModule bossbarModule, GuiAssets assets, BossBarView bossBarView) {
-        super(bossbarModule, "bossbar", BossbarModule.BOSS_BAR_WIDTH);
+    public BossbarHudPanel(BossbarModule bossbarModule, TextService textService, GuiAssets assets, BossBarView bossBarView) {
+        super(bossbarModule, textService, "bossbar", BossbarModule.BOSS_BAR_WIDTH);
         this.bossBarView = bossBarView;
         this.bossbarModule = bossbarModule;
         barBackgroundSprites = sprites(assets, "pink_background", "blue_background", "red_background", "green_background", "yellow_background", "purple_background", "white_background");
@@ -63,7 +63,7 @@ public class BossbarHudPanel extends HudPanel {
 
     @Override
     protected @Nullable UiNode compose(HudComposeContext context) {
-        List<BossRow> rows = resolveRows(context.editorMode());
+        List<BossRow> rows = resolveRows(context.editorMode(), context.canvasHeight());
         if (rows.isEmpty()) {
             return null;
         }
@@ -94,7 +94,7 @@ public class BossbarHudPanel extends HudPanel {
         bossBarView.hashInto(signature);
     }
 
-    private List<BossRow> resolveRows(boolean editorMode) {
+    private List<BossRow> resolveRows(boolean editorMode, float canvasHeight) {
         List<BossBarView.Bar> bars = bossBarView.read();
         if (bars.isEmpty()) {
             if (editorMode) {
@@ -104,7 +104,7 @@ public class BossbarHudPanel extends HudPanel {
         }
 
         // Vanilla stops stacking bars a third of the way down the screen; measure that in HUD canvas pixels.
-        float maxY = HudLayoutCanvas.height() / 3f;
+        float maxY = canvasHeight / 3f;
         float stride = bossBarView.lineHeight() + NAME_BAR_GAP + BAR_HEIGHT + ROW_GAP;
         List<BossRow> newRows = new ArrayList<>();
         float yOffset = FIRST_ROW_OFFSET;

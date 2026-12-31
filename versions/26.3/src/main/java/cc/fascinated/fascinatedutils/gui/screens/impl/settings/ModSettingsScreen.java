@@ -24,6 +24,7 @@ import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.client.ModBranding;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor.HudEditorScreen;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
@@ -60,6 +61,8 @@ public class ModSettingsScreen extends UiScreen {
     }
 
     private final BuildInfo buildInfo;
+    private final HudManager hudManager;
+    private final Settings settings;
     private final boolean fromHudEditor;
     private final SettingsState settingsState;
     private final ColorPickerController colorPicker;
@@ -70,11 +73,16 @@ public class ModSettingsScreen extends UiScreen {
      * @param translator the active translations for the UI
      * @param buildInfo the running mod build
      * @param navigateToModule module whose detail page should open first, or {@code null} for the module grid
+     * @param hudManager the HUD whose edit mode the shell toggles
+     * @param settings the global settings shown by the settings tabs
      * @param context the shared screen services
      */
-    public ModSettingsScreen(ScreenContext context, Translator translator, BuildInfo buildInfo, @Nullable Module navigateToModule) {
+    public ModSettingsScreen(ScreenContext context, Translator translator, BuildInfo buildInfo, @Nullable Module navigateToModule,
+                             HudManager hudManager, Settings settings) {
         super(context);
         this.translator = translator;
+        this.hudManager = hudManager;
+        this.settings = settings;
         this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "color.picker.open");
         this.buildInfo = buildInfo;
         this.fromHudEditor = screens.isOpen(HudEditorScreen.class);
@@ -132,10 +140,10 @@ public class ModSettingsScreen extends UiScreen {
     private SettingsTab currentTab(SettingsTabContext context) {
         return switch (settingsState.tab().get()) {
             case TAB_PROFILES -> new ProfilesTab(context, translator);
-            case TAB_SETTINGS -> new GlobalSettingsTab(context, translator);
+            case TAB_SETTINGS -> new GlobalSettingsTab(context, translator, settings);
             default -> {
                 Module module = settingsState.openModule().get();
-                yield module != null ? new ModuleDetailTab(context, translator, module) : new ModuleGridTab(context, translator);
+                yield module != null ? new ModuleDetailTab(context, translator, module) : new ModuleGridTab(context, translator, settings);
             }
         };
     }
@@ -188,7 +196,7 @@ public class ModSettingsScreen extends UiScreen {
         });
         ButtonNode hudEditor = new ButtonNode(() -> translator.translate("alumite.setting.shell.edit_hud_layout"))
                 .setVariant(ButtonNode.ButtonVariant.DEFAULT)
-                .setOnPress(() -> leaveShell(() -> HudManager.INSTANCE.setEditMode(true)));
+                .setOnPress(() -> leaveShell(() -> hudManager.setEditMode(true)));
         hudEditor.left(SIDEBAR_PADDING).right(SIDEBAR_PADDING).bottom(SIDEBAR_PADDING).height(SettingsLayout.CONTROL_HEIGHT);
         sidebar.addChild(hudEditor);
         return sidebar;
@@ -218,7 +226,7 @@ public class ModSettingsScreen extends UiScreen {
      */
     private void leaveShell(Runnable whenStandalone) {
         if (fromHudEditor) {
-            HudManager.INSTANCE.markEditModeActive();
+            hudManager.markEditModeActive();
             screens.close(this);
         }
         else {

@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategoryGrouper;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
@@ -23,6 +24,7 @@ public class GlobalSettingsTab implements SettingsTab {
 
     private final SettingsTabContext context;
     private final Translator translator;
+    private final Settings settings;
 
     @Override
     public void buildHeader(PositionedNode<?> header) {
@@ -32,8 +34,8 @@ public class GlobalSettingsTab implements SettingsTab {
 
     @Override
     public void buildContents(PositionedNode<?> contents) {
-        List<Setting<?>> allSettings = Settings.INSTANCE.getSettings().stream()
-                .filter(setting -> setting != Settings.INSTANCE.getModuleSort())
+        List<Setting<?>> allSettings = settings.getSettings().stream()
+                .filter(setting -> setting != settings.getModuleSort())
                 .toList();
         Runnable save = () -> ModConfig.config().save();
         SettingSectionsBuilder sections = new SettingSectionsBuilder(translator, save, context.getRefresh(),

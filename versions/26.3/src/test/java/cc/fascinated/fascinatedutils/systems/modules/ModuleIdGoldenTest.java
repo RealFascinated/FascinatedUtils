@@ -86,7 +86,7 @@ class ModuleIdGoldenTest {
 			"wawla"
 	);
 
-	private static final Pattern PANEL_SUPER_ID = Pattern.compile("super\\(\\w+, \"([^\"]+)\"");
+	private static final Pattern PANEL_SUPER_ID = Pattern.compile("super\\(\\w+, \\w+, \"([^\"]+)\"");
 
 	@Test
 	void moduleIdKeysMatchGolden() {

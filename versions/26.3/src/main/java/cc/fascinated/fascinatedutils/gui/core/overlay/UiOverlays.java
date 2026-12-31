@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.core.overlay;
 
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.platform.input.InputBinding;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
@@ -14,8 +15,6 @@ import java.util.List;
  * a screen sees it, and counts frames so overlays that stopped rendering stop receiving input.
  */
 public class UiOverlays {
-    public static UiOverlays INSTANCE;
-
     /**
      * Order of overlays anchored to the world, such as waypoint labels.
      */
@@ -36,10 +35,18 @@ public class UiOverlays {
 
     @Getter
     private final MinecraftTextService textService;
+    @Getter
+    private final UiScale uiScale;
 
-    public UiOverlays(MinecraftTextService textService) {
+    /**
+     * Creates the overlay registry.
+     *
+     * @param textService the shared text layout service every overlay draws with
+     * @param uiScale    the scale overlays take pointer positions from
+     */
+    public UiOverlays(MinecraftTextService textService, UiScale uiScale) {
         this.textService = textService;
-        INSTANCE = this;
+        this.uiScale = uiScale;
     }
 
     /**

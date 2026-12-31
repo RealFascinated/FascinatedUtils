@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.speed;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -35,15 +36,15 @@ public class SpeedWidget extends HudHostModule {
     private float currentSpeed = Float.NaN;
 
 
-    public SpeedWidget(Translator translator, ClientView clientView, PlayerView playerView) {
-        super(translator, ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
+    public SpeedWidget(Translator translator, ClientView clientView, PlayerView playerView, TextService textService) {
+        super(translator, textService, ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
         this.clientView = clientView;
         this.playerView = playerView;
         addAppearanceSettings(true);
         addSetting(includeVertical);
         addSetting(showPeak);
         addSetting(showAverage);
-        registerHudPanel(new SpeedHudPanel(this));
+        registerHudPanel(new SpeedHudPanel(this, textService));
     }
 
     @EventHandler

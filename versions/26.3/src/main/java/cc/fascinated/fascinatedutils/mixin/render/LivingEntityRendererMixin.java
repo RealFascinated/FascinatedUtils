@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.render;
 
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +17,6 @@ public abstract class LivingEntityRendererMixin {
         if (!(entity instanceof LocalPlayer)) {
             return;
         }
-        cir.setReturnValue(Settings.INSTANCE.getShowSelfNameplate().isEnabled());
+        cir.setReturnValue(AlumiteRuntime.INSTANCE.getSettings().getShowSelfNameplate().isEnabled());
     }
 }

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.cps;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -15,11 +16,11 @@ public class CpsWidget extends HudHostModule {
             .defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
-    public CpsWidget(Translator translator) {
-        super(translator, ModuleId.CPS_WIDGET, "cps", "CPS", HudDefaults.builder().build());
+    public CpsWidget(Translator translator, TextService textService) {
+        super(translator, textService, ModuleId.CPS_WIDGET, "cps", "CPS", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(splitMouseButtons);
-        registerHudPanel(new CpsHudPanel(this));
+        registerHudPanel(new CpsHudPanel(this, textService));
         MouseClickRateTracker.INSTANCE.register();
     }
 }

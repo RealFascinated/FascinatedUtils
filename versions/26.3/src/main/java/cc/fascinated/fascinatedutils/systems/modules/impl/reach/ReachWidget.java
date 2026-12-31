@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.reach;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -18,11 +19,11 @@ public class ReachWidget extends HudHostModule {
     private float lastEntityReach = Float.NaN;
 
 
-    public ReachWidget(Translator translator, ClientView clientView) {
-        super(translator, ModuleId.REACH_WIDGET, "reach", "Reach", HudDefaults.builder().build());
+    public ReachWidget(Translator translator, ClientView clientView, TextService textService) {
+        super(translator, textService, ModuleId.REACH_WIDGET, "reach", "Reach", HudDefaults.builder().build());
         this.clientView = clientView;
         addAppearanceSettings(true);
-        registerHudPanel(new ReachHudPanel(this));
+        registerHudPanel(new ReachHudPanel(this, textService));
     }
 
     /**

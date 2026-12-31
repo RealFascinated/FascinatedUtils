@@ -20,6 +20,8 @@ import cc.fascinated.fascinatedutils.gui.theme.UiColor;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
@@ -50,8 +52,11 @@ public class HudEditorScreen extends UiScreen {
     private static final int CORNER_MARGIN = 5;
     private static final int LABEL_HEIGHT = 10;
 
+    private final HudManager hudManager;
+    private final UiScale uiScale;
+    private final Settings settings;
     private final HudEditorPointerSession pointerSession;
-    private final HudPanelMerger panelMerger = new HudPanelMerger();
+    private final HudPanelMerger panelMerger;
     private final FadeInAnim screenAnim = new FadeInAnim(200f);
     private final FadeInAnim brandingAnim = new FadeInAnim(450f);
     private float deltaSeconds;
@@ -60,9 +65,25 @@ public class HudEditorScreen extends UiScreen {
     private final BuildInfo buildInfo;
     private final BooleanSupplier updateAvailable;
 
-    public HudEditorScreen(ScreenContext context, Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+    /**
+     * Creates the HUD editor over the panels of the given HUD.
+     *
+     * @param context         the screen host the editor and its mod settings screens open on
+     * @param translator      the translator for editor text
+     * @param buildInfo       the mod build details shown by the settings screen
+     * @param updateAvailable reports whether a newer Alumite release is available
+     * @param hudManager      the HUD whose panels the editor lays out
+     * @param uiScale         the canvas scale the editor lays panels out on
+     * @param settings        the global settings, which decide whether panels merge
+     */
+    public HudEditorScreen(ScreenContext context, Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable,
+                           HudManager hudManager, UiScale uiScale, Settings settings) {
         super(context);
-        this.pointerSession = new HudEditorPointerSession();
+        this.hudManager = hudManager;
+        this.uiScale = uiScale;
+        this.settings = settings;
+        this.pointerSession = new HudEditorPointerSession(hudManager, uiScale);
+        this.panelMerger = new HudPanelMerger(settings);
         this.translator = translator;
         this.buildInfo = buildInfo;
         this.updateAvailable = updateAvailable;
@@ -75,7 +96,7 @@ public class HudEditorScreen extends UiScreen {
 
     @Override
     public void onOpen() {
-        HudManager.INSTANCE.markEditModeActive();
+        hudManager.markEditModeActive();
     }
 
     @Override
@@ -90,7 +111,7 @@ public class HudEditorScreen extends UiScreen {
         else {
             brandingAnim.hide();
         }
-        actionOwner = findActionOwner(HudEditorChrome.visibleLayoutWidgets(HudManager.INSTANCE.getWidgets()));
+        actionOwner = findActionOwner(HudEditorChrome.visibleLayoutWidgets(hudManager.getWidgets()));
         super.render(renderer, deltaSeconds);
     }
 
@@ -134,21 +155,21 @@ public class HudEditorScreen extends UiScreen {
 
     @Override
     protected UiNode composeContent() {
-        int canvasWidth = Math.round(HudLayoutCanvas.width());
-        int canvasHeight = Math.round(HudLayoutCanvas.height());
+        int canvasWidth = Math.round(HudLayoutCanvas.width(uiScale));
+        int canvasHeight = Math.round(HudLayoutCanvas.height(uiScale));
         PositionedNode<?> root = new PositionedNode<>().full();
         root.addChild(new HudEditorBackdropNode(pointerSession));
         if (pointerSession.dragging() != null) {
             root.addChild(new HudEditorCrosshairNode());
         }
 
-        List<HudPanel> panels = HudEditorChrome.visibleLayoutWidgets(HudManager.INSTANCE.getWidgets());
+        List<HudPanel> panels = HudEditorChrome.visibleLayoutWidgets(hudManager.getWidgets());
         HudLayerNode layer = new HudLayerNode(panelMerger);
         for (HudPanel panel : panels) {
             boolean repositionFromAnchor = panel != pointerSession.dragging() && panel != pointerSession.scalingWidget();
-            HudPanelNode panelNode = panel.composeNode(deltaSeconds, true, repositionFromAnchor);
-            layer.addChild(new HudEditorPanelNode(translator, panel, panelNode, pointerSession,
-                    () -> screens.open(new ModSettingsScreen(context, translator, buildInfo, panel.hudSettingsNavigationTarget())), () -> actionOwner, panel == pointerSession.selected()).setNodeId("hud-panel-" + panel.getId()));
+            HudPanelNode panelNode = panel.composeNode(deltaSeconds, true, repositionFromAnchor, canvasWidth, canvasHeight);
+            layer.addChild(new HudEditorPanelNode(translator, uiScale, panel, panelNode, pointerSession,
+                    () -> screens.open(new ModSettingsScreen(context, translator, buildInfo, panel.hudSettingsNavigationTarget(), hudManager, settings)), () -> actionOwner, panel == pointerSession.selected()).setNodeId("hud-panel-" + panel.getId()));
         }
         root.addChild(layer);
 
@@ -195,7 +216,7 @@ public class HudEditorScreen extends UiScreen {
                     .height(LABEL_HEIGHT));
             ButtonNode modsButton = new ButtonNode(() -> translator.translate("alumite.setting.hud_editor.branding.mods_button"))
                     .setVariant(ButtonNode.ButtonVariant.PRIMARY)
-                    .setOnPress(() -> screens.open(new ModSettingsScreen(context, translator, buildInfo, null)));
+                    .setOnPress(() -> screens.open(new ModSettingsScreen(context, translator, buildInfo, null, hudManager, settings)));
             modsButton.fullWidth().height(MODS_BUTTON_HEIGHT);
             contents.addChild(modsButton);
         });
@@ -239,6 +260,6 @@ public class HudEditorScreen extends UiScreen {
     @Override
     public void onClose() {
         pointerSession.clearSnapGuides();
-        HudManager.INSTANCE.clearEditModeAfterEditorRemoved();
+        hudManager.clearEditModeAfterEditorRemoved();
     }
 }

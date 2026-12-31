@@ -10,17 +10,18 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ConfigRepository {
     private final ConfigManager<FascinatedConfig> configManager;
+    private final Settings settings;
 
     public void load() {
         JsonObject settingsJson = configManager.getCurrent().globalSettings();
         if (settingsJson == null) {
             return;
         }
-        SettingsJsonCodec.INSTANCE.deserialize(settingsJson, Settings.INSTANCE.getSettings(), Constants.GSON, "global config");
+        SettingsJsonCodec.INSTANCE.deserialize(settingsJson, settings.getSettings(), Constants.GSON, "global config");
     }
 
     public void save() {
-        JsonObject captured = SettingsJsonCodec.INSTANCE.serialize(Settings.INSTANCE.getSettings(), Constants.GSON);
+        JsonObject captured = SettingsJsonCodec.INSTANCE.serialize(settings.getSettings(), Constants.GSON);
         FascinatedConfig current = configManager.getCurrent();
         configManager.updateAndSave(new FascinatedConfig(current.activeProfileId(), captured));
     }

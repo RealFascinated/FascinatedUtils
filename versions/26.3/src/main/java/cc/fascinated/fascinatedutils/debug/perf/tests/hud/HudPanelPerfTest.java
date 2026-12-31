@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.hud;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.HudOverlaysPerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.IdlePerfScene;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlay;
-import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
@@ -30,7 +30,7 @@ public class HudPanelPerfTest extends PerfTest {
 
     private final String panelId;
     private final GuiRenderState renderState = new GuiRenderState();
-    private final HudPanelMerger panelMerger = new HudPanelMerger();
+    private final HudPanelMerger panelMerger = new HudPanelMerger(AlumiteRuntime.INSTANCE.getSettings());
     private GuiGraphicsExtractor graphics;
     private Renderer2D canvas;
     private UiOverlay overlay;
@@ -44,15 +44,15 @@ public class HudPanelPerfTest extends PerfTest {
 
     @Override
     public void setup() {
-        panel = HudManager.INSTANCE.getWidgets().stream().filter(widget -> widget.getId().equals(panelId)).findFirst().orElse(null);
+        panel = AlumiteRuntime.INSTANCE.getHudManager().getWidgets().stream().filter(widget -> widget.getId().equals(panelId)).findFirst().orElse(null);
         graphics = new GuiGraphicsExtractor(Minecraft.getInstance(), renderState, 0, 0);
-        canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
-        overlay = new UiOverlay(UiOverlays.INSTANCE.getTextService(), this::composePanel).recomposeEveryFrame(true);
+        canvas = new Renderer2D(AlumiteRuntime.INSTANCE.getUiOverlays().getTextService());
+        overlay = new UiOverlay(AlumiteRuntime.INSTANCE.getUiOverlays(), this::composePanel).recomposeEveryFrame(true);
     }
 
     private UiNode composePanel(UiStateStore stateStore) {
         HudLayerNode layer = new HudLayerNode(panelMerger);
-        HudPanelNode panelNode = panel.composeNode(DELTA_SECONDS, false, true);
+        HudPanelNode panelNode = panel.composeNode(DELTA_SECONDS, false, true, HudLayoutCanvas.width(AlumiteRuntime.INSTANCE.getUiScale()), HudLayoutCanvas.height(AlumiteRuntime.INSTANCE.getUiScale()));
         if (panelNode != null) {
             layer.addChild(panelNode);
             drawn++;
@@ -67,7 +67,7 @@ public class HudPanelPerfTest extends PerfTest {
         }
         renderState.reset();
         canvas.rebind(graphics);
-        overlay.render(canvas, HudLayoutCanvas.width(), HudLayoutCanvas.height(), 0f, 0f, DELTA_SECONDS);
+        overlay.render(canvas, HudLayoutCanvas.width(AlumiteRuntime.INSTANCE.getUiScale()), HudLayoutCanvas.height(AlumiteRuntime.INSTANCE.getUiScale()), 0f, 0f, DELTA_SECONDS);
     }
 
     @Override

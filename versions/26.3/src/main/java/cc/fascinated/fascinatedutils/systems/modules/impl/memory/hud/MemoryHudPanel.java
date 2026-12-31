@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.memory.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -13,8 +14,8 @@ import java.util.List;
 
 public class MemoryHudPanel extends MiniMessageHudPanel {
 
-    public MemoryHudPanel(MemoryWidget memoryWidget) {
-        super(memoryWidget, "process_memory", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
+    public MemoryHudPanel(MemoryWidget memoryWidget, TextService textService) {
+        super(memoryWidget, textService, "process_memory", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
     }
 
     @Override

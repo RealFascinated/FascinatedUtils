@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.ping.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.color.PingColors;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -16,8 +17,8 @@ public class PingHudPanel extends MiniMessageHudPanel {
 
     private final PingWidget pingWidget;
 
-    public PingHudPanel(PingWidget pingWidget) {
-        super(pingWidget, "ping", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
+    public PingHudPanel(PingWidget pingWidget, TextService textService) {
+        super(pingWidget, textService, "ping", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
         this.pingWidget = pingWidget;
     }
 

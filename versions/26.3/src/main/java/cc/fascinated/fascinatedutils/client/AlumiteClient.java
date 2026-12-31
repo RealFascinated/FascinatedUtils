@@ -5,6 +5,10 @@ import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftWindowMetrics;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
+import cc.fascinated.fascinatedutils.systems.hud.HudModuleWidgetsElement;
+import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointLabelHudElement;
+import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import cc.fascinated.fascinatedutils.platform.Platform;
@@ -91,6 +95,8 @@ import java.util.Optional;
 
 @Slf4j
 public class AlumiteClient implements ClientModInitializer {
+    private Settings settings;
+    private HudManager hudManager;
     private static final PerfProbe.Section CLIENT_TICK_SECTION = PerfProbe.INSTANCE.section("client.tick");
 
     /**
@@ -176,21 +182,33 @@ public class AlumiteClient implements ClientModInitializer {
                 new MinecraftBossBarView(), new MinecraftStatusEffectView());
         MinecraftInput input = new MinecraftInput();
         MinecraftTextInput textInput = new MinecraftTextInput();
-        UiScale uiScale = new UiScale(platform.window(), () -> Settings.INSTANCE.getHudScale().getValue().doubleValue());
+        UiScale uiScale = new UiScale(platform.window(), () -> settings.getHudScale().getValue().doubleValue());
         GuiScreens screens = new GuiScreens(uiScale, input, textService, textInput);
+        UiOverlays uiOverlays = new UiOverlays(textService, uiScale);
+        ToastManager toastManager = new ToastManager(uiOverlays);
         ScreenContext screenContext = new ScreenContext(screens, uiScale, textInput,
-                () -> platform.desktop().openFolder(screenshotsDirectory()));
-        new UiOverlays(textService);
-        new Settings(translator, platform.capabilities(), KeybindsWrapper.INSTANCE, screenContext);
-        new ActionsOverlay(screenContext, translator, input);
+                () -> platform.desktop().openFolder(screenshotsDirectory()), toastManager);
+        // Settings and the HUD refer to each other: the HUD edit keybind toggles the HUD, which reads the seamless panels setting.
+        settings = new Settings(translator, platform.capabilities(), KeybindsWrapper.INSTANCE, screenContext,
+                () -> hudManager.setEditMode(!hudManager.isEditMode()));
         Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
-        Alumite alumite = new Alumite(buildInfo, install.dataDirectory());
+        Alumite alumite = new Alumite(buildInfo, install.dataDirectory(), platform.session());
+        TurboEntities turboEntities = new TurboEntities(settings);
+        TurboParticles turboParticles = new TurboParticles(settings);
+        TurboWeather turboWeather = new TurboWeather(settings);
+        WaypointRepository waypointRepository = new WaypointRepository(install.dataDirectory().resolve("waypoints.json"), platform.client(), platform.world());
+        hudManager = new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate, uiScale, uiOverlays, settings);
+        ActionsOverlay actionsOverlay = new ActionsOverlay(screenContext, translator, input, uiScale, uiOverlays, hudManager);
+        HudModuleWidgetsElement hudModuleWidgets = new HudModuleWidgetsElement(hudManager, uiScale, uiOverlays);
+        new AlumiteRuntime(uiScale, uiOverlays, settings, hudManager, hudModuleWidgets, actionsOverlay, alumite,
+                waypointRepository, toastManager, turboEntities, turboParticles, turboWeather);
+        WaypointLabelHudElement waypointLabels = new WaypointLabelHudElement(uiOverlays, uiScale, waypointRepository);
 
         FascinatedEventBus eventBus = FascinatedEventBus.INSTANCE;
         eventBus.ensureSetup();
         eventBus.subscribe(alumite);
-        eventBus.subscribe(TurboParticles.INSTANCE);
-        eventBus.subscribe(TurboEntities.INSTANCE);
+        eventBus.subscribe(turboParticles);
+        eventBus.subscribe(turboEntities);
         new PerfReportStore(install.dataDirectory());
         new PerfTestRegistry(buildInfo, translator, screenContext, screens);
         new PerfSceneRegistry(buildInfo, translator, screenContext, screens);
@@ -217,13 +235,12 @@ public class AlumiteClient implements ClientModInitializer {
 
         registerItemTooltipCallback();
         ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), platform, gameViews,
-                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), screenContext);
-        new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate).init();
+                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), screenContext, settings, uiScale, waypointRepository);
+        hudManager.init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineModule::onBeforeBlockOutline);
-        HudElementRegistrar.register();
-        WaypointRepository.init(install.dataDirectory().resolve("waypoints.json"));
+        HudElementRegistrar.register(hudModuleWidgets, waypointLabels);
 
         // Starts the periodic update check; staged updates are applied on shutdown.
         updater.start();

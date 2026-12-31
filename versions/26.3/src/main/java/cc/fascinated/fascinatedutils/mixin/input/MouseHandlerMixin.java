@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.input;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.platform.input.InputBinding;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
@@ -9,7 +10,6 @@ import cc.fascinated.fascinatedutils.debug.perf.run.PerfScreenshots;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseClickEvent;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseScrollEvent;
-import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.freelook.FreelookModule;
@@ -50,7 +50,7 @@ public abstract class MouseHandlerMixin {
         // Overlays sit above the game and every screen, so they see the button first.
         if (nativeButton >= 0 && nativeButton < 32 && (pressed || action == InputConstants.RELEASE)) {
             InputBinding binding = MinecraftInput.mouseBinding(nativeButton);
-            if (UiOverlays.INSTANCE.dispatchMouseButton(button, binding, pressed)) {
+            if (AlumiteRuntime.INSTANCE.getUiOverlays().dispatchMouseButton(button, binding, pressed)) {
                 callbackInfo.cancel();
                 return;
             }
@@ -67,7 +67,7 @@ public abstract class MouseHandlerMixin {
         if (!alumite$isClientWindow(handle)) {
             return;
         }
-        if (UiOverlays.INSTANCE.dispatchScroll((float) yoffset)) {
+        if (AlumiteRuntime.INSTANCE.getUiOverlays().dispatchScroll((float) yoffset)) {
             callbackInfo.cancel();
             return;
         }

@@ -8,7 +8,6 @@ import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
 import cc.fascinated.fascinatedutils.gui.node.display.PanelBoxNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
-import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.ModuleHudState;
 import lombok.Getter;
@@ -41,6 +40,8 @@ public class HudPanelNode extends AlphaNode {
     private final @Nullable UiNode content;
     private final int padding;
     private final boolean followAnchor;
+    private final float canvasWidth;
+    private final float canvasHeight;
     private int originX;
     private int originY;
     private float scale = 1f;
@@ -55,12 +56,14 @@ public class HudPanelNode extends AlphaNode {
      * @param editorMode   whether an invisible panel outlines itself so it can be found in the HUD editor
      * @param followAnchor whether layout recomputes the position from the panel's anchor; false while the editor moves it
      */
-    public HudPanelNode(HudPanel panel, @Nullable UiNode content, int padding, DoubleSupplier opacity, boolean editorMode, boolean followAnchor) {
+    public HudPanelNode(HudPanel panel, @Nullable UiNode content, int padding, DoubleSupplier opacity, boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
         super(opacity);
         this.panel = panel;
         this.content = content;
         this.padding = padding;
         this.followAnchor = followAnchor;
+        this.canvasWidth = canvasWidth;
+        this.canvasHeight = canvasHeight;
         HudHostModule host = panel.hudHostModule();
         ModuleHudState state = panel.getHudState();
         box = new PanelBoxNode()
@@ -86,7 +89,7 @@ public class HudPanelNode extends AlphaNode {
         float layoutHeight = Math.max(1f, contentHeight + 2f * padding);
         panel.commitLayout(layoutWidth, layoutHeight);
         if (followAnchor) {
-            panel.applyHudAnchorToPosition(HudLayoutCanvas.width(), HudLayoutCanvas.height());
+            panel.applyHudAnchorToPosition(canvasWidth, canvasHeight);
         }
 
         ModuleHudState state = panel.getHudState();

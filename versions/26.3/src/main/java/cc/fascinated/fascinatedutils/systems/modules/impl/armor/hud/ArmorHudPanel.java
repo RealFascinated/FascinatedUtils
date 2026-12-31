@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.armor.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.color.TpsColors;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -28,8 +29,8 @@ public class ArmorHudPanel extends HudPanel {
 
     private final ArmorModule armorModule;
 
-    public ArmorHudPanel(ArmorModule armorModule, EquipmentView equipmentView) {
-        super(armorModule, "armor_hud", 0f);
+    public ArmorHudPanel(ArmorModule armorModule, TextService textService, EquipmentView equipmentView) {
+        super(armorModule, textService, "armor_hud", 0f);
         this.equipmentView = equipmentView;
         this.armorModule = armorModule;
     }

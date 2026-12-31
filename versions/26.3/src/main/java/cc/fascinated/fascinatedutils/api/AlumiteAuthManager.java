@@ -7,7 +7,6 @@ import cc.fascinated.fascinatedutils.api.auth.json.VerifyRequestDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.VerifyResponseDTO;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.AlumiteAuthenticatedEvent;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftSessionService;
 import cc.fascinated.fascinatedutils.platform.client.SessionService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,7 +21,6 @@ class AlumiteAuthManager {
 
     private static final int MAX_NETWORK_ATTEMPTS = 3;
     private static final long NETWORK_BACKOFF_MS = 1_000L;
-    private static final SessionService SESSION_SERVICE = new MinecraftSessionService();
 
     record SessionState(String accountKey, String accessToken, String refreshToken) {}
 
@@ -32,10 +30,12 @@ class AlumiteAuthManager {
     private volatile ScheduledFuture<?> tokenRefreshTask;
 
     private final Alumite alumite;
+    private final SessionService sessionService;
 
-    AlumiteAuthManager(AlumiteTokenStore tokenStore, Alumite alumite) {
+    AlumiteAuthManager(AlumiteTokenStore tokenStore, Alumite alumite, SessionService sessionService) {
         this.tokenStore = tokenStore;
         this.alumite = alumite;
+        this.sessionService = sessionService;
     }
 
     String accessToken() {
@@ -47,8 +47,8 @@ class AlumiteAuthManager {
      * Starts authentication on the shared executor so the client thread is never blocked on network calls.
      */
     void authenticate() {
-        String accountKey = SESSION_SERVICE.accountId();
-        String minecraftAccessToken = SESSION_SERVICE.minecraftAccessToken();
+        String accountKey = sessionService.accountId();
+        String minecraftAccessToken = sessionService.minecraftAccessToken();
         Constants.EXECUTORS.execute(() -> {
             try {
                 authenticateBlocking(accountKey, minecraftAccessToken);

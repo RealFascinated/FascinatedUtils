@@ -8,6 +8,9 @@ import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.armor.ArmorModule;
@@ -88,7 +91,8 @@ public class ModuleRegistry {
      * @param sprintHeld checks whether the vanilla sprint input is physically held
      * @param assets resolves GUI asset handles for the modules
      */
-    public void initialize(Path dataDirectory, Platform platform, GameViews gameViews, BooleanSupplier sprintHeld, ScreenContext screenContext) {
+    public void initialize(Path dataDirectory, Platform platform, GameViews gameViews, BooleanSupplier sprintHeld, ScreenContext screenContext,
+                           Settings settings, UiScale uiScale, WaypointRepository waypointRepository) {
         if (initialized) {
             return;
         }
@@ -96,45 +100,45 @@ public class ModuleRegistry {
         GuiAssets assets = platform.assets();
         Keybinds keybinds = platform.keybinds();
 
-        modules.add(new ScoreboardModule(translator, gameViews.sidebar()));
-        modules.add(new StatusEffectsModule(translator, assets, gameViews.statusEffects()));
-        modules.add(new MovementModule(translator, sprintHeld));
+        modules.add(new ScoreboardModule(translator, gameViews.sidebar(), platform.text()));
+        modules.add(new StatusEffectsModule(translator, assets, gameViews.statusEffects(), platform.text()));
+        modules.add(new MovementModule(translator, sprintHeld, platform.text()));
         modules.add(new TitlesModule(translator));
-        modules.add(new ChatModule(translator, dataDirectory, platform.chatDecorator(), platform.chatLog(), platform.session(), platform.client()));
+        modules.add(new ChatModule(translator, dataDirectory, platform.chatDecorator(), platform.chatLog(), platform.session(), platform.client(), settings));
         modules.add(new ZoomModule(translator, keybinds));
         modules.add(new FreelookModule(translator, keybinds, platform.camera()));
         modules.add(new TabModule(translator));
-        modules.add(new VibrancyModule(translator, platform.shaders(), platform.resources()));
+        modules.add(new VibrancyModule(translator, platform.shaders(), platform.resources(), screenContext.toasts()));
         modules.add(new BlurModule(translator));
         modules.add(new HurtcamModule(translator));
-        modules.add(new BossbarModule(translator, assets, gameViews.bossBars()));
+        modules.add(new BossbarModule(translator, assets, gameViews.bossBars(), platform.text()));
         modules.add(new InventoryTweaksModule(translator));
         modules.add(new HypixelModule(translator, platform.client(), platform.mainThread(), platform.playerActions()));
         modules.add(new FogCustomizerModule(translator));
-        modules.add(new FpsWidget(translator));
-        modules.add(new CpsWidget(translator));
-        modules.add(new TpsWidget(translator));
-        modules.add(new SystemCpuUsageWidget(translator));
-        modules.add(new ClockWidget(translator));
-        modules.add(new DaysCounterWidget(translator, platform.client(), platform.player()));
-        modules.add(new MemoryWidget(translator));
-        modules.add(new CoordinatesWidget(translator, platform.player()));
-        modules.add(new PingWidget(translator, platform.client()));
-        modules.add(new ArmorModule(translator, gameViews.equipment()));
-        modules.add(new WawlaWidget(translator, gameViews.targetProbe()));
-        modules.add(new TimeChangerModule(translator));
+        modules.add(new FpsWidget(translator, platform.text()));
+        modules.add(new CpsWidget(translator, platform.text()));
+        modules.add(new TpsWidget(translator, platform.text()));
+        modules.add(new SystemCpuUsageWidget(translator, platform.text()));
+        modules.add(new ClockWidget(translator, settings, platform.text()));
+        modules.add(new DaysCounterWidget(translator, platform.client(), platform.player(), platform.text()));
+        modules.add(new MemoryWidget(translator, platform.text()));
+        modules.add(new CoordinatesWidget(translator, platform.player(), platform.text()));
+        modules.add(new PingWidget(translator, platform.client(), platform.text()));
+        modules.add(new ArmorModule(translator, gameViews.equipment(), platform.text()));
+        modules.add(new WawlaWidget(translator, gameViews.targetProbe(), platform.text()));
+        modules.add(new TimeChangerModule(translator, settings));
         modules.add(new BlockOutlineModule(translator));
         modules.add(new SoundFilterModule(translator));
         modules.add(new ParticleFilterModule(translator));
-        modules.add(new SpeedWidget(translator, platform.client(), platform.player()));
-        modules.add(new ReachWidget(translator, platform.client()));
+        modules.add(new SpeedWidget(translator, platform.client(), platform.player(), platform.text()));
+        modules.add(new ReachWidget(translator, platform.client(), platform.text()));
         modules.add(new FullbrightModule(translator));
         modules.add(new ItemTooltipModule(translator));
         modules.add(new ContainerPreviewModule(translator));
-        modules.add(new WaypointsModule(translator, keybinds, screenContext));
+        modules.add(new WaypointsModule(translator, keybinds, screenContext, waypointRepository, platform.player()));
         modules.add(new WorldSizeModule(translator, platform.client()));
         modules.add(new MusicModule(translator, platform.client(), platform.sounds()));
-        modules.add(new McUtilsModule(translator));
+        modules.add(new McUtilsModule(translator, platform.text()));
 
         Set<String> registeredModuleKeys = new HashSet<>();
         for (Module module : modules) {
@@ -147,7 +151,7 @@ public class ModuleRegistry {
             log.info("Loaded module {} with {} settings", module.getDisplayName(), module.getAllSettings().size());
         }
 
-        new ModConfig(dataDirectory);
+        new ModConfig(dataDirectory, settings);
         ModConfig.profiles().loadActiveProfile();
         ModConfig.config().load();
 

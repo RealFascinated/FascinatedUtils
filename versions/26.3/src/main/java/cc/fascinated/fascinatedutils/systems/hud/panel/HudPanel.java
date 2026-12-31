@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.hud.panel;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
-import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.systems.hud.ModuleHudState;
 
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -48,7 +48,7 @@ public abstract class HudPanel {
     private final ModuleHudState hudState = new ModuleHudState();
     private final String profilerName;
     private final PerfProbe.Section perfSection;
-    private final HudComposeContext composeContext = new HudComposeContext(this, UiOverlays.INSTANCE.getTextService());
+    private final HudComposeContext composeContext;
     private final HudInputSignature inputSignature = new HudInputSignature();
     private @Nullable HudPanelNode composedNode;
     private boolean composedValid;
@@ -56,8 +56,9 @@ public abstract class HudPanel {
     private final Map<String, String> translations = new HashMap<>();
     private int translationsGeneration;
 
-    protected HudPanel(HudHostModule hostModule, String panelId, float minWidth) {
+    protected HudPanel(HudHostModule hostModule, TextService textService, String panelId, float minWidth) {
         this.host = hostModule;
+        this.composeContext = new HudComposeContext(this, textService);
         this.id = panelId;
         this.minWidth = minWidth;
         this.profilerName = WIDGET_PROFILER_PREFIX + panelId;
@@ -132,19 +133,19 @@ public abstract class HudPanel {
      * @param followAnchor whether the panel position is recomputed from its anchor while laid out
      * @return the panel node, or {@code null} when the panel has nothing to show outside the editor
      */
-    public final @Nullable HudPanelNode composeNode(float deltaSeconds, boolean editorMode, boolean followAnchor) {
+    public final @Nullable HudPanelNode composeNode(float deltaSeconds, boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
         tick(deltaSeconds, editorMode);
-        return buildNode(deltaSeconds, editorMode, followAnchor);
+        return buildNode(deltaSeconds, editorMode, followAnchor, canvasWidth, canvasHeight);
     }
 
-    private @Nullable HudPanelNode buildNode(float deltaSeconds, boolean editorMode, boolean followAnchor) {
-        composeContext.begin(deltaSeconds, editorMode);
+    private @Nullable HudPanelNode buildNode(float deltaSeconds, boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
+        composeContext.begin(deltaSeconds, editorMode, canvasWidth, canvasHeight);
         UiNode content = compose(composeContext);
         if (content == null && !editorMode) {
             return null;
         }
         int padding = composeContext.padded() ? composeContext.padding() : 0;
-        return new HudPanelNode(this, content, padding, composeContext.opacity(), editorMode, followAnchor);
+        return new HudPanelNode(this, content, padding, composeContext.opacity(), editorMode, followAnchor, canvasWidth, canvasHeight);
     }
 
     /**
@@ -166,7 +167,7 @@ public abstract class HudPanel {
         tick(deltaSeconds, false);
         long signature = currentInputSignature(canvasWidth, canvasHeight);
         if (!composedValid || signature != composedSignature) {
-            composedNode = buildNode(deltaSeconds, false, true);
+            composedNode = buildNode(deltaSeconds, false, true, canvasWidth, canvasHeight);
             composedSignature = signature;
             composedValid = true;
         }

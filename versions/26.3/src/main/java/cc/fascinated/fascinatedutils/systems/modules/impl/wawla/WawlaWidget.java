@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.wawla;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -31,8 +32,8 @@ public class WawlaWidget extends HudHostModule {
     private static final List<WawlaEntityExtension<?>> ENTITY_EXTENSIONS = new ArrayList<>();
 
 
-    public WawlaWidget(Translator translator, TargetProbe targetProbe) {
-        super(translator, ModuleId.WAWLA_WIDGET, "wawla", "WAWLA", HudDefaults.builder().build());
+    public WawlaWidget(Translator translator, TargetProbe targetProbe, TextService textService) {
+        super(translator, textService, ModuleId.WAWLA_WIDGET, "wawla", "WAWLA", HudDefaults.builder().build());
         addAppearanceSettings(false);
 
         registerBlockExtension(new CropGrowthExtension((CropBlock) Blocks.WHEAT));
@@ -55,7 +56,7 @@ public class WawlaWidget extends HudHostModule {
         registerBlockExtension(new FarmlandExtension((FarmlandBlock) Blocks.FARMLAND));
 
         registerEntityExtension(new HealthExtension());
-        registerHudPanel(new WawlaHudPanel(this, targetProbe));
+        registerHudPanel(new WawlaHudPanel(this, textService, targetProbe));
     }
 
     /**

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.fps.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -21,8 +22,8 @@ public class FpsHudPanel extends MiniMessageHudPanel {
 
     private final FpsWidget fpsWidget;
 
-    public FpsHudPanel(FpsWidget fpsWidget) {
-        super(fpsWidget, "fps", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
+    public FpsHudPanel(FpsWidget fpsWidget, TextService textService) {
+        super(fpsWidget, textService, "fps", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
         this.fpsWidget = fpsWidget;
     }
 

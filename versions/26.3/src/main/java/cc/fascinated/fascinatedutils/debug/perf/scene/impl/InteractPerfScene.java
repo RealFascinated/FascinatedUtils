@@ -1,16 +1,13 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
-import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.reach.ReachWidget;
-import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget;
-import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointsModule;
 import cc.fascinated.fascinatedutils.systems.waypoint.Waypoint;
-import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -45,7 +42,7 @@ public class InteractPerfScene extends PerfScene {
         context.command("summon sheep ~1 ~-1 ~1 {NoAI:1b,Silent:1b,NoGravity:1b}");
         LocalPlayer player = context.getMinecraft().player;
         String dimension = context.getMinecraft().level.dimension().identifier().toString();
-        waypoint = WaypointRepository.create("perf", WaypointType.NORMAL, player.getX(), player.getY(), player.getZ() + WAYPOINT_DISTANCE, dimension, WAYPOINT_COLOR);
+        waypoint = AlumiteRuntime.INSTANCE.getWaypointRepository().create("perf", WaypointType.NORMAL, player.getX(), player.getY(), player.getZ() + WAYPOINT_DISTANCE, dimension, WAYPOINT_COLOR);
     }
 
     @Override
@@ -65,7 +62,7 @@ public class InteractPerfScene extends PerfScene {
     public void teardown(PerfSceneContext context) {
         context.command("execute anchored eyes run setblock ^ ^ ^3 air");
         if (waypoint != null) {
-            WaypointRepository.delete(waypoint.getId());
+            AlumiteRuntime.INSTANCE.getWaypointRepository().delete(waypoint.getId());
             waypoint = null;
         }
         sheep = null;

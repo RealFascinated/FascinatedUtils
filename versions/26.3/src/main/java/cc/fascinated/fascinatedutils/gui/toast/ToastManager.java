@@ -19,8 +19,6 @@ import java.util.List;
  */
 public class ToastManager {
 
-    public static final ToastManager INSTANCE = new ToastManager();
-
     private static final float MARGIN_R = 12f;
     private static final float MARGIN_T = 12f;
     private static final float GAP = 6f;
@@ -34,11 +32,20 @@ public class ToastManager {
 
     private final ArrayDeque<Toast> pending = new ArrayDeque<>();
     private final List<Entry> entries = new ArrayList<>();
-    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(UiOverlays.INSTANCE.getTextService(), this::composeToasts).guiFont(true).acceptsInput(true).recomposeEveryFrame(true), UiOverlays.ORDER_TOASTS);
+    private final UiOverlay overlay;
     private Toast lastAdded;
     private float canvasWidth;
     private float frameDeltaSeconds;
     private int nextEntryId;
+
+    /**
+     * Creates the toast stack and registers its overlay above every other overlay.
+     *
+     * @param uiOverlays the overlay registry the toasts draw through
+     */
+    public ToastManager(UiOverlays uiOverlays) {
+        overlay = uiOverlays.register(new UiOverlay(uiOverlays, this::composeToasts).guiFont(true).acceptsInput(true).recomposeEveryFrame(true), UiOverlays.ORDER_TOASTS);
+    }
 
     private static boolean sameContent(Toast first, Toast second) {
         return first.type() == second.type() && first.title().equals(second.title()) && first.message().equals(second.message());

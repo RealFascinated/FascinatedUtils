@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.waypoint;
 
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 import com.google.gson.Gson;
@@ -17,7 +16,6 @@ import java.util.UUID;
 @Setter
 @AllArgsConstructor
 public class Waypoint implements GsonSerializable<Waypoint> {
-    private static final PlayerView PLAYER_VIEW = new MinecraftPlayerView();
 
     private UUID id;
     private WaypointType type;
@@ -35,9 +33,9 @@ public class Waypoint implements GsonSerializable<Waypoint> {
     private boolean showDistance;
     private SettingColor color;
 
-    public static Waypoint create(UUID id, WaypointType type, String name, double x, double y, double z, String dimension, boolean visible,
-                                  boolean showBeam, boolean showDistance, SettingColor color) {
-        return new Waypoint(id, type, name, WaypointRepository.getWorldKey(), x, y, z, dimension, visible, showBeam, showDistance, color);
+    public static Waypoint create(UUID id, WaypointType type, String name, String worldKey, double x, double y, double z, String dimension,
+                                  boolean visible, boolean showBeam, boolean showDistance, SettingColor color) {
+        return new Waypoint(id, type, name, worldKey, x, y, z, dimension, visible, showBeam, showDistance, color);
     }
 
     public static Waypoint defaults() {
@@ -57,13 +55,19 @@ public class Waypoint implements GsonSerializable<Waypoint> {
         return (int) Math.round(z);
     }
 
-    public double distanceTo() {
-        if (!PLAYER_VIEW.present()) {
+    /**
+     * Distance from the player to this waypoint.
+     *
+     * @param playerView the player whose position the distance is measured from
+     * @return distance in blocks, or 0 when the player is not in a world
+     */
+    public double distanceTo(PlayerView playerView) {
+        if (!playerView.present()) {
             return 0;
         }
-        double dx = this.x - PLAYER_VIEW.x();
-        double dy = this.y - PLAYER_VIEW.y();
-        double dz = this.z - PLAYER_VIEW.z();
+        double dx = this.x - playerView.x();
+        double dy = this.y - playerView.y();
+        double dz = this.z - playerView.z();
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 

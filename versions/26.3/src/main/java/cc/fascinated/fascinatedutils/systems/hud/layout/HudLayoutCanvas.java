@@ -22,18 +22,20 @@ public class HudLayoutCanvas {
     /**
      * Canvas width for the current frame in fixed scale-2 UI pixels.
      *
+     * @param uiScale the scale the canvas is derived from
      * @return clamped UI canvas width
      */
-    public static float width() {
-        return clampExtent(UiScale.INSTANCE.uiWidth());
+    public static float width(UiScale uiScale) {
+        return clampExtent(uiScale.uiWidth());
     }
 
     /**
      * Canvas height for the current frame in fixed scale-2 UI pixels.
      *
+     * @param uiScale the scale the canvas is derived from
      * @return clamped UI canvas height
      */
-    public static float height() {
-        return clampExtent(UiScale.INSTANCE.uiHeight());
+    public static float height(UiScale uiScale) {
+        return clampExtent(uiScale.uiHeight());
     }
 }

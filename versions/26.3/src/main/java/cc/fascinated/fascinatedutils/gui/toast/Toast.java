@@ -26,8 +26,8 @@ public class Toast {
      * @return a new builder; finish it with {@link Builder#success()}, {@link Builder#error()},
      * {@link Builder#warning()} or {@link Builder#info()}
      */
-    public static Builder show(Translator translator) {
-        return new Builder(translator);
+    public static Builder show(ToastManager toastManager, Translator translator) {
+        return new Builder(toastManager, translator);
     }
 
     /**
@@ -44,12 +44,14 @@ public class Toast {
 
         private static final float DEFAULT_DURATION_SECONDS = 6f;
 
+        private final ToastManager toastManager;
         private final Translator translator;
         private String title;
         private String message = "";
         private float durationSeconds = DEFAULT_DURATION_SECONDS;
 
-        private Builder(Translator translator) {
+        private Builder(ToastManager toastManager, Translator translator) {
+            this.toastManager = toastManager;
             this.translator = translator;
         }
 
@@ -127,7 +129,7 @@ public class Toast {
 
         private void commit(Type type) {
             String resolvedTitle = title == null || title.isBlank() ? defaultTitle(type) : title;
-            ToastManager.INSTANCE.add(new Toast(resolvedTitle, message, type, durationSeconds));
+            toastManager.add(new Toast(resolvedTitle, message, type, durationSeconds));
         }
     }
 }

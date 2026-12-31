@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.turboparticles;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
-import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SingleQuadParticle;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +14,7 @@ public abstract class SingleQuadParticleMixin {
 
     @Inject(method = "extract", at = @At("HEAD"), cancellable = true)
     private void alumite$earlyCull(CallbackInfo ci) {
-        if (!TurboParticles.INSTANCE.isEnabled()) {
+        if (!AlumiteRuntime.INSTANCE.getTurboParticles().isEnabled()) {
             return;
         }
 

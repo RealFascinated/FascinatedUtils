@@ -8,7 +8,6 @@ import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
 
 import cc.fascinated.fascinatedutils.gui.core.UiHost;
 
@@ -40,6 +39,7 @@ public class UiOverlay {
     private static final float OFFSCREEN_POINTER = -1_000_000f;
 
     private final UiHost host = new UiHost();
+    private final UiOverlays overlays;
     private final TextService textService;
     private final Set<InputBinding> capturedButtons = new HashSet<>();
     private PositionedNode<?> contentRoot;
@@ -63,11 +63,12 @@ public class UiOverlay {
      * Creates an overlay for a composer. The content it returns is recomposed when its state changes and at least once
      * a second; use {@link #recomposeEveryFrame(boolean)} for content that changes every frame.
      *
-     * @param textService the shared text layout service
+     * @param overlays the registry that owns the text service, the UI scale and the frame counter
      * @param composer builds the overlay's content; the returned node is placed inside a full-canvas root
      */
-    public UiOverlay(TextService textService, UiComposer composer) {
-        this.textService = textService;
+    public UiOverlay(UiOverlays overlays, UiComposer composer) {
+        this.overlays = overlays;
+        this.textService = overlays.getTextService();
         host.setComposer(stateStore -> {
             UiNode content = composer.compose(stateStore);
             // The same content node means nothing changed, so the same root keeps the host from composing again.
@@ -112,7 +113,7 @@ public class UiOverlay {
         }
         this.canvasWidth = canvasWidth;
         this.canvasHeight = canvasHeight;
-        lastRenderedFrame = UiOverlays.INSTANCE.frame();
+        lastRenderedFrame = overlays.frame();
         boolean pointerAvailable = !Minecraft.getInstance().mouseHandler.isMouseGrabbed();
         float hoverX = pointerAvailable ? pointerX : OFFSCREEN_POINTER;
         float hoverY = pointerAvailable ? pointerY : OFFSCREEN_POINTER;
@@ -133,7 +134,7 @@ public class UiOverlay {
      * @return true when the overlay is live
      */
     boolean isLive() {
-        return UiOverlays.INSTANCE.frame() - lastRenderedFrame <= 1;
+        return overlays.frame() - lastRenderedFrame <= 1;
     }
 
     /**
@@ -188,10 +189,10 @@ public class UiOverlay {
     }
 
     private float canvasPointerX() {
-        return (float) UiScale.INSTANCE.getWindow().pointerX() * canvasWidth / Math.max(1, UiScale.INSTANCE.getWindow().framebufferWidth());
+        return (float) overlays.getUiScale().getWindow().pointerX() * canvasWidth / Math.max(1, overlays.getUiScale().getWindow().framebufferWidth());
     }
 
     private float canvasPointerY() {
-        return (float) UiScale.INSTANCE.getWindow().pointerY() * canvasHeight / Math.max(1, UiScale.INSTANCE.getWindow().framebufferHeight());
+        return (float) overlays.getUiScale().getWindow().pointerY() * canvasHeight / Math.max(1, overlays.getUiScale().getWindow().framebufferHeight());
     }
 }

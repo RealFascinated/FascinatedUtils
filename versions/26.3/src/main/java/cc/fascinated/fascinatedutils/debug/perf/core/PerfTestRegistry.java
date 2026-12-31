@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.core;
 
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -12,7 +14,6 @@ import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScree
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModSettingsScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.waypoint.CreateEditWaypointScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.waypoint.WaypointsScreen;
-import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.debug.perf.tests.calibration.CalibrationPerfTest;
@@ -83,26 +84,26 @@ public class PerfTestRegistry {
         initialized = true;
 
         register(new CalibrationPerfTest());
-        for (HudPanel panel : HudManager.INSTANCE.getWidgets()) {
+        for (HudPanel panel : AlumiteRuntime.INSTANCE.getHudManager().getWidgets()) {
             register(new HudPanelPerfTest(panel.getId()));
         }
         register(new ScreenFramePerfTest(List.of("screen.settings", "screen.settings_detail", "screen.settings_profiles", "screen.settings_global", "screen.hud_editor", "screen.screenshots", "screen.waypoints", "screen.waypoint_edit")));
-        register(new ScreenOpenPerfTest("settings", () -> guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null))));
+        register(new ScreenOpenPerfTest("settings", () -> guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null, AlumiteRuntime.INSTANCE.getHudManager(), AlumiteRuntime.INSTANCE.getSettings()))));
         register(new ScreenOpenPerfTest("settings_detail", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_MODULES);
-            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, ModuleRegistry.INSTANCE.getModules().stream().filter(module -> module.getDisplayName().equals("Armor HUD")).findFirst().orElse(null)));
+            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, ModuleRegistry.INSTANCE.getModules().stream().filter(module -> module.getDisplayName().equals("Armor HUD")).findFirst().orElse(null), AlumiteRuntime.INSTANCE.getHudManager(), AlumiteRuntime.INSTANCE.getSettings()));
         }));
         register(new ScreenOpenPerfTest("settings_profiles", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_PROFILES);
-            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null));
+            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null, AlumiteRuntime.INSTANCE.getHudManager(), AlumiteRuntime.INSTANCE.getSettings()));
         }));
         register(new ScreenOpenPerfTest("settings_global", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_SETTINGS);
-            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null));
+            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null, AlumiteRuntime.INSTANCE.getHudManager(), AlumiteRuntime.INSTANCE.getSettings()));
         }));
         register(new ScreenOpenPerfTest("screenshots", () -> guiScreens.hostStandalone(new ScreenshotScreen(screenContext, translator))));
-        register(new ScreenOpenPerfTest("waypoints", () -> guiScreens.hostStandalone(new WaypointsScreen(screenContext, translator))));
-        register(new ScreenOpenPerfTest("waypoint_edit", () -> guiScreens.hostStandalone(new CreateEditWaypointScreen(screenContext, translator, CreateEditWaypointScreen.Type.CREATE, null))));
+        register(new ScreenOpenPerfTest("waypoints", () -> guiScreens.hostStandalone(new WaypointsScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), new MinecraftPlayerView()))));
+        register(new ScreenOpenPerfTest("waypoint_edit", () -> guiScreens.hostStandalone(new CreateEditWaypointScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), CreateEditWaypointScreen.Type.CREATE, null))));
         register(new ParticleFilterPerfTest());
         register(new SoundFilterPlayPerfTest());
         register(new BlockOutlineRenderPerfTest());

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.days.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -15,8 +16,8 @@ public class DaysHudPanel extends MiniMessageHudPanel {
     private final PlayerView playerView;
     private static final long UPDATE_INTERVAL_NANOS = TimeUnit.MILLISECONDS.toNanos(500L);
 
-    public DaysHudPanel(DaysCounterWidget daysWidget, ClientView clientView, PlayerView playerView) {
-        super(daysWidget, "days", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
+    public DaysHudPanel(DaysCounterWidget daysWidget, TextService textService, ClientView clientView, PlayerView playerView) {
+        super(daysWidget, textService, "days", HudHostModule.UTILITY_WIDGET_MIN_WIDTH, UPDATE_INTERVAL_NANOS);
         this.clientView = clientView;
         this.playerView = playerView;
     }

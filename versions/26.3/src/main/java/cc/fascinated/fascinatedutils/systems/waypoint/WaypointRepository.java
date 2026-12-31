@@ -3,8 +3,6 @@ package cc.fascinated.fascinatedutils.systems.waypoint;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftWorldIdentity;
 import cc.fascinated.fascinatedutils.platform.client.WorldIdentity;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
 import com.google.gson.JsonArray;
@@ -20,31 +18,35 @@ import java.util.*;
 
 @Slf4j
 public class WaypointRepository {
-    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
-    private static final WorldIdentity WORLD_IDENTITY = new MinecraftWorldIdentity();
+    private final ClientView clientView;
+    private final WorldIdentity worldIdentity;
 
-    private static List<Waypoint> WAYPOINTS = new ArrayList<>();
-    private static List<JsonElement> UNPARSED_ENTRIES = new ArrayList<>();
-    private static Path waypointsFile;
-    private static boolean saveBlocked;
-    private static List<Waypoint> currentWorldWaypoints;
-    private static int cachedSessionGeneration;
-    private static String migratedWorldKey;
+    private List<Waypoint> waypoints = new ArrayList<>();
+    private List<JsonElement> unparsedEntries = new ArrayList<>();
+    private Path waypointsFile;
+    private boolean saveBlocked;
+    private List<Waypoint> currentWorldWaypoints;
+    private int cachedSessionGeneration;
+    private String migratedWorldKey;
 
     /**
-     * Loads waypoints from the given file before any waypoint is read.
+     * Creates the repository and loads the waypoints file before any waypoint is read.
      *
      * @param file the waypoints file to read and save to
+     * @param clientView reports whether the client is in singleplayer
+     * @param worldIdentity identifies the world the waypoints belong to
      */
-    public static void init(Path file) {
+    public WaypointRepository(Path file, ClientView clientView, WorldIdentity worldIdentity) {
+        this.clientView = clientView;
+        this.worldIdentity = worldIdentity;
         waypointsFile = file;
         loadWaypoints();
     }
 
-    private static void loadWaypoints() {
+    private void loadWaypoints() {
         currentWorldWaypoints = null;
         if (!Files.isRegularFile(waypointsFile)) {
-            WAYPOINTS = new ArrayList<>();
+            waypoints = new ArrayList<>();
             return;
         }
         List<Waypoint> loaded = new ArrayList<>();
@@ -73,11 +75,11 @@ public class WaypointRepository {
         } catch (JsonParseException exception) {
             quarantineCorruptFile(exception);
         }
-        WAYPOINTS = loaded;
-        UNPARSED_ENTRIES = unparsed;
+        waypoints = loaded;
+        unparsedEntries = unparsed;
     }
 
-    private static void quarantineCorruptFile(Exception error) {
+    private void quarantineCorruptFile(Exception error) {
         try {
             Path corruptPath = AtomicFiles.INSTANCE.quarantine(waypointsFile, false);
             log.warn("Waypoints file is corrupt ({}); moved to {}", error.toString(), corruptPath);
@@ -93,8 +95,8 @@ public class WaypointRepository {
      *
      * @return matching waypoints
      */
-    public static List<Waypoint> getForCurrentWorldKey() {
-        int sessionGeneration = WORLD_IDENTITY.sessionGeneration();
+    public List<Waypoint> getForCurrentWorldKey() {
+        int sessionGeneration = worldIdentity.sessionGeneration();
         if (currentWorldWaypoints == null || sessionGeneration != cachedSessionGeneration) {
             rebuildCurrentWorldWaypoints(sessionGeneration);
         }
@@ -107,11 +109,11 @@ public class WaypointRepository {
      *
      * @param sessionGeneration the session generation the cache is built for
      */
-    private static void rebuildCurrentWorldWaypoints(int sessionGeneration) {
+    private void rebuildCurrentWorldWaypoints(int sessionGeneration) {
         String worldKey = getWorldKey();
         migrateLegacySingleplayerKey(worldKey);
         cachedSessionGeneration = sessionGeneration;
-        currentWorldWaypoints = WAYPOINTS.stream().filter(waypoint -> waypoint.getWorldKey().equals(worldKey)).toList();
+        currentWorldWaypoints = waypoints.stream().filter(waypoint -> waypoint.getWorldKey().equals(worldKey)).toList();
     }
 
     /**
@@ -120,20 +122,20 @@ public class WaypointRepository {
      *
      * @param worldKey the current world key
      */
-    private static void migrateLegacySingleplayerKey(String worldKey) {
+    private void migrateLegacySingleplayerKey(String worldKey) {
         if (worldKey.equals(migratedWorldKey)) {
             return;
         }
         migratedWorldKey = worldKey;
-        if (!CLIENT_VIEW.isSingleplayer() || WAYPOINTS.stream().anyMatch(waypoint -> waypoint.getWorldKey().equals(worldKey))) {
+        if (!clientView.isSingleplayer() || waypoints.stream().anyMatch(waypoint -> waypoint.getWorldKey().equals(worldKey))) {
             return;
         }
-        String legacyKey = WORLD_IDENTITY.legacySingleplayerKey();
+        String legacyKey = worldIdentity.legacySingleplayerKey();
         if (legacyKey.equals(worldKey)) {
             return;
         }
         boolean migrated = false;
-        for (Waypoint waypoint : WAYPOINTS) {
+        for (Waypoint waypoint : waypoints) {
             if (waypoint.getWorldKey().equals(legacyKey)) {
                 waypoint.setWorldKey(worldKey);
                 migrated = true;
@@ -149,12 +151,12 @@ public class WaypointRepository {
      *
      * @return unmodifiable view of the full waypoint list
      */
-    public static List<Waypoint> list() {
-        return Collections.unmodifiableList(WAYPOINTS);
+    public List<Waypoint> list() {
+        return Collections.unmodifiableList(waypoints);
     }
 
-    public static String getWorldKey() {
-        return WORLD_IDENTITY.worldKey();
+    public String getWorldKey() {
+        return worldIdentity.worldKey();
     }
 
     /**
@@ -169,9 +171,9 @@ public class WaypointRepository {
      * @param color     ARGB color
      * @return the newly created waypoint
      */
-    public static Waypoint create(String name, WaypointType type, double x, double y, double z, String dimension, SettingColor color) {
-        Waypoint waypoint = Waypoint.create(UUID.randomUUID(), type, name, x, y, z, dimension, true, true, true, color.copy());
-        WAYPOINTS.add(waypoint);
+    public Waypoint create(String name, WaypointType type, double x, double y, double z, String dimension, SettingColor color) {
+        Waypoint waypoint = Waypoint.create(UUID.randomUUID(), type, name, getWorldKey(), x, y, z, dimension, true, true, true, color.copy());
+        waypoints.add(waypoint);
         save();
         return waypoint;
     }
@@ -182,12 +184,12 @@ public class WaypointRepository {
      * @param id the waypoint UUID
      * @return true if a waypoint was removed, false if not found
      */
-    public static boolean delete(UUID id) {
-        List<Waypoint> updated = WAYPOINTS.stream().filter(waypoint -> !waypoint.getId().equals(id)).toList();
-        if (updated.size() == WAYPOINTS.size()) {
+    public boolean delete(UUID id) {
+        List<Waypoint> updated = waypoints.stream().filter(waypoint -> !waypoint.getId().equals(id)).toList();
+        if (updated.size() == waypoints.size()) {
             return false;
         }
-        WAYPOINTS = new ArrayList<>(updated);
+        waypoints = new ArrayList<>(updated);
         save();
         return true;
     }
@@ -195,16 +197,16 @@ public class WaypointRepository {
     /**
      * Persists all cached waypoints to disk.
      */
-    public static void save() {
+    public void save() {
         currentWorldWaypoints = null;
         if (saveBlocked) {
             return;
         }
         JsonArray array = new JsonArray();
-        for (Waypoint waypoint : WAYPOINTS) {
+        for (Waypoint waypoint : waypoints) {
             array.add(waypoint.serialize(Constants.GSON));
         }
-        for (JsonElement unparsedEntry : UNPARSED_ENTRIES) {
+        for (JsonElement unparsedEntry : unparsedEntries) {
             array.add(unparsedEntry);
         }
         try {

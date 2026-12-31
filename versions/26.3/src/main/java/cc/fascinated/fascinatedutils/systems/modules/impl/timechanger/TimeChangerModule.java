@@ -13,15 +13,16 @@ import java.time.LocalTime;
 @Getter
 public class TimeChangerModule extends Module {
 
-    private final SliderSetting worldTime = SliderSetting.builder().id("world_time").defaultValue(8000f).minValue(0f).maxValue(23999f).step(500f).valueFormatter((value) -> {
-        int ticks = value.intValue();
-        // Minecraft day time 0 is 06:00, not midnight.
-        int totalMinutes = ((int) ((ticks / 24000.0) * 24 * 60) + 6 * 60) % (24 * 60);
-        return Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.of(totalMinutes / 60, totalMinutes % 60));
-    }).build();
+    private final SliderSetting worldTime;
 
-    public TimeChangerModule(Translator translator) {
+    public TimeChangerModule(Translator translator, Settings settings) {
         super(translator, ModuleId.TIME_CHANGER, "Time Changer", ModuleCategory.GENERAL);
+        worldTime = SliderSetting.builder().id("world_time").defaultValue(8000f).minValue(0f).maxValue(23999f).step(500f).valueFormatter((value) -> {
+            int ticks = value.intValue();
+            // Minecraft day time 0 is 06:00, not midnight.
+            int totalMinutes = ((int) ((ticks / 24000.0) * 24 * 60) + 6 * 60) % (24 * 60);
+            return settings.getTimeFormat().getValue().format(LocalTime.of(totalMinutes / 60, totalMinutes % 60));
+        }).build();
         addSetting(worldTime);
     }
 }

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.speed.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
@@ -13,8 +14,8 @@ public class SpeedHudPanel extends MiniMessageHudPanel {
 
     private final SpeedWidget speedWidget;
 
-    public SpeedHudPanel(SpeedWidget speedWidget) {
-        super(speedWidget, "speed", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
+    public SpeedHudPanel(SpeedWidget speedWidget, TextService textService) {
+        super(speedWidget, textService, "speed", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
         this.speedWidget = speedWidget;
     }
 

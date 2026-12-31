@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
@@ -25,8 +26,8 @@ public class ScoreboardHudPanel extends HudPanel {
 
     private final ScoreboardModule scoreboardModule;
 
-    public ScoreboardHudPanel(ScoreboardModule scoreboardModule, SidebarView sidebarView) {
-        super(scoreboardModule, "scoreboard", 0f);
+    public ScoreboardHudPanel(ScoreboardModule scoreboardModule, TextService textService, SidebarView sidebarView) {
+        super(scoreboardModule, textService, "scoreboard", 0f);
         this.sidebarView = sidebarView;
         this.scoreboardModule = scoreboardModule;
     }

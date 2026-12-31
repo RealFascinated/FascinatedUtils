@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 import cc.fascinated.fascinatedutils.platform.input.Modifiers;
 import cc.fascinated.fascinatedutils.platform.input.Key;
 import cc.fascinated.fascinatedutils.systems.hud.editor.HudEditorSnap;
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
@@ -16,6 +17,20 @@ import org.jspecify.annotations.Nullable;
  */
 @Accessors(fluent = true)
 public class HudEditorPointerSession {
+    private final HudManager hudManager;
+    private final UiScale uiScale;
+
+    /**
+     * Creates the pointer session that drags and selects HUD panels.
+     *
+     * @param hudManager the HUD whose panels can be dragged
+     * @param uiScale    the canvas scale the drag is converted to
+     */
+    public HudEditorPointerSession(HudManager hudManager, UiScale uiScale) {
+        this.hudManager = hudManager;
+        this.uiScale = uiScale;
+    }
+
 
     @Nullable
     @Getter
@@ -109,7 +124,7 @@ public class HudEditorPointerSession {
         }
         float rawX = pointerX - dragOffsetX;
         float rawY = pointerY - dragOffsetY;
-        HudEditorSnap.SnapResult snapped = HudEditorSnap.snapTopLeft(rawX, rawY, dragging.getScaledWidth(), dragging.getScaledHeight(), HudLayoutCanvas.width(), HudLayoutCanvas.height(), HudEditorChrome.visibleLayoutWidgets(HudManager.INSTANCE.getWidgets()), dragging);
+        HudEditorSnap.SnapResult snapped = HudEditorSnap.snapTopLeft(rawX, rawY, dragging.getScaledWidth(), dragging.getScaledHeight(), HudLayoutCanvas.width(uiScale), HudLayoutCanvas.height(uiScale), HudEditorChrome.visibleLayoutWidgets(hudManager.getWidgets()), dragging);
         dragging.getHudState().setPositionX(snapped.snappedLeft());
         dragging.getHudState().setPositionY(snapped.snappedTop());
         snapGuideX = snapped.hasVerticalGuide() ? snapped.verticalGuideX() : Float.NaN;
@@ -152,8 +167,8 @@ public class HudEditorPointerSession {
         if (widget == null) {
             return;
         }
-        float canvasWidth = HudLayoutCanvas.width();
-        float canvasHeight = HudLayoutCanvas.height();
+        float canvasWidth = HudLayoutCanvas.width(uiScale);
+        float canvasHeight = HudLayoutCanvas.height(uiScale);
         if (wasScaling) {
             widget.getHudState().setScale(HudEditorChrome.snapScaleNearUnity(widget.getHudState().getScale()));
         }
@@ -185,7 +200,7 @@ public class HudEditorPointerSession {
      * @return whether the key was an arrow key applied to a selected panel
      */
     public boolean nudgeSelected(Key keyCode, int modifiers) {
-        if (selected == null || !HudEditorChrome.visibleLayoutWidgets(HudManager.INSTANCE.getWidgets()).contains(selected)) {
+        if (selected == null || !HudEditorChrome.visibleLayoutWidgets(hudManager.getWidgets()).contains(selected)) {
             return false;
         }
         float nudgeDistance = (modifiers & Modifiers.SHIFT) != 0 ? 5f : 1f;
@@ -200,8 +215,8 @@ public class HudEditorPointerSession {
                 return false;
             }
         }
-        float canvasWidth = HudLayoutCanvas.width();
-        float canvasHeight = HudLayoutCanvas.height();
+        float canvasWidth = HudLayoutCanvas.width(uiScale);
+        float canvasHeight = HudLayoutCanvas.height(uiScale);
         selected.getHudState().setPositionX(Math.clamp(newX, 0f, Math.max(0f, canvasWidth - selected.getScaledWidth())));
         selected.getHudState().setPositionY(Math.clamp(newY, 0f, Math.max(0f, canvasHeight - selected.getScaledHeight())));
         selected.captureNearestHudAnchorFromPosition(canvasWidth, canvasHeight);

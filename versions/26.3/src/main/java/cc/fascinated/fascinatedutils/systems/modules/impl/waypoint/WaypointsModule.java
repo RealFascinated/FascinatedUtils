@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -23,6 +24,8 @@ import net.minecraft.client.Minecraft;
 public class WaypointsModule extends Module {
 
     private final KeybindSetting waypointsKeybind;
+    private final WaypointRepository waypointRepository;
+    private final PlayerView playerView;
 
     private final BooleanSetting showBeam = BooleanSetting.builder().id("show_beam").defaultValue(true).build();
     private final BooleanSetting labelOnLook = BooleanSetting.builder().id("label_on_look").defaultValue(false).build();
@@ -31,14 +34,16 @@ public class WaypointsModule extends Module {
     private final BooleanSetting deathPoints = BooleanSetting.builder().id("death_points").defaultValue(true).build();
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
-    public WaypointsModule(Translator translator, Keybinds keybinds, ScreenContext screenContext) {
+    public WaypointsModule(Translator translator, Keybinds keybinds, ScreenContext screenContext, WaypointRepository waypointRepository, PlayerView playerView) {
         super(translator, ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
+        this.waypointRepository = waypointRepository;
+        this.playerView = playerView;
         waypointsKeybind = new KeybindSetting("waypoints_keybind", keybinds.register(
                 "key.alumite.waypoints_keybind",
                 "key.keyboard.m",
                 () -> {
                     if (isEnabled()) {
-                        screenContext.screens().open(new WaypointsScreen(screenContext, getTranslator()));
+                        screenContext.screens().open(new WaypointsScreen(screenContext, getTranslator(), waypointRepository, playerView));
                     }
                 }
         ));
@@ -65,7 +70,7 @@ public class WaypointsModule extends Module {
         double y = event.player().getY();
         double z = event.player().getZ();
         String dimension = minecraft.level.dimension().identifier().toString();
-        int deathCount = (int) WaypointRepository.getForCurrentWorldKey().stream().filter(waypoint -> waypoint.getType() == WaypointType.DEATH).count() + 1;
-        WaypointRepository.create("Death #" + deathCount, WaypointType.DEATH, x, y, z, dimension, deathColor.getValue().copy());
+        int deathCount = (int) waypointRepository.getForCurrentWorldKey().stream().filter(waypoint -> waypoint.getType() == WaypointType.DEATH).count() + 1;
+        waypointRepository.create("Death #" + deathCount, WaypointType.DEATH, x, y, z, dimension, deathColor.getValue().copy());
     }
 }
