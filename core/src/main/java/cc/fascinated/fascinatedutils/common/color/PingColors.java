@@ -16,7 +16,7 @@ public class PingColors {
      * Resolve a packed ARGB text color for the given round-trip latency in milliseconds.
      *
      * @param latencyMs server-reported latency in milliseconds, or non-positive when unavailable
-     * @return packed ARGB suitable for {@link net.minecraft.client.gui.Font} or MiniMessage hex via
+     * @return packed ARGB suitable for a game font colour or MiniMessage hex via
      * {@link Colors#rgbHex(int)}
      */
     public static int getPingColor(int latencyMs) {
