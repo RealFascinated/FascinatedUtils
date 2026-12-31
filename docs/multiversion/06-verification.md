@@ -34,6 +34,7 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | P7-T01, T02 | pass (26.3); 26.2 and 26.4.1 compile; 26.1.2 fails only in `GuiRendererMixin` (P7-T03) | pass (26.3) | not run | 26.1.2 not yet booted | `97b9d53b` |
 | P5-T03 to T05 (boot) | pass (26.3, 26.4.1 build, verifyMixins, verifyArtifact) | pass (26.3, 26.4.1); `boot-release.sh` pass (26.3, 26.4.1) | 26.4.1 set looked at | `boot-release.sh` uses the release jar's classes on the dev classpath with Iris and Sodium. Not checked: 26.4.1 container tooltip preview, F3 section by eye, 26.4 (not listed). 26.2 devtools does not compile until P6-T03 | `7d7a1437` |
 | Translations in dev runs | pass | not run | 26.3 and 26.4.1 text shown | Raw translation keys in dev runs from `9a7ace3c` until this fix; smoke does not check text | `6c5bc21a` |
+| P9-T03 | pass (26.3 gate); `scripts/tests/test_release_manifest.py` 4/4 | pass (26.3) | not run | Workflow never run: GitHub and Forgejo calls unexercised, forced-failure check (U8) outstanding, no actionlint. `release_info.json` dropped (no reader in this repo). Published jars are no longer replaced on re-run. `THIRD-PARTY-NOTICES.txt` source URLs and licence lines need owner review | `2596883b` |
 
 ## Not verified
 
