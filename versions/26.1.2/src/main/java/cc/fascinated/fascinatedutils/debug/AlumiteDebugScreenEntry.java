@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.debug;
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.timing.ValueSmoother;
-import cc.fascinated.fascinatedutils.mixin.debugentryregister.accessor.DebugScreenEntriesInvokerMixin;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.BlockModelCache;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
@@ -16,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugEntryCategory;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.network.chat.Component;
@@ -70,7 +70,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
 
     private static void registerEntry(String path, DoubleFunction<List<String>> lineBuilder) {
         Identifier entryId = Identifier.fromNamespaceAndPath("alumite", path);
-        DebugScreenEntriesInvokerMixin.invokeRegister(entryId, new AlumiteDebugScreenEntry(lineBuilder));
+        DebugScreenEntries.register(entryId, new AlumiteDebugScreenEntry(lineBuilder));
     }
 
     private static String formatStat(int numerator, int denominator) {

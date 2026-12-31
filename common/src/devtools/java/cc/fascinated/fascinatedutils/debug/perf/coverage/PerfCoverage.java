@@ -79,7 +79,6 @@ public class PerfCoverage {
             Map.entry(common("AlumiteEnvironment"), "only used by the updater and texture downloads"),
             Map.entry(system("updater"), "checks and downloads releases over the network at exit"),
             Map.entry(listener("Alumite"), "only handles ClientStartedEvent, once per launch"),
-            Map.entry(mixin("accessor.DebugScreenEntriesInvokerMixin"), "registers the F3 debug entries once at client startup"),
             Map.entry(listener("ModConfig"), "only handles ClientStoppingEvent, once per launch"),
             Map.entry(listener("HudManager"), "only handles ClientStarted/ClientStopping events, once per launch"),
             Map.entry(listener("PerfAutoRun"), "the perf harness itself"),

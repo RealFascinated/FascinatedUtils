@@ -13,7 +13,6 @@
 		"guirenderstate.gui.state.GuiRenderStateMixin",
 		"guirenderstate.render.GlyphRenderStateMixin",
 		"guirenderstate.worldsize.WorldListEntryMixin",
-		"debugentryregister.accessor.DebugScreenEntriesInvokerMixin",
 		"hudclass.scoreboard.GuiScoreDisplayOrderAccessor",
 		"screenextract.chat.ChatScreenMixin",
 		"screenextract.PauseScreenMixin",
