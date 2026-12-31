@@ -795,6 +795,7 @@ Each port has the same three core tasks: **skeleton**, **non-mixin compile**, **
 - **Files:** `.github/workflows/create-release.yml`, `versions/targets.json`, third-party notices file, `build-logic/`.
 - **Changes:** `prepare` (short SHA, matrix), `build` (`fail-fast: false`, `contents: read`, `-Pbuild_id`, verify tasks, upload artifact and hash), `publish` (manifest, `SHA256SUMS`, draft release, upload, publish). Version `<target>-<sha>`, jar `alumite-<target>-<sha>.jar`, tag `build-<sha>`; `concurrency: release`; `workflow_dispatch` input `allow_partial`, listing failures in `failed`; no sources or intermediate jars; drop `release_info.json`.
 - **Constraints:** never `allow_partial` when a persisted schema version changed; never replace a published jar. No `sed` on `gradle.properties`.
+- **Forgejo:** the rewritten workflow must keep Forgejo publishing (same tag, release and assets on `git.fascinated.cc`, via `FORGEJO_TOKEN`, last step, never undoing the GitHub release).
 - **Guidance:** ask the owner whether anything reads `release_info.json`.
 - **Result:** release pipeline for N targets.
 - **Verify:** U7, U8 on a fork or draft-only dry run.

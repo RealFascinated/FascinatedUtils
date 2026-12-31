@@ -108,3 +108,106 @@ jobs:
             release_info.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Mirrors the GitHub release to Forgejo. Runs last so a Forgejo failure
+      # fails the job without touching the GitHub release. Every call is
+      # idempotent: the tag push is a no-op when it already matches, and existing
+      # assets with the same name are replaced rather than duplicated.
+      - name: Publish release to Forgejo
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          FORGEJO_BASE_URL: https://git.fascinated.cc
+          FORGEJO_REPO: fascinated/FascinatedUtils
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${FORGEJO_TOKEN:-}" ]; then
+            echo "FORGEJO_TOKEN secret is not set; cannot publish to Forgejo" >&2
+            exit 1
+          fi
+
+          API_URL="$FORGEJO_BASE_URL/api/v1/repos/$FORGEJO_REPO"
+          GIT_URL="$FORGEJO_BASE_URL/$FORGEJO_REPO.git"
+          RELEASE_NAME="Release $TAG"
+          RELEASE_BODY="$(printf 'Automated release for commit %s\n' "$GITHUB_SHA")"
+
+          # Auth lives in files and git env vars so the token never appears in argv or logs.
+          WORK_DIR="$(mktemp -d)"
+          trap 'rm -rf "$WORK_DIR"' EXIT
+          AUTH_HEADER_FILE="$WORK_DIR/auth.header"
+          (umask 077 && printf 'Authorization: token %s\n' "$FORGEJO_TOKEN" > "$AUTH_HEADER_FILE")
+          BASIC_AUTH="$(printf 'oauth2:%s' "$FORGEJO_TOKEN" | base64 -w0)"
+
+          # Make sure the tag exists on Forgejo before creating the release.
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0=http.extraHeader \
+          GIT_CONFIG_VALUE_0="Authorization: Basic $BASIC_AUTH" \
+            git push "$GIT_URL" "refs/tags/$TAG:refs/tags/$TAG"
+
+          RESPONSE_FILE="$WORK_DIR/response.json"
+          PAYLOAD_FILE="$WORK_DIR/payload.json"
+
+          # Usage: forgejo_call METHOD PATH EXPECTED_STATUS [curl args...]; body lands in RESPONSE_FILE.
+          forgejo_call() {
+            local method="$1"
+            local path="$2"
+            local expected_status="$3"
+            shift 3
+            local status
+            status="$(curl -sS -o "$RESPONSE_FILE" -w '%{http_code}' \
+              -H "@$AUTH_HEADER_FILE" -X "$method" "$API_URL$path" "$@")"
+            if [ "$status" != "$expected_status" ]; then
+              echo "Forgejo $method $path returned HTTP $status (expected $expected_status)" >&2
+              head -c 500 "$RESPONSE_FILE" >&2 || true
+              echo >&2
+              exit 1
+            fi
+          }
+
+          TAG_PATH_SEGMENT="$(jq -rn --arg value "$TAG" '$value | @uri')"
+          STATUS_CODE="$(curl -sS -o "$RESPONSE_FILE" -w '%{http_code}' \
+            -H "@$AUTH_HEADER_FILE" "$API_URL/releases/tags/$TAG_PATH_SEGMENT")"
+          if [ "$STATUS_CODE" = "200" ]; then
+            echo "Forgejo release for $TAG already exists"
+          elif [ "$STATUS_CODE" = "404" ]; then
+            jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" \
+              '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}' > "$PAYLOAD_FILE"
+            forgejo_call POST "/releases" 201 -H 'Content-Type: application/json' --data-binary "@$PAYLOAD_FILE"
+            echo "Created Forgejo release for $TAG"
+          else
+            echo "Forgejo GET release $TAG returned HTTP $STATUS_CODE" >&2
+            exit 1
+          fi
+          RELEASE_ID="$(jq -r '.id' "$RESPONSE_FILE")"
+
+          # Keep name, body and flags in sync with the GitHub release on re-runs.
+          jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" \
+            '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}' > "$PAYLOAD_FILE"
+          forgejo_call PATCH "/releases/$RELEASE_ID" 200 -H 'Content-Type: application/json' --data-binary "@$PAYLOAD_FILE"
+
+          # Same files as the GitHub upload step.
+          shopt -s nullglob
+          ASSET_FILES=(build/libs/*.jar release_info.json)
+          shopt -u nullglob
+          if [ "${#ASSET_FILES[@]}" -eq 0 ]; then
+            echo "No release assets found" >&2
+            exit 1
+          fi
+
+          forgejo_call GET "/releases/$RELEASE_ID" 200
+          EXISTING_ASSETS="$(cat "$RESPONSE_FILE")"
+
+          for ASSET_FILE in "${ASSET_FILES[@]}"; do
+            ASSET_NAME="$(basename "$ASSET_FILE")"
+            # Drop any asset with the same name so re-runs replace instead of duplicating.
+            while read -r OLD_ASSET_ID; do
+              [ -n "$OLD_ASSET_ID" ] || continue
+              forgejo_call DELETE "/releases/$RELEASE_ID/assets/$OLD_ASSET_ID" 204
+            done < <(printf '%s' "$EXISTING_ASSETS" | jq -r --arg name "$ASSET_NAME" '.assets[]? | select(.name == $name) | .id')
+
+            ASSET_NAME_PARAM="$(jq -rn --arg value "$ASSET_NAME" '$value | @uri')"
+            forgejo_call POST "/releases/$RELEASE_ID/assets?name=$ASSET_NAME_PARAM" 201 \
+              --form "attachment=@$ASSET_FILE"
+            echo "Uploaded $ASSET_NAME to Forgejo"
+          done
