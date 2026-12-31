@@ -458,13 +458,7 @@ tasks.named('verifyMixins') {
 
 // Every source root (versions/<project> and mc/<dir>, main and devtools) is scanned, not only this project's, so a copy
 // in another version fails this build too. Two roots holding byte-identical bytes at one relative path must share one
-// directory listed in mc_dirs (or devtools_dirs) instead. AlumiteClient, AlumiteRuntime and DevtoolsEntrypoint are
-// allow-listed: they are identical on several targets and stay copies until the bootstrap refactor moves them.
-def duplicateSourceAllowList = [
-        'java/cc/fascinated/fascinatedutils/client/runtime/AlumiteClient.java',
-        'java/cc/fascinated/fascinatedutils/client/runtime/AlumiteRuntime.java',
-        'java/cc/fascinated/fascinatedutils/client/runtime/DevtoolsEntrypoint.java',
-] as Set<String>
+// directory listed in mc_dirs (or devtools_dirs) instead.
 tasks.register('verifyNoDuplicateSources') {
     group = 'verification'
     description = 'Fails when two source roots under versions/ or mc/ hold byte-identical files at the same relative path.'
@@ -486,7 +480,7 @@ tasks.register('verifyNoDuplicateSources') {
         }
         List<String> duplicateMessages = []
         filesByRelativePath.each { String relativePath, List<File> copies ->
-            if (copies.size() < 2 || duplicateSourceAllowList.contains(relativePath)) {
+            if (copies.size() < 2) {
                 return
             }
             Map<String, List<String>> rootsByDigest = [:].withDefault { [] }

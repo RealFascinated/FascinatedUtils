@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.event;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteClient;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteBootstrap;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
 import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
@@ -23,12 +23,12 @@ import java.util.List;
 public class ClientTickDispatchPerfTest extends PerfTest {
 
     public ClientTickDispatchPerfTest() {
-        super("client.tick_dispatch", "AlumiteClient.dispatchEndClientTick in the idle world: keybinds plus every tick listener");
+        super("client.tick_dispatch", "AlumiteBootstrap.dispatchEndClientTick in the idle world: keybinds plus every tick listener");
     }
 
     @Override
     public void runOnce() {
-        AlumiteClient.dispatchEndClientTick();
+        AlumiteBootstrap.dispatchEndClientTick();
     }
 
     @Override

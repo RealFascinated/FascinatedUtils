@@ -32,7 +32,6 @@ import cc.fascinated.fascinatedutils.platform.hud.view.MinecraftSidebarView;
 import cc.fascinated.fascinatedutils.platform.hud.status.MinecraftStatusEffectView;
 import cc.fascinated.fascinatedutils.platform.hud.target.MinecraftTargetProbe;
 import cc.fascinated.fascinatedutils.platform.hud.MinecraftTpsSampler;
-import cc.fascinated.fascinatedutils.platform.capability.MinecraftPlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.environment.desktop.MinecraftDesktop;
 import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
@@ -49,10 +48,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import cc.fascinated.fascinatedutils.platform.environment.ModInstall;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.api.Alumite;
+import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
-import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfStartup;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -64,13 +63,11 @@ import cc.fascinated.fascinatedutils.systems.events.ScreenEventRegistrar;
 import cc.fascinated.fascinatedutils.systems.events.WaypointEventRegistrar;
 import cc.fascinated.fascinatedutils.systems.hud.element.HudElementRegistrar;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
-import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.platform.gui.texture.MinecraftUiTextureLoader;
 import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineSubmitter;
 import cc.fascinated.fascinatedutils.common.item.ItemStackSizeCalculator;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
@@ -83,16 +80,11 @@ import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.updater.Updater;
-import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -100,11 +92,25 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
 
+/**
+ * Builds the client's services in their required order and subscribes them to the game. Anything that differs between
+ * Minecraft versions is reached through {@link VersionHooks}; the rest is shared by every target.
+ */
 @Slf4j
-public class AlumiteClient implements ClientModInitializer {
+public class AlumiteBootstrap {
+    private static final PerfProbe.Section CLIENT_TICK_SECTION = PerfProbe.INSTANCE.section("client.tick");
+    private final VersionHooks versionHooks;
     private Settings settings;
     private HudManager hudManager;
-    private static final PerfProbe.Section CLIENT_TICK_SECTION = PerfProbe.INSTANCE.section("client.tick");
+
+    /**
+     * Creates the bootstrap for one game version.
+     *
+     * @param versionHooks the hooks that carry the parts of the bootstrap that differ between game versions
+     */
+    public AlumiteBootstrap(VersionHooks versionHooks) {
+        this.versionHooks = versionHooks;
+    }
 
     /**
      * Resolves the game's screenshots folder, which the screenshot manager reads and the screens open.
@@ -145,22 +151,25 @@ public class AlumiteClient implements ClientModInitializer {
 
     /**
      * Refreshes GUI textures and clears cached text measurements on resource reload.
+     *
+     * @param assets      the GUI asset cache that drops its resolved assets on reload
+     * @param textService the text service whose caches are cleared on reload
      */
-    private static void registerGuiResourceReloadListener(MinecraftGuiAssets assets, MinecraftTextService textService) {
-        ResourceLoader resourceLoader = ResourceLoader.get(PackType.CLIENT_RESOURCES);
+    private void registerGuiResourceReloadListener(MinecraftGuiAssets assets, MinecraftTextService textService) {
         Identifier listenerId = Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "mini_message_width_cache");
-        resourceLoader.registerReloadListener(listenerId, (sharedState, prepareExecutor, barrier, applyExecutor) -> barrier.wait(null).thenRunAsync(() -> {
+        versionHooks.registerReloadListener(listenerId, () -> {
             MinecraftUiTextureLoader.loadTextures(Minecraft.getInstance());
             assets.clearResolvedAssets();
             textService.clearCaches();
             AlumiteGuiRenderer.clearTextWidthCache();
-        }, applyExecutor));
-        resourceLoader.addListenerOrdering(ResourceReloaderKeys.Client.FONTS, listenerId);
-        resourceLoader.addListenerOrdering(ResourceReloaderKeys.Client.LANGUAGES, listenerId);
+        });
     }
 
-    @Override
-    public void onInitializeClient() {
+    /**
+     * Builds every client service, subscribes them and registers their game hooks. Call once, from the client
+     * entrypoint, during client initialization.
+     */
+    public void initialize() {
         PerfStartup.INSTANCE.markInitStart();
         System.setProperty("java.awt.headless", "false");
         FabricLoader loader = FabricLoader.getInstance();
@@ -180,7 +189,7 @@ public class AlumiteClient implements ClientModInitializer {
         TextureManager textureManager = new TextureManager(new MinecraftTextureSink(assets), assets, mainThread);
         AlumiteDebugScreenEntry.register(textureManager);
         MinecraftTextService textService = new MinecraftTextService();
-        Platform platform = new Platform(buildInfo, install, new MinecraftPlatformCapabilities(), translator,
+        Platform platform = new Platform(buildInfo, install, versionHooks.capabilities(), translator,
                 new MinecraftWindowMetrics(), KeybindsWrapper.INSTANCE, textService, assets, new MinecraftChatDecorator(),
                 new MinecraftDesktop(), new MinecraftClientView(), new MinecraftPlayerView(), new MinecraftPlayerActions(),
                 new MinecraftSessionService(), new MinecraftChatLog(), new MinecraftCameraControl(), new MinecraftSoundControl(),
@@ -244,8 +253,7 @@ public class AlumiteClient implements ClientModInitializer {
         ModuleRegistry.INSTANCE.getModule(McUtilsModule.class).ifPresent(mcUtilsModule -> eventBus.subscribe(new MinecraftPlayerInfoListener(mcUtilsModule)));
         hudManager.init();
         RainbowColors.init();
-        FascinatedWorldRenderTypes.registerWithIris();
-        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineSubmitter::onBeforeBlockOutline);
+        versionHooks.registerWorldRender();
         HudElementRegistrar.register(hudModuleWidgets, waypointLabels);
         new ScreenEventRegistrar(textService, input, uiScale).register();
         new InteractionEventRegistrar().register();
