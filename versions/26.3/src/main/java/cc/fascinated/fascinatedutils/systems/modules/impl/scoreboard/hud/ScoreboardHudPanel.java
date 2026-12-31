@@ -119,7 +119,7 @@ public class ScoreboardHudPanel extends HudPanel {
     private ColumnNode previewColumn(HudComposeContext context) {
         ColumnNode column = titledColumn(context, AdventureText.line(Component.text(hudText("preview_title"))));
         for (int playerNumber = 1; playerNumber <= PREVIEW_PLAYER_COUNT; playerNumber++) {
-            column.addChild(RichTextNode.component(Component.text(hudText("preview_player_" + playerNumber)), context.textShadow()));
+            column.addChild(context.text(Component.text(hudText("preview_player_" + playerNumber))));
         }
         return column;
     }

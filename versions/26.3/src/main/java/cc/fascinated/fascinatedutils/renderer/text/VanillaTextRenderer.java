@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.renderer.text;
 
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -58,6 +59,20 @@ public class VanillaTextRenderer {
      */
     public void draw(GuiGraphicsExtractor graphics, FormattedCharSequence text, float positionX, float lineTopY, int colorArgb, boolean shadow) {
         graphics.text(font(), text, Math.round(positionX), Math.round(lineTopY) + LINE_TOP_TO_VANILLA_ORIGIN, colorArgb, shadow);
+    }
+
+    /**
+     * Draws a text handle at the same rounded origin as the vanilla text path.
+     *
+     * @param graphics the current graphics extractor
+     * @param text the native text handle
+     * @param positionX the left origin in local units
+     * @param lineTopY the layout line top in local units
+     * @param colorArgb the glyph color with alpha applied
+     * @param shadow whether to draw the vanilla shadow
+     */
+    public void draw(GuiGraphicsExtractor graphics, MinecraftTextLine text, float positionX, float lineTopY, int colorArgb, boolean shadow) {
+        text.submit(graphics, Math.round(positionX), Math.round(lineTopY) + LINE_TOP_TO_VANILLA_ORIGIN, colorArgb, shadow);
     }
 
     /**

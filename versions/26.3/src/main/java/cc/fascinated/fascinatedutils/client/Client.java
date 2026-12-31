@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.client;
 
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftGuiAssets;
 import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatDecorator;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTranslator;
@@ -32,7 +33,8 @@ import cc.fascinated.fascinatedutils.systems.hud.HudElementRegistrar;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
@@ -95,13 +97,15 @@ public class Client implements ClientModInitializer {
     }
 
     /**
-     * Clears the cached MiniMessage text widths after fonts and languages reload, since both change measured widths.
+     * Refreshes GUI textures and clears cached text measurements on resource reload.
      */
-    private static void registerTextWidthCacheReloadListener() {
+    private static void registerGuiResourceReloadListener(MinecraftGuiAssets assets, MinecraftTextService textService) {
         ResourceLoader resourceLoader = ResourceLoader.get(PackType.CLIENT_RESOURCES);
         Identifier listenerId = Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "mini_message_width_cache");
         resourceLoader.registerReloadListener(listenerId, (sharedState, prepareExecutor, barrier, applyExecutor) -> barrier.wait(null).thenRunAsync(() -> {
-            Renderer2D.clearMiniMessageWidthCache();
+            ModUiTextures.loadTextures(Minecraft.getInstance());
+            assets.clearResolvedAssets();
+            textService.clearCaches();
             AlumiteGuiRenderer.clearTextWidthCache();
         }, applyExecutor));
         resourceLoader.addListenerOrdering(ResourceReloaderKeys.Client.FONTS, listenerId);
@@ -124,6 +128,10 @@ public class Client implements ClientModInitializer {
                         .filter(origin -> origin.getKind() == ModOrigin.Kind.PATH)
                         .flatMap(origin -> origin.getPaths().stream().findFirst()));
         Translator translator = new MinecraftTranslator();
+        MinecraftGuiAssets assets = new MinecraftGuiAssets();
+        ModUiTextures.initialize(assets);
+        MinecraftTextService textService = new MinecraftTextService();
+        new UiOverlays(textService);
         new Settings(translator, KeybindsWrapper.INSTANCE);
         new ActionsOverlay(translator);
         Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
@@ -144,11 +152,6 @@ public class Client implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             eventBus.post(new ClientStartedEvent(client));
             try {
-                ModUiTextures.loadTextures(client);
-            } catch (Throwable throwable) {
-                log.error("Failed to load mod UI textures", throwable);
-            }
-            try {
                 ScreenshotManager.init();
             } catch (Throwable throwable) {
                 log.error("Failed to initialise screenshot manager", throwable);
@@ -158,14 +161,14 @@ public class Client implements ClientModInitializer {
             eventBus.post(new ClientStoppingEvent(client));
         });
         ClientTickEvents.END_CLIENT_TICK.register(Client::dispatchEndClientTick);
-        registerTextWidthCacheReloadListener();
+        registerGuiResourceReloadListener(assets, textService);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             PerfCommand.register(dispatcher);
         });
 
         registerItemTooltipCallback();
         ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), translator, new MinecraftChatDecorator(), KeybindsWrapper.INSTANCE,
-                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()));
+                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), assets);
         new HudManager(translator, buildInfo, updater::isHasUpdate).init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();

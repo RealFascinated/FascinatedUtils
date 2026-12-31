@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -83,14 +84,15 @@ public class ModuleRegistry {
      * @param chatDecorator applies native styling to chat messages
      * @param keybinds the platform keybind registry
      * @param sprintHeld checks whether the vanilla sprint input is physically held
+     * @param assets resolves GUI asset handles for the modules
      */
-    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator, Keybinds keybinds, BooleanSupplier sprintHeld) {
+    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator, Keybinds keybinds, BooleanSupplier sprintHeld, GuiAssets assets) {
         if (initialized) {
             return;
         }
 
         modules.add(new ScoreboardModule(translator));
-        modules.add(new StatusEffectsModule(translator));
+        modules.add(new StatusEffectsModule(translator, assets));
         modules.add(new MovementModule(translator, sprintHeld));
         modules.add(new TitlesModule(translator));
         modules.add(new ChatModule(translator, dataDirectory, chatDecorator));
@@ -100,7 +102,7 @@ public class ModuleRegistry {
         modules.add(new VibrancyModule(translator));
         modules.add(new BlurModule(translator));
         modules.add(new HurtcamModule(translator));
-        modules.add(new BossbarModule(translator));
+        modules.add(new BossbarModule(translator, assets));
         modules.add(new InventoryTweaksModule(translator));
         modules.add(new HypixelModule(translator));
         modules.add(new FogCustomizerModule(translator));

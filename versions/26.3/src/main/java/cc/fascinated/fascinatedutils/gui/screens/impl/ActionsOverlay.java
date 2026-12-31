@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl;
 
+import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -101,7 +102,7 @@ public class ActionsOverlay {
         float pointerY = UiScale.screenPointerY();
 
         if (renderer == null) {
-            renderer = new AlumiteGuiRenderer(graphics, true);
+            renderer = new AlumiteGuiRenderer(graphics, true, UiOverlays.INSTANCE.getTextService());
         }
         else {
             renderer.rebind(graphics, true);

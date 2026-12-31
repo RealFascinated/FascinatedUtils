@@ -2,15 +2,14 @@ package cc.fascinated.fascinatedutils.gui.render;
 
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.gui.core.TextLineLayout;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
+import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -47,19 +46,19 @@ public class AlumiteGuiRenderer {
      *
      * @param drawContext the draw context to submit to
      * @param guiFont     whether literal text uses the mod's GUI font
+     * @param textService the shared text layout service
      */
-    public AlumiteGuiRenderer(GuiGraphicsExtractor drawContext, boolean guiFont) {
+    public AlumiteGuiRenderer(GuiGraphicsExtractor drawContext, boolean guiFont, MinecraftTextService textService) {
         this.drawContext = drawContext;
         this.guiFont = guiFont;
         this.minecraftClient = Minecraft.getInstance();
-        this.backend = new Renderer2D(drawContext, guiFont);
+        this.backend = new Renderer2D(drawContext, guiFont, textService);
     }
 
     /**
      * Drops cached text widths and sequences so they are re-measured after a font or language reload.
      */
     public static void clearTextWidthCache() {
-        Renderer2D.clearMiniMessageWidthCache();
         GUI_FONT_WRAPPED_LINES.clearCache();
         VANILLA_FONT_WRAPPED_LINES.clearCache();
     }
@@ -91,7 +90,6 @@ public class AlumiteGuiRenderer {
      * @param logicalHeight logical height of the canvas in pixels
      */
     public void beginFrame(float logicalWidth, float logicalHeight) {
-        backend.beginFrame();
         clipDepth = 0;
         alphaDepth = 0;
         poseDepth = 0;
@@ -279,14 +277,6 @@ public class AlumiteGuiRenderer {
         backend.drawText(text, positionX, positionY, argbColor, shadow, bold);
     }
 
-    public void drawMiniMessageText(String miniMessageText, float positionX, float positionY, boolean shadow) {
-        backend.drawText(backend.miniMessageVisualOrder(miniMessageText), positionX, positionY, 0xFFFFFFFF, shadow);
-    }
-
-    public int measureMiniMessageTextWidth(String miniMessageText) {
-        return backend.measureMiniMessageTextWidth(miniMessageText);
-    }
-
     /**
      * Draws a prepared {@link TextLine} with the current text alpha applied.
      *
@@ -313,7 +303,7 @@ public class AlumiteGuiRenderer {
     }
 
     public int measureTextWidth(TextLine text) {
-        return backend.measureTextLineWidth(text);
+        return Math.max(1, text.width());
     }
 
     public int measureRichLiteralWidth(String text) {
@@ -344,42 +334,27 @@ public class AlumiteGuiRenderer {
     }
 
     public void drawTexture(TextureRef textureId, float positionX, float positionY, float width, float height, int tintArgb) {
-        backend.drawTexture(((MinecraftAsset) textureId).identifier(), positionX, positionY, width, height, tintArgb);
+        backend.drawTexture(textureId, positionX, positionY, width, height, tintArgb);
     }
 
     public void drawRoundedTexture(TextureRef textureId, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
-        backend.drawRoundedTexture(((MinecraftAsset) textureId).identifier(), positionX, positionY, width, height, cornerRadius, tintArgb, textureU0, textureV0, textureU1, textureV1);
+        backend.drawRoundedTexture(textureId, positionX, positionY, width, height, cornerRadius, tintArgb, textureU0, textureV0, textureU1, textureV1);
     }
 
     public void drawSprite(SpriteRef spriteId, float positionX, float positionY, float width, float height, int tintArgb) {
-        backend.drawSprite(((MinecraftAsset) spriteId).identifier(), positionX, positionY, width, height, tintArgb);
+        backend.drawSprite(spriteId, positionX, positionY, width, height, tintArgb);
     }
 
     public void drawSprite(SpriteRef spriteId, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
-        backend.drawSprite(((MinecraftAsset) spriteId).identifier(), textureWidth, textureHeight, sourceX, sourceY, positionX, positionY, width, height);
+        backend.drawSprite(spriteId, textureWidth, textureHeight, sourceX, sourceY, positionX, positionY, width, height);
     }
 
-    /**
-     * Draws a GUI item stack with vanilla overlays.
-     *
-     * @param stack     item stack to draw
-     * @param positionX left origin in logical pixels
-     * @param positionY top origin in logical pixels
-     */
-    public void drawGuiItem(ItemStack stack, float positionX, float positionY) {
-        backend.drawGuiItem(stack, positionX, positionY);
+    public int itemWidth(ItemIcon icon, int iconSize) {
+        return backend.itemWidth(icon, iconSize);
     }
 
-    /**
-     * Draws a GUI item for a holder entity.
-     *
-     * @param holder    living entity for glint seed
-     * @param stack     item stack to draw
-     * @param positionX left origin in logical pixels
-     * @param positionY top origin in logical pixels
-     */
-    public void drawGuiItem(LivingEntity holder, ItemStack stack, float positionX, float positionY) {
-        backend.drawGuiItem(holder, stack, positionX, positionY);
+    public void drawGuiItem(ItemIcon icon, float positionX, float positionY) {
+        backend.drawGuiItem(icon, positionX, positionY);
     }
 
     /**

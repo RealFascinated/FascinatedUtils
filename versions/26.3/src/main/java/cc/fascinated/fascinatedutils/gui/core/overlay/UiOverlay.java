@@ -100,7 +100,7 @@ public class UiOverlay {
      */
     public void render(GuiGraphicsExtractor graphics, float canvasWidth, float canvasHeight, float pointerX, float pointerY, float deltaSeconds) {
         if (renderer == null) {
-            renderer = new AlumiteGuiRenderer(graphics, guiFont);
+            renderer = new AlumiteGuiRenderer(graphics, guiFont, UiOverlays.INSTANCE.getTextService());
         }
         else {
             renderer.rebind(graphics, guiFont);

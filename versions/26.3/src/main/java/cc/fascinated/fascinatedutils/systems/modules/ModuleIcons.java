@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import java.util.HashMap;
 import java.util.function.Consumer;
@@ -63,21 +63,30 @@ public class ModuleIcons {
 
     private final Map<String, TextureRef> icons = new HashMap<>();
 
-    private ModuleIcons() {
+    /**
+     * Creates the reusable texture handles for module icons.
+     *
+     * @param assets the GUI resource handles
+     */
+    public void initialize(GuiAssets assets) {
         for (String slug : SLUGS) {
-            icons.put(slug, new MinecraftAsset(new AssetId(AlumiteMod.MOD_ID, "ui/module/" + slug)));
+            icons.put(slug, assets.texture(assetId(slug)));
         }
     }
 
     /**
      * Registers every module icon sprite as a standalone texture.
      *
-     * @param register registers the resolved icon texture
+     * @param register registers the icon by its asset name
      */
-    public void loadTextures(Consumer<TextureRef> register) {
+    public void loadTextures(Consumer<AssetId> register) {
         for (String slug : SLUGS) {
-            register.accept(icons.get(slug));
+            register.accept(assetId(slug));
         }
+    }
+
+    private AssetId assetId(String slug) {
+        return new AssetId(AlumiteMod.MOD_ID, "ui/module/" + slug);
     }
 
     /**

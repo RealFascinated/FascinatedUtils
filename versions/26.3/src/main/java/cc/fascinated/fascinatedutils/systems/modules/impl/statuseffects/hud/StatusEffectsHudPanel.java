@@ -6,6 +6,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -37,17 +38,24 @@ public class StatusEffectsHudPanel extends HudPanel {
     private static final int ICON_TEXT_GAP = 5;
     private static final int TEXT_LINE_GAP = 1;
     private static final int ROW_GAP = 2;
-    private static final SpriteRef PREVIEW_SPEED_ICON = new MinecraftAsset(new AssetId("minecraft", "mob_effect/speed"));
-    private static final SpriteRef PREVIEW_POISON_ICON = new MinecraftAsset(new AssetId("minecraft", "mob_effect/poison"));
+    private final GuiAssets assets;
+    private final SpriteRef previewSpeedIcon;
+    private final SpriteRef previewPoisonIcon;
 
     private final Map<Holder<MobEffect>, SpriteRef> effectSprites = new IdentityHashMap<>();
     private final StatusEffectsModule statusEffectsModule;
     private final Minecraft minecraft = Minecraft.getInstance();
 
-
-    public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule) {
+    public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule, GuiAssets assets) {
         super(statusEffectsModule, "status_effects", 56f);
         this.statusEffectsModule = statusEffectsModule;
+        this.assets = assets;
+        previewSpeedIcon = assets.sprite(new AssetId("minecraft", "mob_effect/speed"));
+        previewPoisonIcon = assets.sprite(new AssetId("minecraft", "mob_effect/poison"));
+    }
+
+    private SpriteRef resolveEffectSprite(Holder<MobEffect> effect) {
+        return assets.sprite(MinecraftAsset.id(Hud.getMobEffectSprite(effect)));
     }
 
     private String formatEffectNameWithAmplifier(MobEffectInstance effectInstance, boolean includeAmplifier) {
@@ -188,7 +196,7 @@ public class StatusEffectsHudPanel extends HudPanel {
             for (MobEffectInstance effectInstance : activeEffects) {
                 String effectName = formatEffectNameWithAmplifier(effectInstance, includeAmplifier);
                 String durationText = effectInstance.isInfiniteDuration() ? statusEffectsModule.getTranslator().translate("effect.duration.infinite") : StringUtil.formatTickDuration(effectInstance.getDuration(), 20f);
-                newRows.add(new EffectRow(effectSprites.computeIfAbsent(effectInstance.getEffect(), effect -> new MinecraftAsset(Hud.getMobEffectSprite(effect))), effectName, durationText, durationFlashAlpha(effectInstance)));
+                newRows.add(new EffectRow(effectSprites.computeIfAbsent(effectInstance.getEffect(), this::resolveEffectSprite), effectName, durationText, durationFlashAlpha(effectInstance)));
             }
             if (!newRows.isEmpty()) {
                 return newRows;
@@ -203,8 +211,8 @@ public class StatusEffectsHudPanel extends HudPanel {
 
     private List<EffectRow> previewRows(boolean includeAmplifier) {
         return List.of(
-                new EffectRow(PREVIEW_SPEED_ICON, hudText(includeAmplifier ? "preview_speed_amplified" : "preview_speed"), "01:25", 1f),
-                new EffectRow(PREVIEW_POISON_ICON, hudText(includeAmplifier ? "preview_poison_amplified" : "preview_poison"), "00:37", 0.9f));
+                new EffectRow(previewSpeedIcon, hudText(includeAmplifier ? "preview_speed_amplified" : "preview_speed"), "01:25", 1f),
+                new EffectRow(previewPoisonIcon, hudText(includeAmplifier ? "preview_poison_amplified" : "preview_poison"), "00:37", 0.9f));
     }
 
     private record EffectRow(SpriteRef sprite, String name, String duration, float flashAlpha) {}

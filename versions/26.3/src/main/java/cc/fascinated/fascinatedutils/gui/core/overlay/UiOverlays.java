@@ -2,6 +2,9 @@ package cc.fascinated.fascinatedutils.gui.core.overlay;
 
 import cc.fascinated.fascinatedutils.platform.input.InputBinding;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
+import lombok.Getter;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -11,7 +14,7 @@ import java.util.List;
  * a screen sees it, and counts frames so overlays that stopped rendering stop receiving input.
  */
 public class UiOverlays {
-    public static final UiOverlays INSTANCE = new UiOverlays();
+    public static UiOverlays INSTANCE;
 
     /**
      * Order of overlays anchored to the world, such as waypoint labels.
@@ -30,6 +33,14 @@ public class UiOverlays {
 
     private final List<Entry> entries = new ArrayList<>();
     private long frame;
+
+    @Getter
+    private final MinecraftTextService textService;
+
+    public UiOverlays(MinecraftTextService textService) {
+        this.textService = textService;
+        INSTANCE = this;
+    }
 
     /**
      * Registers an overlay for input routing.

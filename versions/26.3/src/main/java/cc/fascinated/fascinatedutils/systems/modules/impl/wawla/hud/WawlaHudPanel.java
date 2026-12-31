@@ -8,6 +8,7 @@ import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.PadNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.ItemStackNode;
+import cc.fascinated.fascinatedutils.platform.gui.ItemIcons;
 import cc.fascinated.fascinatedutils.gui.node.layout.OverlayNode;
 import cc.fascinated.fascinatedutils.gui.node.display.ProgressBarNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
@@ -144,7 +145,7 @@ public class WawlaHudPanel extends HudPanel {
         }
         textColumn.addChild(context.text(SOURCE_OPEN + escapeMiniMessage(Objects.toString(target.sourceName(), "")) + "</color></i>").alignX(lineAlignment));
 
-        ItemStackNode icon = new ItemStackNode(target.iconStack()).alignY(0.5f);
+        ItemStackNode icon = new ItemStackNode(ItemIcons.icon(target.iconStack())).alignY(0.5f);
         RowNode row = new RowNode(0);
         if (rightAligned) {
             row.addChild(textColumn);

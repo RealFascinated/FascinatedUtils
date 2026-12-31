@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.ItemStackNode;
+import cc.fascinated.fascinatedutils.platform.gui.ItemIcons;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
@@ -45,12 +46,12 @@ public class ArmorHudPanel extends HudPanel {
 
     private static ItemStack editorPreviewStackForRow(int rowIndex) {
         return switch (rowIndex) {
-            case 0 -> ItemStackNode.previewStack(Items.DIAMOND_HELMET);
-            case 1 -> ItemStackNode.previewStack(Items.DIAMOND_CHESTPLATE);
-            case 2 -> ItemStackNode.previewStack(Items.DIAMOND_LEGGINGS);
-            case 3 -> ItemStackNode.previewStack(Items.DIAMOND_BOOTS);
-            case 4 -> ItemStackNode.previewStack(Items.SHIELD);
-            case 5 -> ItemStackNode.previewStack(Items.DIAMOND_SWORD);
+            case 0 -> ItemIcons.previewStack(Items.DIAMOND_HELMET);
+            case 1 -> ItemIcons.previewStack(Items.DIAMOND_CHESTPLATE);
+            case 2 -> ItemIcons.previewStack(Items.DIAMOND_LEGGINGS);
+            case 3 -> ItemIcons.previewStack(Items.DIAMOND_BOOTS);
+            case 4 -> ItemIcons.previewStack(Items.SHIELD);
+            case 5 -> ItemIcons.previewStack(Items.DIAMOND_SWORD);
             default -> ItemStack.EMPTY;
         };
     }
@@ -134,7 +135,7 @@ public class ArmorHudPanel extends HudPanel {
     private static RowNode itemRow(HudComposeContext context, boolean alignRight, List<ItemStack> stacks, String text) {
         RowNode icons = new RowNode(ICON_GAP_PX).alignY(0.5f);
         for (ItemStack stack : stacks) {
-            icons.addChild(new ItemStackNode(stack));
+            icons.addChild(new ItemStackNode(ItemIcons.icon(stack)));
         }
         // Blank text must not reserve the gap between icon and text.
         RichTextNode textNode = text.isBlank() ? null : context.text(text).alignY(0.5f);

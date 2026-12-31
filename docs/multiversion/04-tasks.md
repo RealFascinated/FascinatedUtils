@@ -358,6 +358,7 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 - **Accept:** no allocation increase in `ui.render`/`hud.render` sections.
 - **Depends:** T05. Before T07.
 - **Failure modes:** stale handles after resource reload; new mixin without fingerprint or coverage entry.
+- **26.3 details:** the backend already draws count, durability and cooldown overlays. This task moves count overflow and holder selection there too. The item duck and sprite invokers use static member verification and runtime coverage. The fingerprint gate covers replacement hooks with injection targets. MiniMessage handles reuse vanilla's prepared glyphs when draw inputs match. Resource reload invalidates the prepared state, and obfuscated glyphs keep their per-draw preparation.
 
 ### P3-T07 `GuiCanvas` under `AlumiteGuiRenderer`
 - **Objective:** one narrow 2D boundary under all GUI and HUD code.

@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.client;
 
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.AlumiteMod;
@@ -36,18 +37,33 @@ public enum ModUiTextures {
     SAVE("ui/save"),
     ;
 
-    private final MinecraftAsset asset;
+    private final AssetId asset;
+    private TextureRef texture;
+    private SpriteRef sprite;
 
     ModUiTextures(String spritePath) {
-        this.asset = new MinecraftAsset(new AssetId(AlumiteMod.MOD_ID, spritePath));
+        this.asset = new AssetId(AlumiteMod.MOD_ID, spritePath);
     }
 
     public TextureRef texture() {
-        return asset;
+        return texture;
     }
 
     public SpriteRef sprite() {
-        return asset;
+        return sprite;
+    }
+
+    /**
+     * Creates handles before the first resource reload so UI built during initialization can retain them.
+     *
+     * @param assets the GUI resource handles
+     */
+    public static void initialize(GuiAssets assets) {
+        for (ModUiTextures icon : values()) {
+            icon.texture = assets.texture(icon.asset);
+            icon.sprite = assets.sprite(icon.asset);
+        }
+        ModuleIcons.INSTANCE.initialize(assets);
     }
 
     /**
@@ -63,9 +79,9 @@ public enum ModUiTextures {
      */
     public static void loadTextures(Minecraft mc) {
         for (ModUiTextures sprite : values()) {
-            registerSprite(mc, sprite.asset.identifier());
+            registerSprite(mc, MinecraftAsset.identifier(sprite.asset));
         }
-        ModuleIcons.INSTANCE.loadTextures(asset -> registerSprite(mc, ((MinecraftAsset) asset).identifier()));
+        ModuleIcons.INSTANCE.loadTextures(asset -> registerSprite(mc, MinecraftAsset.identifier(asset)));
     }
 
     /**

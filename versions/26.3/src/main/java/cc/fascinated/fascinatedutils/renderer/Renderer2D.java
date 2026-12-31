@@ -3,29 +3,25 @@ package cc.fascinated.fascinatedutils.renderer;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.renderer.text.GlyphAtlas;
-import cc.fascinated.fascinatedutils.renderer.text.TextCaches;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.renderer.text.TextVariant;
 import cc.fascinated.fascinatedutils.renderer.text.VanillaTextRenderer;
-import net.kyori.adventure.platform.modcommon.MinecraftClientAudiences;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import cc.fascinated.fascinatedutils.mixin.gui.GuiSpriteBlitInvoker;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.entity.LivingEntity;
+import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
 import net.minecraft.world.item.ItemStack;
-import lombok.extern.slf4j.Slf4j;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * GUI draw primitives. Every call is submitted immediately with the pose and scissor of the draw context at call time,
@@ -36,12 +32,9 @@ import java.util.Map;
  * <p>Sizes and positions are in local units, that is, whatever the current pose maps to the screen. Rectangle edges are
  * rounded to whole local units.
  */
-@Slf4j
 public class Renderer2D {
-    private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
-    private static final TextCaches TEXT_CACHES = new TextCaches();
-    private static final VanillaTextRenderer TEXT_RENDERER = new VanillaTextRenderer();
-    private static final Map<Identifier, AbstractTexture> TEXTURE_LOOKUP = new HashMap<>();
+    private final MinecraftTextService textService;
+    private final VanillaTextRenderer textRenderer;
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
     private static final int ITEM_BAR_BACKGROUND = 0xFF000000;
     private static final int ITEM_COOLDOWN_OVERLAY = 0x7FFFFFFF;
@@ -60,11 +53,14 @@ public class Renderer2D {
      *
      * @param graphics the draw context to submit to
      * @param guiFont  whether literal text uses the mod's GUI font
+     * @param textService the shared text layout service
      */
-    public Renderer2D(GuiGraphicsExtractor graphics, boolean guiFont) {
+    public Renderer2D(GuiGraphicsExtractor graphics, boolean guiFont, MinecraftTextService textService) {
         this.graphics = graphics;
         this.guiFont = guiFont;
         this.mesh = new MeshRenderer(graphics);
+        this.textService = textService;
+        this.textRenderer = textService.getTextRenderer();
     }
 
     /**
@@ -86,13 +82,6 @@ public class Renderer2D {
      */
     public static float guiItemAlpha() {
         return guiItemAlpha;
-    }
-
-    /**
-     * Drops every cached MiniMessage and literal width and sequence; call when fonts or languages may have changed.
-     */
-    public static void clearMiniMessageWidthCache() {
-        TEXT_CACHES.clear();
     }
 
     private static int scaleColorAlpha(int color, float factor) {
@@ -120,13 +109,6 @@ public class Renderer2D {
         this.graphics = graphics;
         this.guiFont = guiFont;
         this.mesh.rebind(graphics);
-    }
-
-    /**
-     * Starts a frame: forgets texture lookups from the previous frame, which may have been replaced by a reload.
-     */
-    public void beginFrame() {
-        TEXTURE_LOOKUP.clear();
     }
 
     /**
@@ -290,7 +272,11 @@ public class Renderer2D {
      * @param shadow    whether to draw vanilla text shadow
      */
     public void drawTextLine(TextLine text, float positionX, float positionY, int color, boolean shadow) {
-        drawText(((MinecraftTextLine) text).getContents(), positionX, positionY, color, shadow);
+        int argb = withAlpha(color);
+        if (isTextInvisible(argb)) {
+            return;
+        }
+        textRenderer.draw(graphics, (MinecraftTextLine) text, positionX, positionY, argb, shadow);
     }
 
     public void drawText(Component text, float positionX, float positionY, int color, boolean shadow) {
@@ -298,7 +284,7 @@ public class Renderer2D {
         if (isTextInvisible(argb)) {
             return;
         }
-        TEXT_RENDERER.draw(graphics, text, positionX, positionY, argb, shadow);
+        textRenderer.draw(graphics, text, positionX, positionY, argb, shadow);
     }
 
     /**
@@ -315,7 +301,7 @@ public class Renderer2D {
         if (isTextInvisible(argb)) {
             return;
         }
-        TEXT_RENDERER.draw(graphics, text, positionX, positionY, argb, shadow);
+        textRenderer.draw(graphics, text, positionX, positionY, argb, shadow);
     }
 
     /**
@@ -341,174 +327,54 @@ public class Renderer2D {
                 return;
             }
         }
-        TEXT_RENDERER.draw(graphics, TEXT_CACHES.literal(TextVariant.of(guiFont, bold), text), positionX, positionY, argb, shadow);
-    }
-
-    /**
-     * Parses MiniMessage into a component. Results, including the literal fallback for unparsable text, are cached.
-     *
-     * @param miniMessageText MiniMessage source; null is treated as empty
-     * @return the parsed component
-     */
-    public Component parseMiniMessage(String miniMessageText) {
-        String source = miniMessageText == null ? "" : miniMessageText;
-        Component component = TEXT_CACHES.miniMessageComponent(source);
-        if (component != null) {
-            return component;
-        }
-        ProfilerFiller profiler = Profiler.get();
-        profiler.push("parseMiniMessage");
-        try {
-            component = MinecraftClientAudiences.of().asNative(MINI_MESSAGE.deserialize(source));
-        }
-        catch (Exception exception) {
-            log.debug("MiniMessage parse failed for UI text \"{}\", falling back to literal", source, exception);
-            component = Component.literal(source);
-        }
-        finally {
-            profiler.pop();
-        }
-        TEXT_CACHES.putMiniMessageComponent(source, component);
-        return component;
-    }
-
-    /**
-     * Measures the width of MiniMessage text, reusing the last measurement for the exact same text.
-     *
-     * @param miniMessageText MiniMessage source text
-     * @return width in logical pixels, at least one
-     */
-    public int measureMiniMessageTextWidth(String miniMessageText) {
-        String source = miniMessageText == null ? "" : miniMessageText;
-        Integer cachedWidth = TEXT_CACHES.miniMessageWidth(source);
-        if (cachedWidth != null) {
-            return cachedWidth;
-        }
-        int width = measureTextWidth(parseMiniMessage(source));
-        TEXT_CACHES.putMiniMessageWidth(source, width);
-        return width;
-    }
-
-    /**
-     * Returns the ordered glyph sequence for MiniMessage text, reusing the last conversion for the exact same text.
-     * Vanilla rebuilds this sequence from a {@link Component} on every draw, so caching it avoids that per-frame work.
-     *
-     * @param miniMessageText MiniMessage source text
-     * @return visual-order sequence ready for {@link #drawText(FormattedCharSequence, float, float, int, boolean)}
-     */
-    public FormattedCharSequence miniMessageVisualOrder(String miniMessageText) {
-        String source = miniMessageText == null ? "" : miniMessageText;
-        FormattedCharSequence sequence = TEXT_CACHES.miniMessageSequence(source);
-        if (sequence == null) {
-            sequence = parseMiniMessage(source).getVisualOrderText();
-            TEXT_CACHES.putMiniMessageSequence(source, sequence);
-        }
-        return sequence;
-    }
-
-    /**
-     * Measures a component, matching {@link #drawText(Component, float, float, int, boolean)}.
-     *
-     * @param text rich text to measure
-     * @return width in logical pixels, at least one
-     */
-    public int measureTextWidth(Component text) {
-        return TEXT_RENDERER.width(text);
-    }
-
-    public int measureTextLineWidth(TextLine text) {
-        return measureTextWidth(((MinecraftTextLine) text).getContents());
+        textRenderer.draw(graphics, textService.literalSequence(TextVariant.of(guiFont, bold), text), positionX, positionY, argb, shadow);
     }
 
     public int measureRichLiteralWidth(String text) {
-        return TEXT_RENDERER.width(TEXT_CACHES.literal(TextVariant.of(false, false), text));
+        return textRenderer.width(textService.literalSequence(TextVariant.of(false, false), text));
     }
 
     public void drawRichLiteral(String text, float positionX, float positionY, int color, boolean shadow) {
-        drawText(TEXT_CACHES.literal(TextVariant.of(false, false), text), positionX, positionY, color, shadow);
+        drawText(textService.literalSequence(TextVariant.of(false, false), text), positionX, positionY, color, shadow);
     }
 
-    /**
-     * Measures a literal string in the style {@link #drawText(String, float, float, int, boolean, boolean)} draws it.
-     * Results are cached because layout re-measures the same labels every frame.
-     *
-     * @param text the text to measure
-     * @param bold whether the text is bold
-     * @return the width in logical pixels, at least one
-     */
     public int measureTextWidth(String text, boolean bold) {
-        String plainText = text == null ? "" : text;
-        TextVariant variant = TextVariant.of(guiFont, bold);
-        Integer cachedWidth = TEXT_CACHES.width(variant, plainText);
-        if (cachedWidth != null) {
-            return cachedWidth;
-        }
-        int width;
-        GlyphAtlas atlas = guiFont ? GlyphAtlas.get(bold) : null;
-        if (atlas != null && atlas.canRender(plainText)) {
-            width = Math.max(1, Mth.ceil(atlas.measure(plainText)));
-        }
-        else {
-            width = TEXT_RENDERER.width(TEXT_CACHES.literal(variant, plainText));
-        }
-        TEXT_CACHES.putWidth(variant, plainText, width);
-        return width;
+        return textService.width(text, bold, guiFont);
     }
 
-    /**
-     * @return the nominal line height of body text, at least one
-     */
     public int getFontHeight() {
-        return Math.max(1, TEXT_RENDERER.lineHeight());
+        return textService.lineHeight();
     }
 
-    /**
-     * Draws a GUI item like a hotbar slot: the stack icon plus count, durability bar and cooldown, all faded by the
-     * alpha.
-     *
-     * @param stack     item stack to draw (empty stacks are ignored)
-     * @param positionX left origin
-     * @param positionY top origin
-     */
-    public void drawGuiItem(ItemStack stack, float positionX, float positionY) {
-        if (stack.isEmpty() || alpha <= 0f) {
+    public int itemWidth(ItemIcon icon, int iconSize) {
+        ItemStack stack = (ItemStack) (Object) icon;
+        return iconSize + (icon.isEmptyIcon() || stack.getCount() == 1 ? 0 : 1 + itemCountLeftOverflow(stack));
+    }
+
+    public void drawGuiItem(ItemIcon icon, float positionX, float positionY) {
+        ItemStack stack = (ItemStack) (Object) icon;
+        if (icon.isEmptyIcon() || alpha <= 0f) {
             return;
         }
-        int originX = Math.round(positionX);
+        int originX = Math.round(positionX) + (stack.getCount() == 1 ? 0 : itemCountLeftOverflow(stack));
         int originY = Math.round(positionY);
+        LocalPlayer player = Minecraft.getInstance().player;
         guiItemAlpha = alpha;
         try {
-            graphics.fakeItem(stack, originX, originY);
-        }
-        finally {
+            if (player == null) {
+                graphics.fakeItem(stack, originX, originY);
+            } else {
+                int seed = Math.floorMod(player.tickCount * 31 + stack.hashCode(), Integer.MAX_VALUE);
+                graphics.item(player, stack, originX, originY, seed);
+            }
+        } finally {
             guiItemAlpha = 1f;
         }
         drawItemDecorations(stack, originX, originY);
     }
 
-    /**
-     * Draws a GUI item for a holder: icon, glint seed, then count, durability bar and cooldown.
-     *
-     * @param holder    living entity whose age contributes to the render seed
-     * @param stack     item stack to draw (empty stacks are ignored)
-     * @param positionX left origin
-     * @param positionY top origin
-     */
-    public void drawGuiItem(LivingEntity holder, ItemStack stack, float positionX, float positionY) {
-        if (stack.isEmpty() || alpha <= 0f) {
-            return;
-        }
-        int originX = Math.round(positionX);
-        int originY = Math.round(positionY);
-        int seed = Math.floorMod(holder.tickCount * 31 + stack.hashCode(), Integer.MAX_VALUE);
-        guiItemAlpha = alpha;
-        try {
-            graphics.item(holder, stack, originX, originY, seed);
-        }
-        finally {
-            guiItemAlpha = 1f;
-        }
-        drawItemDecorations(stack, originX, originY);
+    private int itemCountLeftOverflow(ItemStack stack) {
+        return Math.max(0, Math.round(Minecraft.getInstance().font.width(String.valueOf(stack.getCount())) - 17f));
     }
 
     /**
@@ -521,12 +387,12 @@ public class Renderer2D {
      * @param height    local height
      * @param tintArgb  packed ARGB tint
      */
-    public void drawTexture(Identifier texture, float positionX, float positionY, float width, float height, int tintArgb) {
+    public void drawTexture(TextureRef texture, float positionX, float positionY, float width, float height, int tintArgb) {
         int tint = withAlpha(tintArgb);
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
-        mesh.texturedRect(MeshRenderer.linearTextureSetup(lookupTexture(texture)), positionX, positionY, width, height, tint);
+        mesh.texturedRect(MeshRenderer.linearTextureSetup(((MinecraftAsset) texture).texture()), positionX, positionY, width, height, tint);
     }
 
     /**
@@ -546,39 +412,39 @@ public class Renderer2D {
      * @param textureU1    texture u at the right edge
      * @param textureV1    texture v at the bottom edge
      */
-    public void drawRoundedTexture(Identifier texture, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
+    public void drawRoundedTexture(TextureRef texture, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
         int tint = withAlpha(tintArgb);
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
-        mesh.roundedTexturedRect(MeshRenderer.linearTextureSetup(lookupTexture(texture)), positionX, positionY, width, height, cornerRadius, tint, textureU0, textureV0, textureU1, textureV1);
+        mesh.roundedTexturedRect(MeshRenderer.linearTextureSetup(((MinecraftAsset) texture).texture()), positionX, positionY, width, height, cornerRadius, tint, textureU0, textureV0, textureU1, textureV1);
     }
 
     /**
      * Draws a GUI atlas sprite stretched over a rectangle.
      *
-     * @param spriteId  sprite id
+     * @param spriteRef sprite id
      * @param positionX local left
      * @param positionY local top
      * @param width     local width
      * @param height    local height
      * @param tintArgb  packed ARGB tint
      */
-    public void drawSprite(Identifier spriteId, float positionX, float positionY, float width, float height, int tintArgb) {
+    public void drawSprite(SpriteRef spriteRef, float positionX, float positionY, float width, float height, int tintArgb) {
         int tint = withAlpha(tintArgb);
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
         graphics.pose().pushMatrix();
         graphics.pose().translate(positionX, positionY);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spriteId, 0, 0, Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), tint);
+        blitSprite((MinecraftAsset) spriteRef, 0, 0, Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), tint);
         graphics.pose().popMatrix();
     }
 
     /**
      * Draws part of a GUI atlas sprite stretched over a rectangle.
      *
-     * @param spriteId      sprite id
+     * @param spriteRef     sprite id
      * @param textureWidth  width of the full sprite texture
      * @param textureHeight height of the full sprite texture
      * @param sourceX       left of the source region
@@ -588,13 +454,24 @@ public class Renderer2D {
      * @param width         local width
      * @param height        local height
      */
-    public void drawSprite(Identifier spriteId, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
+    public void drawSprite(SpriteRef spriteRef, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
         if (width < 1e-3f || height < 1e-3f || alpha <= 0f) {
             return;
         }
         graphics.pose().pushMatrix();
         graphics.pose().translate(positionX, positionY);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, spriteId, textureWidth, textureHeight, sourceX, sourceY, 0, 0, Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+        int drawWidth = Math.max(1, Math.round(width));
+        int drawHeight = Math.max(1, Math.round(height));
+        MinecraftAsset asset = (MinecraftAsset) spriteRef;
+        TextureAtlasSprite sprite = asset.sprite();
+        if (asset.scaling() instanceof GuiSpriteScaling.Stretch) {
+            ((GuiSpriteBlitInvoker) graphics).alumite$blitSpriteRegion(RenderPipelines.GUI_TEXTURED, sprite, textureWidth, textureHeight,
+                    sourceX, sourceY, 0, 0, drawWidth, drawHeight, OPAQUE_WHITE);
+        } else {
+            graphics.enableScissor(0, 0, drawWidth, drawHeight);
+            blitSprite(asset, -sourceX, -sourceY, textureWidth, textureHeight, OPAQUE_WHITE);
+            graphics.disableScissor();
+        }
         graphics.pose().popMatrix();
     }
 
@@ -618,13 +495,17 @@ public class Renderer2D {
         }
     }
 
-    private AbstractTexture lookupTexture(Identifier texture) {
-        AbstractTexture found = TEXTURE_LOOKUP.get(texture);
-        if (found == null) {
-            found = Minecraft.getInstance().getTextureManager().getTexture(texture);
-            TEXTURE_LOOKUP.put(texture, found);
+    private void blitSprite(MinecraftAsset asset, int positionX, int positionY, int width, int height, int color) {
+        TextureAtlasSprite sprite = asset.sprite();
+        GuiSpriteBlitInvoker invoker = (GuiSpriteBlitInvoker) graphics;
+        switch (asset.scaling()) {
+            case GuiSpriteScaling.Stretch stretch -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, positionX, positionY, width, height, color);
+            case GuiSpriteScaling.Tile tile -> invoker.alumite$blitTiledSprite(RenderPipelines.GUI_TEXTURED, sprite, positionX, positionY,
+                    width, height, 0, 0, tile.width(), tile.height(), tile.width(), tile.height(), color);
+            case GuiSpriteScaling.NineSlice nineSlice -> invoker.alumite$blitNineSlicedSprite(RenderPipelines.GUI_TEXTURED, sprite, nineSlice,
+                    positionX, positionY, width, height, color);
+            default -> { }
         }
-        return found;
     }
 
     private int withAlpha(int color) {

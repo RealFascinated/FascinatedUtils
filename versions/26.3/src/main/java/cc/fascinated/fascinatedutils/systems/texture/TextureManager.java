@@ -11,6 +11,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -47,16 +48,16 @@ public class TextureManager {
     // Failed id -> time of failure; a failed texture is retried after FAILURE_RETRY_MILLIS.
     private final Map<String, Long> failedAtMillis = new ConcurrentHashMap<>();
 
-    private final Cache<String, LoadedTexture> textures = CacheBuilder.newBuilder()
+    private final Cache<String, RegisteredTexture> textures = CacheBuilder.newBuilder()
             .expireAfterAccess(30, TimeUnit.MINUTES)
             .maximumWeight(512 * 1024 * 1024L) // 512 MB cap
-            .weigher((String textureKey, LoadedTexture texture) -> (int) Math.min(texture.size(), Integer.MAX_VALUE))
+            .weigher((String textureKey, RegisteredTexture texture) -> (int) Math.min(texture.loaded().size(), Integer.MAX_VALUE))
             .removalListener(notification -> {
                 // Skip release for REPLACED: the new texture's registerTexture() already called
                 // mc.getTextureManager().register(), which closes the old DynamicTexture. Calling
                 // release() here would destroy the newly registered texture, permanently breaking it.
                 if (notification.getValue() != null && notification.getCause() != RemovalCause.REPLACED) {
-                    Minecraft.getInstance().getTextureManager().release(((MinecraftAsset) notification.getValue().id()).identifier());
+                    Minecraft.getInstance().getTextureManager().release(notification.getValue().assetId());
                     inFlight.remove(notification.getKey());
                     failedAtMillis.remove(notification.getKey());
                 }
@@ -93,9 +94,9 @@ public class TextureManager {
     }
 
     private LoadedTexture getOrSchedule(String id, Runnable task) {
-        LoadedTexture cached = textures.getIfPresent(id);
+        RegisteredTexture cached = textures.getIfPresent(id);
         if (cached != null) {
-            return cached;
+            return cached.loaded();
         }
         Long failedAt = failedAtMillis.get(id);
         if (failedAt != null) {
@@ -146,7 +147,7 @@ public class TextureManager {
 
     public long loadedTextureTotalSize() {
         return textures.asMap().values().stream()
-                .mapToLong(LoadedTexture::size)
+                .mapToLong(texture -> texture.loaded().size())
                 .sum();
     }
 
@@ -156,18 +157,19 @@ public class TextureManager {
      *
      * <p>Must be called on the main thread.
      */
-    private void registerTexture(String id, MinecraftAsset asset, NativeImage image, long byteSize) {
+    private void registerTexture(String id, AssetId asset, NativeImage image, long byteSize) {
         int width = image.getWidth();
         int height = image.getHeight();
+        Identifier identifier = MinecraftAsset.identifier(asset);
         DynamicTexture texture;
         try {
-            texture = new DynamicTexture(asset.identifier()::toString, image);
+            texture = new DynamicTexture(identifier::toString, image);
             texture.upload();
         } finally {
             image.close();
         }
-        Minecraft.getInstance().getTextureManager().register(asset.identifier(), texture);
-        textures.put(id, new LoadedTexture(asset, byteSize, new PixelSize(width, height)));
+        Minecraft.getInstance().getTextureManager().register(identifier, texture);
+        textures.put(id, new RegisteredTexture(identifier, new LoadedTexture(new MinecraftAsset(asset, texture), byteSize, new PixelSize(width, height))));
     }
 
     private NativeImage downscaleIfNeeded(NativeImage image, int maxHeight) {
@@ -197,7 +199,7 @@ public class TextureManager {
             final NativeImage finalImage = image;
             Minecraft.getInstance().execute(() -> {
                 try {
-                    MinecraftAsset asset = new MinecraftAsset(new AssetId(AlumiteMod.MOD_ID, key.texturePath()));
+                    AssetId asset = new AssetId(AlumiteMod.MOD_ID, key.texturePath());
                     registerTexture(id, asset, finalImage, (long) finalImage.getWidth() * finalImage.getHeight() * finalImage.format().components());
                 } catch (RuntimeException exception) {
                     finalImage.close();
@@ -237,6 +239,8 @@ public class TextureManager {
             return new LocalKey(cacheId, "local-attachment/" + Hashing.sha256().hashString(cacheId, StandardCharsets.UTF_8));
         }
     }
+
+    private record RegisteredTexture(Identifier assetId, LoadedTexture loaded) {}
 
     public record LoadedTexture(TextureRef id, long size, PixelSize pixelSize) {}
 }

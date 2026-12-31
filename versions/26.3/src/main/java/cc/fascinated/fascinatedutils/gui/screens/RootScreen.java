@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens;
 
+import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftTextInput;
 import cc.fascinated.fascinatedutils.platform.input.TextInput;
 import cc.fascinated.fascinatedutils.platform.input.Key;
@@ -117,7 +118,7 @@ public abstract class RootScreen extends WidgetScreen {
         float pointerY = canvasPointerY();
 
         float deltaSeconds = delta / 20f;
-        AlumiteGuiRenderer renderFrame = new AlumiteGuiRenderer(drawContext, true);
+        AlumiteGuiRenderer renderFrame = new AlumiteGuiRenderer(drawContext, true, UiOverlays.INSTANCE.getTextService());
         renderFrame.beginFrame(uiWidth, uiHeight);
         host.layout(0, 0, Math.round(uiWidth), Math.round(uiHeight), renderFrame);
         host.dispatch(new UiEvent.PointerMove(pointerX, pointerY));

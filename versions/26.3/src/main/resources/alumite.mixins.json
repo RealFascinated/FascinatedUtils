@@ -12,6 +12,8 @@
     "PauseScreenMixin",
     "GameRendererMixin",
     "gui.GuiItemRenderStateMixin",
+    "gui.ItemStackMixin",
+    "gui.GuiSpriteBlitInvoker",
     "gui.GuiRendererMixin",
     "gui.GuiRenderStateMixin",
     "gui.JoinMultiplayerScreenMixin",

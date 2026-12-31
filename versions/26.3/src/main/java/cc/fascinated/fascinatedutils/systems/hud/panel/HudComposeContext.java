@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.hud.panel;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
 import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
@@ -22,13 +24,15 @@ public class HudComposeContext {
     private static final DoubleSupplier OPAQUE = () -> 1d;
 
     private final HudPanel panel;
+    private final TextService textService;
     private float deltaSeconds;
     private boolean editorMode;
     private boolean padded = true;
     private DoubleSupplier opacity = OPAQUE;
 
-    HudComposeContext(HudPanel panel) {
+    HudComposeContext(HudPanel panel, TextService textService) {
         this.panel = panel;
+        this.textService = textService;
     }
 
     void begin(float deltaSeconds, boolean editorMode) {
@@ -118,7 +122,11 @@ public class HudComposeContext {
      * @return the text node, aligned left in its parent until given an alignment
      */
     public RichTextNode text(String miniMessage) {
-        return RichTextNode.miniMessage(miniMessage, textShadow());
+        return RichTextNode.line(textService.miniMessage(miniMessage), textShadow());
+    }
+
+    public RichTextNode text(Component component) {
+        return RichTextNode.line(textService.component(component), textShadow());
     }
 
     /**

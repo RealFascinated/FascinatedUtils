@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud.panel;
 
+import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.systems.hud.ModuleHudState;
 
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -46,7 +47,7 @@ public abstract class HudPanel {
     private final ModuleHudState hudState = new ModuleHudState();
     private final String profilerName;
     private final PerfProbe.Section perfSection;
-    private final HudComposeContext composeContext = new HudComposeContext(this);
+    private final HudComposeContext composeContext = new HudComposeContext(this, UiOverlays.INSTANCE.getTextService());
     private final HudInputSignature inputSignature = new HudInputSignature();
     private @Nullable HudPanelNode composedNode;
     private boolean composedValid;

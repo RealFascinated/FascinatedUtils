@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.hud;
 
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
@@ -35,19 +35,31 @@ public class BossbarHudPanel extends HudPanel {
     private static final int NAME_BAR_GAP = 2;
     private static final int ROW_GAP = 3;
 
-    private static final SpriteRef[] BAR_BACKGROUND_SPRITES = {new MinecraftAsset(new AssetId("minecraft", "boss_bar/pink_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/blue_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/red_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/green_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/yellow_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/purple_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/white_background"))};
-    private static final SpriteRef[] BAR_PROGRESS_SPRITES = {new MinecraftAsset(new AssetId("minecraft", "boss_bar/pink_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/blue_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/red_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/green_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/yellow_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/purple_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/white_progress"))};
-    private static final SpriteRef[] OVERLAY_BACKGROUND_SPRITES = {new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_6_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_10_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_12_background")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_20_background"))};
-    private static final SpriteRef[] OVERLAY_PROGRESS_SPRITES = {new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_6_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_10_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_12_progress")), new MinecraftAsset(new AssetId("minecraft", "boss_bar/notched_20_progress"))};
+    private final SpriteRef[] barBackgroundSprites;
+    private final SpriteRef[] barProgressSprites;
+    private final SpriteRef[] overlayBackgroundSprites;
+    private final SpriteRef[] overlayProgressSprites;
 
     private static final float PREVIEW_PROGRESS = 0.6f;
     private static final float FIRST_ROW_OFFSET = 12f;
 
     private final BossbarModule bossbarModule;
 
-    public BossbarHudPanel(BossbarModule bossbarModule) {
+    public BossbarHudPanel(BossbarModule bossbarModule, GuiAssets assets) {
         super(bossbarModule, "bossbar", BossbarModule.BOSS_BAR_WIDTH);
         this.bossbarModule = bossbarModule;
+        barBackgroundSprites = sprites(assets, "pink_background", "blue_background", "red_background", "green_background", "yellow_background", "purple_background", "white_background");
+        barProgressSprites = sprites(assets, "pink_progress", "blue_progress", "red_progress", "green_progress", "yellow_progress", "purple_progress", "white_progress");
+        overlayBackgroundSprites = sprites(assets, "notched_6_background", "notched_10_background", "notched_12_background", "notched_20_background");
+        overlayProgressSprites = sprites(assets, "notched_6_progress", "notched_10_progress", "notched_12_progress", "notched_20_progress");
+    }
+
+    private static SpriteRef[] sprites(GuiAssets assets, String... names) {
+        SpriteRef[] sprites = new SpriteRef[names.length];
+        for (int index = 0; index < names.length; index++) {
+            sprites[index] = assets.sprite(new AssetId("minecraft", "boss_bar/" + names[index]));
+        }
+        return sprites;
     }
 
     @Override
@@ -63,12 +75,12 @@ public class BossbarHudPanel extends HudPanel {
             rowColumn.addChild(RichTextNode.line(row.name(), context.textShadow()).alignX(0.5f));
             if (!barHidden) {
                 SpriteProgressBarNode bar = new SpriteProgressBarNode(row.progress())
-                        .addTrackSprite(BAR_BACKGROUND_SPRITES[row.colorOrdinal()])
-                        .addFillSprite(BAR_PROGRESS_SPRITES[row.colorOrdinal()])
+                        .addTrackSprite(barBackgroundSprites[row.colorOrdinal()])
+                        .addFillSprite(barProgressSprites[row.colorOrdinal()])
                         .alignX(0.5f);
                 if (row.overlayOrdinal() > 0) {
-                    bar.addTrackSprite(OVERLAY_BACKGROUND_SPRITES[row.overlayOrdinal() - 1]);
-                    bar.addFillSprite(OVERLAY_PROGRESS_SPRITES[row.overlayOrdinal() - 1]);
+                    bar.addTrackSprite(overlayBackgroundSprites[row.overlayOrdinal() - 1]);
+                    bar.addFillSprite(overlayProgressSprites[row.overlayOrdinal() - 1]);
                 }
                 rowColumn.addChild(bar.size(BAR_WIDTH, BAR_HEIGHT));
             }

@@ -4,7 +4,7 @@ import cc.fascinated.fascinatedutils.common.collection.LRUCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Component;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
@@ -17,9 +17,8 @@ public class TextCaches {
     private static final int CACHE_LIMIT = 2048;
     private final LRUCache<String, Integer>[] widths = newCaches();
     private final LRUCache<String, FormattedCharSequence>[] sequences = newCaches();
-    private final LRUCache<String, Integer> miniMessageWidths = new LRUCache<>(CACHE_LIMIT);
-    private final LRUCache<String, FormattedCharSequence> miniMessageSequences = new LRUCache<>(CACHE_LIMIT);
-    private final LRUCache<String, Component> miniMessageComponents = new LRUCache<>(CACHE_LIMIT);
+    private final LRUCache<String, MinecraftTextLine> miniMessageLines = new LRUCache<>(CACHE_LIMIT);
+    private int generation;
     @Nullable
     private Font cachedFont;
     private int cachedFontOptionsKey;
@@ -74,62 +73,17 @@ public class TextCaches {
         return sequence;
     }
 
-    /**
-     * @param miniMessage MiniMessage source
-     * @return the parsed component, or null when not parsed yet
-     */
-    @Nullable
-    public Component miniMessageComponent(String miniMessage) {
-        return miniMessageComponents.get(miniMessage);
+    MinecraftTextLine miniMessage(String source) {
+        return miniMessageLines.get(source);
     }
 
-    /**
-     * Stores a parsed component.
-     *
-     * @param miniMessage MiniMessage source
-     * @param component   the parsed (or literal fallback) component
-     */
-    public void putMiniMessageComponent(String miniMessage, Component component) {
-        miniMessageComponents.put(miniMessage, component);
+    void putMiniMessage(String source, MinecraftTextLine line) {
+        miniMessageLines.put(source, line);
     }
 
-    /**
-     * @param miniMessage MiniMessage source
-     * @return the cached visual-order sequence, or null
-     */
-    @Nullable
-    public FormattedCharSequence miniMessageSequence(String miniMessage) {
-        return miniMessageSequences.get(miniMessage);
-    }
-
-    /**
-     * Stores a visual-order sequence.
-     *
-     * @param miniMessage MiniMessage source
-     * @param sequence    the sequence
-     */
-    public void putMiniMessageSequence(String miniMessage, FormattedCharSequence sequence) {
-        miniMessageSequences.put(miniMessage, sequence);
-    }
-
-    /**
-     * @param miniMessage MiniMessage source
-     * @return the cached width, or null when not measured since the last font change
-     */
-    @Nullable
-    public Integer miniMessageWidth(String miniMessage) {
+    public int generation() {
         validate();
-        return miniMessageWidths.get(miniMessage);
-    }
-
-    /**
-     * Stores a MiniMessage width.
-     *
-     * @param miniMessage MiniMessage source
-     * @param width       the measured width
-     */
-    public void putMiniMessageWidth(String miniMessage, int width) {
-        miniMessageWidths.put(miniMessage, width);
+        return generation;
     }
 
     /**
@@ -142,8 +96,7 @@ public class TextCaches {
         for (LRUCache<String, FormattedCharSequence> cache : sequences) {
             cache.clear();
         }
-        miniMessageWidths.clear();
-        miniMessageSequences.clear();
+        generation++;
     }
 
     private void validate() {

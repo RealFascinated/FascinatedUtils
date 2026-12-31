@@ -127,7 +127,7 @@ public class PerfSceneRegistry {
         register(new ScreenPerfScene("hud_editor", "HUD editor with every panel", () -> {
             HudManager.INSTANCE.markEditModeActive();
             return HudManager.INSTANCE.createEditorScreen();
-        }, () -> HudManager.INSTANCE.clearEditModeAfterEditorRemoved(), List.of(PerfCoverage.screen(HudEditorScreen.class), PerfCoverage.gui("anim"))));
+        }, () -> HudManager.INSTANCE.clearEditModeAfterEditorRemoved(), List.of(PerfCoverage.screen(HudEditorScreen.class), PerfCoverage.gui("anim"), PerfCoverage.mixin("gui.GuiSpriteBlitInvoker"))));
         register(new ScreenPerfScene("screenshots", "Screenshot gallery", () -> new ScreenshotScreen(translator), List.of(PerfCoverage.screen(ScreenshotScreen.class), PerfCoverage.system("screenshot"), PerfCoverage.system("texture"))));
         register(new ScreenPerfScene("chat", "Chat screen with the chat search box open", () -> new ChatScreen("", false), List.of(PerfCoverage.mixin("chat.ChatScreenMixin"), PerfCoverage.module(ModuleId.CHAT))));
         register(new ScreenPerfScene("waypoints", "Waypoint list", () -> new WaypointsScreen(translator), List.of(PerfCoverage.screen(WaypointsScreen.class), PerfCoverage.system("waypoint"), PerfCoverage.gui("components"))));
