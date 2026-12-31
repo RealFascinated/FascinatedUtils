@@ -304,31 +304,33 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
     task.dependsOn 'syncDevRuntimeMods'
 }
 
-// The release check boots the remapped release jar on Loom's production client (intermediary names), the way a
-// player's client runs it. The dev client cannot prove a remapped jar: its runtime namespace is named.
-if (isObfuscated) {
-    configurations {
-        // Fabric API is one umbrella jar and the Modrinth mods are copied as-is, as in the dev client. A transitive pull
-        // would bring a second fabric-loader that the production client then refuses to run beside.
-        releaseCheckMods {
-            transitive = false
-        }
+// The release check boots the shipped jar on Loom's production client, the way a player's client runs it. Obfuscated
+// targets run the remapped jar on intermediary names; unobfuscated targets run the plain jar on Mojang names. The dev
+// client cannot prove a shipped jar: it puts the project's own classes on its classpath instead.
+configurations {
+    // Fabric API is one umbrella jar and the Modrinth mods are copied as-is, as in the dev client. A transitive pull
+    // would bring a second fabric-loader that the production client then refuses to run beside.
+    releaseCheckMods {
+        transitive = false
     }
-    dependencies {
-        releaseCheckMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-        releaseCheckMods "maven.modrinth:iris:${project.iris_modrinth_version}"
-        releaseCheckMods "maven.modrinth:sodium:${project.sodium_modrinth_version}"
-    }
+}
+dependencies {
+    releaseCheckMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    releaseCheckMods "maven.modrinth:iris:${project.iris_modrinth_version}"
+    releaseCheckMods "maven.modrinth:sodium:${project.sodium_modrinth_version}"
+}
 
-    // The devtools harness is named-mapped Java, so it is remapped the same way as the release jar. It is built only
-    // for this check under build/devtools-prod and never ships or reaches build/libs.
-    tasks.register('devtoolsNamedJar', Jar) {
-        group = 'alumite'
-        description = 'Packs the devtools source set before it is remapped for the production release check.'
-        from sourceSets.devtools.output
-        archiveFileName = 'alumite-devtools-named.jar'
-        destinationDirectory = layout.buildDirectory.dir('devtools-prod')
-    }
+// The devtools harness is built only for this check under build/devtools-prod and never ships or reaches build/libs.
+// Obfuscated targets remap it to intermediary names like the release jar; unobfuscated targets load it as it is.
+tasks.register('devtoolsNamedJar', Jar) {
+    group = 'alumite'
+    description = 'Packs the devtools source set before it is loaded by the production release check.'
+    from sourceSets.devtools.output
+    archiveFileName = 'alumite-devtools-named.jar'
+    destinationDirectory = layout.buildDirectory.dir('devtools-prod')
+}
+String devtoolsCheckJarTaskName = 'devtoolsNamedJar'
+if (isObfuscated) {
     tasks.register('devtoolsIntermediaryJar', RemapJarTask) {
         group = 'alumite'
         description = 'Remaps the devtools harness to intermediary names for the production release check.'
@@ -338,33 +340,44 @@ if (isObfuscated) {
         archiveFileName = 'alumite-devtools-intermediary.jar'
         destinationDirectory = layout.buildDirectory.dir('devtools-prod')
     }
+    devtoolsCheckJarTaskName = 'devtoolsIntermediaryJar'
+}
 
-    // Java 21 runs the check, the same runtime the release jar targets; the game directory is kept out of run/ and
-    // build/libs so nothing a check writes can reach the shipped artifacts.
-    tasks.register('bootReleaseClient', ClientProductionRunTask) {
-        group = 'alumite'
-        description = 'Boots the remapped release jar and the devtools harness on the production client for scripts/boot-release.sh.'
-        minecraftVersion = project.minecraft_version
-        javaLauncher = javaToolchains.launcherFor {
-            languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-        }
-        runDir = layout.buildDirectory.dir('boot-release/game')
-        mods.from(configurations.releaseCheckMods)
-        mods.from(tasks.named('devtoolsIntermediaryJar'))
-        jvmArgs.addAll(['-Dalumite.perf.scenario=quick', '-Dalumite.perf.exit=true', '-Dalumite.perf.mixinAudit=true'])
-        dependsOn 'devtoolsIntermediaryJar'
+// Java 21 or 25 runs the check, the same runtime the release jar targets; the game directory is kept out of run/ and
+// build/libs so nothing a check writes can reach the shipped artifacts.
+tasks.register('bootReleaseClient', ClientProductionRunTask) {
+    group = 'alumite'
+    description = 'Boots the shipped release jar and the devtools harness on the production client for scripts/boot-release.sh.'
+    minecraftVersion = project.minecraft_version
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(targetJavaVersion)
     }
+    runDir = layout.buildDirectory.dir('boot-release/game')
+    mods.from(configurations.releaseCheckMods)
+    mods.from(tasks.named(devtoolsCheckJarTaskName))
+    jvmArgs.addAll(['-Dalumite.perf.scenario=quick', '-Dalumite.perf.exit=true', '-Dalumite.perf.mixinAudit=true'])
+    dependsOn devtoolsCheckJarTaskName
+    // A fresh game directory gets options.txt in the game's own data version (minecraft_data_version). A file without
+    // that version is migrated on load, and the migration turns the accessibility onboarding back on, which replaces the
+    // title screen the harness waits for. The onboarding line is the one the dev run task sets as well.
+    doFirst {
+        File bootOptionsFile = layout.buildDirectory.file('boot-release/game/options.txt').get().asFile
+        bootOptionsFile.parentFile.mkdirs()
+        bootOptionsFile.text = "version:${project.minecraft_data_version}\nonboardAccessibility:false\n"
+    }
+}
 
-    // Loom's production run takes its loader version and libraries from the Fabric installer metadata (loader 0.18.1 for
-    // 1.21.11), which the mods' fabricloader >=0.20.1 requirement rejects. The metadata is replaced once the project is
-    // evaluated: the loader becomes the project's loader_version, and the installer's sponge-mixin, which predates the
-    // IAdviceProvider the loader needs, becomes the Mixin this build compiles against. The dev client resolves its loader
-    // from the dependency graph and is unaffected.
-    project.afterEvaluate {
-        LoomGradleExtension loomExtension = LoomGradleExtension.get(project)
-        InstallerData installerData = loomExtension.installerData
-        loomExtension.installerData = new InstallerData(project.loader_version, installerData.installerJson())
-        // Loom already copied the installer's libraries into loaderLibraries; swap its sponge-mixin for the pinned one.
+// Loom's production run takes its loader version and libraries from the Fabric installer metadata (loader 0.18.1 for
+// 1.21.11), which the mods' fabricloader >=0.20.1 requirement rejects. The metadata is replaced once the project is
+// evaluated: the loader becomes the project's loader_version. The dev client resolves its loader from the dependency
+// graph and is unaffected.
+project.afterEvaluate {
+    LoomGradleExtension loomExtension = LoomGradleExtension.get(project)
+    InstallerData installerData = loomExtension.installerData
+    loomExtension.installerData = new InstallerData(project.loader_version, installerData.installerJson())
+    if (isObfuscated) {
+        // The installer's sponge-mixin predates the IAdviceProvider the loader needs; the pinned one replaces it. Loom
+        // already copied the installer's libraries into loaderLibraries.
         Configuration loaderLibraries = project.configurations.getByName('loaderLibraries')
         loaderLibraries.dependencies.removeIf { dependency -> dependency.group == 'net.fabricmc' && dependency.name == 'sponge-mixin' }
         loaderLibraries.dependencies.add(project.dependencies.create(spongeMixinCoordinate))
