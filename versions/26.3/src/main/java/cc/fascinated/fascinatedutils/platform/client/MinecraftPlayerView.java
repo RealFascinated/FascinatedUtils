@@ -57,9 +57,20 @@ public class MinecraftPlayerView implements PlayerView {
     }
 
     @Override
+    public boolean sprintKeyDown() {
+        return Minecraft.getInstance().options.keySprint.isDown();
+    }
+
+    @Override
     public boolean isFlying() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.getAbilities().flying;
+        return player != null && player.getAbilities().flying && !player.isPassenger();
+    }
+
+    @Override
+    public boolean isCreativeOrSpectator() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && (player.isCreative() || player.isSpectator());
     }
 
     @Override
@@ -72,6 +83,18 @@ public class MinecraftPlayerView implements PlayerView {
     public long worldDay() {
         ClientLevel level = Minecraft.getInstance().level;
         return level != null ? Math.floorDiv(level.getGameTime(), TICKS_PER_DAY) + 1L : 0L;
+    }
+
+    @Override
+    public int worldMinY() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null ? player.level().getMinY() : 0;
+    }
+
+    @Override
+    public int worldMaxY() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null ? player.level().getMaxY() : 0;
     }
 
     @Override

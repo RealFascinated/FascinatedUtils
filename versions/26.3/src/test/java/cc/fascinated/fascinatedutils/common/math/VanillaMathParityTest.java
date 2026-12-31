@@ -1,12 +1,16 @@
 package cc.fascinated.fascinatedutils.common.math;
 
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Ease;
 import net.minecraft.util.Mth;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 class VanillaMathParityTest {
@@ -60,6 +64,41 @@ class VanillaMathParityTest {
             RuntimeException actual = assertThrowsExactly(RuntimeException.class, () -> Argb.hsvToRgb(hue, 1f, 1f));
             assertEquals(vanilla.getMessage(), actual.getMessage());
         }
+    }
+
+    @Test
+    void easingMatchesVanilla() {
+        Random random = new Random(26_003);
+        for (int sample = 0; sample < 10_000; sample++) {
+            assertEasingParity(random.nextFloat());
+            assertEasingParity(Float.intBitsToFloat(random.nextInt()));
+        }
+
+        for (float fraction : EDGE_VALUES) {
+            assertEasingParity(fraction);
+        }
+    }
+
+    @Test
+    void assetIdParseMatchesVanillaIdentifier() {
+        String[] sources = {
+                "stone", "minecraft:stone", "alumite:textures/gui/icon.png", ":stone", "a:b:c", "Bad:path", "bad name",
+                "..:path", "minecraft:..", "", ":", "minecraft:", "UPPER", "ns:p.a-b_c/d", "ns:p\u00e9"
+        };
+        for (String source : sources) {
+            Identifier identifier = Identifier.tryParse(source);
+            AssetId assetId = AssetId.parse(source);
+            if (identifier == null) {
+                assertNull(assetId, source);
+            } else {
+                assertEquals(new AssetId(identifier.getNamespace(), identifier.getPath()), assetId, source);
+            }
+        }
+    }
+
+    private void assertEasingParity(float fraction) {
+        assertEquals(Ease.outCubic(fraction), Interpolation.easeOutCubic(fraction));
+        assertEquals(Ease.outBack(fraction), Interpolation.easeOutBack(fraction));
     }
 
     private void assertHsvParity(float hue, float saturation, float value) {

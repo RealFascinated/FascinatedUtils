@@ -50,6 +50,11 @@ class WaypointFixtureTest {
 		}
 
 		@Override
+		public boolean screenOpen() {
+			return false;
+		}
+
+		@Override
 		public String serverAddress() {
 			return "";
 		}

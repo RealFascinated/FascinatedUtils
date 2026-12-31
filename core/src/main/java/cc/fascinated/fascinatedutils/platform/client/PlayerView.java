@@ -49,11 +49,25 @@ public interface PlayerView {
     boolean isSprinting();
 
     /**
-     * Checks the flight state.
+     * Checks whether the sprint key is held, regardless of whether the player is actually sprinting.
+     *
+     * @return whether the sprint key is down
+     */
+    boolean sprintKeyDown();
+
+    /**
+     * Checks the flight state. A player riding another entity is never flying, even with the flying ability set.
      *
      * @return whether the player is flying
      */
     boolean isFlying();
+
+    /**
+     * Checks the game mode that can fly and move freely without the sprint boost, creative or spectator.
+     *
+     * @return whether the player is in creative or spectator mode
+     */
+    boolean isCreativeOrSpectator();
 
     /**
      * Reads the player’s current dimension.
@@ -68,6 +82,20 @@ public interface PlayerView {
      * @return the day number for the current world
      */
     long worldDay();
+
+    /**
+     * Reads the lowest block height of the current world.
+     *
+     * @return the minimum Y coordinate, or zero when no world is loaded
+     */
+    int worldMinY();
+
+    /**
+     * Reads the highest block height of the current world.
+     *
+     * @return the maximum Y coordinate, or zero when no world is loaded
+     */
+    int worldMaxY();
 
     /**
      * Reads the biome at the player's position.

@@ -9,4 +9,24 @@ import com.mojang.blaze3d.platform.NativeImage;
  * @param image the decoded pixels
  */
 public record NativeDecodedImage(NativeImage image) implements DecodedImage {
+
+    @Override
+    public int width() {
+        return image.getWidth();
+    }
+
+    @Override
+    public int height() {
+        return image.getHeight();
+    }
+
+    @Override
+    public long byteSize() {
+        return (long) image.getWidth() * image.getHeight() * image.format().components();
+    }
+
+    @Override
+    public void close() {
+        image.close();
+    }
 }

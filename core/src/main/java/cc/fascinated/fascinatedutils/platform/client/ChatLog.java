@@ -2,6 +2,8 @@ package cc.fascinated.fascinatedutils.platform.client;
 
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 
+import java.util.Optional;
+
 /**
  * Edits the visible chat log: stacking duplicates, restoring saved history and marking the session boundary. The
  * game's chat component is never exposed.
@@ -38,4 +40,20 @@ public interface ChatLog {
      * Adds the divider shown before messages restored from an earlier session.
      */
     void addSessionMarker();
+
+    /**
+     * Serializes a line to the JSON text kept in saved chat history.
+     *
+     * @param line the line to serialize
+     * @return the JSON text, or empty when the line cannot be serialized
+     */
+    Optional<String> encode(TextLine line);
+
+    /**
+     * Parses a line from the JSON text kept in saved chat history.
+     *
+     * @param json the JSON text written by {@link #encode}
+     * @return the parsed line, or empty when the text is not a valid line
+     */
+    Optional<TextLine> decode(String json);
 }

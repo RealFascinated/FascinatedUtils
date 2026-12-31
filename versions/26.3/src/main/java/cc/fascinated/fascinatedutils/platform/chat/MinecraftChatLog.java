@@ -4,10 +4,14 @@ import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.platform.client.ChatLog;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Edits the vanilla HUD chat through {@link ChatComponentAccess}. This is the only place the chat component is cast.
@@ -42,5 +46,21 @@ public class MinecraftChatLog implements ChatLog {
     @Override
     public void addSessionMarker() {
         MinecraftChatHistoryText.addSessionMarker(chat());
+    }
+
+    @Override
+    public Optional<String> encode(TextLine line) {
+        return MinecraftChatHistoryText.encode(line).map(JsonElement::toString);
+    }
+
+    @Override
+    public Optional<TextLine> decode(String json) {
+        JsonElement element;
+        try {
+            element = JsonParser.parseString(json);
+        } catch (JsonParseException exception) {
+            return Optional.empty();
+        }
+        return MinecraftChatHistoryText.decode(element);
     }
 }

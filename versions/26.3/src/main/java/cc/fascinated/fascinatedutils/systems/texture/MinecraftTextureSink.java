@@ -9,10 +9,50 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
+import java.io.IOException;
+
 /**
- * Registers decoded images as dynamic textures on the Minecraft texture manager. Must be called on the client thread.
+ * Decodes images with the vanilla image reader and registers them as dynamic textures on the Minecraft texture
+ * manager. Uploading and releasing must be called on the client thread; decoding may run on any thread.
  */
 public class MinecraftTextureSink implements TextureSink {
+
+    /**
+     * Decodes the bytes with the vanilla image reader and scales them down to the largest height asked for.
+     *
+     * @param bytes the encoded image file contents
+     * @param maxHeight the largest height to keep in pixels, or zero or less to keep the original size
+     * @return the decoded image, owned by the caller
+     * @throws IOException if the bytes are not a readable image
+     */
+    @Override
+    public DecodedImage decode(byte[] bytes, int maxHeight) throws IOException {
+        return new NativeDecodedImage(downscale(NativeImage.read(bytes), maxHeight));
+    }
+
+    /**
+     * Scales an image down to the maximum height, keeping its aspect ratio. The original is closed when it is replaced.
+     *
+     * @param image the decoded image
+     * @param maxHeight the largest height to keep in pixels, or zero or less to keep the original size
+     * @return the scaled image, or the same image when it is already within the limit
+     */
+    private static NativeImage downscale(NativeImage image, int maxHeight) {
+        if (maxHeight <= 0 || image.getHeight() <= maxHeight) {
+            return image;
+        }
+        int scaledWidth = Math.max(1, (int) Math.round((double) image.getWidth() * maxHeight / image.getHeight()));
+        NativeImage scaled = new NativeImage(image.format(), scaledWidth, maxHeight, false);
+        try {
+            image.resizeSubRectTo(0, 0, image.getWidth(), image.getHeight(), scaled);
+        } catch (RuntimeException exception) {
+            scaled.close();
+            image.close();
+            throw exception;
+        }
+        image.close();
+        return scaled;
+    }
 
     /**
      * Uploads the image as a dynamic texture and closes the native image afterwards.

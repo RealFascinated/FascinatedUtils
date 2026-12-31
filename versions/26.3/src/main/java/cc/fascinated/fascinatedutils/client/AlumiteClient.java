@@ -33,6 +33,7 @@ import cc.fascinated.fascinatedutils.platform.hud.MinecraftTargetProbe;
 import cc.fascinated.fascinatedutils.platform.hud.MinecraftTpsSampler;
 import cc.fascinated.fascinatedutils.platform.capability.MinecraftPlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.environment.MinecraftDesktop;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftGuiAssets;
@@ -88,6 +89,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.registries.BuiltInRegistries;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
@@ -176,7 +178,9 @@ public class AlumiteClient implements ClientModInitializer {
                 new MinecraftSessionService(), new MinecraftChatLog(), new MinecraftCameraControl(), new MinecraftSoundControl(),
                 new MinecraftMainThread(), new MinecraftWorldIdentity(), new MinecraftShaderPackStatus(), new MinecraftResourceReload());
         GameViews gameViews = new GameViews(new MinecraftSidebarView(), new MinecraftTargetProbe(), new MinecraftEquipmentView(),
-                new MinecraftBossBarView(), new MinecraftStatusEffectView());
+                new MinecraftBossBarView(), new MinecraftStatusEffectView(),
+                BuiltInRegistries.PARTICLE_TYPE.keySet().stream().map(MinecraftAsset::id).toList(),
+                BuiltInRegistries.SOUND_EVENT.keySet().stream().map(MinecraftAsset::id).toList());
         MinecraftInput input = new MinecraftInput();
         MinecraftTextInput textInput = new MinecraftTextInput();
         UiScale uiScale = new UiScale(platform.window(), () -> settings.getHudScale().getValue().doubleValue());

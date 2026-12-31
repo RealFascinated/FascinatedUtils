@@ -26,6 +26,13 @@ public interface ClientView {
     boolean isPaused();
 
     /**
+     * Checks whether a vanilla screen, such as a menu or the chat, is open over the game.
+     *
+     * @return whether any screen is open
+     */
+    boolean screenOpen();
+
+    /**
      * Reads the current multiplayer server address.
      *
      * @return the current address, or an empty string when unavailable

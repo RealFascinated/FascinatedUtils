@@ -31,6 +31,11 @@ public class MinecraftClientView implements ClientView {
     }
 
     @Override
+    public boolean screenOpen() {
+        return Minecraft.getInstance().gui.screen() != null;
+    }
+
+    @Override
     public String serverAddress() {
         ServerData serverData = Minecraft.getInstance().getCurrentServer();
         return serverData != null && serverData.ip != null ? serverData.ip : "";
