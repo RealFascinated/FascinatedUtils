@@ -251,13 +251,13 @@ class ProfileGoldenBytesTest {
 	}
 
 	/**
-	 * A colour whose channel is not a number throws while it loads. Its setting keeps the default, and the next save writes
-	 * the default in place of the stored value, because a failed colour is not kept as a rejected value.
+	 * A colour whose channel is not a number throws while it loads. Its setting keeps the default in memory, but the next
+	 * save writes the stored value back unchanged, as it does for any value this build rejects.
 	 *
 	 * @throws IOException if the test files cannot be read or written
 	 */
 	@Test
-	void unreadableColourIsOverwrittenWithDefaultOnNextSave() throws IOException {
+	void unreadableColourIsKeptOnNextSave() throws IOException {
 		List<Module> modules = ModuleRegistryHarness.registeredModules();
 		resetModulesToDefaults(modules);
 		ColorSetting colorSetting = null;
@@ -282,20 +282,17 @@ class ProfileGoldenBytesTest {
 		JsonElement savedColour = repository.overlayModuleStates(new JsonObject(), modules)
 				.getAsJsonObject(colourOwner.getModuleKey()).getAsJsonObject("settings").get(colorSetting.getSettingKey());
 
-		Assertions.assertEquals(
-				JsonParser.parseString(readGolden("profile_modules_default.json")).getAsJsonObject().getAsJsonObject("settings")
-						.getAsJsonObject(colourOwner.getModuleKey()).getAsJsonObject("settings").get(colorSetting.getSettingKey()),
-				savedColour);
+		Assertions.assertEquals(JsonParser.parseString("{\"r\": \"red\", \"g\": 1, \"b\": 2, \"a\": 3, \"rainbow\": false}"), savedColour);
 	}
 
 	/**
-	 * A module whose {@code lastUsed} is not a number throws before its settings are read. The module is left at its
-	 * defaults, and the next save writes those defaults over the stored non-default values.
+	 * A module whose {@code lastUsed} is not a number does not stop its settings from loading. The stored settings are
+	 * applied and written back by the next save; only the unreadable timestamp is replaced.
 	 *
 	 * @throws IOException if the test files cannot be read or written
 	 */
 	@Test
-	void unreadableLastUsedResetsModuleSettingsToDefaultsOnSave() throws IOException {
+	void unreadableLastUsedKeepsModuleSettingsOnSave() throws IOException {
 		List<Module> modules = ModuleRegistryHarness.registeredModules();
 		resetModulesToDefaults(modules);
 		JsonObject golden = JsonParser.parseString(readGolden("profile_modules_nondefault.json")).getAsJsonObject();
@@ -307,8 +304,7 @@ class ProfileGoldenBytesTest {
 		repository.applyModuleStates(profile, modules);
 		JsonObject saved = repository.overlayModuleStates(new JsonObject(), modules);
 
-		JsonObject defaultGolden = JsonParser.parseString(readGolden("profile_modules_default.json")).getAsJsonObject();
-		Assertions.assertEquals(defaultGolden.getAsJsonObject("settings").getAsJsonObject(firstModuleKey).get("settings"),
+		Assertions.assertEquals(golden.getAsJsonObject("settings").getAsJsonObject(firstModuleKey).get("settings"),
 				saved.getAsJsonObject(firstModuleKey).get("settings"));
 	}
 }

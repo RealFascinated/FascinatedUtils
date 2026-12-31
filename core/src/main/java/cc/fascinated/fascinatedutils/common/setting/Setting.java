@@ -219,8 +219,23 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         if (isBound()) {
             return this;
         }
-        rejectedValue = deserializeValue(data) ? null : data.deepCopy();
+        rejectedValue = acceptsStoredValue(data) ? null : data.deepCopy();
         return this;
+    }
+
+    /**
+     * Applies a stored value, treating a value that throws while it is applied the same as one this build rejects, so
+     * the raw JSON is kept for the next save instead of being replaced by the default.
+     *
+     * @param data the stored value
+     * @return true when the value was applied, false when it was rejected or could not be read
+     */
+    private boolean acceptsStoredValue(JsonElement data) {
+        try {
+            return deserializeValue(data);
+        } catch (RuntimeException exception) {
+            return false;
+        }
     }
 
     public static abstract class Builder<T, B extends Builder<T, B>> {
