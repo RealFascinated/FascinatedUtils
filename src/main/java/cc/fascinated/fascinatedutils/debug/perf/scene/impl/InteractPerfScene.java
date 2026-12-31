@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.reach.ReachWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget;
@@ -72,6 +73,6 @@ public class InteractPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.mixin("waypoints.LevelRendererMixin"), PerfCoverage.mixin("interaction.MultiPlayerGameModeMixin"), PerfCoverage.module("blockoutline"), PerfCoverage.module("wawlawidget"), PerfCoverage.module("reachwidget"), PerfCoverage.module("waypoints"), PerfCoverage.listener(ReachWidget.class), PerfCoverage.system("waypoint"), PerfCoverage.renderer("world"), PerfCoverage.gui("anim"));
+        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.mixin("waypoints.LevelRendererMixin"), PerfCoverage.mixin("interaction.MultiPlayerGameModeMixin"), PerfCoverage.module(ModuleId.BLOCK_OUTLINE), PerfCoverage.module(ModuleId.WAWLA_WIDGET), PerfCoverage.module(ModuleId.REACH_WIDGET), PerfCoverage.module(ModuleId.WAYPOINTS), PerfCoverage.listener(ReachWidget.class), PerfCoverage.system("waypoint"), PerfCoverage.renderer("world"), PerfCoverage.gui("anim"));
     }
 }

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.music;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.feature.LegacyMusicFeature;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,7 @@ public class MusicModule extends Module {
     private volatile boolean disconnectMusicRetainActive;
 
     public MusicModule() {
-        super("music", "Music", ModuleCategory.GENERAL);
+        super(ModuleId.MUSIC, "Music", ModuleCategory.GENERAL);
         legacyMusicFeature = new LegacyMusicFeature(this);
         addSetting(continueMusicAfterLeaving);
     }

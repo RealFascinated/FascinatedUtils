@@ -154,7 +154,7 @@ No release with more than one jar may happen before CP9.
 - **Objective:** persisted keys no longer depend on class names (D16).
 - **Prerequisites:** P1-T02.
 - **Files:** `$SRC/systems/modules/Module.java`, `ModuleRegistry.java`, all 39 module and widget classes, new test.
-- **Changes:** `Module` takes a `String id` constructor argument; pass today's values; delete `idFromModuleClass`; fail registration on a duplicate id.
+- **Changes:** enum `ModuleId` next to `Module`, one constant per module holding today's persisted key; `Module` and `HudHostModule` take it; delete `idFromModuleClass`; fail registration on a duplicate id.
 - **Constraints:** values exactly: `scoreboard statuseffects movement titles chat zoom freelook tab vibrancy blur hurtcam bossbar inventorytweaks hypixel fogcustomizer fpswidget cpswidget tpswidget systemcpuusagewidget clockwidget dayscounterwidget memorywidget coordinateswidget pingwidget armor wawlawidget timechanger blockoutline soundfilter particlefilter speedwidget reachwidget fullbright itemtooltip containerpreview waypoints worldsize music mcutils` (`Widget` is not stripped). HUD panel ids unchanged: `ping bossbar movement process_memory system_cpu clock armor_hud wawla fps coordinates scoreboard mcutils cps reach speed days tps status_effects`.
 - **Guidance:** keep the class-keyed lookup map. `ModuleIcons` and scroll ids keep using the same strings. No per-version subclasses.
 - **Result:** golden tests for 39 module ids (D1) and 18 panel ids (D2).

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.fps;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.fps.hud.FpsHudPanel;
 import lombok.Getter;
 
@@ -15,7 +16,7 @@ public class FpsWidget extends HudHostModule {
 
 
     public FpsWidget() {
-        super("fpswidget", "fps", "FPS", defaults());
+        super(ModuleId.FPS_WIDGET, "fps", "FPS", defaults());
         addAppearanceSettings(true);
         addSetting(showOnePercentLows);
         addSetting(showPointOnePercentLows);

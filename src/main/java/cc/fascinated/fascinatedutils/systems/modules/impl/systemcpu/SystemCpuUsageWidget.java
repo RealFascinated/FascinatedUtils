@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu.hud.SystemCpuUsageHudPanel;
 import com.sun.management.OperatingSystemMXBean;
 import lombok.Getter;
@@ -16,7 +17,7 @@ public class SystemCpuUsageWidget extends HudHostModule {
 
 
     public SystemCpuUsageWidget() {
-        super("systemcpuusagewidget", "system_cpu", "System CPU Usage", HudDefaults.builder().build());
+        super(ModuleId.SYSTEM_CPU_USAGE_WIDGET, "system_cpu", "System CPU Usage", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(useCpuColor);
         this.operatingSystemBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();

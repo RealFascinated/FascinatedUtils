@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.cps;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.cps.hud.CpsHudPanel;
 import lombok.Getter;
 
@@ -14,7 +15,7 @@ public class CpsWidget extends HudHostModule {
 
 
     public CpsWidget() {
-        super("cpswidget", "cps", "CPS", HudDefaults.builder().build());
+        super(ModuleId.CPS_WIDGET, "cps", "CPS", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(splitMouseButtons);
         registerHudPanel(new CpsHudPanel(this));

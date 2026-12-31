@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.fogcustomizer.FogCustomizerModule;
 
 import java.util.List;
@@ -30,6 +31,6 @@ public class WaterPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("fogcustomizer.WaterFogModifierMixin"), PerfCoverage.module("fogcustomizer"));
+        return List.of(PerfCoverage.mixin("fogcustomizer.WaterFogModifierMixin"), PerfCoverage.module(ModuleId.FOG_CUSTOMIZER));
     }
 }

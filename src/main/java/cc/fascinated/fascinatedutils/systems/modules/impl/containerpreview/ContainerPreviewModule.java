@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview;
 import cc.fascinated.fascinatedutils.mixin.inventorytweaks.GuiGraphicsExtractorTooltipInvoker;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
 import lombok.Getter;
@@ -26,7 +27,7 @@ import java.util.List;
 public class ContainerPreviewModule extends Module {
 
     public ContainerPreviewModule() {
-        super("containerpreview", "Container Preview", ModuleCategory.GENERAL);
+        super(ModuleId.CONTAINER_PREVIEW, "Container Preview", ModuleCategory.GENERAL);
     }
 
     /**

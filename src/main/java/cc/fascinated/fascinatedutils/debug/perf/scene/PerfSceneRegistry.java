@@ -27,6 +27,7 @@ import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModSettingsScreen
 import cc.fascinated.fascinatedutils.gui.screens.impl.waypoint.CreateEditWaypointScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.waypoint.WaypointsScreen;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.worldsize.WorldSizeModule;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -116,10 +117,10 @@ public class PerfSceneRegistry {
             return new HudEditorScreen();
         }, HudManager.INSTANCE::clearEditModeAfterEditorRemoved, List.of(PerfCoverage.screen(HudEditorScreen.class), PerfCoverage.gui("anim"))));
         register(new ScreenPerfScene("screenshots", "Screenshot gallery", ScreenshotScreen::new, List.of(PerfCoverage.screen(ScreenshotScreen.class), PerfCoverage.system("screenshot"), PerfCoverage.system("texture"))));
-        register(new ScreenPerfScene("chat", "Chat screen with the chat search box open", () -> new ChatScreen("", false), List.of(PerfCoverage.mixin("chat.ChatScreenMixin"), PerfCoverage.module("chat"))));
+        register(new ScreenPerfScene("chat", "Chat screen with the chat search box open", () -> new ChatScreen("", false), List.of(PerfCoverage.mixin("chat.ChatScreenMixin"), PerfCoverage.module(ModuleId.CHAT))));
         register(new ScreenPerfScene("waypoints", "Waypoint list", WaypointsScreen::new, List.of(PerfCoverage.screen(WaypointsScreen.class), PerfCoverage.system("waypoint"), PerfCoverage.gui("components"))));
         register(new ScreenPerfScene("waypoint_edit", "Create waypoint form", () -> new CreateEditWaypointScreen(CreateEditWaypointScreen.Type.CREATE, null), List.of(PerfCoverage.screen(CreateEditWaypointScreen.class))));
-        register(new ScreenPerfScene("select_world", "Vanilla world list with world sizes", () -> new SelectWorldScreen(new TitleScreen()), List.of(PerfCoverage.mixin("worldsize.SelectWorldScreenMixin"), PerfCoverage.mixin("worldsize.WorldListEntryMixin"), PerfCoverage.mixin("worldsize.WorldSelectionListMixin"), PerfCoverage.module("worldsize"))));
+        register(new ScreenPerfScene("select_world", "Vanilla world list with world sizes", () -> new SelectWorldScreen(new TitleScreen()), List.of(PerfCoverage.mixin("worldsize.SelectWorldScreenMixin"), PerfCoverage.mixin("worldsize.WorldListEntryMixin"), PerfCoverage.mixin("worldsize.WorldSelectionListMixin"), PerfCoverage.module(ModuleId.WORLD_SIZE))));
         register(new ScreenPerfScene("title", "Vanilla title screen with the mod's additions", TitleScreen::new, List.of()));
 
         List<String> allScenes = new ArrayList<>(scenes.keySet());

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.soundfilter.SoundFilterModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.MusicModule;
 
@@ -29,6 +30,6 @@ public class SoundsPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("soundengine.SoundEngineMixin"), PerfCoverage.module("soundfilter"), PerfCoverage.module("music"));
+        return List.of(PerfCoverage.mixin("soundengine.SoundEngineMixin"), PerfCoverage.module(ModuleId.SOUND_FILTER), PerfCoverage.module(ModuleId.MUSIC));
     }
 }

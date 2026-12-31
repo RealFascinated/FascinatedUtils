@@ -10,6 +10,7 @@ import cc.fascinated.fascinatedutils.event.impl.render.ClientFovEvent;
 import cc.fascinated.fascinatedutils.event.impl.render.FirstPersonHeldItemRenderEvent;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
@@ -37,7 +38,7 @@ public class ZoomModule extends Module {
     private float appliedZoomScaleTickStart = 1f;
 
     public ZoomModule() {
-        super("zoom", "Zoom", ModuleCategory.GENERAL, true);
+        super(ModuleId.ZOOM, "Zoom", ModuleCategory.GENERAL, true);
         addSetting(zoomKeySetting);
         addSetting(zoomLevel);
         addSetting(scrollToZoom);

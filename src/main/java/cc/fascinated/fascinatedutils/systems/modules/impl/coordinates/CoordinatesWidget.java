@@ -5,6 +5,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.hud.CoordinatesHudPanel;
 
 public class CoordinatesWidget extends HudHostModule {
@@ -13,7 +14,7 @@ public class CoordinatesWidget extends HudHostModule {
     private final SliderSetting blockPrecision = SliderSetting.builder().id("block_precision").defaultValue(0f).minValue(0f).maxValue(3f).step(1f).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public CoordinatesWidget() {
-        super("coordinateswidget", "coordinates", "Coordinates", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_LEFT).defaultXOffset(5).defaultYOffset(5).build());
+        super(ModuleId.COORDINATES_WIDGET, "coordinates", "Coordinates", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_LEFT).defaultXOffset(5).defaultYOffset(5).build());
         addSetting(layout);
         addSetting(blockPrecision);
         addAppearanceSettings(false);

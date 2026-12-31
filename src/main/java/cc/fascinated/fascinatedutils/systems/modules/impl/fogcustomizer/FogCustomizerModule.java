@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.fogcustomizer;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 
 @Getter
@@ -16,7 +17,7 @@ public class FogCustomizerModule extends Module {
     private final SliderSetting endFogStrength = SliderSetting.builder().id("end_fog").defaultValue(1f).minValue(0f).maxValue(2f).step(0.1f).categoryDisplayKey(FOG_DENSITY_CATEGORY_KEY).build();
 
     public FogCustomizerModule() {
-        super("fogcustomizer", "Fog Customizer", ModuleCategory.GENERAL);
+        super(ModuleId.FOG_CUSTOMIZER, "Fog Customizer", ModuleCategory.GENERAL);
         addSetting(atmosphericFogStrength);
         addSetting(waterFogStrength);
         addSetting(netherFogStrength);

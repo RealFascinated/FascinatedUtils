@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.hooks;
 
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule;
 
@@ -25,6 +26,6 @@ public class StatusEffectsRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module("statuseffects"));
+        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.STATUS_EFFECTS));
     }
 }

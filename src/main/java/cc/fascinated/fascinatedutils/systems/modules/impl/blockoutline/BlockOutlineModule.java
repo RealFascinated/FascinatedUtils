@@ -8,6 +8,7 @@ import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.renderer.world.WorldBoxFaces;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import lombok.Getter;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -32,7 +33,7 @@ public class BlockOutlineModule extends Module {
     private final BooleanSetting showBlockColor = BooleanSetting.builder().id("show_block_color").defaultValue(false).build();
 
     public BlockOutlineModule() {
-        super("blockoutline", "Block Outline", ModuleCategory.GENERAL);
+        super(ModuleId.BLOCK_OUTLINE, "Block Outline", ModuleCategory.GENERAL);
         showOutline.addSubSetting(outlineColor);
         showBlockColor.addSubSetting(blockColor);
         addSetting(showOutline);

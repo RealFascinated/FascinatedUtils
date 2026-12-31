@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tps.hud.TpsHudPanel;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
@@ -28,7 +29,7 @@ public class TpsWidget extends HudHostModule {
 
 
     public TpsWidget() {
-        super("tpswidget", "tps", "TPS", HudDefaults.builder().build());
+        super(ModuleId.TPS_WIDGET, "tps", "TPS", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(showMspt);
         addSetting(useTpsColor);

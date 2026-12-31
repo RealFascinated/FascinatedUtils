@@ -22,7 +22,7 @@ These override anything that differs in `research/`. The research reports are ev
 - D13. `Translator` and `WindowMetrics` are the union of the report 01 and 03 methods. `Clipboard` uses `read`/`write`.
 - D14. `core` compiles against `adventure-api` 4.25.0 and its tests also run on 4.26 and 5.2. Native text conversion stays in `mc`.
 - D15. `PlatformCapabilities` (report 08 §4) is part of `Platform`. All 39 modules are instantiated and all keybinds registered on every target; only the effect is gated. Stored settings are kept. No stubs, no `require = 0`.
-- D16. Module ids are explicit strings equal to today's ids. No per-version module subclasses.
+- D16. Module ids are an enum `ModuleId` next to `Module`, one constant per module holding today's persisted key. No per-version module subclasses.
 - D17. One mixin JSON and package per source directory, named by capability, with templated `compatibilityLevel`. Version-named layers only when truly single-version. Replace mixins with Fabric events on 26.3, with a behaviour check, before porting.
 
 ## Release and verification

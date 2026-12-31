@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.armor.hud.ArmorHudPanel;
 
 @ConfigVersion(2)
@@ -30,7 +31,7 @@ public class ArmorModule extends HudHostModule {
 
 
     public ArmorModule() {
-        super("armor", "armor_hud", "Armor HUD", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.BOTTOM_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
+        super(ModuleId.ARMOR, "armor_hud", "Armor HUD", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.BOTTOM_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
         addAppearanceSettings(false);
         int offHandSlotIndex = 4;
         for (int slotIndex = 0; slotIndex < ARMOR_HUD_ROW_COUNT; slotIndex++) {

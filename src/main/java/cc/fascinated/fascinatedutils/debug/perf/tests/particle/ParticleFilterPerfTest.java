@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.particle;
 
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +27,7 @@ public class ParticleFilterPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.module("particlefilter"));
+        return List.of(PerfCoverage.module(ModuleId.PARTICLE_FILTER));
     }
 
     @Override

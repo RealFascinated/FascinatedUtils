@@ -5,6 +5,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.hud.StatusEffectsHudPanel;
 import lombok.AllArgsConstructor;
 
@@ -20,7 +21,7 @@ public class StatusEffectsModule extends HudHostModule {
     private final EnumSetting<DisplayMode> displayMode = EnumSetting.<DisplayMode>builder().id("display_mode").defaultValue(DisplayMode.DETAILED).valueFormatter(DisplayMode::label).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public StatusEffectsModule() {
-        super("statuseffects", "status_effects", "Status Effects", HudDefaults.builder().build());
+        super(ModuleId.STATUS_EFFECTS, "status_effects", "Status Effects", HudDefaults.builder().build());
         addAppearanceSettings(false);
         addSetting(showAmplifier);
         addSetting(showDuration);

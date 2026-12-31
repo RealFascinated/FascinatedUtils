@@ -7,6 +7,7 @@ import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -42,7 +43,7 @@ public class ChatModule extends Module {
     private int duplicateCount = 1;
 
     public ChatModule() {
-        super("chat", "Chat", ModuleCategory.GENERAL);
+        super(ModuleId.CHAT, "Chat", ModuleCategory.GENERAL);
         addSetting(timestamps);
         addSetting(stackDuplicates);
         addSetting(highlightMentions);

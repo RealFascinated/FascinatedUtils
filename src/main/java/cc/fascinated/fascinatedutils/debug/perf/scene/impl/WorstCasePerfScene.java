@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.BossbarModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule;
 
@@ -62,6 +63,6 @@ public class WorstCasePerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("weather.WeatherEffectRendererMixin"), PerfCoverage.system("turboweather"), PerfCoverage.system("turboentities"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.system("turboparticles"), PerfCoverage.mixin("particleengine.ParticleEngineMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayMixin"), PerfCoverage.module("bossbar"), PerfCoverage.mixin("HudMixin"), PerfCoverage.module("statuseffects"));
+        return List.of(PerfCoverage.mixin("weather.WeatherEffectRendererMixin"), PerfCoverage.system("turboweather"), PerfCoverage.system("turboentities"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.system("turboparticles"), PerfCoverage.mixin("particleengine.ParticleEngineMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayMixin"), PerfCoverage.module(ModuleId.BOSSBAR), PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.STATUS_EFFECTS));
     }
 }

@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.gui.toast.Toast;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRestriction;
 import meteordevelopment.orbit.EventHandler;
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,7 +28,7 @@ public class VibrancyModule extends Module {
     private Boolean lastIrisPackInUse;
 
     public VibrancyModule() {
-        super("vibrancy", "Vibrancy", ModuleCategory.GENERAL);
+        super(ModuleId.VIBRANCY, "Vibrancy", ModuleCategory.GENERAL);
         addRestriction(ModuleRestriction.when(this::isIrisShaderPackInUse, Component.translatable("alumite.module.vibrancy.restriction.shaders")));
     }
 

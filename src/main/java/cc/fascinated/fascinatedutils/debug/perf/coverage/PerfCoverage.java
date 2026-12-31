@@ -12,6 +12,7 @@ import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -72,8 +73,8 @@ public class PerfCoverage {
             Map.entry(mixin("screenshot.ScreenshotMixin"), "taking a screenshot writes a file into the user's screenshots folder"),
             Map.entry(screen("ScreenshotViewerScreen"), "needs an existing screenshot file to open"),
             Map.entry(mixin("turboentities.MapRendererBackCullingMixin"), "needs server-side map data for a filled map in an item frame"),
-            Map.entry(module("mcutils"), "sends player names to the mcutils web API"),
-            Map.entry(module("hypixel"), "only active on the Hypixel server"),
+            Map.entry(module(ModuleId.MCUTILS), "sends player names to the mcutils web API"),
+            Map.entry(module(ModuleId.HYPIXEL), "only active on the Hypixel server"),
             Map.entry(common("AlumiteEnvironment"), "only used by the updater and texture downloads"),
             Map.entry(system("updater"), "checks and downloads releases over the network at exit"),
             Map.entry(listener("Alumite"), "only handles ClientStartedEvent, once per launch"),
@@ -98,11 +99,11 @@ public class PerfCoverage {
     /**
      * Inventory id for a module.
      *
-     * @param moduleKey the persisted module id
+     * @param moduleId the module to cover
      * @return the coverage id
      */
-    public static String module(String moduleKey) {
-        return "module:" + moduleKey;
+    public static String module(ModuleId moduleId) {
+        return "module:" + moduleId.getKey();
     }
 
     /**
@@ -284,7 +285,7 @@ public class PerfCoverage {
     private Set<String> inventory() {
         Set<String> inventory = new TreeSet<>();
         for (Module module : ModuleRegistry.INSTANCE.getModules()) {
-            inventory.add(module(module.getModuleKey()));
+            inventory.add(module(module.getModuleId()));
         }
         inventory.addAll(mixinEntries());
         for (KeyMapping keyMapping : Minecraft.getInstance().options.keyMappings) {

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.text;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.InventoryPerfScene;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -46,6 +47,6 @@ public class ItemTooltipPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.module("itemtooltip"), PerfCoverage.common("collection"), PerfCoverage.common("util"), PerfCoverage.common("item"));
+        return List.of(PerfCoverage.module(ModuleId.ITEM_TOOLTIP), PerfCoverage.common("collection"), PerfCoverage.common("util"), PerfCoverage.common("item"));
     }
 }

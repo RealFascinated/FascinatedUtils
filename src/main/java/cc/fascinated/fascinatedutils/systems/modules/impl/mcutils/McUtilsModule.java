@@ -22,6 +22,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.packet.PacketReceiveEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.hud.McUtilsHudPanel;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -52,7 +53,7 @@ public class McUtilsModule extends HudHostModule {
 
 
     public McUtilsModule() {
-        super("mcutils", "mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
+        super(ModuleId.MCUTILS, "mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
         addSetting(submitPlayers);
         addSetting(showHud);
         addAppearanceSettings(true);

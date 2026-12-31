@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tab.TabModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.titles.TitlesModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.armor.ArmorModule;
@@ -62,6 +63,6 @@ public class HudOverlaysPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("chat.ChatComponentMixin"), PerfCoverage.mixin("HudMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayEventsAccessor"), PerfCoverage.mixin("scoreboard.GuiScoreDisplayOrderAccessor"), PerfCoverage.mixin("tab.PlayerTabOverlayMixin"), PerfCoverage.module("scoreboard"), PerfCoverage.module("bossbar"), PerfCoverage.module("statuseffects"), PerfCoverage.module("titles"), PerfCoverage.module("tab"), PerfCoverage.module("armor"));
+        return List.of(PerfCoverage.mixin("chat.ChatComponentMixin"), PerfCoverage.mixin("HudMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayEventsAccessor"), PerfCoverage.mixin("scoreboard.GuiScoreDisplayOrderAccessor"), PerfCoverage.mixin("tab.PlayerTabOverlayMixin"), PerfCoverage.module(ModuleId.SCOREBOARD), PerfCoverage.module(ModuleId.BOSSBAR), PerfCoverage.module(ModuleId.STATUS_EFFECTS), PerfCoverage.module(ModuleId.TITLES), PerfCoverage.module(ModuleId.TAB), PerfCoverage.module(ModuleId.ARMOR));
     }
 }

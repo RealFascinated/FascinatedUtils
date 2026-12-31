@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.hooks;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.soundfilter.SoundFilterModule;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -72,6 +73,6 @@ public class SoundFilterPlayPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("soundengine.SoundEngineMixin"), PerfCoverage.module("soundfilter"));
+        return List.of(PerfCoverage.mixin("soundengine.SoundEngineMixin"), PerfCoverage.module(ModuleId.SOUND_FILTER));
     }
 }

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 
@@ -56,6 +57,6 @@ public class ParticlesPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("particleengine.ParticleEngineMixin"), PerfCoverage.mixin("turboparticles.SingleQuadParticleMixin"), PerfCoverage.mixin("clientlevel.ClientLevelMixin"), PerfCoverage.module("particlefilter"), PerfCoverage.system("turboparticles"), PerfCoverage.listener(TurboParticles.class), PerfCoverage.mixin("render.ParticleLightCoordsMixin"), PerfCoverage.mixin("turboparticles.QuadParticleGroupCullMixin"), PerfCoverage.mixin("turboparticles.ParticleGroupAccessor"));
+        return List.of(PerfCoverage.mixin("particleengine.ParticleEngineMixin"), PerfCoverage.mixin("turboparticles.SingleQuadParticleMixin"), PerfCoverage.mixin("clientlevel.ClientLevelMixin"), PerfCoverage.module(ModuleId.PARTICLE_FILTER), PerfCoverage.system("turboparticles"), PerfCoverage.listener(TurboParticles.class), PerfCoverage.mixin("render.ParticleLightCoordsMixin"), PerfCoverage.mixin("turboparticles.QuadParticleGroupCullMixin"), PerfCoverage.mixin("turboparticles.ParticleGroupAccessor"));
     }
 }

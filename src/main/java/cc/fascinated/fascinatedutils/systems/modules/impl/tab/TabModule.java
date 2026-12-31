@@ -7,6 +7,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -23,7 +24,7 @@ public class TabModule extends Module {
     private final SliderSetting maxPlayerSlots = SliderSetting.builder().id("max_player_slots").defaultValue(80f).minValue(20f).maxValue(180f).step(20f).valueFormatter((slots) -> NumberUtils.formatNumber(slots, 0) + " slots").build();
 
     public TabModule() {
-        super("tab", "Tab", ModuleCategory.GENERAL);
+        super(ModuleId.TAB, "Tab", ModuleCategory.GENERAL);
         addSetting(pingMode);
         addSetting(coloredPing);
         addSetting(maxPlayerSlots);

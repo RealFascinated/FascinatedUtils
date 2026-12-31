@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.hooks;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.renderer.world.WorldBoxFaces;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineModule;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -56,7 +57,7 @@ public class BlockOutlineRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.module("blockoutline"), PerfCoverage.renderer("world"));
+        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.module(ModuleId.BLOCK_OUTLINE), PerfCoverage.renderer("world"));
     }
 
     /**

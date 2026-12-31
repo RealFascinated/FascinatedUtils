@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blur.BlurModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
@@ -70,6 +71,6 @@ public class InventoryPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("inventorytweaks.AbstractContainerScreenMixin"), PerfCoverage.mixin("inventorytweaks.InventoryItemBreakMixin"), PerfCoverage.mixin("gui.ContainerEventHandlerMixin"), PerfCoverage.mixin("blur.ScreenMixin"), PerfCoverage.mixin("blur.OptionsMixin"), PerfCoverage.module("inventorytweaks"), PerfCoverage.module("itemtooltip"), PerfCoverage.module("blur"), PerfCoverage.mixin("gui.GuiItemRenderStateMixin"));
+        return List.of(PerfCoverage.mixin("inventorytweaks.AbstractContainerScreenMixin"), PerfCoverage.mixin("inventorytweaks.InventoryItemBreakMixin"), PerfCoverage.mixin("gui.ContainerEventHandlerMixin"), PerfCoverage.mixin("blur.ScreenMixin"), PerfCoverage.mixin("blur.OptionsMixin"), PerfCoverage.module(ModuleId.INVENTORY_TWEAKS), PerfCoverage.module(ModuleId.ITEM_TOOLTIP), PerfCoverage.module(ModuleId.BLUR), PerfCoverage.mixin("gui.GuiItemRenderStateMixin"));
     }
 }

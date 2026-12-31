@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.hooks;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.titles.TitlesModule;
 
@@ -57,6 +58,6 @@ public class TitleRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module("titles"));
+        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.TITLES));
     }
 }

@@ -5,6 +5,7 @@ import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.item.ItemStackSizeCalculator;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,7 @@ public class ItemTooltipModule extends Module {
     private final BooleanSetting showItemSize = BooleanSetting.builder().id("show_item_size").defaultValue(true).build();
 
     public ItemTooltipModule() {
-        super("itemtooltip", "Item Tooltip", ModuleCategory.GENERAL);
+        super(ModuleId.ITEM_TOOLTIP, "Item Tooltip", ModuleCategory.GENERAL);
         addSetting(gapAboveInfo);
         addSetting(showItemSize);
     }

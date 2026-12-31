@@ -28,7 +28,7 @@ import java.util.Optional;
 public abstract class Module implements GsonSerializable<Module> {
     public static final String APPEARANCE_CATEGORY_DISPLAY_KEY = "alumite.setting.category.appearance";
 
-    private final String moduleKey;
+    private final ModuleId moduleId;
     private final String displayName;
 
     @Getter(AccessLevel.NONE)
@@ -61,8 +61,17 @@ public abstract class Module implements GsonSerializable<Module> {
         return searchableText.contains(queryLower);
     }
 
+    /**
+     * Returns the persisted key of this module, which settings and translation keys are built from.
+     *
+     * @return the key held by this module's {@link ModuleId}
+     */
+    public String getModuleKey() {
+        return moduleId.getKey();
+    }
+
     public String getDisplayName() {
-        String key = "alumite.module." + moduleKey + ".name";
+        String key = "alumite.module." + getModuleKey() + ".name";
         String translated = I18n.get(key);
         return translated.equals(key) ? displayName : translated;
     }
@@ -80,13 +89,13 @@ public abstract class Module implements GsonSerializable<Module> {
     /**
      * Creates a module with an explicit persisted id.
      *
-     * @param id the persisted key; it must stay stable across releases because settings are stored under it
+     * @param moduleId the module's id; its key is what settings are stored under, so it must stay stable across releases
      * @param displayName the fallback name shown when no translation exists
      * @param category the category the module is listed under
      * @param defaultEnabled whether the module is enabled before any saved state is loaded
      */
-    public Module(String id, String displayName, ModuleCategory category, boolean defaultEnabled) {
-        this.moduleKey = id;
+    public Module(ModuleId moduleId, String displayName, ModuleCategory category, boolean defaultEnabled) {
+        this.moduleId = moduleId;
         this.displayName = displayName;
         this.category = category;
         this.defaultEnabled = defaultEnabled;
@@ -96,12 +105,12 @@ public abstract class Module implements GsonSerializable<Module> {
     /**
      * Creates a disabled-by-default module with an explicit persisted id.
      *
-     * @param id the persisted key; it must stay stable across releases
+     * @param moduleId the module's id; its key must stay stable across releases
      * @param displayName the fallback name shown when no translation exists
      * @param category the category the module is listed under
      */
-    public Module(String id, String displayName, ModuleCategory category) {
-        this(id, displayName, category, false);
+    public Module(ModuleId moduleId, String displayName, ModuleCategory category) {
+        this(moduleId, displayName, category, false);
     }
 
     /**
@@ -297,11 +306,11 @@ public abstract class Module implements GsonSerializable<Module> {
             lastUsedMillis = root.get("lastUsed").getAsLong();
         }
         JsonObject settingsJson = root.has("settings") && root.get("settings").isJsonObject() ? root.get("settings").getAsJsonObject() : new JsonObject();
-        SettingsJsonCodec.INSTANCE.deserialize(settingsJson, settings, gson, "module " + moduleKey);
+        SettingsJsonCodec.INSTANCE.deserialize(settingsJson, settings, gson, "module " + getModuleKey());
         return this;
     }
 
     protected String settingTranslationKeyPrefix(Setting<?> setting) {
-        return "alumite.module." + moduleKey;
+        return "alumite.module." + getModuleKey();
     }
 }

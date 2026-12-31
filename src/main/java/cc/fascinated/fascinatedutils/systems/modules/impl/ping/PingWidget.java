@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.ping;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.ping.hud.PingHudPanel;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
@@ -14,7 +15,7 @@ public class PingWidget extends HudHostModule {
 
 
     public PingWidget() {
-        super("pingwidget", "ping", "Ping", HudDefaults.builder().build());
+        super(ModuleId.PING_WIDGET, "ping", "Ping", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(usePingColor);
         registerHudPanel(new PingHudPanel(this));

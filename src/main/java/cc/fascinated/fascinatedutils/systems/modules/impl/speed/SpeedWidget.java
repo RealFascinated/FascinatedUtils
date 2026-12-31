@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.speed.hud.SpeedHudPanel;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
@@ -32,7 +33,7 @@ public class SpeedWidget extends HudHostModule {
 
 
     public SpeedWidget() {
-        super("speedwidget", "speed", "Speed", HudDefaults.builder().build());
+        super(ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(includeVertical);
         addSetting(showPeak);

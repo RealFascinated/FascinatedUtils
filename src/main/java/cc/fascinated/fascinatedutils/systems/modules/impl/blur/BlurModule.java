@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 
 import java.util.Set;
@@ -26,7 +27,7 @@ public class BlurModule extends Module {
     private boolean blurApplied = false;
 
     public BlurModule() {
-        super("blur", "Blur", ModuleCategory.GENERAL);
+        super(ModuleId.BLUR, "Blur", ModuleCategory.GENERAL);
         addSetting(blurStrength);
         addSetting(animationEnabled);
         addSetting(animationSpeed);

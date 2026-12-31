@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.hypixel;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRestriction;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.feature.AutoGG;
 import lombok.Getter;
@@ -17,7 +18,7 @@ public class HypixelModule extends Module {
     private final BooleanSetting autoGG = BooleanSetting.builder().id("auto_gg").defaultValue(false).build();
 
     public HypixelModule() {
-        super("hypixel", "Hypixel", ModuleCategory.GENERAL);
+        super(ModuleId.HYPIXEL, "Hypixel", ModuleCategory.GENERAL);
         addSetting(autoGG);
         addRestriction(ModuleRestriction.serverOnly("Hypixel", this::isOnHypixel));
 

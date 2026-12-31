@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.timechanger;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.Getter;
 
@@ -19,7 +20,7 @@ public class TimeChangerModule extends Module {
     }).build();
 
     public TimeChangerModule() {
-        super("timechanger", "Time Changer", ModuleCategory.GENERAL);
+        super(ModuleId.TIME_CHANGER, "Time Changer", ModuleCategory.GENERAL);
         addSetting(worldTime);
     }
 }

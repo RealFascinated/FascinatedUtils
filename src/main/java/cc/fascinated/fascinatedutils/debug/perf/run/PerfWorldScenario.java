@@ -24,6 +24,7 @@ import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
@@ -86,7 +87,7 @@ public class PerfWorldScenario {
     private static final int SHOT_TIMEOUT_TICKS = 200;
     private static final int RELOAD_TIMEOUT_TICKS = 60 * 20;
     private static final double NANOS_PER_MILLI = 1_000_000.0;
-    private static final Set<String> NETWORKED_MODULE_KEYS = Set.of("mcutils", "hypixel");
+    private static final Set<ModuleId> NETWORKED_MODULE_IDS = Set.of(ModuleId.MCUTILS, ModuleId.HYPIXEL);
     private static final double SOAK_GROWTH_LIMIT_MB = 5.0;
     private static final int DEEP_SOAK_MINUTES = 10;
 
@@ -262,7 +263,7 @@ public class PerfWorldScenario {
     private void prepareClient(Minecraft minecraft) {
         if (scenario.moduleMode() == PerfScenario.ModuleMode.ALL) {
             for (Module module : ModuleRegistry.INSTANCE.getModules()) {
-                if (!NETWORKED_MODULE_KEYS.contains(module.getModuleKey())) {
+                if (!NETWORKED_MODULE_IDS.contains(module.getModuleId())) {
                     module.setEnabled(true);
                 }
             }

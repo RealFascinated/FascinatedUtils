@@ -9,6 +9,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -45,8 +46,8 @@ public abstract class HudHostModule extends Module {
     private BooleanSetting textShadow;
     private BooleanSetting removeMinimumWidth;
 
-    protected HudHostModule(String id, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
-        super(id, displayName, ModuleCategory.HUD, defaults.defaultState());
+    protected HudHostModule(ModuleId moduleId, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
+        super(moduleId, displayName, ModuleCategory.HUD, defaults.defaultState());
         this.settingsTranslationSuffix = settingsTranslationSuffix;
         this.hudDefaults = defaults;
         setEnabled(defaults.defaultState());

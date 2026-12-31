@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.gui.node.display.ItemStackNode;
 import cc.fascinated.fascinatedutils.mixininterface.MultiPlayerGameModeAccess;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.BeehiveExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.ComparatorExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.ComposterExtension;
@@ -46,7 +47,7 @@ public class WawlaWidget extends HudHostModule {
 
 
     public WawlaWidget() {
-        super("wawlawidget", "wawla", "WAWLA", HudDefaults.builder().build());
+        super(ModuleId.WAWLA_WIDGET, "wawla", "WAWLA", HudDefaults.builder().build());
         addAppearanceSettings(false);
 
         registerBlockExtension(new CropGrowthExtension((CropBlock) Blocks.WHEAT));

@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.hooks;
 
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.ScoreboardModule;
 
@@ -25,6 +26,6 @@ public class ScoreboardSidebarPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module("scoreboard"));
+        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.SCOREBOARD));
     }
 }

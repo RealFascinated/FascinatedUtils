@@ -12,6 +12,7 @@ import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointType;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
@@ -40,7 +41,7 @@ public class WaypointsModule extends Module {
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
     public WaypointsModule() {
-        super("waypoints", "Waypoints", ModuleCategory.GENERAL);
+        super(ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
         addSetting(waypointsKeybind);
         addSetting(showBeam);
         addSetting(labelOnLook);

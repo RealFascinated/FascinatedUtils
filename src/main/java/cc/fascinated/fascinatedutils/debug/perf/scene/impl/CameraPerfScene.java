@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
 import cc.fascinated.fascinatedutils.systems.modules.impl.cps.MouseClickRateTracker;
 import cc.fascinated.fascinatedutils.mixin.perf.MouseHandlerPerfInvoker;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.freelook.FreelookModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.zoom.ZoomModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.cps.CpsWidget;
@@ -58,6 +59,6 @@ public class CameraPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("input.MouseHandlerMixin"), PerfCoverage.mixin("camera.CameraMixin"), PerfCoverage.mixin("perf.MouseHandlerPerfInvoker"), PerfCoverage.module("zoom"), PerfCoverage.module("freelook"), PerfCoverage.module("cpswidget"), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(MouseClickRateTracker.class), PerfCoverage.gui("core"), PerfCoverage.keybind(ZOOM_KEY), PerfCoverage.keybind(FREELOOK_KEY));
+        return List.of(PerfCoverage.mixin("input.MouseHandlerMixin"), PerfCoverage.mixin("camera.CameraMixin"), PerfCoverage.mixin("perf.MouseHandlerPerfInvoker"), PerfCoverage.module(ModuleId.ZOOM), PerfCoverage.module(ModuleId.FREELOOK), PerfCoverage.module(ModuleId.CPS_WIDGET), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(MouseClickRateTracker.class), PerfCoverage.gui("core"), PerfCoverage.keybind(ZOOM_KEY), PerfCoverage.keybind(FREELOOK_KEY));
     }
 }

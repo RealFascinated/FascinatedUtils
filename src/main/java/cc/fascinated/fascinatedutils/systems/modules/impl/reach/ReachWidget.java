@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.reach;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.reach.hud.ReachHudPanel;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
@@ -15,7 +16,7 @@ public class ReachWidget extends HudHostModule {
 
 
     public ReachWidget() {
-        super("reachwidget", "reach", "Reach", HudDefaults.builder().build());
+        super(ModuleId.REACH_WIDGET, "reach", "Reach", HudDefaults.builder().build());
         addAppearanceSettings(true);
         registerHudPanel(new ReachHudPanel(this));
     }

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 
 @Getter
@@ -17,7 +18,7 @@ public class InventoryTweaksModule extends Module {
     private final ScrollMove scrollMoveFeature;
 
     public InventoryTweaksModule() {
-        super("inventorytweaks", "Inventory Tweaks", ModuleCategory.GENERAL);
+        super(ModuleId.INVENTORY_TWEAKS, "Inventory Tweaks", ModuleCategory.GENERAL);
 
         addSetting(quickMove);
         addSetting(scrollMove);

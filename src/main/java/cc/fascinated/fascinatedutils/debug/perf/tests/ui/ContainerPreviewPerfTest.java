@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.tests.ui;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.IdlePerfScene;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewModule;
 import net.minecraft.client.Minecraft;
@@ -79,6 +80,6 @@ public class ContainerPreviewPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.module("containerpreview"), PerfCoverage.mixin("inventorytweaks.GuiGraphicsExtractorTooltipInvoker"));
+        return List.of(PerfCoverage.module(ModuleId.CONTAINER_PREVIEW), PerfCoverage.mixin("inventorytweaks.GuiGraphicsExtractorTooltipInvoker"));
     }
 }

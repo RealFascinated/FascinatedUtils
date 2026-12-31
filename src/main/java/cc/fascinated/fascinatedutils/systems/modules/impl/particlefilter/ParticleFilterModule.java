@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.AccessLevel;
 import lombok.Getter;
 import net.minecraft.client.resources.language.I18n;
@@ -24,7 +25,7 @@ public class ParticleFilterModule extends Module {
     private final Map<ParticleType<?>, BooleanSetting> togglesByType = new IdentityHashMap<>();
 
     public ParticleFilterModule() {
-        super("particlefilter", "Particle Filter", ModuleCategory.GENERAL);
+        super(ModuleId.PARTICLE_FILTER, "Particle Filter", ModuleCategory.GENERAL);
         initParticleToggles();
     }
 

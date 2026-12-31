@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.worldsize;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRestriction;
 import net.minecraft.client.Minecraft;
 
@@ -20,7 +21,7 @@ public class WorldSizeModule extends Module {
     private volatile Map<String, String> worldSizes = Map.of();
 
     public WorldSizeModule() {
-        super("worldsize", "World Size", ModuleCategory.GENERAL, true);
+        super(ModuleId.WORLD_SIZE, "World Size", ModuleCategory.GENERAL, true);
         addRestriction(ModuleRestriction.singleplayerOnly());
     }
 

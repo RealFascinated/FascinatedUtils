@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.soundfilter;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,7 +21,7 @@ public class SoundFilterModule extends Module {
     private final Map<String, BooleanSetting> togglesById = new HashMap<>();
 
     public SoundFilterModule() {
-        super("soundfilter", "Sound Filter", ModuleCategory.GENERAL);
+        super(ModuleId.SOUND_FILTER, "Sound Filter", ModuleCategory.GENERAL);
         initSoundToggles();
     }
 
