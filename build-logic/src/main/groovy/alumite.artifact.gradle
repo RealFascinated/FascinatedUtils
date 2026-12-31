@@ -13,6 +13,13 @@ def buildLibsDirectory = layout.buildDirectory.dir('libs')
 
 def classEntryName = { String className -> className.replace('.', '/') + '.class' }
 
+// A multi-release jar keeps newer classes under META-INF/versions/<release>/; a runtime on the target's Java release
+// never loads a release above it, so those classes cannot break the target and are not checked against its major.
+def isUnloadedMultiReleaseClass = { String classLocation ->
+    def releaseMatcher = classLocation =~ /META-INF\/versions\/(\d+)\//
+    return releaseMatcher.find() && (releaseMatcher.group(1) as int) > (target.java as int)
+}
+
 // Calls onClassMajor(location, major) for every class in the zip stream, descending into nested jars.
 def forEachClassMajor(InputStream zipBytes, String location, Closure onClassMajor) {
     new ZipInputStream(zipBytes).withCloseable { zipStream ->
@@ -30,14 +37,17 @@ def forEachClassMajor(InputStream zipBytes, String location, Closure onClassMajo
     }
 }
 
+// Obfuscated targets ship the remapped jar; Loom writes the unmapped jar as the -dev intermediate.
+boolean isObfuscated = (findProperty('obfuscated') ?: 'false').toString().toBoolean()
+String shippedJarTaskName = isObfuscated ? 'remapJar' : 'jar'
+
 tasks.register('verifyArtifact') {
     group = 'verification'
     description = 'Fails when the shipped jar breaks a packaging rule for this version.'
-    // 26.x is unobfuscated, so Loom has no remapJar and the jar task output is the shipped jar.
-    dependsOn 'jar'
+    dependsOn shippedJarTaskName
 
     doLast {
-        File shippedJar = project.tasks.getByName('jar').archiveFile.get().asFile
+        File shippedJar = project.tasks.getByName(shippedJarTaskName).archiveFile.get().asFile
         List<String> problems = []
 
         new ZipFile(shippedJar).withCloseable { jarZip ->
@@ -137,14 +147,16 @@ tasks.register('verifyArtifact') {
 
         new FileInputStream(shippedJar).withCloseable { jarBytes ->
             forEachClassMajor(jarBytes, '', { String classLocation, int classMajor ->
-                if (classMajor > maxClassMajor) {
+                if (classMajor > maxClassMajor && !isUnloadedMultiReleaseClass(classLocation)) {
                     problems << "${classLocation} has class file major ${classMajor}; targets.json java ${target.java} allows at most ${maxClassMajor}"
                 }
             })
         }
 
+        // The Loom intermediate is the unmapped jar task's output; its name can differ from the shipped remapped jar's.
+        String intermediateJarName = isObfuscated ? project.tasks.getByName('jar').archiveFile.get().asFile.name : null
         List<String> publishableJarNames = (buildLibsDirectory.get().asFile.listFiles() ?: [])
-                .findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') }
+                .findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') && it.name != intermediateJarName }
                 .collect { it.name }
         if (publishableJarNames != [shippedJar.name]) {
             problems << "build/libs holds ${publishableJarNames}, expected exactly ${shippedJar.name}"

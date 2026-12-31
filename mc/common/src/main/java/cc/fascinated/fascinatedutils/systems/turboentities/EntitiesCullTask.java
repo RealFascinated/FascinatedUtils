@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.turboentities;
 
+import net.minecraft.core.SectionPos;
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.CullSnapshotBuffers;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -114,9 +114,8 @@ public class EntitiesCullTask extends AbstractCullTask {
         }
         int chunkRadius = Math.min(client.options.getEffectiveRenderDistance(), chunkRadiusCap);
         ArrayList<BlockEntity> snapshot = blockEntitySnapshots.beginPublish();
-        ChunkPos playerChunk = client.player.chunkPosition();
-        int playerChunkX = playerChunk.x();
-        int playerChunkZ = playerChunk.z();
+        int playerChunkX = SectionPos.blockToSectionCoord(client.player.getBlockX());
+        int playerChunkZ = SectionPos.blockToSectionCoord(client.player.getBlockZ());
         for (int chunkX = -chunkRadius; chunkX <= chunkRadius; chunkX++) {
             for (int chunkZ = -chunkRadius; chunkZ <= chunkRadius; chunkZ++) {
                 LevelChunk chunk = client.level.getChunk(playerChunkX + chunkX, playerChunkZ + chunkZ);

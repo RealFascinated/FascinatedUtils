@@ -4,10 +4,14 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 plugins {
-    id 'net.fabricmc.fabric-loom'
     id 'java-library'
     id 'alumite.artifact'
 }
+
+// Loom itself is applied by each version project: net.fabricmc.fabric-loom for unobfuscated 26.x, and
+// net.fabricmc.fabric-loom-remap for obfuscated targets (1.21.11), which compile against Mojang names through the remapper.
+// Plugins from a precompiled script cannot select the Loom variant, so the version build file declares it.
+boolean isObfuscated = (findProperty('obfuscated') ?: 'false').toString().toBoolean()
 
 def targetEntries = new JsonSlurper().parse(rootProject.file('versions/targets.json'))
 def target = targetEntries.find { it.project == project.name }
@@ -48,12 +52,20 @@ repositories {
     }
 }
 
+String modConfigurationName = isObfuscated ? 'modImplementation' : 'implementation'
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    if (isObfuscated) {
+        mappings loom.officialMojangMappings()
+        // Unobfuscated targets get Mixin from Loom's classpath; remapped targets declare the same compile-time jars.
+        compileOnly "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
+        compileOnly "io.github.llamalad7:mixinextras-fabric:0.5.5"
+    }
 
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation(include("net.kyori:adventure-platform-fabric:${project.adventure_version}"))
+    add(modConfigurationName, "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
+    add(modConfigurationName, include("net.kyori:adventure-platform-fabric:${project.adventure_version}"))
     implementation(include("org.yaml:snakeyaml:2.7"))
     implementation(include("org.sejda.imageio:webp-imageio:0.1.6"))
     implementation(include("com.logisticscraft:occlusionculling:0.0.8-SNAPSHOT"))
@@ -82,10 +94,13 @@ configurations.implementation.extendsFrom(configurations.bundled)
 // The devtools source set holds the perf harness, coverage and smoke tooling. It compiles against the release code and
 // loads only in dev runs as the alumite-devtools mod (loom.mods below), so its classes never enter the release jar.
 // A version's own devtools classes live in versions/<project>/src/devtools/java and compile beside the shared ones.
+// devtools_enabled=false (a target whose harness is not ported yet) leaves the source set empty, so no devtools
+// classes, mixin config or dev run wiring are produced for that target.
+def devtoolsEnabled = findProperty('devtools_enabled') != 'false'
 sourceSets {
     devtools {
-        java.setSrcDirs([rootProject.file('mc/devtools/src/main/java'), project.file('src/devtools/java')])
-        resources.setSrcDirs([rootProject.file('mc/devtools/src/main/resources')])
+        java.setSrcDirs(devtoolsEnabled ? [rootProject.file('mc/devtools/src/main/java'), project.file('src/devtools/java')] : [])
+        resources.setSrcDirs(devtoolsEnabled ? [rootProject.file('mc/devtools/src/main/resources')] : [])
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
         runtimeClasspath += sourceSets.main.runtimeClasspath
     }
@@ -98,16 +113,18 @@ configurations {
 }
 
 loom {
-    mods {
-        "alumite-devtools" {
-            sourceSet sourceSets.devtools
+    if (devtoolsEnabled) {
+        mods {
+            "alumite-devtools" {
+                sourceSet sourceSets.devtools
+            }
         }
-    }
-    // Loom puts only the run's own source set on the run classpath, so the client run uses devtools (which inherits
-    // main's runtime classpath). Without this the devtools classes and fabric.mod.json never reach the dev client.
-    runs {
-        client {
-            sourceSet.set('devtools')
+        // Loom puts only the run's own source set on the run classpath, so the client run uses devtools (which inherits
+        // main's runtime classpath). Without this the devtools classes and fabric.mod.json never reach the dev client.
+        runs {
+            client {
+                sourceSet.set('devtools')
+            }
         }
     }
 }
@@ -265,7 +282,7 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
 
 // Every mixin listed in the config is checked against this target's named classes before the build passes.
 // The fingerprint file holds the reviewed bytecode of the methods that replacement hooks inject into.
-def mixinConfigs = (mcMixinConfigFiles + [rootProject.file('mc/devtools/src/main/resources/alumite.devtools.mixins.json')]).collect { mixinConfigFile ->
+def mixinConfigs = (mcMixinConfigFiles + (devtoolsEnabled ? [rootProject.file('mc/devtools/src/main/resources/alumite.devtools.mixins.json')] : [])).collect { mixinConfigFile ->
     new JsonSlurper().parse(mixinConfigFile)
 }
 tasks.register('verifyMixins', VerifyMixinsTask) {
@@ -283,7 +300,10 @@ tasks.register('verifyMixins', VerifyMixinsTask) {
     }
     // Replacement hooks whose injection targets are fingerprinted; each simple name must match exactly one config mixin.
     // A target lists only the hooks its own directories compile (fingerprinted_hooks in its gradle.properties).
-    fingerprintedMixinClassNames = (findProperty('fingerprinted_hooks') ?: 'ModelPartChildrenMixin,GlyphRenderStateMixin,GlobalSettingsUniformMixin,BlockModelRenderStateMixin').toString().split(',').collect { it.trim() }.findAll { it }.collect { simpleName ->
+    // An empty property means the target has no hooks; only an unset property falls back to the default list.
+    def fingerprintedHookProperty = findProperty('fingerprinted_hooks')
+    def fingerprintedHookList = fingerprintedHookProperty == null ? 'ModelPartChildrenMixin,GlyphRenderStateMixin,GlobalSettingsUniformMixin,BlockModelRenderStateMixin' : fingerprintedHookProperty.toString()
+    fingerprintedMixinClassNames = fingerprintedHookList.split(',').collect { it.trim() }.findAll { it }.collect { simpleName ->
         def matches = mixinClassNames.get().findAll { mixinName -> mixinName.endsWith(".${simpleName}") }
         if (matches.size() != 1) {
             throw new GradleException("alumite.mc: fingerprinted hook ${simpleName} matches ${matches.size()} config mixins, expected 1")

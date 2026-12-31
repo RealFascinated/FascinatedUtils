@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.platform.hud;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.component.ResolvableProfile;
 import cc.fascinated.fascinatedutils.mixininterface.MultiPlayerGameModeAccess;
 import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
 import cc.fascinated.fascinatedutils.platform.gui.ItemIcons;
@@ -15,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -128,10 +129,11 @@ public class MinecraftTargetProbe implements TargetProbe {
         ItemStack iconStack;
         if (entity instanceof Player player) {
             iconStack = new ItemStack(Items.PLAYER_HEAD);
-            iconStack.set(DataComponents.PROFILE, player.getProfile());
+            iconStack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
         }
         else {
-            iconStack = SpawnEggItem.byId(entity.getType()).map(spawnEgg -> ItemIcons.iconStack(spawnEgg.value())).orElse(ItemStack.EMPTY);
+            Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            iconStack = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(entityId.getNamespace(), entityId.getPath() + "_spawn_egg")).map(ItemIcons::iconStack).orElse(ItemStack.EMPTY);
         }
         setContent(entity, health, maxHealth, entity.getName().getString(), entity.getType().getDescription().getString(), formatSourceName(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace()), iconStack, wawlaExtensions.entitySubtitles(entity));
     }

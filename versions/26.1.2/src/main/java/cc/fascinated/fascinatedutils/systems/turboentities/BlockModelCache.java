@@ -16,6 +16,11 @@ import java.util.Map;
  * position, so the result only depends on the block state until resources are reloaded.
  */
 public class BlockModelCache {
+    /**
+     * The one cache shared by every block display, so the mixins and the debug screen read the same resolved models.
+     */
+    public static final BlockModelCache INSTANCE = new BlockModelCache();
+
     private final Map<BlockState, BlockModelRenderState> resolved = new IdentityHashMap<>();
     private BlockModelSet modelSet;
     private BlockDisplayContext displayContext;

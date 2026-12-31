@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.timing.ValueSmoother;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
+import cc.fascinated.fascinatedutils.systems.turboentities.BlockModelCache;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
@@ -132,7 +133,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         double passMs = smooth("entities.pass", cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double snapshotMs = smooth("entities.snapshot", turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
         return List.of(PREFIX + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Frames " + smoothStat("entities.frames", consideredFrames - turboEntities.itemFrameCounters.getLastCulled(), consideredFrames, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
-                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Models %d Pass %.2f ms Snapshot %.2f ms %s", smoothStat("entities.tick", total - skipped, total, deltaSeconds), smoothCount("entities.models", turboEntities.getBlockModelCache().size(), deltaSeconds), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
+                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Models %d Pass %.2f ms Snapshot %.2f ms %s", smoothStat("entities.tick", total - skipped, total, deltaSeconds), smoothCount("entities.models", BlockModelCache.INSTANCE.size(), deltaSeconds), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
     }
 
     private static String threadStatus(boolean alive) {

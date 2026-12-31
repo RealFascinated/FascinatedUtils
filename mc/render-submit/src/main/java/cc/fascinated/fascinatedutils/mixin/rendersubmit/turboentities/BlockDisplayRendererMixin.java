@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.rendersubmit.turboentities;
 
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.systems.turboentities.BlockModelCache;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -19,6 +20,6 @@ public class BlockDisplayRendererMixin {
             original.call(resolver, target, state, context);
             return;
         }
-        AlumiteRuntime.INSTANCE.getTurboEntities().getBlockModelCache().resolve(resolver, target, state, context);
+        BlockModelCache.INSTANCE.resolve(resolver, target, state, context);
     }
 }

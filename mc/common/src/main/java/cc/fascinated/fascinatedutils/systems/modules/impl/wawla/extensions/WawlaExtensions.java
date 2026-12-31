@@ -41,7 +41,7 @@ public class WawlaExtensions {
         registerBlockExtension(new TargetExtension((TargetBlock) Blocks.TARGET));
         registerBlockExtension(new SculkSensorExtension((SculkSensorBlock) Blocks.SCULK_SENSOR));
         registerBlockExtension(new SculkSensorExtension((SculkSensorBlock) Blocks.CALIBRATED_SCULK_SENSOR));
-        registerBlockExtension(new FarmlandExtension((FarmlandBlock) Blocks.FARMLAND));
+        registerBlockExtension(new FarmlandExtension());
 
         entityExtensions.add(new HealthExtension());
     }

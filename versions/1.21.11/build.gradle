@@ -1,0 +1,7 @@
+// The remapping Loom variant is declared here, not in alumite.mc, because a precompiled plugin cannot apply Loom.
+// The version must equal the fabric-loom version in build-logic/build.gradle.
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7'
+    id 'alumite.mc'
+    id 'alumite.mc-common'
+}

@@ -72,9 +72,6 @@ public class TurboEntities {
     private static final PerfProbe.Counter BACKFACE_CONSIDERED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.backface_considered");
     private static final PerfProbe.Counter BACKFACE_CULLED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.backface_culled");
 
-    @Getter
-    private final BlockModelCache blockModelCache = new BlockModelCache();
-
     public final CullCounters itemFrameCounters = new CullCounters();
     public final CullCounters signCounters = new CullCounters();
 

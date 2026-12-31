@@ -1,0 +1,4 @@
+# Stored bytecode fingerprints for the 1.21.11 target (see verifyMixins).
+# No replacement hooks are compiled for this target yet; their 1.21.11 variants are P8-T04.
+# Line format: <mixin> <target>#<method><desc> <sha256>, or <target>#<fields> for a hook that shadows the target's fields.
+# A changed entry fails the build until the hook is re-reviewed; update the entry to the computed value then.

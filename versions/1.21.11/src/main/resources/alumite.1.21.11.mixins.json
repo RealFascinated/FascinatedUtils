@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"guirenderstate.gui.GuiSpriteBlitInvoker",
+		"guirenderstate.gui.GuiGraphicsRenderStateAccessor",
+		"guirenderstate.inventorytweaks.GuiGraphicsTooltipInvoker",
+		"debugentryregister.accessor.DebugScreenEntriesInvokerMixin",
+		"hudclass.scoreboard.GuiScoreDisplayOrderAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,0 +1,7 @@
+{
+  "alumite.capability.entity_tick_skip.unavailable": "Entity tick skipping is not available on this Minecraft version",
+  "alumite.capability.block_model_cache.unavailable": "Block model caching is not available on this Minecraft version",
+  "alumite.capability.async_particle_tick.unavailable": "Async particle ticking is not available on this Minecraft version",
+  "alumite.capability.back_face_culling.unavailable": "Back face culling is not available on this Minecraft version",
+  "alumite.capability.iris_integration.unavailable": "Iris integration is not available on this Minecraft version"
+}
