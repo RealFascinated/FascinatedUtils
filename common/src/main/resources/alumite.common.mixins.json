@@ -4,7 +4,7 @@
 	"package": "cc.fascinated.fascinatedutils.mixin.common",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
-		"network.ConnectionMixin",
+		"network.ClientPacketListenerMixin",
 		"gui.ItemStackMixin",
 		"gui.JoinMultiplayerScreenMixin",
 		"render.LivingEntityRendererMixin",

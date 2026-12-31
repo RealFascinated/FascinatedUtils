@@ -23,7 +23,6 @@ import cc.fascinated.fascinatedutils.platform.client.player.MinecraftPlayerActio
 import cc.fascinated.fascinatedutils.platform.client.player.MinecraftPlayerView;
 import cc.fascinated.fascinatedutils.platform.client.session.MinecraftSessionService;
 import cc.fascinated.fascinatedutils.platform.client.sound.MinecraftSoundControl;
-import cc.fascinated.fascinatedutils.platform.client.player.MinecraftPlayerInfoListener;
 import cc.fascinated.fascinatedutils.platform.client.session.MinecraftWorldIdentity;
 import cc.fascinated.fascinatedutils.platform.environment.resource.MinecraftResourceReload;
 import cc.fascinated.fascinatedutils.platform.hud.view.MinecraftBossBarView;
@@ -70,7 +69,6 @@ import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.common.item.ItemStackSizeCalculator;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tps.TpsWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.WawlaExtensions;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
@@ -250,7 +248,6 @@ public class AlumiteBootstrap {
                 () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), screenContext, settings, uiScale, waypointRepository);
         // Platform listeners read game state and feed the modules, which hold only core values.
         ModuleRegistry.INSTANCE.getModule(TpsWidget.class).ifPresent(tpsWidget -> eventBus.subscribe(new MinecraftTpsSampler(tpsWidget)));
-        ModuleRegistry.INSTANCE.getModule(McUtilsModule.class).ifPresent(mcUtilsModule -> eventBus.subscribe(new MinecraftPlayerInfoListener(mcUtilsModule)));
         hudManager.init();
         RainbowColors.init();
         versionHooks.registerWorldRender();

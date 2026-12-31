@@ -1,37 +1,33 @@
 package cc.fascinated.fascinatedutils.platform.client.player;
 
-import cc.fascinated.fascinatedutils.event.impl.packet.PacketReceiveEvent;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
 import com.mojang.authlib.GameProfile;
-import meteordevelopment.orbit.EventHandler;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 
+import java.util.Optional;
+
 /**
- * Reads player-list packets from the server and hands each named profile to the McUtils module.
+ * Reads player-list packets from the server and hands each named profile to the McUtils module. The client packet
+ * listener mixin calls this for every player-list update.
  */
 public class MinecraftPlayerInfoListener {
-    private final McUtilsModule mcUtilsModule;
-
     /**
-     * Creates a listener that forwards player-list entries to the given module.
+     * Hands each named profile in a player-list update to the McUtils module, when the module is loaded.
      *
-     * @param mcUtilsModule the module that collects player names for submission
+     * @param packet the player-list update the server sent, after vanilla has applied it
      */
-    public MinecraftPlayerInfoListener(McUtilsModule mcUtilsModule) {
-        this.mcUtilsModule = mcUtilsModule;
-    }
-
-    @EventHandler
-    private void onPacket(PacketReceiveEvent event) {
-        if (!(event.packet() instanceof ClientboundPlayerInfoUpdatePacket infoUpdatePacket)) {
+    public void onPlayerInfoUpdate(ClientboundPlayerInfoUpdatePacket packet) {
+        Optional<McUtilsModule> mcUtilsModule = ModuleRegistry.INSTANCE.getModule(McUtilsModule.class);
+        if (mcUtilsModule.isEmpty()) {
             return;
         }
-        for (ClientboundPlayerInfoUpdatePacket.Entry entry : infoUpdatePacket.entries()) {
+        for (ClientboundPlayerInfoUpdatePacket.Entry entry : packet.entries()) {
             GameProfile profile = entry.profile();
             if (profile == null) {
                 continue;
             }
-            mcUtilsModule.recordPlayerListEntry(profile.id(), profile.name());
+            mcUtilsModule.get().recordPlayerListEntry(profile.id(), profile.name());
         }
     }
 }
