@@ -1,38 +1,25 @@
 package cc.fascinated.fascinatedutils.mixin.levelextractor.turboentities;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
+import cc.fascinated.fascinatedutils.systems.turboentities.extract.BlockEntityExtractHooks;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BlockEntityRenderDispatcher.class)
 public abstract class BlockEntityRenderDispatcherMixin {
-
-    @Shadow
-    public abstract <E extends BlockEntity> BlockEntityRenderer<? super E, ?> getRenderer(E blockEntity);
+    @Unique
+    private static final BlockEntityExtractHooks ALUMITE$HOOKS = new BlockEntityExtractHooks();
 
     @Inject(method = "tryExtractRenderState", at = @At("HEAD"), cancellable = true)
     private void alumite$tryExtractRenderState(BlockEntity blockEntity, float partialTicks, CrumblingOverlay breakProgress, boolean isGloballyRendered, CallbackInfoReturnable<BlockEntityRenderState> info) {
-        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled()) {
-            return;
+        if (ALUMITE$HOOKS.skipsExtraction(blockEntity, (BlockEntityRenderDispatcher) (Object) this)) {
+            info.setReturnValue(null);
         }
-
-        if (!(blockEntity instanceof Cullable cullable) || !cullable.alumite$isCulled()) {
-            return;
-        }
-
-        BlockEntityRenderer<?, ?> blockEntityRenderer = getRenderer(blockEntity);
-        if (blockEntityRenderer == null || blockEntityRenderer.shouldRenderOffScreen()) {
-            return;
-        }
-        info.setReturnValue(null);
     }
 }

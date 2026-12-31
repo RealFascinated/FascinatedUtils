@@ -1,19 +1,16 @@
 package cc.fascinated.fascinatedutils.mixin.frameextract;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
-import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.blur.BlurModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.hurtcam.HurtcamModule;
+import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import cc.fascinated.fascinatedutils.systems.frame.FrameHooks;
+import cc.fascinated.fascinatedutils.systems.frame.OverlayPassHooks;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
@@ -26,8 +23,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.Optional;
 
 /**
  * Hooks the vanilla frame for the blur animation, the hurtcam cancel, the perf probes and the mod's GUI overlay pass.
@@ -42,13 +37,14 @@ public abstract class GameRendererMixin {
     private static final PerfProbe.Section ALUMITE$FRAME_EXTRACT = PerfProbe.INSTANCE.section("frame.extract");
     @Unique
     private static final PerfProbe.Section ALUMITE$LEVEL_RENDER = PerfProbe.INSTANCE.section("level.render");
+    @Unique
+    private static final FrameHooks ALUMITE$FRAME_HOOKS = new FrameHooks();
+    @Unique
+    private static final OverlayPassHooks ALUMITE$OVERLAY_HOOKS = new OverlayPassHooks();
 
     @Shadow
     @Final
     private GuiRenderer guiRenderer;
-
-    @Unique
-    private Renderer2D alumite$toastCanvas;
 
     @Unique
     private long alumite$frameStart;
@@ -61,28 +57,18 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "extract", at = @At("HEAD"))
     private void alumite$blurFrameBegin(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callbackInfo) {
-        BlurModule blurModule = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
-        if (blurModule != null) {
-            blurModule.beginFrame();
-        }
+        ALUMITE$FRAME_HOOKS.beginBlurFrame();
     }
 
     @Inject(method = "extract", at = @At("TAIL"))
     private void alumite$blurFrameEnd(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callbackInfo) {
-        BlurModule blurModule = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
-        if (blurModule != null) {
-            blurModule.advanceAnimation(deltaTracker.getRealtimeDeltaTicks() / 20f);
-        }
+        ALUMITE$FRAME_HOOKS.endBlurFrame(deltaTracker);
     }
 
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
     private void alumite$cancelHurtcamTilt(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo callbackInfo) {
-        Optional<HurtcamModule> module = ModuleRegistry.INSTANCE.getModule(HurtcamModule.class);
-        if (module.isPresent()) {
-            HurtcamModule hurtcamModule = module.get();
-            if (hurtcamModule.isEnabled() && hurtcamModule.getCancelHurtcamAnimation().isEnabled()) {
-                callbackInfo.cancel();
-            }
+        if (ALUMITE$FRAME_HOOKS.cancelsHurtcamTilt()) {
+            callbackInfo.cancel();
         }
     }
 
@@ -124,12 +110,9 @@ public abstract class GameRendererMixin {
         Minecraft minecraft = Minecraft.getInstance();
         DeltaTracker deltaTracker = minecraft.getDeltaTracker();
         long overlayStart = ALUMITE$OVERLAY_PASS.begin();
-        FrameCounter.getInstance().onFrame();
+        ALUMITE$OVERLAY_HOOKS.countFrame();
 
-        float uiWidth = AlumiteRuntime.INSTANCE.getUiScale().uiWidth();
-        float uiHeight = AlumiteRuntime.INSTANCE.getUiScale().uiHeight();
-        // Real-time delta: the game-time delta is 0 while a singleplayer game is paused, which froze toasts and animations.
-        float deltaSeconds = deltaTracker.getRealtimeDeltaTicks() / 20f;
+        float deltaSeconds = ALUMITE$OVERLAY_HOOKS.deltaSeconds(deltaTracker);
         int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
         int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
 
@@ -140,13 +123,9 @@ public abstract class GameRendererMixin {
             hostScreen.renderCustom(drawContext, deltaSeconds);
         }
 
-        if (alumite$toastCanvas == null) {
-            alumite$toastCanvas = new Renderer2D(AlumiteRuntime.INSTANCE.getTextService());
-        }
-        alumite$toastCanvas.rebind(drawContext);
-        AlumiteRuntime.INSTANCE.getToastManager().render(alumite$toastCanvas, uiWidth, uiHeight, AlumiteRuntime.INSTANCE.getUiScale().uiPointerX(), AlumiteRuntime.INSTANCE.getUiScale().uiPointerY(), deltaSeconds);
-        // Every overlay has rendered this frame; input arriving before the next one sees them as live.
-        AlumiteRuntime.INSTANCE.getUiOverlays().endFrame();
+        Renderer2D toastCanvas = ALUMITE$OVERLAY_HOOKS.toastCanvas();
+        toastCanvas.rebind(drawContext);
+        ALUMITE$OVERLAY_HOOKS.renderToasts(toastCanvas, deltaSeconds);
         if (alumite$hasQueuedGui(gameRenderState.guiRenderState)) {
             GpuTexture depthTexture = minecraft.gameRenderer.mainRenderTarget().getDepthTexture();
             if (depthTexture != null) {

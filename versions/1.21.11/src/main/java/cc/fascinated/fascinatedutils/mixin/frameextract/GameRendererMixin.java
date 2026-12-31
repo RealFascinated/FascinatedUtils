@@ -1,12 +1,9 @@
 package cc.fascinated.fascinatedutils.mixin.frameextract;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.blur.BlurModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.hurtcam.HurtcamModule;
+import cc.fascinated.fascinatedutils.systems.frame.FrameHooks;
+import cc.fascinated.fascinatedutils.systems.frame.OverlayPassHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -22,8 +19,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Optional;
-
 /**
  * Hooks the vanilla frame for the blur animation, the hurtcam cancel and the mod's GUI overlay pass.
  *
@@ -32,6 +27,10 @@ import java.util.Optional;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+    @Unique
+    private static final FrameHooks ALUMITE$FRAME_HOOKS = new FrameHooks();
+    @Unique
+    private static final OverlayPassHooks ALUMITE$OVERLAY_HOOKS = new OverlayPassHooks();
 
     @Shadow
     @Final
@@ -45,33 +44,20 @@ public abstract class GameRendererMixin {
     @Final
     private GuiRenderState guiRenderState;
 
-    @Unique
-    private Renderer2D alumite$toastCanvas;
-
     @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At("HEAD"))
     private void alumite$blurFrameBegin(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callbackInfo) {
-        BlurModule blurModule = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
-        if (blurModule != null) {
-            blurModule.beginFrame();
-        }
+        ALUMITE$FRAME_HOOKS.beginBlurFrame();
     }
 
     @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At("RETURN"))
     private void alumite$blurFrameEnd(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callbackInfo) {
-        BlurModule blurModule = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
-        if (blurModule != null) {
-            blurModule.advanceAnimation(deltaTracker.getRealtimeDeltaTicks() / 20f);
-        }
+        ALUMITE$FRAME_HOOKS.endBlurFrame(deltaTracker);
     }
 
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
     private void alumite$cancelHurtcamTilt(PoseStack poseStack, float partialTick, CallbackInfo callbackInfo) {
-        Optional<HurtcamModule> module = ModuleRegistry.INSTANCE.getModule(HurtcamModule.class);
-        if (module.isPresent()) {
-            HurtcamModule hurtcamModule = module.get();
-            if (hurtcamModule.isEnabled() && hurtcamModule.getCancelHurtcamAnimation().isEnabled()) {
-                callbackInfo.cancel();
-            }
+        if (ALUMITE$FRAME_HOOKS.cancelsHurtcamTilt()) {
+            callbackInfo.cancel();
         }
     }
 
@@ -88,18 +74,13 @@ public abstract class GameRendererMixin {
         int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
         int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
         GuiGraphics drawContext = new GuiGraphics(minecraft, guiRenderState, mouseX, mouseY);
-        // Real-time delta: the game-time delta is 0 while a singleplayer game is paused, which froze toasts and animations.
-        float deltaSeconds = deltaTracker.getRealtimeDeltaTicks() / 20f;
-        FrameCounter.getInstance().onFrame();
+        float deltaSeconds = ALUMITE$OVERLAY_HOOKS.deltaSeconds(deltaTracker);
+        ALUMITE$OVERLAY_HOOKS.countFrame();
         if (minecraft.screen instanceof HostScreen hostScreen) {
             hostScreen.renderCustom(drawContext, deltaSeconds);
         }
-        if (alumite$toastCanvas == null) {
-            alumite$toastCanvas = new Renderer2D(AlumiteRuntime.INSTANCE.getTextService());
-        }
-        alumite$toastCanvas.rebind(drawContext);
-        AlumiteRuntime.INSTANCE.getToastManager().render(alumite$toastCanvas, AlumiteRuntime.INSTANCE.getUiScale().uiWidth(), AlumiteRuntime.INSTANCE.getUiScale().uiHeight(), AlumiteRuntime.INSTANCE.getUiScale().uiPointerX(), AlumiteRuntime.INSTANCE.getUiScale().uiPointerY(), deltaSeconds);
-        // Every overlay has rendered this frame; input arriving before the next one sees them as live.
-        AlumiteRuntime.INSTANCE.getUiOverlays().endFrame();
+        Renderer2D toastCanvas = ALUMITE$OVERLAY_HOOKS.toastCanvas();
+        toastCanvas.rebind(drawContext);
+        ALUMITE$OVERLAY_HOOKS.renderToasts(toastCanvas, deltaSeconds);
     }
 }

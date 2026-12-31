@@ -1,9 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.MinecraftParticleFilter;
-import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Camera;
 import net.minecraft.client.particle.ParticleGroup;
@@ -18,7 +15,7 @@ import java.util.Map;
  * delegates here, so the behaviour is written once for every game version.
  */
 public class ParticleEngineHooks {
-    private MinecraftParticleFilter particleFilter;
+    private final ParticleFilterHooks particleFilterHooks = new ParticleFilterHooks();
 
     /**
      * Returns whether the particle filter blocks a particle type from being created.
@@ -27,10 +24,7 @@ public class ParticleEngineHooks {
      * @return true when the filter is enabled and blocks this particle type
      */
     public boolean blocksParticle(ParticleOptions options) {
-        if (particleFilter == null) {
-            particleFilter = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).map(MinecraftParticleFilter::new).orElse(null);
-        }
-        return particleFilter != null && particleFilter.isEnabled() && particleFilter.isParticleTypeBlocked(options.getType());
+        return particleFilterHooks.blocksParticleType(options.getType());
     }
 
     /**

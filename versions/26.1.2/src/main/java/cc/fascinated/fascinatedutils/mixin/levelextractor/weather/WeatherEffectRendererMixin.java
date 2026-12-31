@@ -1,11 +1,9 @@
 package cc.fascinated.fascinatedutils.mixin.levelextractor.weather;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
-import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
+import cc.fascinated.fascinatedutils.systems.turboweather.WeatherExtractHooks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.WeatherEffectRenderer;
 import net.minecraft.client.renderer.state.level.WeatherRenderState;
 import net.minecraft.core.BlockPos;
@@ -29,7 +27,7 @@ public class WeatherEffectRendererMixin {
     @Unique
     private static final PerfProbe.Section ALUMITE$WEATHER_EXTRACT = PerfProbe.INSTANCE.section("weather.extract");
     @Unique
-    private static final Biome.Precipitation[] PRECIPITATIONS = Biome.Precipitation.values();
+    private static final WeatherExtractHooks ALUMITE$HOOKS = new WeatherExtractHooks();
 
     @Unique
     private long alumite$weatherStart;
@@ -46,47 +44,27 @@ public class WeatherEffectRendererMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void alumite$beginWeatherFrame(Level level, int ticks, float partialTicks, Vec3 cameraPosition, WeatherRenderState renderState, CallbackInfo callbackInfo) {
-        AlumiteRuntime.INSTANCE.getTurboWeather().beginFrame(level.getGameTime(), level);
+        ALUMITE$HOOKS.beginFrame(level);
     }
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I"))
     private int alumite$cachedHeight(Level level, Heightmap.Types types, int x, int z, Operation<Integer> original) {
-        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
-        if (!weather.isEnabled()) {
-            return original.call(level, types, x, z);
-        }
-        TurboWeather.ColumnTable table = weather.heights();
-        if (table.find(x, z, BlockPos.asLong(x, 0, z))) {
-            return table.found();
-        }
-        return table.store(original.call(level, types, x, z));
+        return ALUMITE$HOOKS.cachedHeight(level, types, x, z, original);
     }
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/WeatherEffectRenderer;getPrecipitationAt(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
     private Biome.Precipitation alumite$cachedPrecipitation(WeatherEffectRenderer renderer, Level level, BlockPos pos, Operation<Biome.Precipitation> original) {
-        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
-        if (!weather.isEnabled()) {
-            return original.call(renderer, level, pos);
-        }
-        TurboWeather.ColumnTable table = weather.precipitations();
-        if (table.find(pos.getX(), pos.getZ(), pos.asLong())) {
-            return PRECIPITATIONS[table.found()];
+        Biome.Precipitation cached = ALUMITE$HOOKS.cachedPrecipitation(pos);
+        if (cached != null) {
+            return cached;
         }
         Biome.Precipitation precipitation = original.call(renderer, level, pos);
-        table.store(precipitation.ordinal());
+        ALUMITE$HOOKS.storePrecipitation(precipitation);
         return precipitation;
     }
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;getLightCoords(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/core/BlockPos;)I"))
     private int alumite$cachedLight(BlockAndLightGetter getter, BlockPos pos, Operation<Integer> original) {
-        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
-        if (!weather.isEnabled()) {
-            return original.call(getter, pos);
-        }
-        TurboWeather.ColumnTable table = weather.lights();
-        if (table.find(pos.getX(), pos.getZ(), pos.asLong())) {
-            return table.found();
-        }
-        return table.store(original.call(getter, pos));
+        return ALUMITE$HOOKS.cachedLight(getter, pos, original);
     }
 }

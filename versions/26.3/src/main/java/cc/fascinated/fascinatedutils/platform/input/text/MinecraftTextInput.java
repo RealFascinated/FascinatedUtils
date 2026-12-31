@@ -1,37 +1,18 @@
 package cc.fascinated.fascinatedutils.platform.input.text;
 
-import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Util;
 
-public class MinecraftTextInput implements TextInput, Clipboard {
+/**
+ * Text input and clipboard access for Minecraft 26.3, whose text input manager tracks the owner itself.
+ */
+public class MinecraftTextInput extends AbstractMinecraftTextInput {
     @Override
-    public Clipboard clipboard() {
-        return this;
+    protected void startTextInput(Object owner) {
+        Minecraft.getInstance().textInputManager().startTextInput(owner);
     }
 
     @Override
-    public String read() {
-        return Minecraft.getInstance().keyboardHandler.getClipboard();
-    }
-
-    @Override
-    public void write(String text) {
-        Minecraft.getInstance().keyboardHandler.setClipboard(text);
-    }
-
-    @Override
-    public boolean isShortcutDown(int modifiers) {
-        return (modifiers & Modifiers.CONTROL) != 0
-                || Util.getPlatform() == Util.OS.OSX && (modifiers & Modifiers.COMMAND) != 0;
-    }
-
-    @Override
-    public void setTextInputActive(Object owner, boolean active) {
-        if (active) {
-            Minecraft.getInstance().textInputManager().startTextInput(owner);
-        } else {
-            Minecraft.getInstance().textInputManager().stopTextInput(owner);
-        }
+    protected void stopTextInput(Object owner) {
+        Minecraft.getInstance().textInputManager().stopTextInput(owner);
     }
 }
