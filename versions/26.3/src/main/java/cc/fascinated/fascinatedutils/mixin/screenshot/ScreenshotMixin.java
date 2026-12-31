@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.screenshot;
 
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import net.minecraft.client.Minecraft;
@@ -36,7 +37,7 @@ public class ScreenshotMixin {
             }
             String filename = filenameComponent.getString();
             File screenshotFile = new File(new File(workDir, "screenshots"), filename);
-            Minecraft.getInstance().execute(() -> ScreenshotManager.addScreenshot(new Screenshot(screenshotFile.toPath())));
+            Minecraft.getInstance().execute(() -> ScreenshotManager.addScreenshot(new Screenshot(screenshotFile.toPath(), AlumiteRuntime.INSTANCE.getTextureManager())));
         });
     }
 }

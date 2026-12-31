@@ -1,16 +1,16 @@
 package cc.fascinated.fascinatedutils.systems.texture;
 
+import cc.fascinated.fascinatedutils.platform.client.MainThread;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.DecodedImage;
+import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.TextureSink;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.gui.core.PixelSize;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import lombok.extern.slf4j.Slf4j;
-import net.minecraft.client.Minecraft;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -35,13 +35,13 @@ import com.google.common.hash.Hashing;
 @Slf4j
 public class TextureManager {
 
-    public static final TextureManager INSTANCE = new TextureManager(new MinecraftTextureSink());
-
     // Decoded images take width * height * 4 bytes of native memory plus VRAM; 64M pixels is about 256 MB.
     private static final long MAX_IMAGE_PIXELS = 64L * 1024 * 1024;
     private static final long FAILURE_RETRY_MILLIS = TimeUnit.MINUTES.toMillis(1);
 
     private final TextureSink textureSink;
+    private final GuiAssets guiAssets;
+    private final MainThread mainThread;
 
     // Resolved once per (path, height) so the per-frame lookup does not rebuild the cache id string.
     private final Map<LocalRequest, LocalKey> localKeys = new ConcurrentHashMap<>();
@@ -54,10 +54,14 @@ public class TextureManager {
     /**
      * Creates a texture manager that hands decoded images to the given sink.
      *
-     * @param textureSink registers and releases the textures on the client thread
+     * @param textureSink decodes images and registers and releases the textures on the client thread
+     * @param guiAssets   hands out the texture handles that the loaded textures expose
+     * @param mainThread  runs the registration of decoded images on the client thread
      */
-    private TextureManager(TextureSink textureSink) {
+    public TextureManager(TextureSink textureSink, GuiAssets guiAssets, MainThread mainThread) {
         this.textureSink = textureSink;
+        this.guiAssets = guiAssets;
+        this.mainThread = mainThread;
         this.textures = CacheBuilder.newBuilder()
                 .expireAfterAccess(30, TimeUnit.MINUTES)
                 .maximumWeight(512 * 1024 * 1024L) // 512 MB cap
@@ -163,49 +167,36 @@ public class TextureManager {
     }
 
     /**
-     * Registers a decoded {@link NativeImage} through the texture sink on the main thread.
-     * Closes the image after upload and stores the size.
+     * Hands a decoded image to the texture sink on the main thread and records the texture as loaded. The sink owns
+     * the image from the upload on, even when the upload fails, so the caller must not close it afterwards.
      *
-     * <p>Must be called on the main thread.
+     * <p>Must be called on the main thread.</p>
+     *
+     * @param id    the cache id the texture is stored under
+     * @param asset the texture asset name the sink registers the image under
+     * @param image the decoded image to upload
      */
-    private void registerTexture(String id, AssetId asset, NativeImage image, long byteSize) {
-        int width = image.getWidth();
-        int height = image.getHeight();
-        textureSink.upload(asset, new NativeDecodedImage(image));
-        textures.put(id, new RegisteredTexture(asset, new LoadedTexture(new MinecraftAsset(asset), byteSize, new PixelSize(width, height))));
-    }
-
-    private NativeImage downscaleIfNeeded(NativeImage image, int maxHeight) {
-        if (maxHeight <= 0 || image.getHeight() <= maxHeight) {
-            return image;
-        }
-        int scaledWidth = Math.max(1, (int) Math.round((double) image.getWidth() * maxHeight / image.getHeight()));
-        NativeImage scaled = new NativeImage(image.format(), scaledWidth, maxHeight, false);
-        try {
-            image.resizeSubRectTo(0, 0, image.getWidth(), image.getHeight(), scaled);
-        } catch (RuntimeException exception) {
-            scaled.close();
-            throw exception;
-        }
-        image.close();
-        return scaled;
+    private void registerTexture(String id, AssetId asset, DecodedImage image) {
+        // Read before the upload: the sink closes the image once it has uploaded it.
+        long byteSize = image.byteSize();
+        PixelSize pixelSize = new PixelSize(image.width(), image.height());
+        textureSink.upload(asset, image);
+        textures.put(id, new RegisteredTexture(asset, new LoadedTexture(guiAssets.texture(asset), byteSize, pixelSize)));
     }
 
     private void loadLocalFile(LocalKey key, Path path, int maxHeight) {
         String id = key.cacheId();
-        NativeImage image = null;
+        DecodedImage image = null;
         try {
             byte[] bytes = Files.readAllBytes(path);
             requireWithinPixelBudget(bytes);
-            image = NativeImage.read(bytes);
-            image = downscaleIfNeeded(image, maxHeight);
-            final NativeImage finalImage = image;
-            Minecraft.getInstance().execute(() -> {
+            image = textureSink.decode(bytes, maxHeight);
+            DecodedImage finalImage = image;
+            AssetId asset = new AssetId(BuildInfo.MOD_ID, key.texturePath());
+            mainThread.execute(() -> {
                 try {
-                    AssetId asset = new AssetId(BuildInfo.MOD_ID, key.texturePath());
-                    registerTexture(id, asset, finalImage, (long) finalImage.getWidth() * finalImage.getHeight() * finalImage.format().components());
+                    registerTexture(id, asset, finalImage);
                 } catch (RuntimeException exception) {
-                    finalImage.close();
                     markFailed(id);
                     log.error("Failed to register local attachment {}", path, exception);
                 } finally {
@@ -221,7 +212,7 @@ public class TextureManager {
         }
     }
 
-    private void cleanupBackgroundTask(String id, NativeImage image) {
+    private void cleanupBackgroundTask(String id, DecodedImage image) {
         if (image != null) {
             image.close();
         }

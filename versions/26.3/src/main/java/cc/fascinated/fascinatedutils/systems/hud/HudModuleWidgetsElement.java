@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
 import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
-import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
@@ -29,12 +29,12 @@ public class HudModuleWidgetsElement implements HudElement {
      *
      * @param hudManager the HUD whose panels it draws
      * @param uiScale    the canvas scale the HUD is laid out on
-     * @param uiOverlays the overlay registry that supplies the text service
+     * @param textService the Minecraft text service the HUD draws text with
      */
-    public HudModuleWidgetsElement(HudManager hudManager, UiScale uiScale, UiOverlays uiOverlays) {
+    public HudModuleWidgetsElement(HudManager hudManager, UiScale uiScale, MinecraftTextService textService) {
         this.hudManager = hudManager;
         this.uiScale = uiScale;
-        this.canvas = new Renderer2D(uiOverlays.getTextService());
+        this.canvas = new Renderer2D(textService);
     }
 
     @Override

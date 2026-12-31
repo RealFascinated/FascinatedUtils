@@ -5,6 +5,7 @@ import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.toast.Toast;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.Constants;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -29,11 +30,20 @@ public class Screenshot {
     private final Path path;
     private final Instant createdAt;
     private final long size;
+    @Getter(AccessLevel.NONE)
+    private final TextureManager textureManager;
 
+    /**
+     * Reads the file's attributes and keeps the texture manager that loads its thumbnail.
+     *
+     * @param path           the screenshot file
+     * @param textureManager the texture manager that loads and releases the thumbnail
+     */
     @SneakyThrows
-    public Screenshot(Path path) {
+    public Screenshot(Path path, TextureManager textureManager) {
         this.name = path.getFileName().toString();
         this.path = path;
+        this.textureManager = textureManager;
 
         BasicFileAttributes attributes = Files.readAttributes(this.path, BasicFileAttributes.class);
         if (!attributes.isRegularFile()) {
@@ -49,7 +59,14 @@ public class Screenshot {
      * @return the loaded texture, or {@code null} while it is still loading
      */
     public TextureManager.LoadedTexture getTexture(int maxHeight) {
-        return TextureManager.INSTANCE.getLocal(path, maxHeight);
+        return textureManager.getLocal(path, maxHeight);
+    }
+
+    /**
+     * Frees every thumbnail cached for this screenshot file, for example after the file is deleted.
+     */
+    public void releaseTexture() {
+        textureManager.invalidateLocal(path);
     }
 
     /**

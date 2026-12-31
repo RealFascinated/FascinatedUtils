@@ -1,7 +1,11 @@
 package cc.fascinated.fascinatedutils.systems.events;
 
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.mixininterface.AbstractContainerScreenAccess;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryMouseGestures;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
@@ -25,6 +29,23 @@ import java.util.WeakHashMap;
  */
 public class ScreenEventRegistrar {
     private final Set<Screen> wiredScreens = Collections.newSetFromMap(new WeakHashMap<>());
+    private final MinecraftInput input;
+    private final UiScale uiScale;
+    // Draws the pause menu's button panel; the registrar owns it because only it binds the pause screen's canvas.
+    private final Renderer2D actionsCanvas;
+
+    /**
+     * Creates the registrar that wires the pause menu, container and world list listeners.
+     *
+     * @param textService the Minecraft text service the pause menu's buttons draw text with
+     * @param input        the pointer input that turns the pause screen's mouse events into UI events
+     * @param uiScale      the canvas scale the pause screen's pointer is read on
+     */
+    public ScreenEventRegistrar(MinecraftTextService textService, MinecraftInput input, UiScale uiScale) {
+        this.input = input;
+        this.uiScale = uiScale;
+        this.actionsCanvas = new Renderer2D(textService);
+    }
 
     /**
      * Subscribes to screen initialisation, which wires per-screen listeners and refreshes world sizes on every init.
@@ -45,11 +66,16 @@ public class ScreenEventRegistrar {
      *
      * @param screen the screen that just initialised
      */
-    private static void wireScreen(Screen screen) {
+    private void wireScreen(Screen screen) {
         if (screen instanceof PauseScreen) {
-            ScreenEvents.afterExtract(screen).register((extractedScreen, graphics, mouseX, mouseY, partialTick) -> AlumiteRuntime.INSTANCE.getActionsOverlay().render(graphics));
-            ScreenMouseEvents.allowMouseClick(screen).register((clickedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay().mouseClicked(event));
-            ScreenMouseEvents.allowMouseRelease(screen).register((releasedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay().mouseReleased(event));
+            ScreenEvents.afterExtract(screen).register((extractedScreen, graphics, mouseX, mouseY, partialTick) -> {
+                actionsCanvas.rebind(graphics);
+                AlumiteRuntime.INSTANCE.getActionsOverlay().render(actionsCanvas);
+            });
+            ScreenMouseEvents.allowMouseClick(screen).register((clickedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay()
+                    .mouseClicked(input.pointerPress(uiScale.screenPointerX(), uiScale.screenPointerY(), event.button())));
+            ScreenMouseEvents.allowMouseRelease(screen).register((releasedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay()
+                    .mouseReleased(input.pointerRelease(uiScale.screenPointerX(), uiScale.screenPointerY(), event.button())));
         }
         if (screen instanceof AbstractContainerScreen<?> && screen instanceof AbstractContainerScreenAccess access) {
             InventoryTweaksModule inventoryTweaksModule = ModuleRegistry.INSTANCE.getModule(InventoryTweaksModule.class).orElseThrow();

@@ -34,12 +34,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public class HudManager {
     private final BuildInfo buildInfo;
     private final BooleanSupplier updateAvailable;
     private final UiScale uiScale;
     private final Settings settings;
+    private final Consumer<String> profilerPush;
+    private final Runnable profilerPop;
 
     private static final PerfProbe.Section RENDER_SECTION = PerfProbe.INSTANCE.section("hud.render");
 
@@ -72,15 +75,19 @@ public class HudManager {
      * @param uiScale         the canvas scale the HUD is laid out on
      * @param uiOverlays      the overlay registry the HUD draws through
      * @param settings        the global settings, which decide whether panels merge
+     * @param profilerPush    opens a profiler scope with the given name, one per panel drawn
+     * @param profilerPop     closes the profiler scope opened by {@code profilerPush}
      */
     public HudManager(ScreenContext screenContext, Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable,
-                      UiScale uiScale, UiOverlays uiOverlays, Settings settings) {
+                      UiScale uiScale, UiOverlays uiOverlays, Settings settings, Consumer<String> profilerPush, Runnable profilerPop) {
         this.screenContext = screenContext;
         this.translator = translator;
         this.buildInfo = buildInfo;
         this.updateAvailable = updateAvailable;
         this.uiScale = uiScale;
         this.settings = settings;
+        this.profilerPush = profilerPush;
+        this.profilerPop = profilerPop;
         this.panelMerger = new HudPanelMerger(settings);
         this.layer = new HudLayerNode(panelMerger);
         this.overlay = uiOverlays.register(new UiOverlay(uiOverlays, this::composeHud).recomposeEveryFrame(true), UiOverlays.ORDER_HUD);
@@ -149,7 +156,7 @@ public class HudManager {
                 widget.discardComposedNode();
                 continue;
             }
-            HudPanelNode panelNode = widget.frameNode(frameDeltaSeconds, canvasWidth, canvasHeight);
+            HudPanelNode panelNode = widget.frameNode(frameDeltaSeconds, canvasWidth, canvasHeight, profilerPush, profilerPop);
             if (panelNode != null) {
                 frameNodes.add(panelNode);
             }

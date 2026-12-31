@@ -154,7 +154,7 @@ public abstract class GameRendererMixin {
         }
 
         if (alumite$toastCanvas == null) {
-            alumite$toastCanvas = new Renderer2D(AlumiteRuntime.INSTANCE.getUiOverlays().getTextService());
+            alumite$toastCanvas = new Renderer2D(AlumiteRuntime.INSTANCE.getTextService());
         }
         alumite$toastCanvas.rebind(drawContext);
         AlumiteRuntime.INSTANCE.getToastManager().render(alumite$toastCanvas, uiWidth, uiHeight, AlumiteRuntime.INSTANCE.getUiScale().uiPointerX(), AlumiteRuntime.INSTANCE.getUiScale().uiPointerY(), deltaSeconds);

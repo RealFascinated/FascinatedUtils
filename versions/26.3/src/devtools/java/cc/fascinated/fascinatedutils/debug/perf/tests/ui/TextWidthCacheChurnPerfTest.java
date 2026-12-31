@@ -34,7 +34,7 @@ public class TextWidthCacheChurnPerfTest extends PerfTest {
         for (int index = 0; index < HOT_STRINGS; index++) {
             hotInputs[index] = String.format(Locale.ROOT, "Module %d: value %d ms", index, index % 300);
         }
-        MinecraftTextService textService = AlumiteRuntime.INSTANCE.getUiOverlays().getTextService();
+        MinecraftTextService textService = AlumiteRuntime.INSTANCE.getTextService();
         guiRenderer = new AlumiteGuiRenderer(new Renderer2D(textService), false, textService);
     }
 

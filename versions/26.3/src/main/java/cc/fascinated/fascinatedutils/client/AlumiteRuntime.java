@@ -5,9 +5,11 @@ import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.gui.screens.impl.ActionsOverlay;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.HudModuleWidgetsElement;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
@@ -38,6 +40,8 @@ public class AlumiteRuntime {
     private final TurboEntities turboEntities;
     private final TurboParticles turboParticles;
     private final TurboWeather turboWeather;
+    private final MinecraftTextService textService;
+    private final TextureManager textureManager;
 
     /**
      * Creates the runtime and makes it the shared {@link #INSTANCE}.
@@ -54,10 +58,13 @@ public class AlumiteRuntime {
      * @param turboEntities    the entity culling pass
      * @param turboParticles   the particle culling pass
      * @param turboWeather     the weather cache
+     * @param textService      the Minecraft text service that the toast and HUD canvases draw text with
+     * @param textureManager   the texture manager that loads images for the screens and screenshots
      */
     public AlumiteRuntime(UiScale uiScale, UiOverlays uiOverlays, Settings settings, HudManager hudManager,
                           HudModuleWidgetsElement hudModuleWidgets, ActionsOverlay actionsOverlay, Alumite alumite, WaypointRepository waypointRepository,
-                          ToastManager toastManager, TurboEntities turboEntities, TurboParticles turboParticles, TurboWeather turboWeather) {
+                          ToastManager toastManager, TurboEntities turboEntities, TurboParticles turboParticles, TurboWeather turboWeather,
+                          MinecraftTextService textService, TextureManager textureManager) {
         this.uiScale = uiScale;
         this.uiOverlays = uiOverlays;
         this.settings = settings;
@@ -70,6 +77,8 @@ public class AlumiteRuntime {
         this.turboEntities = turboEntities;
         this.turboParticles = turboParticles;
         this.turboWeather = turboWeather;
+        this.textService = textService;
+        this.textureManager = textureManager;
         INSTANCE = this;
     }
 }

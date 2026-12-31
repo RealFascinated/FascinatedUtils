@@ -16,10 +16,9 @@ import cc.fascinated.fascinatedutils.gui.core.UiComposer;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.Minecraft;
 import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import com.mojang.blaze3d.platform.Window;
+import cc.fascinated.fascinatedutils.platform.gui.WindowMetrics;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -41,6 +40,7 @@ public class UiOverlay {
     private final UiHost host = new UiHost();
     private final UiOverlays overlays;
     private final TextService textService;
+    private final WindowMetrics windowMetrics;
     private final Set<InputBinding> capturedButtons = new HashSet<>();
     private PositionedNode<?> contentRoot;
     private UiNode composedContent;
@@ -69,6 +69,7 @@ public class UiOverlay {
     public UiOverlay(UiOverlays overlays, UiComposer composer) {
         this.overlays = overlays;
         this.textService = overlays.getTextService();
+        this.windowMetrics = overlays.getUiScale().getWindow();
         host.setComposer(stateStore -> {
             UiNode content = composer.compose(stateStore);
             // The same content node means nothing changed, so the same root keeps the host from composing again.
@@ -114,12 +115,11 @@ public class UiOverlay {
         this.canvasWidth = canvasWidth;
         this.canvasHeight = canvasHeight;
         lastRenderedFrame = overlays.frame();
-        boolean pointerAvailable = !Minecraft.getInstance().mouseHandler.isMouseGrabbed();
+        boolean pointerAvailable = !windowMetrics.pointerGrabbed();
         float hoverX = pointerAvailable ? pointerX : OFFSCREEN_POINTER;
         float hoverY = pointerAvailable ? pointerY : OFFSCREEN_POINTER;
 
-        Window window = Minecraft.getInstance().getWindow();
-        renderer.beginFrame(canvasWidth, canvasHeight, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+        renderer.beginFrame(canvasWidth, canvasHeight, windowMetrics.guiScaledWidth(), windowMetrics.guiScaledHeight());
         host.layout(0, 0, Math.round(canvasWidth), Math.round(canvasHeight), renderer);
         if (acceptsInput) {
             host.dispatch(new UiEvent.PointerMove(hoverX, hoverY));
@@ -153,7 +153,7 @@ public class UiOverlay {
         float pointerX = canvasPointerX();
         float pointerY = canvasPointerY();
         if (pressed) {
-            if (Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
+            if (windowMetrics.pointerGrabbed()) {
                 return false;
             }
             boolean routed = host.dispatch(new UiEvent.PointerPress(pointerX, pointerY, button, binding));
@@ -175,7 +175,7 @@ public class UiOverlay {
      * @return true when a node consumed the scroll
      */
     boolean handleScroll(float delta) {
-        if (!acceptsInput || !isLive() || Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
+        if (!acceptsInput || !isLive() || windowMetrics.pointerGrabbed()) {
             return false;
         }
         return host.dispatch(new UiEvent.PointerScroll(canvasPointerX(), canvasPointerY(), delta));
@@ -189,10 +189,10 @@ public class UiOverlay {
     }
 
     private float canvasPointerX() {
-        return (float) overlays.getUiScale().getWindow().pointerX() * canvasWidth / Math.max(1, overlays.getUiScale().getWindow().framebufferWidth());
+        return (float) windowMetrics.pointerX() * canvasWidth / Math.max(1, windowMetrics.framebufferWidth());
     }
 
     private float canvasPointerY() {
-        return (float) overlays.getUiScale().getWindow().pointerY() * canvasHeight / Math.max(1, overlays.getUiScale().getWindow().framebufferHeight());
+        return (float) windowMetrics.pointerY() * canvasHeight / Math.max(1, windowMetrics.framebufferHeight());
     }
 }

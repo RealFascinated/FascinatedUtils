@@ -77,6 +77,8 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tps.TpsWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.WawlaExtensions;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
+import cc.fascinated.fascinatedutils.systems.texture.MinecraftTextureSink;
+import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
@@ -91,6 +93,7 @@ import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import lombok.extern.slf4j.Slf4j;
@@ -159,7 +162,6 @@ public class AlumiteClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         PerfStartup.INSTANCE.markInitStart();
-        AlumiteDebugScreenEntry.register();
         System.setProperty("java.awt.headless", "false");
         FabricLoader loader = FabricLoader.getInstance();
         Optional<ModContainer> modContainer = loader.getModContainer(BuildInfo.MOD_ID);
@@ -174,12 +176,15 @@ public class AlumiteClient implements ClientModInitializer {
         Translator translator = new MinecraftTranslator();
         MinecraftGuiAssets assets = new MinecraftGuiAssets();
         ModUiTextures.initialize(assets);
+        MinecraftMainThread mainThread = new MinecraftMainThread();
+        TextureManager textureManager = new TextureManager(new MinecraftTextureSink(assets), assets, mainThread);
+        AlumiteDebugScreenEntry.register(textureManager);
         MinecraftTextService textService = new MinecraftTextService();
         Platform platform = new Platform(buildInfo, install, new MinecraftPlatformCapabilities(), translator,
                 new MinecraftWindowMetrics(), KeybindsWrapper.INSTANCE, textService, assets, new MinecraftChatDecorator(),
                 new MinecraftDesktop(), new MinecraftClientView(), new MinecraftPlayerView(), new MinecraftPlayerActions(),
                 new MinecraftSessionService(), new MinecraftChatLog(), new MinecraftCameraControl(), new MinecraftSoundControl(),
-                new MinecraftMainThread(), new MinecraftWorldIdentity(), new MinecraftShaderPackStatus(), new MinecraftResourceReload());
+                mainThread, new MinecraftWorldIdentity(), new MinecraftShaderPackStatus(), new MinecraftResourceReload());
         GameViews gameViews = new GameViews(new MinecraftSidebarView(), new MinecraftTargetProbe(new WawlaExtensions()), new MinecraftEquipmentView(),
                 new MinecraftBossBarView(), new MinecraftStatusEffectView(),
                 BuiltInRegistries.PARTICLE_TYPE.keySet().stream().map(MinecraftAsset::id).toList(),
@@ -201,12 +206,13 @@ public class AlumiteClient implements ClientModInitializer {
         TurboParticles turboParticles = new TurboParticles(settings, platform.client(), platform.player());
         TurboWeather turboWeather = new TurboWeather(settings);
         WaypointRepository waypointRepository = new WaypointRepository(install.dataDirectory().resolve("waypoints.json"), platform.client(), platform.world());
-        hudManager = new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate, uiScale, uiOverlays, settings);
-        ActionsOverlay actionsOverlay = new ActionsOverlay(screenContext, translator, input, uiScale, uiOverlays, hudManager);
-        HudModuleWidgetsElement hudModuleWidgets = new HudModuleWidgetsElement(hudManager, uiScale, uiOverlays);
+        hudManager = new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate, uiScale, uiOverlays, settings,
+                name -> Profiler.get().push(name), () -> Profiler.get().pop());
+        ActionsOverlay actionsOverlay = new ActionsOverlay(screenContext, translator, uiScale, uiOverlays, hudManager);
+        HudModuleWidgetsElement hudModuleWidgets = new HudModuleWidgetsElement(hudManager, uiScale, textService);
         new AlumiteRuntime(uiScale, uiOverlays, settings, hudManager, hudModuleWidgets, actionsOverlay, alumite,
-                waypointRepository, toastManager, turboEntities, turboParticles, turboWeather);
-        WaypointLabelHudElement waypointLabels = new WaypointLabelHudElement(uiOverlays, uiScale, waypointRepository);
+                waypointRepository, toastManager, turboEntities, turboParticles, turboWeather, textService, textureManager);
+        WaypointLabelHudElement waypointLabels = new WaypointLabelHudElement(uiOverlays, uiScale, textService, waypointRepository);
 
         FascinatedEventBus eventBus = FascinatedEventBus.INSTANCE;
         eventBus.ensureSetup();
@@ -219,7 +225,7 @@ public class AlumiteClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             eventBus.post(new ClientStartedEvent());
             try {
-                ScreenshotManager.init(screenshotsDirectory());
+                ScreenshotManager.init(screenshotsDirectory(), textureManager);
             } catch (Throwable throwable) {
                 log.error("Failed to initialise screenshot manager", throwable);
             }
@@ -241,7 +247,7 @@ public class AlumiteClient implements ClientModInitializer {
         FascinatedWorldRenderTypes.registerWithIris();
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineSubmitter::onBeforeBlockOutline);
         HudElementRegistrar.register(hudModuleWidgets, waypointLabels);
-        new ScreenEventRegistrar().register();
+        new ScreenEventRegistrar(textService, input, uiScale).register();
         new InteractionEventRegistrar().register();
         new WaypointEventRegistrar().register();
 

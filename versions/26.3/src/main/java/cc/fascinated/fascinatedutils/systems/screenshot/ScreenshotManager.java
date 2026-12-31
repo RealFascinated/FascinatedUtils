@@ -24,8 +24,9 @@ public class ScreenshotManager {
      * Loads the screenshots already saved in the game's screenshots folder.
      *
      * @param screenshotPath the screenshots folder
+     * @param textureManager the texture manager that loads the thumbnails of the screenshots
      */
-    public static void init(Path screenshotPath) {
+    public static void init(Path screenshotPath, TextureManager textureManager) {
         if (!Files.exists(screenshotPath)) {
             return;
         }
@@ -43,7 +44,7 @@ public class ScreenshotManager {
             Path filePath = file.toPath();
             try {
                 // The constructor reads the file attributes once, and fails for anything that is not a readable file.
-                addScreenshot(new Screenshot(filePath));
+                addScreenshot(new Screenshot(filePath, textureManager));
             } catch (Exception exception) {
                 log.warn("Failed to load screenshot {}: {}", filePath, exception.toString());
             }
@@ -87,7 +88,7 @@ public class ScreenshotManager {
             return;
         }
         removeScreenshot(screenshot);
-        TextureManager.INSTANCE.invalidateLocal(screenshot.getPath());
+        screenshot.releaseTexture();
     }
 
     /**

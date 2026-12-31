@@ -46,7 +46,7 @@ public class HudPanelPerfTest extends PerfTest {
     public void setup() {
         panel = AlumiteRuntime.INSTANCE.getHudManager().getWidgets().stream().filter(widget -> widget.getId().equals(panelId)).findFirst().orElse(null);
         graphics = new GuiGraphicsExtractor(Minecraft.getInstance(), renderState, 0, 0);
-        canvas = new Renderer2D(AlumiteRuntime.INSTANCE.getUiOverlays().getTextService());
+        canvas = new Renderer2D(AlumiteRuntime.INSTANCE.getTextService());
         overlay = new UiOverlay(AlumiteRuntime.INSTANCE.getUiOverlays(), this::composePanel).recomposeEveryFrame(true);
     }
 

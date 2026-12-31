@@ -26,4 +26,17 @@ public class MinecraftGuiAssets implements GuiAssets {
     public void clearResolvedAssets() {
         assets.values().forEach(MinecraftAsset::clearResolved);
     }
+
+    /**
+     * Drops the resolved texture of one asset, so its next draw resolves the texture registered under the name now.
+     * Called whenever a texture is registered or released under that name.
+     *
+     * @param assetId the asset whose resolved data should be dropped; ignored when no handle exists
+     */
+    public void clearResolved(AssetId assetId) {
+        MinecraftAsset asset = assets.get(assetId);
+        if (asset != null) {
+            asset.clearResolved();
+        }
+    }
 }

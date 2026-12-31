@@ -45,13 +45,15 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
 
     /**
      * Registers every Alumite section with vanilla so each shows as its own toggle in the F3 overlay and the debug options screen.
+     *
+     * @param textureManager the texture manager whose cache the texture section reports
      */
-    public static void register() {
+    public static void register(TextureManager textureManager) {
         registerEntry("alumite_hud", AlumiteDebugScreenEntry::hudLines);
         registerEntry("alumite_turbo_entities", AlumiteDebugScreenEntry::turboEntitiesLines);
         registerEntry("alumite_turbo_particles", AlumiteDebugScreenEntry::turboParticlesLines);
         registerEntry("alumite_turbo_weather", AlumiteDebugScreenEntry::turboWeatherLines);
-        registerEntry("alumite_textures", AlumiteDebugScreenEntry::textureLines);
+        registerEntry("alumite_textures", deltaSeconds -> textureLines(textureManager, deltaSeconds));
     }
 
     private static void registerEntry(String path, DoubleFunction<List<String>> lineBuilder) {
@@ -153,9 +155,9 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         return List.of(PREFIX + "Turbo Weather Height " + smoothStat("weather.height", heights.getLastHits(), heights.getLastLookups(), deltaSeconds) + " Precip " + smoothStat("weather.precip", precipitations.getLastHits(), precipitations.getLastLookups(), deltaSeconds) + " Light " + smoothStat("weather.light", lights.getLastHits(), lights.getLastLookups(), deltaSeconds));
     }
 
-    private static List<String> textureLines(double deltaSeconds) {
-        long textureCount = smoothCount("textures.count", TextureManager.INSTANCE.loadedTextures(), deltaSeconds);
-        long textureBytes = smoothCount("textures.bytes", TextureManager.INSTANCE.loadedTextureTotalSize(), deltaSeconds);
+    private static List<String> textureLines(TextureManager textureManager, double deltaSeconds) {
+        long textureCount = smoothCount("textures.count", textureManager.loadedTextures(), deltaSeconds);
+        long textureBytes = smoothCount("textures.bytes", textureManager.loadedTextureTotalSize(), deltaSeconds);
         return List.of(PREFIX + "Cached Textures " + textureCount + " (" + ByteUtils.formatBytes(textureBytes, 2) + ")");
     }
 

@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.core;
 
-import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
+import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 
 import java.lang.management.BufferPoolMXBean;
 import java.lang.management.CompilationMXBean;
@@ -43,7 +43,7 @@ public record PerfJvmSnapshot(long compilationMs) {
         long jitMs = compilationMs < 0 || current.compilationMs() < 0 ? -1 : current.compilationMs() - compilationMs;
         double directMb = bufferPoolMegabytes(DIRECT_POOL);
         double mappedMb = bufferPoolMegabytes(MAPPED_POOL);
-        long textures = TextureManager.INSTANCE.loadedTextures();
+        long textures = AlumiteRuntime.INSTANCE.getTextureManager().loadedTextures();
         meta.put("jvm." + resultId + ".jitMs", String.valueOf(jitMs));
         meta.put("jvm." + resultId + ".directMb", String.format(Locale.ROOT, "%.1f", directMb));
         meta.put("jvm." + resultId + ".mappedMb", String.format(Locale.ROOT, "%.1f", mappedMb));

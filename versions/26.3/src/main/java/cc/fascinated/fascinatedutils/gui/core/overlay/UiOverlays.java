@@ -2,8 +2,8 @@ package cc.fascinated.fascinatedutils.gui.core.overlay;
 
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
-import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public class UiOverlays {
     private long frame;
 
     @Getter
-    private final MinecraftTextService textService;
+    private final TextService textService;
     @Getter
     private final UiScale uiScale;
 
@@ -42,9 +42,9 @@ public class UiOverlays {
      * Creates the overlay registry.
      *
      * @param textService the shared text layout service every overlay draws with
-     * @param uiScale    the scale overlays take pointer positions from
+     * @param uiScale    the scale overlays take pointer positions and window metrics from
      */
-    public UiOverlays(MinecraftTextService textService, UiScale uiScale) {
+    public UiOverlays(TextService textService, UiScale uiScale) {
         this.textService = textService;
         this.uiScale = uiScale;
     }

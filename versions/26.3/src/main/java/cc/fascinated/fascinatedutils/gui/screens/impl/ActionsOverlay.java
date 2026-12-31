@@ -2,7 +2,7 @@ package cc.fascinated.fascinatedutils.gui.screens.impl;
 
 import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
+import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
@@ -18,11 +18,6 @@ import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
-import cc.fascinated.fascinatedutils.renderer.Renderer2D;
-import com.mojang.blaze3d.platform.Window;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
 
 import java.util.List;
 
@@ -40,7 +35,6 @@ public class ActionsOverlay {
 
     private final List<Action> actions;
     private final Translator translator;
-    private final MinecraftInput input;
     private final UiScale uiScale;
     private final UiOverlays uiOverlays;
 
@@ -49,15 +43,13 @@ public class ActionsOverlay {
      *
      * @param screenContext the screen host the screenshot browser opens on
      * @param translator    the translator for button labels
-     * @param input         the pointer input the buttons are pressed through
-     * @param uiScale       the canvas scale the pointer is read on
+     * @param uiScale       the canvas scale and window the pointer and screen size are read from
      * @param uiOverlays    the overlay registry that supplies the text service
      * @param hudManager    the HUD whose editor the first button opens
      */
-    public ActionsOverlay(ScreenContext screenContext, Translator translator, MinecraftInput input, UiScale uiScale,
+    public ActionsOverlay(ScreenContext screenContext, Translator translator, UiScale uiScale,
                           UiOverlays uiOverlays, HudManager hudManager) {
         this.translator = translator;
-        this.input = input;
         this.uiScale = uiScale;
         this.uiOverlays = uiOverlays;
         this.actions = List.of(
@@ -78,7 +70,6 @@ public class ActionsOverlay {
     }
 
     private final UiHost host = new UiHost();
-    private Renderer2D canvas;
     private AlumiteGuiRenderer renderer;
     private long lastRenderNanos;
 
@@ -111,22 +102,19 @@ public class ActionsOverlay {
     /**
      * Lays out, hover-tracks and draws the overlay for one frame.
      *
-     * @param graphics the graphics extractor of the pause screen being drawn
+     * @param canvas the bound canvas of the pause screen being drawn
      */
-    public void render(GuiGraphicsExtractor graphics) {
+    public void render(GuiCanvas canvas) {
         float uiWidth = uiScale.screenWidth();
         float uiHeight = uiScale.screenHeight();
         float pointerX = uiScale.screenPointerX();
         float pointerY = uiScale.screenPointerY();
 
         if (renderer == null) {
-            canvas = new Renderer2D(uiOverlays.getTextService());
             renderer = new AlumiteGuiRenderer(canvas, true, uiOverlays.getTextService());
         }
-        canvas.rebind(graphics);
         renderer.rebind(canvas, true);
-        Window window = Minecraft.getInstance().getWindow();
-        renderer.beginFrame(uiWidth, uiHeight, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+        renderer.beginFrame(uiWidth, uiHeight, uiScale.getWindow().guiScaledWidth(), uiScale.getWindow().guiScaledHeight());
         host.layout(0, 0, Math.round(uiWidth), Math.round(uiHeight), renderer);
         host.dispatch(new UiEvent.PointerMove(pointerX, pointerY));
         long now = System.nanoTime();
@@ -139,25 +127,21 @@ public class ActionsOverlay {
     /**
      * Presses the button under the pointer.
      *
-     * @param event the mouse press
+     * @param press the pointer press, already placed in screen coordinates
      * @return true when the overlay consumed the press
      */
-    public boolean mouseClicked(MouseButtonEvent event) {
-        float pointerX = uiScale.screenPointerX();
-        float pointerY = uiScale.screenPointerY();
-        return host.dispatch(input.pointerPress(pointerX, pointerY, event.button()));
+    public boolean mouseClicked(UiEvent.PointerPress press) {
+        return host.dispatch(press);
     }
 
     /**
      * Releases the pressed button, which activates it when the pointer is still over it.
      *
-     * @param event the mouse release
+     * @param release the pointer release, already placed in screen coordinates
      * @return true when the overlay consumed the release
      */
-    public boolean mouseReleased(MouseButtonEvent event) {
-        float pointerX = uiScale.screenPointerX();
-        float pointerY = uiScale.screenPointerY();
-        return host.dispatch(input.pointerRelease(pointerX, pointerY, event.button()));
+    public boolean mouseReleased(UiEvent.PointerRelease release) {
+        return host.dispatch(release);
     }
 
     private record Action(String id, String translationKey, TextureRef icon, Runnable onClick) {}

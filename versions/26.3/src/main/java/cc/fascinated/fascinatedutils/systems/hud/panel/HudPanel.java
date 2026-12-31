@@ -16,12 +16,11 @@ import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * A rectangle of HUD content owned by a {@link HudHostModule}. Every host registers exactly one panel.
@@ -154,14 +153,16 @@ public abstract class HudPanel {
      * an unchanged panel keeps its node tree, measure cache and layout. A panel with nothing to show returns
      * {@code null} but still keeps its anchored position up to date.
      *
-     * @param deltaSeconds frame delta in seconds
-     * @param canvasWidth  width of the HUD canvas
-     * @param canvasHeight height of the HUD canvas
+     * @param deltaSeconds  frame delta in seconds
+     * @param canvasWidth   width of the HUD canvas
+     * @param canvasHeight  height of the HUD canvas
+     * @param profilerPush  opens a profiler scope with the given name, around this panel's work
+     * @param profilerPop   closes the profiler scope opened by {@code profilerPush}
      * @return the panel's node, or {@code null} when it has nothing to show
      */
-    public final @Nullable HudPanelNode frameNode(float deltaSeconds, float canvasWidth, float canvasHeight) {
-        ProfilerFiller profiler = Profiler.get();
-        profiler.push(profilerName);
+    public final @Nullable HudPanelNode frameNode(float deltaSeconds, float canvasWidth, float canvasHeight,
+                                                  Consumer<String> profilerPush, Runnable profilerPop) {
+        profilerPush.accept(profilerName);
         long allocationStart = PerfProbe.INSTANCE.beginAllocation();
         long composeStart = System.nanoTime();
         tick(deltaSeconds, false);
@@ -177,7 +178,7 @@ public abstract class HudPanel {
         }
         perfSection.record(System.nanoTime() - composeStart);
         perfSection.endAllocation(allocationStart);
-        profiler.pop();
+        profilerPop.run();
         return composedNode;
     }
 

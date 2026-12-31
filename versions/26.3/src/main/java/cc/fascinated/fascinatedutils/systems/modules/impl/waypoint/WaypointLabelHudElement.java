@@ -19,6 +19,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -58,10 +59,11 @@ public class WaypointLabelHudElement implements HudElement {
      *
      * @param uiOverlays         the overlay registry the labels draw through
      * @param uiScale            the canvas scale the labels are projected on
+     * @param textService        the Minecraft text service the labels draw text with
      * @param waypointRepository the waypoints of the current world
      */
-    public WaypointLabelHudElement(UiOverlays uiOverlays, UiScale uiScale, WaypointRepository waypointRepository) {
-        this.canvas = new Renderer2D(uiOverlays.getTextService());
+    public WaypointLabelHudElement(UiOverlays uiOverlays, UiScale uiScale, MinecraftTextService textService, WaypointRepository waypointRepository) {
+        this.canvas = new Renderer2D(textService);
         this.overlay = uiOverlays.register(new UiOverlay(uiOverlays, stateStore -> composeLabels()).recomposeEveryFrame(true), UiOverlays.ORDER_WORLD);
         this.uiScale = uiScale;
         this.waypointRepository = waypointRepository;

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.texture;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.DecodedImage;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftGuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.TextureSink;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
@@ -16,6 +17,16 @@ import java.io.IOException;
  * manager. Uploading and releasing must be called on the client thread; decoding may run on any thread.
  */
 public class MinecraftTextureSink implements TextureSink {
+    private final MinecraftGuiAssets assets;
+
+    /**
+     * Creates a sink that drops the resolved handles of an asset whenever its texture is registered or released.
+     *
+     * @param assets the GUI asset handles that cache the resolved textures
+     */
+    public MinecraftTextureSink(MinecraftGuiAssets assets) {
+        this.assets = assets;
+    }
 
     /**
      * Decodes the bytes with the vanilla image reader and scales them down to the largest height asked for.
@@ -72,6 +83,7 @@ public class MinecraftTextureSink implements TextureSink {
             image.close();
         }
         Minecraft.getInstance().getTextureManager().register(identifier, texture);
+        assets.clearResolved(assetId);
     }
 
     /**
@@ -82,5 +94,6 @@ public class MinecraftTextureSink implements TextureSink {
     @Override
     public void release(AssetId assetId) {
         Minecraft.getInstance().getTextureManager().release(MinecraftAsset.identifier(assetId));
+        assets.clearResolved(assetId);
     }
 }
