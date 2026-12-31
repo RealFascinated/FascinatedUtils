@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -86,7 +87,7 @@ public class ModuleRegistry {
      * @param sprintHeld checks whether the vanilla sprint input is physically held
      * @param assets resolves GUI asset handles for the modules
      */
-    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator, Keybinds keybinds, BooleanSupplier sprintHeld, GuiAssets assets) {
+    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator, Keybinds keybinds, BooleanSupplier sprintHeld, GuiAssets assets, ScreenContext screenContext) {
         if (initialized) {
             return;
         }
@@ -126,7 +127,7 @@ public class ModuleRegistry {
         modules.add(new FullbrightModule(translator));
         modules.add(new ItemTooltipModule(translator));
         modules.add(new ContainerPreviewModule(translator));
-        modules.add(new WaypointsModule(translator, keybinds));
+        modules.add(new WaypointsModule(translator, keybinds, screenContext));
         modules.add(new WorldSizeModule(translator));
         modules.add(new MusicModule(translator));
         modules.add(new McUtilsModule(translator));

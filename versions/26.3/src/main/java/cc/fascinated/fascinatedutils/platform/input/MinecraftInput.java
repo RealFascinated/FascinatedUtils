@@ -12,7 +12,7 @@ import java.nio.FloatBuffer;
 import static org.lwjgl.sdl.SDLKeycode.SDLK_ESCAPE;
 
 public class MinecraftInput {
-    public static UiEvent.KeyPress keyPress(KeyEvent event) {
+    public UiEvent.KeyPress keyPress(KeyEvent event) {
         return new UiEvent.KeyPress(physicalKey(event.key()), shortcutKey(event.shortcutKey()),
                 modifiers(event.modifiers()), binding(InputConstants.getKey(event)));
     }
@@ -103,11 +103,11 @@ public class MinecraftInput {
         return binding(InputConstants.Type.MOUSE.getOrCreate(button));
     }
 
-    public static UiEvent.PointerPress pointerPress(float pointerX, float pointerY, int button) {
+    public UiEvent.PointerPress pointerPress(float pointerX, float pointerY, int button) {
         return new UiEvent.PointerPress(pointerX, pointerY, pointerButton(button), mouseBinding(button));
     }
 
-    public static UiEvent.PointerRelease pointerRelease(float pointerX, float pointerY, int button) {
+    public UiEvent.PointerRelease pointerRelease(float pointerX, float pointerY, int button) {
         return new UiEvent.PointerRelease(pointerX, pointerY, pointerButton(button), mouseBinding(button));
     }
 

@@ -2,10 +2,8 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
 import cc.fascinated.fascinatedutils.platform.input.Modifiers;
 import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.client.ModBranding;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.CloseButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
@@ -19,13 +17,16 @@ import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
+import cc.fascinated.fascinatedutils.platform.gui.Screens;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
+import net.kyori.adventure.text.Component;
+import cc.fascinated.fascinatedutils.client.ModBranding;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
+import cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor.HudEditorScreen;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -33,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * global settings registry. Each page is a {@link SettingsTab}; this screen only owns the window, the sidebar and the
  * header chrome.
  */
-public class ModSettingsScreen extends RootScreen {
+public class ModSettingsScreen extends UiScreen {
     private final Translator translator;
 
     public static final String TAB_MODULES = "modules";
@@ -58,7 +59,8 @@ public class ModSettingsScreen extends RootScreen {
         lastTabKey = tabKey;
     }
 
-    private final @Nullable Screen returnToScreen;
+    private final BuildInfo buildInfo;
+    private final boolean fromHudEditor;
     private final SettingsState settingsState;
     private final ColorPickerController colorPicker;
 
@@ -68,21 +70,32 @@ public class ModSettingsScreen extends RootScreen {
      * @param translator the active translations for the UI
      * @param buildInfo the running mod build
      * @param navigateToModule module whose detail page should open first, or {@code null} for the module grid
-     * @param returnToScreen   screen to restore when closing (the HUD editor), or {@code null} to return to the game
+     * @param context the shared screen services
      */
-    public ModSettingsScreen(Translator translator, BuildInfo buildInfo, @Nullable Module navigateToModule, @Nullable Screen returnToScreen) {
-        super(ModBranding.modSettingsScreenTitle(buildInfo));
+    public ModSettingsScreen(ScreenContext context, Translator translator, BuildInfo buildInfo, @Nullable Module navigateToModule) {
+        super(context);
         this.translator = translator;
         this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "color.picker.open");
-        this.returnToScreen = returnToScreen;
+        this.buildInfo = buildInfo;
+        this.fromHudEditor = screens.isOpen(HudEditorScreen.class);
         this.settingsState = new SettingsState(stateStore, navigateToModule, navigateToModule != null ? TAB_MODULES : lastTabKey);
+    }
+
+    @Override
+    public String titleKey() {
+        return "alumite.setting.shell.title";
+    }
+
+    @Override
+    public Component title() {
+        return ModBranding.modSettingsScreenTitle(titleKey(), buildInfo);
     }
 
     @Override
     protected UiNode composeContent() {
         UiState<Integer> revision = settingsState.revision();
         Runnable refresh = () -> revision.set(revision.get() + 1);
-        SettingsLayout layout = new SettingsLayout();
+        SettingsLayout layout = new SettingsLayout(scale);
         SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator, textInput);
         SettingsTab tab = currentTab(context);
 
@@ -128,7 +141,7 @@ public class ModSettingsScreen extends RootScreen {
     }
 
     @Override
-    protected void onEscapePressed() {
+    public void onEscape(Screens screens) {
         if (colorPicker.isOpen()) {
             colorPicker.close();
         }
@@ -147,12 +160,12 @@ public class ModSettingsScreen extends RootScreen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (MinecraftInput.physicalKey(event.key()) == Key.F && (MinecraftInput.modifiers(event.modifiers()) & Modifiers.CONTROL) != 0 && settingsState.tab().get().equals(TAB_MODULES)) {
+    public boolean dispatch(UiEvent event) {
+        if (event instanceof UiEvent.KeyPress press && press.key() == Key.F && (press.modifiers() & Modifiers.CONTROL) != 0 && settingsState.tab().get().equals(TAB_MODULES)) {
             stateStore.requestFocus(settingsState.openModule().get() == null ? ModuleGridTab.SEARCH_NODE_ID : ModuleDetailTab.SEARCH_NODE_ID);
             return true;
         }
-        return super.keyPressed(event);
+        return super.dispatch(event);
     }
 
     private PositionedNode<?> buildSidebar() {
@@ -162,7 +175,7 @@ public class ModSettingsScreen extends RootScreen {
         sidebar.setContents(rail -> {
             rail.left(SIDEBAR_PADDING).right(SIDEBAR_PADDING).top(0).bottom(SIDEBAR_PADDING);
             rail.columnGap(UiMetrics.SPACE_XS);
-            rail.addChild(new TextNode(() -> getTitle().getString())
+            rail.addChild(new TextNode(() -> translator.translate(titleKey(), buildInfo.modVersion()))
                     .setBold(true)
                     .setTextAlign(0f, 0.5f)
                     .fullWidth()
@@ -195,7 +208,7 @@ public class ModSettingsScreen extends RootScreen {
     }
 
     private void closeShell() {
-        leaveShell(() -> Minecraft.getInstance().gui.setScreen(null));
+        leaveShell(() -> screens.close(this));
     }
 
     /**
@@ -204,9 +217,9 @@ public class ModSettingsScreen extends RootScreen {
      * @param whenStandalone runs when the shell was opened on its own, outside the HUD editor
      */
     private void leaveShell(Runnable whenStandalone) {
-        if (returnToScreen != null) {
+        if (fromHudEditor) {
             HudManager.INSTANCE.markEditModeActive();
-            Minecraft.getInstance().gui.setScreen(returnToScreen);
+            screens.close(this);
         }
         else {
             whenStandalone.run();

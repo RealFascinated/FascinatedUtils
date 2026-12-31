@@ -1,21 +1,45 @@
 package cc.fascinated.fascinatedutils.gui.core;
 
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
-import com.mojang.blaze3d.platform.Window;
-import lombok.experimental.UtilityClass;
-import net.minecraft.client.Minecraft;
+import cc.fascinated.fascinatedutils.platform.gui.WindowMetrics;
+import lombok.Getter;
 
-@UtilityClass
+import java.util.function.DoubleSupplier;
+
+/**
+ * Converts window and pointer coordinates into the screen and HUD canvases, which differ by their scale rules.
+ * Reached through {@link #INSTANCE} until the entrypoint injects it everywhere.
+ */
 public class UiScale {
     public static final float BASE_SCALE = 2f;
     private static final int MIN_ROOMY_HEIGHT = 480;
     private static final float HEIGHT_PER_SCALE_STEP = 540f;
     private static final float GUI_SCALE_FRACTION = 0.5f;
 
-    private static int cachedWindowWidth = -1;
-    private static int cachedWindowHeight = -1;
-    private static int cachedGuiScale = -1;
-    private static float cachedScreenScale = 1f;
+    /**
+     * The scale built by the client entrypoint, read by the mixins and by code that cannot receive it by constructor.
+     */
+    public static UiScale INSTANCE;
+
+    private int cachedWindowWidth = -1;
+    private int cachedWindowHeight = -1;
+    private int cachedGuiScale = -1;
+    private float cachedScreenScale = 1f;
+
+    @Getter
+    private final WindowMetrics window;
+    private final DoubleSupplier hudScaleSetting;
+
+    /**
+     * Creates the scale and makes it the shared {@link #INSTANCE}.
+     *
+     * @param window          the window metrics the canvases are derived from
+     * @param hudScaleSetting the HUD scale setting, read on every HUD canvas query
+     */
+    public UiScale(WindowMetrics window, DoubleSupplier hudScaleSetting) {
+        this.window = window;
+        this.hudScaleSetting = hudScaleSetting;
+        INSTANCE = this;
+    }
 
     /**
      * Pixels per UI pixel for mod screens. Follows Minecraft's GUI scale setting (half of it, rounded to a whole number; 1080p
@@ -25,11 +49,10 @@ public class UiScale {
      *
      * @return framebuffer pixels per screen UI pixel
      */
-    public static float screenScale() {
-        Window window = Minecraft.getInstance().getWindow();
-        int windowWidth = window.getWidth();
-        int windowHeight = window.getHeight();
-        int guiScale = window.getGuiScale();
+    public float screenScale() {
+        int windowWidth = window.framebufferWidth();
+        int windowHeight = window.framebufferHeight();
+        int guiScale = window.guiScale();
         if (windowWidth != cachedWindowWidth || windowHeight != cachedWindowHeight || guiScale != cachedGuiScale) {
             cachedScreenScale = computeScreenScale(windowHeight, guiScale);
             cachedWindowWidth = windowWidth;
@@ -56,8 +79,8 @@ public class UiScale {
      *
      * @return canvas width in UI pixels
      */
-    public static float screenWidth() {
-        return Math.max(1f, Minecraft.getInstance().getWindow().getWidth() / screenScale());
+    public float screenWidth() {
+        return Math.max(1f, window.framebufferWidth() / screenScale());
     }
 
     /**
@@ -65,8 +88,8 @@ public class UiScale {
      *
      * @return canvas height in UI pixels
      */
-    public static float screenHeight() {
-        return Math.max(1f, Minecraft.getInstance().getWindow().getHeight() / screenScale());
+    public float screenHeight() {
+        return Math.max(1f, window.framebufferHeight() / screenScale());
     }
 
     /**
@@ -74,8 +97,8 @@ public class UiScale {
      *
      * @return pointer X in UI pixels
      */
-    public static float screenPointerX() {
-        return (float) (hiResX() / screenScale());
+    public float screenPointerX() {
+        return (float) (window.pointerX() / screenScale());
     }
 
     /**
@@ -83,8 +106,8 @@ public class UiScale {
      *
      * @return pointer Y in UI pixels
      */
-    public static float screenPointerY() {
-        return (float) (hiResY() / screenScale());
+    public float screenPointerY() {
+        return (float) (window.pointerY() / screenScale());
     }
 
     /**
@@ -92,8 +115,8 @@ public class UiScale {
      *
      * @return framebuffer pixels per HUD UI pixel
      */
-    public static float hudScale() {
-        return BASE_SCALE * Settings.INSTANCE.getHudScale().getValue().floatValue();
+    public float hudScale() {
+        return BASE_SCALE * (float) hudScaleSetting.getAsDouble();
     }
 
     /**
@@ -101,8 +124,8 @@ public class UiScale {
      *
      * @return canvas width in UI pixels
      */
-    public static float uiWidth() {
-        return Math.max(1f, Minecraft.getInstance().getWindow().getWidth() / hudScale());
+    public float uiWidth() {
+        return Math.max(1f, window.framebufferWidth() / hudScale());
     }
 
     /**
@@ -110,8 +133,8 @@ public class UiScale {
      *
      * @return canvas height in UI pixels
      */
-    public static float uiHeight() {
-        return Math.max(1f, Minecraft.getInstance().getWindow().getHeight() / hudScale());
+    public float uiHeight() {
+        return Math.max(1f, window.framebufferHeight() / hudScale());
     }
 
     /**
@@ -119,8 +142,8 @@ public class UiScale {
      *
      * @return pointer X in UI pixels
      */
-    public static float uiPointerX() {
-        return (float) (hiResX() / hudScale());
+    public float uiPointerX() {
+        return (float) (window.pointerX() / hudScale());
     }
 
     /**
@@ -128,37 +151,8 @@ public class UiScale {
      *
      * @return pointer Y in UI pixels
      */
-    public static float uiPointerY() {
-        return (float) (hiResY() / hudScale());
+    public float uiPointerY() {
+        return (float) (window.pointerY() / hudScale());
     }
 
-    /**
-     * Pointer X in framebuffer-pixel-equivalent units (logical GUI pointer scaled by the framebuffer ratio).
-     *
-     * @return pointer X in framebuffer pixels
-     */
-    public static float hiResPointerX() {
-        return (float) hiResX();
-    }
-
-    private static double hiResX() {
-        Window window = Minecraft.getInstance().getWindow();
-        double framebufferRatio = window.getWidth() / (double) Math.max(1, window.getGuiScaledWidth());
-        return Minecraft.getInstance().mouseHandler.getScaledXPos(window) * framebufferRatio;
-    }
-
-    /**
-     * Pointer Y in framebuffer-pixel-equivalent units (logical GUI pointer scaled by the framebuffer ratio).
-     *
-     * @return pointer Y in framebuffer pixels
-     */
-    public static float hiResPointerY() {
-        return (float) hiResY();
-    }
-
-    private static double hiResY() {
-        Window window = Minecraft.getInstance().getWindow();
-        double framebufferRatio = window.getHeight() / (double) Math.max(1, window.getGuiScaledHeight());
-        return Minecraft.getInstance().mouseHandler.getScaledYPos(window) * framebufferRatio;
-    }
 }

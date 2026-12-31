@@ -33,10 +33,12 @@ public class SettingsLayout {
 
     /**
      * Computes the geometry from the current screen size.
+     *
+     * @param scale the current screen canvas scale
      */
-    public SettingsLayout() {
-        windowWidth = (int) Math.clamp(UiScale.screenWidth() - 2 * SCREEN_MARGIN, MIN_WIDTH, MAX_WIDTH);
-        windowHeight = (int) Math.clamp(UiScale.screenHeight() - 2 * SCREEN_MARGIN, MIN_HEIGHT, MAX_HEIGHT);
+    public SettingsLayout(UiScale scale) {
+        windowWidth = (int) Math.clamp(scale.screenWidth() - 2 * SCREEN_MARGIN, MIN_WIDTH, MAX_WIDTH);
+        windowHeight = (int) Math.clamp(scale.screenHeight() - 2 * SCREEN_MARGIN, MIN_HEIGHT, MAX_HEIGHT);
         mainWidth = windowWidth - 3 * WINDOW_PADDING - SIDEBAR_WIDTH;
         contentHeight = windowHeight - 2 * WINDOW_PADDING - CONTROL_HEIGHT - GAP;
         int baseColumns = Math.max(2, (mainWidth - SCROLLBAR_RESERVE + GAP) / (MIN_TILE_WIDTH + GAP));

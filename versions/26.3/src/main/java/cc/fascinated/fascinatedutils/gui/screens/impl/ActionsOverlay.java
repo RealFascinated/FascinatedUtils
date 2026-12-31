@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl;
 
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
@@ -39,21 +40,23 @@ public class ActionsOverlay {
 
     private final List<Action> actions;
     private final Translator translator;
+    private final MinecraftInput input;
 
-    public ActionsOverlay(Translator translator) {
+    public ActionsOverlay(ScreenContext screenContext, Translator translator, MinecraftInput input) {
         this.translator = translator;
+        this.input = input;
         this.actions = List.of(
                 new Action(
                         "hud-editor",
                         "alumite.actions.hud_editor",
                         ModUiTextures.SETTINGS.texture(),
-                        () -> Minecraft.getInstance().gui.setScreen(HudManager.INSTANCE.createEditorScreen())
+                        () -> HudManager.INSTANCE.openEditor()
                 ),
                 new Action(
                         "screenshots",
                         "alumite.actions.screenshots",
                         ModUiTextures.IMAGE.texture(),
-                        () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen(translator))
+                        () -> screenContext.screens().open(new ScreenshotScreen(screenContext, translator))
                 )
         );
         host.setComposer(overlayHost -> composeRoot());
@@ -99,10 +102,10 @@ public class ActionsOverlay {
      * @param graphics the graphics extractor of the pause screen being drawn
      */
     public void render(GuiGraphicsExtractor graphics) {
-        float uiWidth = UiScale.screenWidth();
-        float uiHeight = UiScale.screenHeight();
-        float pointerX = UiScale.screenPointerX();
-        float pointerY = UiScale.screenPointerY();
+        float uiWidth = UiScale.INSTANCE.screenWidth();
+        float uiHeight = UiScale.INSTANCE.screenHeight();
+        float pointerX = UiScale.INSTANCE.screenPointerX();
+        float pointerY = UiScale.INSTANCE.screenPointerY();
 
         if (renderer == null) {
             canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
@@ -128,9 +131,9 @@ public class ActionsOverlay {
      * @return true when the overlay consumed the press
      */
     public boolean mouseClicked(MouseButtonEvent event) {
-        float pointerX = UiScale.screenPointerX();
-        float pointerY = UiScale.screenPointerY();
-        return host.dispatch(MinecraftInput.pointerPress(pointerX, pointerY, event.button()));
+        float pointerX = UiScale.INSTANCE.screenPointerX();
+        float pointerY = UiScale.INSTANCE.screenPointerY();
+        return host.dispatch(input.pointerPress(pointerX, pointerY, event.button()));
     }
 
     /**
@@ -140,9 +143,9 @@ public class ActionsOverlay {
      * @return true when the overlay consumed the release
      */
     public boolean mouseReleased(MouseButtonEvent event) {
-        float pointerX = UiScale.screenPointerX();
-        float pointerY = UiScale.screenPointerY();
-        return host.dispatch(MinecraftInput.pointerRelease(pointerX, pointerY, event.button()));
+        float pointerX = UiScale.INSTANCE.screenPointerX();
+        float pointerY = UiScale.INSTANCE.screenPointerY();
+        return host.dispatch(input.pointerRelease(pointerX, pointerY, event.button()));
     }
 
     private record Action(String id, String translationKey, TextureRef icon, Runnable onClick) {}

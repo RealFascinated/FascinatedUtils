@@ -1,5 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
+import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 
 import lombok.AccessLevel;
@@ -19,10 +22,18 @@ public class HudModuleWidgetsElement implements HudElement {
 
     private final HudManager hudManager;
 
+    /**
+     * Canvas that draws the HUD into the frame's draw context; rebound every frame.
+     */
+    private final Renderer2D canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, @NonNull DeltaTracker tickCounter) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.gui.screen() instanceof DebugOptionsScreen) {
+            return;
+        }
+        if (hudManager.isEditMode() || minecraft.debugEntries.isOverlayVisible()) {
             return;
         }
 
@@ -35,7 +46,11 @@ public class HudModuleWidgetsElement implements HudElement {
         }
         float canvasWidth = HudLayoutCanvas.width();
         float canvasHeight = HudLayoutCanvas.height();
-        hudManager.renderHUD(graphics, canvasWidth, canvasHeight, Math.clamp(deltaSeconds, 0f, 1f));
+        HudFrameProfiler hudProfiler = HudFrameProfiler.INSTANCE;
+        canvas.rebind(graphics);
+        hudProfiler.beginFrame(graphics.guiRenderState);
+        long renderNanos = hudManager.renderHud(canvas, canvasWidth, canvasHeight, Math.clamp(deltaSeconds, 0f, 1f));
+        hudProfiler.endSubmit(graphics.guiRenderState, renderNanos);
         profiler.pop();
     }
 }

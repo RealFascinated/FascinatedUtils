@@ -25,7 +25,7 @@ public class HudLayoutCanvas {
      * @return clamped UI canvas width
      */
     public static float width() {
-        return clampExtent(UiScale.uiWidth());
+        return clampExtent(UiScale.INSTANCE.uiWidth());
     }
 
     /**
@@ -34,6 +34,6 @@ public class HudLayoutCanvas {
      * @return clamped UI canvas height
      */
     public static float height() {
-        return clampExtent(UiScale.uiHeight());
+        return clampExtent(UiScale.INSTANCE.uiHeight());
     }
 }

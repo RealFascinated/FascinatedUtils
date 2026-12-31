@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.settings;
 
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
@@ -11,7 +12,6 @@ import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScree
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModuleSort;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.Util;
 
 import java.util.ArrayList;
@@ -93,7 +93,7 @@ public class Settings {
             .valueFormatter(sort -> sort.displayName(getTranslator()))
             .build();
 
-    public Settings(Translator translator, Keybinds keybinds) {
+    public Settings(Translator translator, Keybinds keybinds, ScreenContext screenContext) {
         this.translator = translator;
         shellOpenKeybind = new KeybindSetting("settings_keybind", keybinds.register(
                 "key.alumite.settings_keybind",
@@ -103,7 +103,7 @@ public class Settings {
         screenshotsKeybind = new KeybindSetting("screenshots_keybind", keybinds.register(
                 "key.alumite.screenshots_keybind",
                 "key.keyboard.u",
-                () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen(getTranslator()))
+                () -> screenContext.screens().open(new ScreenshotScreen(screenContext, getTranslator()))
         ));
         addSetting(shellOpenKeybind);
         addSetting(screenshotsKeybind);

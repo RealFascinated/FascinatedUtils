@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.BigScoreboardPerfScene;
@@ -53,9 +55,13 @@ public class PerfSceneRegistry {
     private final BuildInfo buildInfo;
 
     private final Translator translator;
+    private final ScreenContext screenContext;
+    private final GuiScreens guiScreens;
 
-    public PerfSceneRegistry(BuildInfo buildInfo, Translator translator) {
+    public PerfSceneRegistry(BuildInfo buildInfo, Translator translator, ScreenContext screenContext, GuiScreens guiScreens) {
         this.translator = translator;
+        this.screenContext = screenContext;
+        this.guiScreens = guiScreens;
         this.buildInfo = buildInfo;
         INSTANCE = this;
     }
@@ -111,27 +117,27 @@ public class PerfSceneRegistry {
         register(new TurboOffPerfScene(new ParticlesPerfScene()));
         register(new TurboOffPerfScene(new WorstCasePerfScene()));
         register(new ScreenPerfScene("pause", "Vanilla pause menu with the mod's buttons and actions overlay", () -> new PauseScreen(true), List.of(PerfCoverage.mixin("PauseScreenMixin"))));
-        register(new ScreenPerfScene("settings", "Mod settings screen", () -> new ModSettingsScreen(translator, buildInfo, null, null), List.of(PerfCoverage.screen(ModSettingsScreen.class), PerfCoverage.gui("node"), PerfCoverage.gui("layout"), PerfCoverage.gui("core"), PerfCoverage.common("setting"), PerfCoverage.common("util"))));
+        register(new ScreenPerfScene("settings", "Mod settings screen", () -> guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null)), List.of(PerfCoverage.screen(ModSettingsScreen.class), PerfCoverage.gui("node"), PerfCoverage.gui("layout"), PerfCoverage.gui("core"), PerfCoverage.common("setting"), PerfCoverage.common("util"))));
         register(new ScreenPerfScene("settings_detail", "Module settings page", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_MODULES);
-            return new ModSettingsScreen(translator, buildInfo, ModuleRegistry.INSTANCE.getModules().stream().filter(module -> module.getDisplayName().equals("Armor HUD")).findFirst().orElse(null), null);
+            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, ModuleRegistry.INSTANCE.getModules().stream().filter(module -> module.getDisplayName().equals("Armor HUD")).findFirst().orElse(null)));
         }, List.of(PerfCoverage.screen(ModSettingsScreen.class))));
         register(new ScreenPerfScene("settings_profiles", "Profiles tab", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_PROFILES);
-            return new ModSettingsScreen(translator, buildInfo, null, null);
+            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null));
         }, List.of(PerfCoverage.screen(ModSettingsScreen.class))));
         register(new ScreenPerfScene("settings_global", "Global settings tab", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_SETTINGS);
-            return new ModSettingsScreen(translator, buildInfo, null, null);
+            return guiScreens.hostStandalone(new ModSettingsScreen(screenContext, translator, buildInfo, null));
         }, List.of(PerfCoverage.screen(ModSettingsScreen.class))));
         register(new ScreenPerfScene("hud_editor", "HUD editor with every panel", () -> {
             HudManager.INSTANCE.markEditModeActive();
-            return HudManager.INSTANCE.createEditorScreen();
+            return guiScreens.hostStandalone(HudManager.INSTANCE.createEditorScreen());
         }, () -> HudManager.INSTANCE.clearEditModeAfterEditorRemoved(), List.of(PerfCoverage.screen(HudEditorScreen.class), PerfCoverage.gui("anim"), PerfCoverage.mixin("gui.GuiSpriteBlitInvoker"))));
-        register(new ScreenPerfScene("screenshots", "Screenshot gallery", () -> new ScreenshotScreen(translator), List.of(PerfCoverage.screen(ScreenshotScreen.class), PerfCoverage.system("screenshot"), PerfCoverage.system("texture"))));
+        register(new ScreenPerfScene("screenshots", "Screenshot gallery", () -> guiScreens.hostStandalone(new ScreenshotScreen(screenContext, translator)), List.of(PerfCoverage.screen(ScreenshotScreen.class), PerfCoverage.system("screenshot"), PerfCoverage.system("texture"))));
         register(new ScreenPerfScene("chat", "Chat screen with the chat search box open", () -> new ChatScreen("", false), List.of(PerfCoverage.mixin("chat.ChatScreenMixin"), PerfCoverage.module(ModuleId.CHAT))));
-        register(new ScreenPerfScene("waypoints", "Waypoint list", () -> new WaypointsScreen(translator), List.of(PerfCoverage.screen(WaypointsScreen.class), PerfCoverage.system("waypoint"), PerfCoverage.gui("components"))));
-        register(new ScreenPerfScene("waypoint_edit", "Create waypoint form", () -> new CreateEditWaypointScreen(translator, CreateEditWaypointScreen.Type.CREATE, null), List.of(PerfCoverage.screen(CreateEditWaypointScreen.class))));
+        register(new ScreenPerfScene("waypoints", "Waypoint list", () -> guiScreens.hostStandalone(new WaypointsScreen(screenContext, translator)), List.of(PerfCoverage.screen(WaypointsScreen.class), PerfCoverage.system("waypoint"), PerfCoverage.gui("components"))));
+        register(new ScreenPerfScene("waypoint_edit", "Create waypoint form", () -> guiScreens.hostStandalone(new CreateEditWaypointScreen(screenContext, translator, CreateEditWaypointScreen.Type.CREATE, null)), List.of(PerfCoverage.screen(CreateEditWaypointScreen.class))));
         register(new ScreenPerfScene("select_world", "Vanilla world list with world sizes", () -> new SelectWorldScreen(new TitleScreen()), List.of(PerfCoverage.mixin("worldsize.SelectWorldScreenMixin"), PerfCoverage.mixin("worldsize.WorldListEntryMixin"), PerfCoverage.mixin("worldsize.WorldSelectionListMixin"), PerfCoverage.module(ModuleId.WORLD_SIZE))));
         register(new ScreenPerfScene("title", "Vanilla title screen with the mod's additions", TitleScreen::new, List.of()));
 

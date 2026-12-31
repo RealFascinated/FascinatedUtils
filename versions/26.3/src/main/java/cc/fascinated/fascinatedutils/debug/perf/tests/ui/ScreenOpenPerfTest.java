@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.ui;
 
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
-import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
+import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,9 +30,9 @@ public class ScreenOpenPerfTest extends PerfTest {
         Minecraft minecraft = Minecraft.getInstance();
         Screen screen = screenFactory.get();
         screen.init(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
-        if (screen instanceof RootScreen rootScreen) {
+        if (screen instanceof HostScreen hostScreen) {
             renderState.reset();
-            rootScreen.renderCustom(new GuiGraphicsExtractor(minecraft, renderState, 0, 0), 0, 0, 1f);
+            hostScreen.renderCustom(new GuiGraphicsExtractor(minecraft, renderState, 0, 0), 1f / 20f);
         }
         screen.removed();
     }

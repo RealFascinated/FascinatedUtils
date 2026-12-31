@@ -17,7 +17,9 @@ import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
-import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
+import cc.fascinated.fascinatedutils.platform.gui.Screens;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.waypoint.Waypoint;
@@ -26,16 +28,14 @@ import cc.fascinated.fascinatedutils.systems.waypoint.WaypointType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Form for creating a waypoint at the player's position or editing an existing one. Escape and the back button return
  * to the screen that opened the form.
  */
-public class CreateEditWaypointScreen extends RootScreen {
+public class CreateEditWaypointScreen extends UiScreen {
     private final Translator translator;
 
     private static final int WIDTH = 500;
@@ -62,24 +62,13 @@ public class CreateEditWaypointScreen extends RootScreen {
     /**
      * Creates the form with no screen to return to; escape closes it.
      *
+     * @param context the shared screen services
      * @param translator the active translations for the UI
      * @param type     whether a waypoint is created or edited
      * @param waypoint the waypoint to edit, ignored when creating
      */
-    public CreateEditWaypointScreen(Translator translator, Type type, @Nullable Waypoint waypoint) {
-        this(translator, type, waypoint, null);
-    }
-
-    /**
-     * Creates the form.
-     *
-     * @param translator the active translations for the UI
-     * @param type     whether a waypoint is created or edited
-     * @param waypoint the waypoint to edit, ignored when creating
-     * @param parent   the screen to return to, or null to close the screen
-     */
-    public CreateEditWaypointScreen(Translator translator, Type type, @Nullable Waypoint waypoint, @Nullable Screen parent) {
-        super(Component.translatable(type.getTitleKey()), parent);
+    public CreateEditWaypointScreen(ScreenContext context, Translator translator, Type type, @Nullable Waypoint waypoint) {
+        super(context);
         this.translator = translator;
         this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "waypoint.colorpicker.open");
         this.type = type;
@@ -103,19 +92,29 @@ public class CreateEditWaypointScreen extends RootScreen {
     }
 
     @Override
+    public String titleKey() {
+        return type.getTitleKey();
+    }
+
+    @Override
+    public boolean retainsPreviousScreen() {
+        return Minecraft.getInstance().player != null;
+    }
+
+    @Override
     public void tick() {
         if (Minecraft.getInstance().player == null) {
-            Minecraft.getInstance().gui.setScreen(null);
+            screens.close(this);
         }
     }
 
     @Override
-    protected void onEscapePressed() {
+    public void onEscape(Screens screens) {
         if (colorPicker.isOpen()) {
             colorPicker.close();
         }
         else {
-            super.onEscapePressed();
+            screens.close(this);
         }
     }
 
@@ -195,7 +194,7 @@ public class CreateEditWaypointScreen extends RootScreen {
     }
 
     private void returnToParent() {
-        super.onEscapePressed();
+        screens.close(this);
     }
 
     private void save(LocalPlayer player, String name, double x, double y, double z, SettingColor color) {

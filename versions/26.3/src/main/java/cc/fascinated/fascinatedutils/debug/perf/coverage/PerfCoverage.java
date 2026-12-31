@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.coverage;
 
+import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.debug.perf.PerfIds;
@@ -21,7 +22,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -123,7 +123,7 @@ public class PerfCoverage {
      * @param screenClass the screen class
      * @return the coverage id
      */
-    public static String screen(Class<? extends Screen> screenClass) {
+    public static String screen(Class<? extends UiScreen> screenClass) {
         return screen(screenClass.getSimpleName());
     }
 
@@ -347,7 +347,7 @@ public class PerfCoverage {
                     break;
                 }
             }
-            if (Screen.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()) && !className.contains("$")) {
+            if (UiScreen.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()) && !className.contains("$")) {
                 inventory.add(screen(type.getSimpleName()));
             }
         } catch (LinkageError exception) {

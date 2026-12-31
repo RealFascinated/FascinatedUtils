@@ -1,5 +1,12 @@
 package cc.fascinated.fascinatedutils.client;
 
+import cc.fascinated.fascinatedutils.platform.input.MinecraftTextInput;
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftWindowMetrics;
+import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import java.nio.file.Paths;
+import com.mojang.blaze3d.Blaze3D;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftGuiAssets;
@@ -131,9 +138,15 @@ public class Client implements ClientModInitializer {
         MinecraftGuiAssets assets = new MinecraftGuiAssets();
         ModUiTextures.initialize(assets);
         MinecraftTextService textService = new MinecraftTextService();
+        MinecraftInput input = new MinecraftInput();
+        MinecraftTextInput textInput = new MinecraftTextInput();
+        UiScale uiScale = new UiScale(new MinecraftWindowMetrics(), () -> Settings.INSTANCE.getHudScale().getValue().doubleValue());
+        GuiScreens screens = new GuiScreens(uiScale, input, textService, textInput);
+        ScreenContext screenContext = new ScreenContext(screens, uiScale, textInput,
+                () -> Blaze3D.openPath(Paths.get(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "screenshots")));
         new UiOverlays(textService);
-        new Settings(translator, KeybindsWrapper.INSTANCE);
-        new ActionsOverlay(translator);
+        new Settings(translator, KeybindsWrapper.INSTANCE, screenContext);
+        new ActionsOverlay(screenContext, translator, input);
         Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
         Alumite alumite = new Alumite(buildInfo, install.dataDirectory());
 
@@ -143,8 +156,8 @@ public class Client implements ClientModInitializer {
         eventBus.subscribe(TurboParticles.INSTANCE);
         eventBus.subscribe(TurboEntities.INSTANCE);
         new PerfReportStore(install.dataDirectory());
-        new PerfTestRegistry(buildInfo, translator);
-        new PerfSceneRegistry(buildInfo, translator);
+        new PerfTestRegistry(buildInfo, translator, screenContext, screens);
+        new PerfSceneRegistry(buildInfo, translator, screenContext, screens);
         new PerfSuite(buildInfo);
         new PerfWorldScenario(buildInfo);
         PerfAutoRun.INSTANCE.register();
@@ -168,8 +181,8 @@ public class Client implements ClientModInitializer {
 
         registerItemTooltipCallback();
         ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), translator, new MinecraftChatDecorator(), KeybindsWrapper.INSTANCE,
-                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), assets);
-        new HudManager(translator, buildInfo, updater::isHasUpdate).init();
+                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), assets, screenContext);
+        new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate).init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineModule::onBeforeBlockOutline);

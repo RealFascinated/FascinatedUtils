@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
@@ -30,14 +31,14 @@ public class WaypointsModule extends Module {
     private final BooleanSetting deathPoints = BooleanSetting.builder().id("death_points").defaultValue(true).build();
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
-    public WaypointsModule(Translator translator, Keybinds keybinds) {
+    public WaypointsModule(Translator translator, Keybinds keybinds, ScreenContext screenContext) {
         super(translator, ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
         waypointsKeybind = new KeybindSetting("waypoints_keybind", keybinds.register(
                 "key.alumite.waypoints_keybind",
                 "key.keyboard.m",
                 () -> {
                     if (isEnabled()) {
-                        Minecraft.getInstance().gui.setScreen(new WaypointsScreen(getTranslator()));
+                        screenContext.screens().open(new WaypointsScreen(screenContext, getTranslator()));
                     }
                 }
         ));

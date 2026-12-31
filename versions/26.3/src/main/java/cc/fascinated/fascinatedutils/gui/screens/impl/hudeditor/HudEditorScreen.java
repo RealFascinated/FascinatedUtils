@@ -1,18 +1,19 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.anim.FadeInAnim;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.display.CardNode;
-import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
+import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModSettingsScreen;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiColor;
@@ -24,10 +25,6 @@ import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.KeyEvent;
-import net.kyori.adventure.text.Component;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -38,7 +35,7 @@ import java.util.function.BooleanSupplier;
  * draws (animation, merged corners and which panel owns the action buttons follow the frame clock and the pointer);
  * drag state lives in {@link HudEditorPointerSession}.
  */
-public class HudEditorScreen extends RootScreen {
+public class HudEditorScreen extends UiScreen {
     private final Translator translator;
 
     private static final int SNAP_GUIDE_COLOR = UiColor.argb("#b3913de2");
@@ -53,7 +50,7 @@ public class HudEditorScreen extends RootScreen {
     private static final int CORNER_MARGIN = 5;
     private static final int LABEL_HEIGHT = 10;
 
-    private final HudEditorPointerSession pointerSession = new HudEditorPointerSession();
+    private final HudEditorPointerSession pointerSession;
     private final HudPanelMerger panelMerger = new HudPanelMerger();
     private final FadeInAnim screenAnim = new FadeInAnim(200f);
     private final FadeInAnim brandingAnim = new FadeInAnim(450f);
@@ -63,26 +60,30 @@ public class HudEditorScreen extends RootScreen {
     private final BuildInfo buildInfo;
     private final BooleanSupplier updateAvailable;
 
-    public HudEditorScreen(Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable) {
-        super(Component.translatable("alumite.setting.hud_editor.title"));
+    public HudEditorScreen(ScreenContext context, Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+        super(context);
+        this.pointerSession = new HudEditorPointerSession();
         this.translator = translator;
         this.buildInfo = buildInfo;
         this.updateAvailable = updateAvailable;
     }
 
     @Override
-    public void init() {
-        super.init();
+    public String titleKey() {
+        return "alumite.setting.hud_editor.title";
+    }
+
+    @Override
+    public void onOpen() {
         HudManager.INSTANCE.markEditModeActive();
     }
 
     @Override
-    public void renderCustom(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        deltaSeconds = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks() / 20f;
-        deltaSeconds = Math.clamp(deltaSeconds, 0f, 1f);
-        screenAnim.tick(deltaSeconds);
+    public void render(AlumiteGuiRenderer renderer, float deltaSeconds) {
+        this.deltaSeconds = Math.clamp(deltaSeconds, 0f, 1f);
+        screenAnim.tick(this.deltaSeconds);
         screenAnim.show();
-        brandingAnim.tick(deltaSeconds);
+        brandingAnim.tick(this.deltaSeconds);
         if (!pointerSession.interacting() && screenAnim.progress().value() >= 0.80f) {
             brandingAnim.show();
         }
@@ -90,7 +91,7 @@ public class HudEditorScreen extends RootScreen {
             brandingAnim.hide();
         }
         actionOwner = findActionOwner(HudEditorChrome.visibleLayoutWidgets(HudManager.INSTANCE.getWidgets()));
-        super.renderCustom(graphics, mouseX, mouseY, partialTick);
+        super.render(renderer, deltaSeconds);
     }
 
     /**
@@ -101,8 +102,8 @@ public class HudEditorScreen extends RootScreen {
      * @return the owning panel, or null when there is none
      */
     private HudPanel findActionOwner(List<HudPanel> panels) {
-        float pointerX = UiScale.uiPointerX();
-        float pointerY = UiScale.uiPointerY();
+        float pointerX = scale.uiPointerX();
+        float pointerY = scale.uiPointerY();
         HudPanel selectedPanel = pointerSession.selected();
         boolean selectedVisible = selectedPanel != null && panels.contains(selectedPanel);
         if (selectedVisible && HudEditorChrome.isInActionZone(selectedPanel, pointerX, pointerY)) {
@@ -122,7 +123,12 @@ public class HudEditorScreen extends RootScreen {
     }
 
     @Override
-    protected boolean usesHudCanvas() {
+    public boolean retainsPreviousScreen() {
+        return false;
+    }
+
+    @Override
+    public boolean usesHudCanvas() {
         return true;
     }
 
@@ -141,7 +147,8 @@ public class HudEditorScreen extends RootScreen {
         for (HudPanel panel : panels) {
             boolean repositionFromAnchor = panel != pointerSession.dragging() && panel != pointerSession.scalingWidget();
             HudPanelNode panelNode = panel.composeNode(deltaSeconds, true, repositionFromAnchor);
-            layer.addChild(new HudEditorPanelNode(translator, buildInfo, panel, panelNode, pointerSession, this, () -> actionOwner, panel == pointerSession.selected()).setNodeId("hud-panel-" + panel.getId()));
+            layer.addChild(new HudEditorPanelNode(translator, panel, panelNode, pointerSession,
+                    () -> screens.open(new ModSettingsScreen(context, translator, buildInfo, panel.hudSettingsNavigationTarget())), () -> actionOwner, panel == pointerSession.selected()).setNodeId("hud-panel-" + panel.getId()));
         }
         root.addChild(layer);
 
@@ -188,7 +195,7 @@ public class HudEditorScreen extends RootScreen {
                     .height(LABEL_HEIGHT));
             ButtonNode modsButton = new ButtonNode(() -> translator.translate("alumite.setting.hud_editor.branding.mods_button"))
                     .setVariant(ButtonNode.ButtonVariant.PRIMARY)
-                    .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(translator, buildInfo, null, this)));
+                    .setOnPress(() -> screens.open(new ModSettingsScreen(context, translator, buildInfo, null)));
             modsButton.fullWidth().height(MODS_BUTTON_HEIGHT);
             contents.addChild(modsButton);
         });
@@ -200,7 +207,7 @@ public class HudEditorScreen extends RootScreen {
         ButtonNode closeButton = new ButtonNode()
                 .setIconCenter(ModUiTextures.CLOSE.texture())
                 .setIconSize(16)
-                .setOnPress(() -> Minecraft.getInstance().gui.setScreen(null));
+                .setOnPress(() -> screens.close(this));
         closeButton.size(CLOSE_EDITOR_SIZE).right(CORNER_MARGIN).top(CORNER_MARGIN);
         return closeButton;
     }
@@ -222,23 +229,16 @@ public class HudEditorScreen extends RootScreen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (pointerSession.nudgeSelected(MinecraftInput.physicalKey(event.key()), MinecraftInput.modifiers(event.modifiers()))) {
+    public boolean dispatch(UiEvent event) {
+        if (event instanceof UiEvent.KeyPress press && pointerSession.nudgeSelected(press.key(), press.modifiers())) {
             return true;
         }
-        return super.keyPressed(event);
+        return super.dispatch(event);
     }
 
     @Override
-    protected void onEscapePressed() {
-        HudManager.INSTANCE.setEditMode(false);
-        Minecraft.getInstance().gui.setScreen(null);
-    }
-
-    @Override
-    public void removed() {
+    public void onClose() {
         pointerSession.clearSnapGuides();
         HudManager.INSTANCE.clearEditModeAfterEditorRemoved();
-        super.removed();
     }
 }

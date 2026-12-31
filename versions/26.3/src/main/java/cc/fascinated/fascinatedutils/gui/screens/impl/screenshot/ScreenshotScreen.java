@@ -19,18 +19,15 @@ import cc.fascinated.fascinatedutils.gui.node.layout.ScrollColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextureNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
-import net.minecraft.client.Minecraft;
-import net.kyori.adventure.text.Component;
-import com.mojang.blaze3d.Blaze3D;
 
-import java.nio.file.Paths;
 import java.util.List;
 
-public class ScreenshotScreen extends RootScreen {
+public class ScreenshotScreen extends UiScreen {
     private final Translator translator;
 
     private static final int LABEL_HEIGHT = 18;
@@ -42,14 +39,23 @@ public class ScreenshotScreen extends RootScreen {
     private static final int CELL_BTN_HEIGHT = 18;
     private static final int CELL_FOOTER_HEIGHT = LABEL_HEIGHT + 4;
 
-    public ScreenshotScreen(Translator translator) {
-        super(Component.translatable("alumite.screenshot.screen.title"));
+    public ScreenshotScreen(ScreenContext context, Translator translator) {
+        super(context);
         this.translator = translator;
     }
 
     @Override
+    public String titleKey() {
+        return "alumite.screenshot.screen.title";
+    }
+
+    @Override
+    public boolean retainsPreviousScreen() {
+        return false;
+    }
+
+    @Override
     protected UiNode composeContent() {
-        Minecraft mc = Minecraft.getInstance();
         List<Screenshot> screenshots = ScreenshotManager.getScreenshots();
         UiState<Integer> confirmDeleteIndex = stateStore.state("confirmDeleteIndex", -1);
 
@@ -59,8 +65,8 @@ public class ScreenshotScreen extends RootScreen {
                             header.addChild(new ButtonNode()
                                     .setLabel(translator.translate("alumite.screenshot.screen.open_folder"))
                                     .setLeftIcon(ModUiTextures.IMAGE.texture())
-                                    .setOnPress(() -> Blaze3D.openPath(Paths.get(mc.gameDirectory.getAbsolutePath(), "screenshots"))));
-                            header.addChild(new CloseButton(translator, () -> mc.gui.setScreen(null)));
+                                    .setOnPress(context.openScreenshotFolder()));
+                            header.addChild(new CloseButton(translator, () -> screens.close(this)));
                         })
                 .full()
                 .setContents(contents -> {
@@ -83,7 +89,7 @@ public class ScreenshotScreen extends RootScreen {
                                     .fullWidth().height(CELL_BTN_HEIGHT).bottom(4).left(4)
                                     .rowGap(4);
                             buttonRow.setVisible(false);
-                            Runnable openViewer = () -> Minecraft.getInstance().gui.setScreen(new ScreenshotViewerScreen(translator, viewerIndex, this));
+                            Runnable openViewer = () -> screens.open(new ScreenshotViewerScreen(context, translator, viewerIndex));
 
                             buttonRow.addChild(new ButtonNode()
                                     .size(BUTTON_SIZE, CELL_BTN_HEIGHT)

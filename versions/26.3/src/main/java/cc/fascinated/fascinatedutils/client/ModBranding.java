@@ -9,10 +9,11 @@ public class ModBranding {
     /**
      * Title for the mod settings screen, including the loaded mod version from Fabric metadata.
      *
+     * @param titleKey the translation key of the settings screen title
      * @param buildInfo the running mod build
      * @return the translatable title component for the shell title bar
      */
-    public Component modSettingsScreenTitle(BuildInfo buildInfo) {
-        return Component.translatable("alumite.setting.shell.title", Component.text(buildInfo.modVersion()));
+    public Component modSettingsScreenTitle(String titleKey, BuildInfo buildInfo) {
+        return Component.translatable(titleKey, Component.text(buildInfo.modVersion()));
     }
 }

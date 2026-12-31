@@ -188,10 +188,10 @@ public class UiOverlay {
     }
 
     private float canvasPointerX() {
-        return UiScale.hiResPointerX() * canvasWidth / Math.max(1, Minecraft.getInstance().getWindow().getWidth());
+        return (float) UiScale.INSTANCE.getWindow().pointerX() * canvasWidth / Math.max(1, UiScale.INSTANCE.getWindow().framebufferWidth());
     }
 
     private float canvasPointerY() {
-        return UiScale.hiResPointerY() * canvasHeight / Math.max(1, Minecraft.getInstance().getWindow().getHeight());
+        return (float) UiScale.INSTANCE.getWindow().pointerY() * canvasHeight / Math.max(1, UiScale.INSTANCE.getWindow().framebufferHeight());
     }
 }

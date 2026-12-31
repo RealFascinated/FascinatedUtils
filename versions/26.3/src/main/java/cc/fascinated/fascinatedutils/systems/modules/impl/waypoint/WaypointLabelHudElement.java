@@ -79,14 +79,14 @@ public class WaypointLabelHudElement implements HudElement {
             return;
         }
 
-        canvasWidth = UiScale.uiWidth();
-        canvasHeight = UiScale.uiHeight();
+        canvasWidth = UiScale.INSTANCE.uiWidth();
+        canvasHeight = UiScale.INSTANCE.uiHeight();
         WaypointsModule module = enabledModule.get();
         labelPadding = Math.round(module.getLabelPadding().getValue().floatValue());
         projectLabels(minecraft, module, waypoints);
         if (!labels.isEmpty()) {
             canvas.rebind(graphics);
-            overlay.render(canvas, canvasWidth, canvasHeight, UiScale.uiPointerX(), UiScale.uiPointerY(), tickCounter.getRealtimeDeltaTicks() / 20f);
+            overlay.render(canvas, canvasWidth, canvasHeight, UiScale.INSTANCE.uiPointerX(), UiScale.INSTANCE.uiPointerY(), tickCounter.getRealtimeDeltaTicks() / 20f);
         }
     }
 

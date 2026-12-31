@@ -1,5 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import org.jspecify.annotations.Nullable;
+import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 
@@ -7,7 +10,6 @@ import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
-import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
 import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -25,9 +27,6 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
-import cc.fascinated.fascinatedutils.renderer.Renderer2D;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,20 +46,22 @@ public class HudManager {
     private final HudPanelMerger panelMerger = new HudPanelMerger();
     private final HudLayerNode layer = new HudLayerNode(panelMerger);
     private final List<HudPanelNode> frameNodes = new ArrayList<>();
-    private final Renderer2D canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
     private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(UiOverlays.INSTANCE.getTextService(), this::composeHud).recomposeEveryFrame(true), UiOverlays.ORDER_HUD);
     private float frameDeltaSeconds;
     @Getter
     private boolean editMode;
     private boolean initialized;
     @Getter
-    private volatile long lastRenderNanos = 0L;
     // Layout fingerprint taken when the editor opens, so closing it only writes the profile if something changed.
     private long editSessionSignature;
 
+    private final ScreenContext screenContext;
     private final Translator translator;
+    // The open editor, so leaving edit mode can close it.
+    private @Nullable HudEditorScreen editorScreen;
 
-    public HudManager(Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+    public HudManager(ScreenContext screenContext, Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+        this.screenContext = screenContext;
         this.translator = translator;
         this.buildInfo = buildInfo;
         this.updateAvailable = updateAvailable;
@@ -68,8 +69,21 @@ public class HudManager {
         INSTANCE = this;
     }
 
+    /**
+     * Creates the HUD editor without showing it.
+     *
+     * @return a new, unopened editor screen
+     */
     public HudEditorScreen createEditorScreen() {
-        return new HudEditorScreen(translator, buildInfo, updateAvailable);
+        return new HudEditorScreen(screenContext, translator, buildInfo, updateAvailable);
+    }
+
+    /**
+     * Opens the HUD editor over the current screen. The editor marks edit mode active when it opens.
+     */
+    public void openEditor() {
+        editorScreen = createEditorScreen();
+        screenContext.screens().open(editorScreen);
     }
 
     public void init() {
@@ -82,28 +96,24 @@ public class HudManager {
 
     /**
      * Draws the HUD through its overlay: composes every visible panel's node subtree, lays the panels out and
-     * anchors them, merges touching panels and draws, all in one pass over the HUD canvas.
+     * anchors them, merges touching panels and draws, all in one pass over the HUD canvas. The caller decides
+     * whether the HUD is visible this frame, so this method only draws what it is given.
      *
-     * @param graphics     the draw context to submit to
+     * @param canvas       the canvas to draw the HUD onto
      * @param canvasWidth  HUD canvas width in UI pixels
      * @param canvasHeight HUD canvas height in UI pixels
      * @param deltaSeconds real seconds since the previous frame
+     * @return the nanoseconds spent drawing, for the HUD render profiler
      */
-    public void renderHUD(GuiGraphicsExtractor graphics, float canvasWidth, float canvasHeight, float deltaSeconds) {
-        if (this.editMode || Minecraft.getInstance().debugEntries.isOverlayVisible()) {
-            return;
-        }
-        HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
-        profiler.beginFrame(graphics.guiRenderState);
+    public long renderHud(GuiCanvas canvas, float canvasWidth, float canvasHeight, float deltaSeconds) {
         long renderStart = System.nanoTime();
         long renderAllocStart = PerfProbe.INSTANCE.beginAllocation();
         frameDeltaSeconds = deltaSeconds;
-        canvas.rebind(graphics);
         overlay.render(canvas, canvasWidth, canvasHeight, 0f, 0f, deltaSeconds);
-        lastRenderNanos = System.nanoTime() - renderStart;
-        profiler.endSubmit(graphics.guiRenderState, lastRenderNanos);
-        RENDER_SECTION.record(lastRenderNanos);
+        long renderNanos = System.nanoTime() - renderStart;
+        RENDER_SECTION.record(renderNanos);
         RENDER_SECTION.endAllocation(renderAllocStart);
+        return renderNanos;
     }
 
     /**
@@ -166,15 +176,14 @@ public class HudManager {
             return;
         }
         this.editMode = editMode;
-        Minecraft client = Minecraft.getInstance();
         if (editMode) {
             editSessionSignature = layoutSignature();
-            client.gui.setScreen(createEditorScreen());
+            openEditor();
         }
         else {
             saveIfEditorChangedLayout();
-            if (client.gui.screen() instanceof HudEditorScreen) {
-                client.gui.setScreen(null);
+            if (editorScreen != null) {
+                screenContext.screens().close(editorScreen);
             }
         }
     }
@@ -192,6 +201,7 @@ public class HudManager {
     }
 
     public void clearEditModeAfterEditorRemoved() {
+        editorScreen = null;
         if (!this.editMode) {
             return;
         }

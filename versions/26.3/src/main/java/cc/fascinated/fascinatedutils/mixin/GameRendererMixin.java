@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.mixin;
 
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
-import cc.fascinated.fascinatedutils.gui.screens.WidgetScreen;
 import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
@@ -141,8 +141,8 @@ public abstract class GameRendererMixin {
         long overlayStart = ALUMITE$OVERLAY_PASS.begin();
         FrameCounter.getInstance().onFrame();
 
-        float uiWidth = UiScale.uiWidth();
-        float uiHeight = UiScale.uiHeight();
+        float uiWidth = UiScale.INSTANCE.uiWidth();
+        float uiHeight = UiScale.INSTANCE.uiHeight();
         // Real-time delta: the game-time delta is 0 while a singleplayer game is paused, which froze toasts and animations.
         float deltaSeconds = deltaTracker.getRealtimeDeltaTicks() / 20f;
         int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
@@ -151,16 +151,15 @@ public abstract class GameRendererMixin {
         GameRenderState gameRenderState = minecraft.gameRenderer.gameRenderState();
         GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(minecraft, gameRenderState.guiRenderState, mouseX, mouseY);
 
-        if (minecraft.gui.screen() instanceof WidgetScreen widgetScreen) {
-            int scale = minecraft.getWindow().getGuiScale();
-            widgetScreen.renderCustom(drawContext, mouseX * scale, mouseY * scale, deltaTracker.getRealtimeDeltaTicks());
+        if (minecraft.gui.screen() instanceof HostScreen hostScreen) {
+            hostScreen.renderCustom(drawContext, deltaSeconds);
         }
 
         if (alumite$toastCanvas == null) {
             alumite$toastCanvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
         }
         alumite$toastCanvas.rebind(drawContext);
-        ToastManager.INSTANCE.render(alumite$toastCanvas, uiWidth, uiHeight, UiScale.uiPointerX(), UiScale.uiPointerY(), deltaSeconds);
+        ToastManager.INSTANCE.render(alumite$toastCanvas, uiWidth, uiHeight, UiScale.INSTANCE.uiPointerX(), UiScale.INSTANCE.uiPointerY(), deltaSeconds);
         // Every overlay has rendered this frame; input arriving before the next one sees them as live.
         UiOverlays.INSTANCE.endFrame();
         if (alumite$hasQueuedGui(gameRenderState.guiRenderState)) {

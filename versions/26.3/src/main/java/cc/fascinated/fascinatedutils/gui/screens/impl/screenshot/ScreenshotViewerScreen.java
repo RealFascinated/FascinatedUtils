@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.screenshot;
 
 import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
@@ -16,18 +15,17 @@ import cc.fascinated.fascinatedutils.gui.node.display.PanelNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.display.TextureNode;
-import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
+import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
+import cc.fascinated.fascinatedutils.platform.gui.Screens;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.kyori.adventure.text.Component;
-import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-public class ScreenshotViewerScreen extends RootScreen {
+public class ScreenshotViewerScreen extends UiScreen {
     private final Translator translator;
 
     private static final int BAR_HEIGHT = 28;
@@ -43,18 +41,24 @@ public class ScreenshotViewerScreen extends RootScreen {
      * Creates the viewer.
      *
      * @param initialIndex index of the screenshot to show first
-     * @param parent       the screen to return to, or null to close the screen
+     * @param context the shared screen services
+     * @param translator the active translations for the UI
      */
-    public ScreenshotViewerScreen(Translator translator, int initialIndex, @Nullable Screen parent) {
-        super(Component.translatable("alumite.screenshot.viewer.title"), parent);
+    public ScreenshotViewerScreen(ScreenContext context, Translator translator, int initialIndex) {
+        super(context);
         this.translator = translator;
         this.initialIndex = initialIndex;
     }
 
     @Override
+    public String titleKey() {
+        return "alumite.screenshot.viewer.title";
+    }
+
+    @Override
     public void tick() {
         if (ScreenshotManager.getScreenshots().isEmpty()) {
-            super.onEscapePressed();
+            screens.close(this);
         }
     }
 
@@ -118,7 +122,7 @@ public class ScreenshotViewerScreen extends RootScreen {
         barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.back"))
                 .height(BUTTON_HEIGHT)
                 .setLeftIcon(ModUiTextures.BACK.texture())
-                .setOnPress(() -> super.onEscapePressed())
+                .setOnPress(() -> screens.close(this))
                 );
         barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.copy"))
                 .height(BUTTON_HEIGHT)
@@ -188,32 +192,33 @@ public class ScreenshotViewerScreen extends RootScreen {
     private void deleteScreenshot(Screenshot screenshot) {
         ScreenshotManager.delete(screenshot);
         if (ScreenshotManager.getScreenshots().isEmpty()) {
-            super.onEscapePressed();
+            screens.close(this);
         }
     }
 
     @Override
-    protected void onEscapePressed() {
+    public void onEscape(Screens screens) {
         UiState<Boolean> confirmDelete = stateStore.state("confirmDelete", false);
         if (confirmDelete.get()) {
             confirmDelete.set(false);
         }
         else {
-            super.onEscapePressed();
+            screens.close(this);
         }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        Key key = MinecraftInput.physicalKey(event.key());
-        if (key == Key.LEFT) {
-            navigate(-1);
-            return true;
+    public boolean dispatch(UiEvent event) {
+        if (event instanceof UiEvent.KeyPress press) {
+            if (press.key() == Key.LEFT) {
+                navigate(-1);
+                return true;
+            }
+            if (press.key() == Key.RIGHT) {
+                navigate(1);
+                return true;
+            }
         }
-        if (key == Key.RIGHT) {
-            navigate(1);
-            return true;
-        }
-        return super.keyPressed(event);
+        return super.dispatch(event);
     }
 }

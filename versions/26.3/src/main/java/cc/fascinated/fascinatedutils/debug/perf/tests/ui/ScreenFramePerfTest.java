@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.ui;
 
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
-import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
+import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -15,16 +15,16 @@ import java.util.List;
 public class ScreenFramePerfTest extends PerfTest {
     private final GuiRenderState renderState = new GuiRenderState();
     private final List<String> screenScenes;
-    private RootScreen screen;
+    private HostScreen screen;
 
     public ScreenFramePerfTest(List<String> screenScenes) {
-        super("ui.screen_frame", "RootScreen.renderCustom of the open mod screen into an offscreen GuiRenderState", 50, 1_000);
+        super("ui.screen_frame", "HostScreen.renderCustom of the open mod screen into an offscreen GuiRenderState", 50, 1_000);
         this.screenScenes = screenScenes;
     }
 
     @Override
     public void setup() {
-        screen = Minecraft.getInstance().gui.screen() instanceof RootScreen rootScreen ? rootScreen : null;
+        screen = Minecraft.getInstance().gui.screen() instanceof HostScreen hostScreen ? hostScreen : null;
     }
 
     @Override
@@ -33,7 +33,7 @@ public class ScreenFramePerfTest extends PerfTest {
             return;
         }
         renderState.reset();
-        screen.renderCustom(new GuiGraphicsExtractor(Minecraft.getInstance(), renderState, 0, 0), 0, 0, 1f);
+        screen.renderCustom(new GuiGraphicsExtractor(Minecraft.getInstance(), renderState, 0, 0), 1f / 20f);
     }
 
     @Override
