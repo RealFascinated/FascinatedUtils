@@ -2,8 +2,8 @@ package cc.fascinated.fascinatedutils.debug.perf.scene;
 
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import lombok.Getter;
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.RequiredArgsConstructor;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -68,7 +68,8 @@ public class PerfSceneContext {
      * @param keyMapping the key to tap
      */
     public void clickKey(KeyMapping keyMapping) {
-        KeyMapping.click(KeyMappingHelper.getBoundKeyOf(keyMapping));
+        // saveString holds the bound key's name, so a rebound key clicks the key the player actually uses.
+        KeyMapping.click(InputConstants.getKey(keyMapping.saveString()));
     }
 
     /**

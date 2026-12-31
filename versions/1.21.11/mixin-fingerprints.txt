@@ -1,4 +1,8 @@
 # Stored bytecode fingerprints for the 1.21.11 target (see verifyMixins).
-# No replacement hooks are compiled for this target yet; their 1.21.11 variants are P8-T04.
 # Line format: <mixin> <target>#<method><desc> <sha256>, or <target>#<fields> for a hook that shadows the target's fields.
 # A changed entry fails the build until the hook is re-reviewed; update the entry to the computed value then.
+cc.fascinated.fascinatedutils.mixin.common.render.ModelPartChildrenMixin net/minecraft/client/model/geom/ModelPart#<fields> 5e8732cd68877778cd15e534c5a29cc9110b6cf2b4cb13166c328ce3ae11b614
+cc.fascinated.fascinatedutils.mixin.common.render.ModelPartChildrenMixin net/minecraft/client/model/geom/ModelPart#render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V 830808c93175a1def82758e0793e8fe6c0721a1cd411e21a624ec6b533da74a7
+cc.fascinated.fascinatedutils.mixin.guirenderstate.render.GlyphRenderStateMixin net/minecraft/client/gui/render/state/GlyphRenderState#buildVertices(Lcom/mojang/blaze3d/vertex/VertexConsumer;)V 04b3a9165bbe5024217984ea405cb88e14e7ea7f6127dd2adf6c546203994f26
+cc.fascinated.fascinatedutils.mixin.renderpearl.blur.GlobalSettingsUniformMixin net/minecraft/client/renderer/GlobalSettingsUniform#<fields> 310ff704f199c17277939ab719a0fdd22be99ddbe66c39b1bd8ae2d5684ea1d9
+cc.fascinated.fascinatedutils.mixin.renderpearl.blur.GlobalSettingsUniformMixin net/minecraft/client/renderer/GlobalSettingsUniform#update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/client/Camera;Z)V f3cf6168ce669821e70d34a4fb47fa2fef67a93c7ac1c46d24fc68d488baab59

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
+import cc.fascinated.fascinatedutils.debug.perf.run.PerfVersionCalls;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
@@ -54,7 +55,7 @@ public class InteractPerfScene extends PerfScene {
             sheep = minecraft.level.getEntitiesOfClass(Sheep.class, searchBox).stream().findFirst().orElse(null);
         }
         if (sheep != null && tick % INTERACT_EVERY_TICKS == 0) {
-            minecraft.gameMode.interact(player, sheep, new EntityHitResult(sheep), InteractionHand.MAIN_HAND);
+            PerfVersionCalls.INSTANCE.interactAt(minecraft.gameMode, player, sheep, new EntityHitResult(sheep), InteractionHand.MAIN_HAND);
         }
     }
 

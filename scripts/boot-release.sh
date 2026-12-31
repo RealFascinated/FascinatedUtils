@@ -53,6 +53,22 @@ if [ -n "$log_file" ]; then
     log="$log_file"
 else
     log="${TMPDIR:-/tmp}/alumite-boot-$target.log"
+    if grep -q '^obfuscated=true' "versions/$target/gradle.properties"; then
+        # Obfuscated targets boot on Loom's production client, the way a player's client runs the remapped jar. The
+        # dev client's named runtime cannot read the remapped jar's intermediary class tweakers.
+        # The production run's game directory is fresh per boot, and the accessibility onboarding flag is set in it as
+        # the dev run task does, or the title screen never shows.
+        production_game_dir="$repo_root/versions/$target/build/boot-release/game"
+        rm -rf "$production_game_dir"
+        mkdir -p "$production_game_dir"
+        printf 'onboardAccessibility:false\n' > "$production_game_dir/options.txt"
+        game_status=0
+        sh "$headless" timeout --kill-after=15 "$boot_timeout" sh ./gradlew ":versions:$target:bootReleaseClient" \
+            > "$log" 2>&1 || game_status=$?
+        if [ "$game_status" -ne 0 ]; then
+            echo "boot-release: the client exited $game_status (the log decides the result)" >&2
+        fi
+    else
     release_jar="$repo_root/versions/$target/build/libs/alumite-dev.jar"
     argument_file="$repo_root/versions/$target/build/loom-cache/argFiles/runClient"
     [ -f "$argument_file" ] || {
@@ -60,8 +76,13 @@ else
         exit 1
     }
 
+    # Obfuscated targets ship the remapped jar (libs/); the plain jar task only writes the -dev intermediate to devlibs/.
+    jar_task=jar
+    if grep -q '^obfuscated=true' "versions/$target/gradle.properties"; then
+        jar_task=remapJar
+    fi
     build_status=0
-    sh ./gradlew ":versions:$target:jar" --offline > "$log.build" 2>&1 || build_status=$?
+    sh ./gradlew ":versions:$target:$jar_task" --offline > "$log.build" 2>&1 || build_status=$?
     if [ "$build_status" -ne 0 ]; then
         echo "boot-release: release jar build failed (log $log.build)" >&2
         exit 1
@@ -105,6 +126,7 @@ else
     if [ "$game_status" -ne 0 ]; then
         echo "boot-release: the client exited $game_status (the log decides the result)" >&2
     fi
+    fi
 fi
 
 [ -f "$log" ] || { echo "boot-release: no log at $log" >&2; exit 1; }
@@ -118,10 +140,14 @@ if ! grep -aq 'mixin audit passed' "$log"; then
     echo "boot-release: 'mixin audit passed' missing (log $log)" >&2
     failed=1
 fi
-for marker in 'FAILED' 'Mixin apply failed' 'cull pass failed' 'Async particle tick failed'; do
-    if grep -aqF -- "$marker" "$log"; then
+# Gradle's own task and build summary lines also say FAILED, and the game's crash comes before them in the log. They are
+# dropped here so the report names the game's reason; the crash markers show the exception line that follows them.
+gradle_summary_pattern='^> Task |^BUILD FAILED|^FAILURE: |^$|^--$'
+for marker in 'FAILED' 'Mixin apply failed' 'cull pass failed' 'Async particle tick failed' 'Unreported exception' 'Game crashed'; do
+    reason=$(grep -aF -A1 -- "$marker" "$log" | sed 's/\x1b\[[0-9;]*m//g' | grep -avE "$gradle_summary_pattern" | head -n 6 || true)
+    if [ -n "$reason" ]; then
         echo "boot-release: found '$marker' (log $log):" >&2
-        grep -aF -- "$marker" "$log" | sed 's/\x1b\[[0-9;]*m//g' | head -n 5 >&2
+        printf '%s\n' "$reason" >&2
         failed=1
     fi
 done

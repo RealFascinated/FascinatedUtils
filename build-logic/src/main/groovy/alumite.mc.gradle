@@ -2,6 +2,10 @@
 import cc.fascinated.alumite.verification.mixin.VerifyMixinsTask
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
+import net.fabricmc.loom.LoomGradleExtension
+import net.fabricmc.loom.configuration.InstallerData
+import net.fabricmc.loom.task.RemapJarTask
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
 
 plugins {
     id 'java-library'
@@ -53,14 +57,25 @@ repositories {
 }
 
 String modConfigurationName = isObfuscated ? 'modImplementation' : 'implementation'
+// Mixin release the remapped targets run on; the production client's installer libraries are rewritten to this too.
+String spongeMixinCoordinate = 'net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7'
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     if (isObfuscated) {
         mappings loom.officialMojangMappings()
-        // Unobfuscated targets get Mixin from Loom's classpath; remapped targets declare the same compile-time jars.
-        compileOnly "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
-        compileOnly "io.github.llamalad7:mixinextras-fabric:0.5.5"
+        // Unobfuscated targets get Mixin from Loom's classpath; remapped targets declare the same jars for compile and
+        // run. A compileOnly pin would leave the dev client on the loader's older Mixin, which lacks IAdviceProvider.
+        // sponge-mixin's POM pins ASM 9.8 while the rest of the graph resolves 9.9; the dev classpath then carries both
+        // and the launcher refuses to start on duplicate ASM classes.
+        implementation(spongeMixinCoordinate) {
+            exclude group: 'org.ow2.asm'
+        }
+        implementation "io.github.llamalad7:mixinextras-fabric:0.5.5"
+        // Loom only runs the Mixin annotation processor that writes the refmap when the loader installer declares it, and
+        // this build's loader setup does not. Without the refmap the release jar cannot translate the Mojang targets of
+        // the mixins to intermediary names, so every injection fails in the production client.
+        annotationProcessor spongeMixinCoordinate
     }
 
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -94,16 +109,21 @@ configurations.implementation.extendsFrom(configurations.bundled)
 // The devtools source set holds the perf harness, coverage and smoke tooling. It compiles against the release code and
 // loads only in dev runs as the alumite-devtools mod (loom.mods below), so its classes never enter the release jar.
 // A version's own devtools classes live in versions/<project>/src/devtools/java and compile beside the shared ones.
-// devtools_enabled=false (a target whose harness is not ported yet) leaves the source set empty, so no devtools
-// classes, mixin config or dev run wiring are produced for that target.
-def devtoolsEnabled = findProperty('devtools_enabled') != 'false'
+// devtools_shared_excludes (comma-separated paths under mc/devtools/src/main/java) drops shared files that the version
+// replaces with its own copy in src/devtools/java, or does not port. The exclusion applies to the shared directory only.
+def devtoolsSharedDirectory = rootProject.file('mc/devtools/src/main/java')
+List<String> devtoolsSharedExcludes = (findProperty('devtools_shared_excludes') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
 sourceSets {
     devtools {
-        java.setSrcDirs(devtoolsEnabled ? [rootProject.file('mc/devtools/src/main/java'), project.file('src/devtools/java')] : [])
-        resources.setSrcDirs(devtoolsEnabled ? [rootProject.file('mc/devtools/src/main/resources')] : [])
+        java.setSrcDirs([devtoolsSharedDirectory, project.file('src/devtools/java')])
+        resources.setSrcDirs([rootProject.file('mc/devtools/src/main/resources')])
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
         runtimeClasspath += sourceSets.main.runtimeClasspath
     }
+}
+// Drops the excluded shared files by their absolute path, so a version's copy with the same relative path still compiles.
+tasks.named('compileDevtoolsJava', JavaCompile) {
+    source = source.filter { File sourceFile -> devtoolsSharedExcludes.every { excluded -> sourceFile.path != devtoolsSharedDirectory.toPath().resolve(excluded).toString() } }
 }
 
 configurations {
@@ -113,18 +133,22 @@ configurations {
 }
 
 loom {
-    if (devtoolsEnabled) {
-        mods {
-            "alumite-devtools" {
-                sourceSet sourceSets.devtools
-            }
+    if (isObfuscated) {
+        // The mixins are written against Mojang names; their refmap maps them to the intermediary names the remapped
+        // release jar runs on. Loom's default namespace for Mojang-mapped targets is the named one, which is no mapping.
+        mixin.useLegacyMixinAp.set(true)
+        mixin.refmapTargetNamespace.set('intermediary')
+    }
+    mods {
+        "alumite-devtools" {
+            sourceSet sourceSets.devtools
         }
-        // Loom puts only the run's own source set on the run classpath, so the client run uses devtools (which inherits
-        // main's runtime classpath). Without this the devtools classes and fabric.mod.json never reach the dev client.
-        runs {
-            client {
-                sourceSet.set('devtools')
-            }
+    }
+    // Loom puts only the run's own source set on the run classpath, so the client run uses devtools (which inherits
+    // main's runtime classpath). Without this the devtools classes and fabric.mod.json never reach the dev client.
+    runs {
+        client {
+            sourceSet.set('devtools')
         }
     }
 }
@@ -280,9 +304,76 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
     task.dependsOn 'syncDevRuntimeMods'
 }
 
+// The release check boots the remapped release jar on Loom's production client (intermediary names), the way a
+// player's client runs it. The dev client cannot prove a remapped jar: its runtime namespace is named.
+if (isObfuscated) {
+    configurations {
+        // Fabric API is one umbrella jar and the Modrinth mods are copied as-is, as in the dev client. A transitive pull
+        // would bring a second fabric-loader that the production client then refuses to run beside.
+        releaseCheckMods {
+            transitive = false
+        }
+    }
+    dependencies {
+        releaseCheckMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+        releaseCheckMods "maven.modrinth:iris:${project.iris_modrinth_version}"
+        releaseCheckMods "maven.modrinth:sodium:${project.sodium_modrinth_version}"
+    }
+
+    // The devtools harness is named-mapped Java, so it is remapped the same way as the release jar. It is built only
+    // for this check under build/devtools-prod and never ships or reaches build/libs.
+    tasks.register('devtoolsNamedJar', Jar) {
+        group = 'alumite'
+        description = 'Packs the devtools source set before it is remapped for the production release check.'
+        from sourceSets.devtools.output
+        archiveFileName = 'alumite-devtools-named.jar'
+        destinationDirectory = layout.buildDirectory.dir('devtools-prod')
+    }
+    tasks.register('devtoolsIntermediaryJar', RemapJarTask) {
+        group = 'alumite'
+        description = 'Remaps the devtools harness to intermediary names for the production release check.'
+        inputFile.set(tasks.named('devtoolsNamedJar').flatMap { it.archiveFile })
+        sourceNamespace = 'named'
+        targetNamespace = 'intermediary'
+        archiveFileName = 'alumite-devtools-intermediary.jar'
+        destinationDirectory = layout.buildDirectory.dir('devtools-prod')
+    }
+
+    // Java 21 runs the check, the same runtime the release jar targets; the game directory is kept out of run/ and
+    // build/libs so nothing a check writes can reach the shipped artifacts.
+    tasks.register('bootReleaseClient', ClientProductionRunTask) {
+        group = 'alumite'
+        description = 'Boots the remapped release jar and the devtools harness on the production client for scripts/boot-release.sh.'
+        minecraftVersion = project.minecraft_version
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+        }
+        runDir = layout.buildDirectory.dir('boot-release/game')
+        mods.from(configurations.releaseCheckMods)
+        mods.from(tasks.named('devtoolsIntermediaryJar'))
+        jvmArgs.addAll(['-Dalumite.perf.scenario=quick', '-Dalumite.perf.exit=true', '-Dalumite.perf.mixinAudit=true'])
+        dependsOn 'devtoolsIntermediaryJar'
+    }
+
+    // Loom's production run takes its loader version and libraries from the Fabric installer metadata (loader 0.18.1 for
+    // 1.21.11), which the mods' fabricloader >=0.20.1 requirement rejects. The metadata is replaced once the project is
+    // evaluated: the loader becomes the project's loader_version, and the installer's sponge-mixin, which predates the
+    // IAdviceProvider the loader needs, becomes the Mixin this build compiles against. The dev client resolves its loader
+    // from the dependency graph and is unaffected.
+    project.afterEvaluate {
+        LoomGradleExtension loomExtension = LoomGradleExtension.get(project)
+        InstallerData installerData = loomExtension.installerData
+        loomExtension.installerData = new InstallerData(project.loader_version, installerData.installerJson())
+        // Loom already copied the installer's libraries into loaderLibraries; swap its sponge-mixin for the pinned one.
+        Configuration loaderLibraries = project.configurations.getByName('loaderLibraries')
+        loaderLibraries.dependencies.removeIf { dependency -> dependency.group == 'net.fabricmc' && dependency.name == 'sponge-mixin' }
+        loaderLibraries.dependencies.add(project.dependencies.create(spongeMixinCoordinate))
+    }
+}
+
 // Every mixin listed in the config is checked against this target's named classes before the build passes.
 // The fingerprint file holds the reviewed bytecode of the methods that replacement hooks inject into.
-def mixinConfigs = (mcMixinConfigFiles + (devtoolsEnabled ? [rootProject.file('mc/devtools/src/main/resources/alumite.devtools.mixins.json')] : [])).collect { mixinConfigFile ->
+def mixinConfigs = (mcMixinConfigFiles + [rootProject.file('mc/devtools/src/main/resources/alumite.devtools.mixins.json')]).collect { mixinConfigFile ->
     new JsonSlurper().parse(mixinConfigFile)
 }
 tasks.register('verifyMixins', VerifyMixinsTask) {

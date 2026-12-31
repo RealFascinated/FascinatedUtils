@@ -37,11 +37,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Abilities;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
@@ -239,7 +236,7 @@ public class PerfWorldScenario {
         if (minecraft.getLevelSource().levelExists(worldName)) {
             minecraft.createWorldOpenFlows().openWorld(worldName, () -> fail(minecraft, "world open was cancelled"));
         } else {
-            LevelSettings settings = new LevelSettings(worldName, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+            LevelSettings settings = PerfVersionCalls.INSTANCE.creativeWorldSettings(worldName);
             WorldOptions options = new WorldOptions(scenario.seed(), false, false);
             if (scenario.worldType() == PerfScenario.WorldType.FLAT) {
                 minecraft.createWorldOpenFlows().createFreshLevel(worldName, settings, options, lookup -> lookup.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(ClientAccess.flatWorldPreset()).value().createWorldDimensions(), new TitleScreen());

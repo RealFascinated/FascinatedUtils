@@ -4,6 +4,7 @@ import net.minecraft.client.GuiMessage;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Accessor for private {@link net.minecraft.client.gui.components.ChatComponent} internals.
@@ -20,7 +21,14 @@ public interface ChatComponentAccess {
     void alumite$refreshTrimmedMessages();
 
     /**
-     * Removes the newest stored message and its wrapped lines from the visible chat, without re-wrapping older messages.
+     * Hides stored messages that fail the filter from the visible chat, and re-wraps the visible lines.
+     *
+     * @param messageFilter the predicate a message must pass to stay visible, or null to show every message
+     */
+    void alumite$setVisibleMessageFilter(Predicate<GuiMessage> messageFilter);
+
+    /**
+     * Removes the newest stored message and re-wraps the visible chat lines.
      */
     void alumite$removeNewestMessage();
 

@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.renderer.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import cc.fascinated.fascinatedutils.renderer.geometry.GlyphRunGeometry;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -68,5 +69,16 @@ public class GlyphRunRenderState extends GlyphRunGeometry implements GuiElementR
     @Override
     public ScreenRectangle scissorArea() {
         return scissorArea;
+    }
+
+    /**
+     * Writes this glyph run's vertices. Declared here, not inherited from the geometry base, so the remapped 1.21.11 jar
+     * binds the interface method to an implementation; an inherited method keeps its unmapped name and the call fails.
+     *
+     * @param buffer the target vertex buffer
+     */
+    @Override
+    public void buildVertices(VertexConsumer buffer) {
+        super.buildVertices(buffer);
     }
 }

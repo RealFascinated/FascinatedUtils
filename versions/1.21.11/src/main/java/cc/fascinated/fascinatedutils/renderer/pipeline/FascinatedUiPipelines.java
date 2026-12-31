@@ -3,6 +3,8 @@ package cc.fascinated.fascinatedutils.renderer.pipeline;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import lombok.experimental.UtilityClass;
@@ -34,6 +36,12 @@ public class FascinatedUiPipelines {
             .build();
 
     /**
+     * Shader define that selects the pre-26.2 {@code DynamicTransforms} block order (color modulator before the texture
+     * matrix) in the rounded-rect shader.
+     */
+    private static final String LEGACY_DYNAMIC_TRANSFORMS_DEFINE = "FUI_DYNAMIC_TRANSFORMS_LEGACY_ORDER";
+
+    /**
      * Rounded fill or ring with per-vertex color (solid or vertical gradient).
      */
     public static final RenderPipeline ROUNDED_RECT = register("pipeline/rounded_rect", false);
@@ -51,13 +59,19 @@ public class FascinatedUiPipelines {
      * @return the built pipeline
      */
     private static RenderPipeline register(String pipelinePath, boolean textured) {
+        // Declares the same uniform blocks as vanilla's private MATRICES_PROJECTION_SNIPPET; without them the
+        // projection never reaches the shader and every rounded shape is discarded.
         RenderPipeline.Builder builder = RenderPipeline.builder()
+                .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+                .withUniform("Projection", UniformType.UNIFORM_BUFFER)
                 .withLocation(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, pipelinePath))
                 .withVertexShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect"))
                 .withVertexFormat(ROUNDED_RECT_FORMAT, VertexFormat.Mode.QUADS)
+                .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
                 .withCull(false)
-                .withBlend(BlendFunction.TRANSLUCENT);
+                .withBlend(BlendFunction.TRANSLUCENT)
+                .withShaderDefine(LEGACY_DYNAMIC_TRANSFORMS_DEFINE);
         if (textured) {
             builder.withShaderDefine("TEXTURED").withSampler("Sampler0");
         }

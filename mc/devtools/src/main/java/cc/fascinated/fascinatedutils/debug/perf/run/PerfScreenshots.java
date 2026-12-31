@@ -83,7 +83,7 @@ public class PerfScreenshots {
             return;
         }
         minecraft.options.guiScale().set(Integer.parseInt(guiScale));
-        minecraft.resizeGui();
+        PerfVersionCalls.INSTANCE.resizeGui(minecraft);
     }
 
     /**
@@ -101,7 +101,7 @@ public class PerfScreenshots {
         boolean previousTimestamps = timestamps.getValue();
         timestamps.setValue(false);
         try {
-            SHOT_CHAT_LINES.forEach(line -> chat.addClientSystemMessage(Component.literal(line)));
+            SHOT_CHAT_LINES.forEach(line -> PerfVersionCalls.INSTANCE.addSystemChatLine(chat, Component.literal(line)));
         } finally {
             timestamps.setValue(previousTimestamps);
         }
