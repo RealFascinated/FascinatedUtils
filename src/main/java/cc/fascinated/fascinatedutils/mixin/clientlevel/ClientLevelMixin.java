@@ -101,8 +101,7 @@ public class ClientLevelMixin {
         }
 
         // Entity is culled — run a minimal tick to keep interpolation and hurt flash correct
-        entity.setOldPosAndRot();
-        ++entity.tickCount;
+        entity.commonTick();
         if (entity instanceof LivingEntity living) {
             living.aiStep();
             if (living.hurtTime > 0) {
