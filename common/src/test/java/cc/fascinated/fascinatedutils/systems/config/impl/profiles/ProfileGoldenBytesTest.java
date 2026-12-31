@@ -21,7 +21,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -220,6 +222,32 @@ class ProfileGoldenBytesTest {
 		Assertions.assertTrue(repository.listProfiles().isEmpty());
 		Assertions.assertTrue(Files.exists(brokenFile));
 		Assertions.assertFalse(Files.exists(profilesDirectory.resolve("broken.json.corrupt")));
+	}
+
+	/**
+	 * When the active profile file exists but cannot be read, it is kept, and no replacement Default is created or made
+	 * active in its place, so the user's profile is never hidden behind an empty one.
+	 *
+	 * @throws IOException if the test files cannot be written
+	 */
+	@Test
+	void unreadableActiveProfileBlocksCreatingReplacementDefault() throws IOException {
+		Path profilesDirectory = temporaryDirectory.resolve("profiles");
+		UUID activeId = UUID.randomUUID();
+		Path unreadableFile = profilesDirectory.resolve(activeId + ".json");
+		Files.createDirectories(unreadableFile);
+		ProfileRepository repository = createRepository(profilesDirectory);
+		repository.setActiveProfileId(activeId);
+
+		repository.refreshCache();
+		repository.ensureDefaultProfile();
+
+		Assertions.assertTrue(repository.isActiveProfileUnloadable());
+		Assertions.assertTrue(repository.listProfiles().isEmpty());
+		Assertions.assertEquals(Optional.of(activeId), repository.getActiveProfileId());
+		try (Stream<Path> entries = Files.list(profilesDirectory)) {
+			Assertions.assertEquals(List.of(unreadableFile), entries.toList());
+		}
 	}
 
 	/**
