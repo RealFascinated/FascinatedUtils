@@ -3,12 +3,13 @@ package cc.fascinated.fascinatedutils.systems.turboentities;
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullCounters;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
-import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.common.culling.CullThreadLifecycle;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 public class TurboEntities {
     public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(EntityTypes.ITEM, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.EXPERIENCE_ORB, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.ARMOR_STAND, CullDistances.DECORATION_RENDER_DISTANCE_SQ, EntityTypes.ITEM_DISPLAY, CullDistances.DECORATION_RENDER_DISTANCE_SQ);
@@ -73,7 +75,6 @@ public class TurboEntities {
     private Frustum viewFrustum;
 
     private int cullSnapshotTickCounter;
-    private final CullGameState gameState = new CullGameState();
     private final Settings settings;
     private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle;
 
@@ -81,10 +82,13 @@ public class TurboEntities {
      * Creates the culling lifecycle, which only runs its cull thread while the setting is on and supported.
      *
      * @param settings the global settings holding the turbo entities toggle
+     * @param clientView supplies whether a world is loaded and whether the game is paused
+     * @param playerView supplies whether a local player exists, since a level alone is not enough to cull
      */
-    public TurboEntities(Settings settings) {
+    public TurboEntities(Settings settings, ClientView clientView, PlayerView playerView) {
         this.settings = settings;
-        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboEntities().isEnabled() && !settings.getTurboEntities().isLocked(), gameState::inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
+        BooleanSupplier inWorld = () -> clientView.inWorld() && playerView.present();
+        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboEntities().isEnabled() && !settings.getTurboEntities().isLocked(), inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), inWorld, clientView::isPaused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
     }
 
     /**

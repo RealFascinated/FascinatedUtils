@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.entity;
 
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
-import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
@@ -27,7 +26,6 @@ import java.util.List;
  * hiding the center does not mean the whole box is hidden). A failed check throws, so the test reports FAILED.
  */
 public class CullCorrectnessPerfTest extends PerfTest {
-    private final CullGameState gameState = new CullGameState();
     private static final double WALL_Z = 16;
     private static final double REQUIRED_CULLED_FRACTION = 0.9;
     private static final double MAX_CHECK_DISTANCE = 48;
@@ -45,7 +43,7 @@ public class CullCorrectnessPerfTest extends PerfTest {
     @Override
     public void setup() {
         Minecraft minecraft = Minecraft.getInstance();
-        cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused);
+        cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), () -> Minecraft.getInstance().level != null && Minecraft.getInstance().player != null, () -> Minecraft.getInstance().isPaused());
         cullTask.publishEntityCullSnapshotFromWorld(minecraft);
         cullTask.publishBlockEntityCullSnapshotFromWorld(minecraft, TurboEntities.BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP);
         Camera camera = minecraft.gameRenderer.mainCamera();

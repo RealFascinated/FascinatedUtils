@@ -18,7 +18,7 @@ class CullThreadLifecycleTest {
     void unsupportedCapabilityStartsNoCullThread() {
         PlatformCapabilities unsupportedEverything = capability -> Optional.of("alumite.capability.entity_culling.unavailable");
         AtomicBoolean taskCreated = new AtomicBoolean();
-        CullThreadLifecycle<AbstractCullTask> lifecycle = new CullThreadLifecycle<>(
+        CullThreadLifecycle<CullWorker> lifecycle = new CullThreadLifecycle<>(
                 () -> unsupportedEverything.supports(Capability.ENTITY_CULLING),
                 () -> true,
                 () -> {

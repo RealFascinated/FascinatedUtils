@@ -194,8 +194,8 @@ public class AlumiteClient implements ClientModInitializer {
                 () -> hudManager.setEditMode(!hudManager.isEditMode()));
         Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
         Alumite alumite = new Alumite(buildInfo, install.dataDirectory(), platform.session());
-        TurboEntities turboEntities = new TurboEntities(settings);
-        TurboParticles turboParticles = new TurboParticles(settings);
+        TurboEntities turboEntities = new TurboEntities(settings, platform.client(), platform.player());
+        TurboParticles turboParticles = new TurboParticles(settings, platform.client(), platform.player());
         TurboWeather turboWeather = new TurboWeather(settings);
         WaypointRepository waypointRepository = new WaypointRepository(install.dataDirectory().resolve("waypoints.json"), platform.client(), platform.world());
         hudManager = new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate, uiScale, uiOverlays, settings);

@@ -1,8 +1,5 @@
 package cc.fascinated.fascinatedutils.common.culling;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
@@ -10,10 +7,9 @@ import java.util.function.Supplier;
  * Mirrors a turbo setting and starts or stops its daemon cull thread when the setting changes or the client
  * enters or leaves a world.
  *
- * @param <T> the cull task type run on the thread
+ * @param <T> the cull pass type run on the thread
  */
-@RequiredArgsConstructor
-public class CullThreadLifecycle<T extends AbstractCullTask> {
+public class CullThreadLifecycle<T extends CullWorker> {
     private final BooleanSupplier settingEnabled;
     private final BooleanSupplier inWorld;
     private final Supplier<T> taskFactory;
@@ -27,8 +23,25 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
      */
     private volatile boolean enabled = false;
 
-    @Getter
     private volatile T task;
+
+    /**
+     * Creates a lifecycle that starts no thread until {@link #onClientStarted()} or {@link #onClientTick()} runs.
+     *
+     * @param settingEnabled supplies whether the user has the turbo setting on and it is supported
+     * @param inWorld supplies whether a world is loaded
+     * @param taskFactory creates a fresh cull pass each time a thread starts
+     * @param threadName the name given to the daemon thread
+     * @param onThreadStarted runs on the client thread just before a new thread starts, to reset per-session state
+     */
+    public CullThreadLifecycle(BooleanSupplier settingEnabled, BooleanSupplier inWorld, Supplier<T> taskFactory,
+                               String threadName, Runnable onThreadStarted) {
+        this.settingEnabled = settingEnabled;
+        this.inWorld = inWorld;
+        this.taskFactory = taskFactory;
+        this.threadName = threadName;
+        this.onThreadStarted = onThreadStarted;
+    }
 
     /**
      * Whether the turbo system is on and has a running cull task, so culled flags can be trusted.
@@ -39,6 +52,20 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
         return enabled && task != null;
     }
 
+    /**
+     * The cull pass currently running, or null while culling is off.
+     *
+     * @return the active cull pass, or null
+     */
+    public T getTask() {
+        return task;
+    }
+
+    /**
+     * Whether the cull thread is still running.
+     *
+     * @return true while the thread that runs the current cull pass is alive
+     */
     public boolean isThreadAlive() {
         return task != null && thread != null && thread.isAlive();
     }
@@ -47,6 +74,9 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
         return settingEnabled.getAsBoolean() && inWorld.getAsBoolean();
     }
 
+    /**
+     * Starts the thread if the setting is on when the client finishes starting.
+     */
     public void onClientStarted() {
         previousEnabledState = shouldRun();
         enabled = previousEnabledState;
@@ -55,6 +85,9 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
         }
     }
 
+    /**
+     * Starts or stops the thread when the setting or the world changes, and restarts a worker that died.
+     */
     public void onClientTick() {
         boolean nowEnabled = shouldRun();
         enabled = nowEnabled;
@@ -81,6 +114,9 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
         }
     }
 
+    /**
+     * Turns culling off and stops the thread when the client shuts down.
+     */
     public void onClientStopping() {
         enabled = false;
         stopThread();

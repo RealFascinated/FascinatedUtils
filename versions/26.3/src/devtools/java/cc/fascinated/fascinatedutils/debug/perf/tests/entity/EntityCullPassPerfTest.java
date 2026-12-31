@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.entity;
 
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
-import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.EntitiesPerfScene;
@@ -17,7 +16,6 @@ import java.util.List;
  * {@link EntitiesCullTask} so the live cull thread's state is not shared. Settings match TurboEntities.
  */
 public class EntityCullPassPerfTest extends PerfTest {
-    private final CullGameState gameState = new CullGameState();
     private EntitiesCullTask cullTask;
     private Vec3 cameraPosition;
 
@@ -28,7 +26,7 @@ public class EntityCullPassPerfTest extends PerfTest {
     @Override
     public void setup() {
         Minecraft minecraft = Minecraft.getInstance();
-        cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused);
+        cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), () -> Minecraft.getInstance().level != null && Minecraft.getInstance().player != null, () -> Minecraft.getInstance().isPaused());
         cullTask.publishEntityCullSnapshotFromWorld(minecraft);
         cullTask.publishBlockEntityCullSnapshotFromWorld(minecraft, TurboEntities.BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP);
         cameraPosition = minecraft.gameRenderer.mainCamera().position();

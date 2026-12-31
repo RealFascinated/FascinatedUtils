@@ -27,7 +27,7 @@ import java.util.function.BooleanSupplier;
  * Background worker that culls a published snapshot against the latest camera and frustum handed over by the render thread.
  */
 @Slf4j
-public abstract class AbstractCullTask implements Runnable {
+public abstract class AbstractCullTask implements CullWorker {
     private static final int OCCLUSION_RANGE = 128;
 
     private final OcclusionCullingInstance culling;

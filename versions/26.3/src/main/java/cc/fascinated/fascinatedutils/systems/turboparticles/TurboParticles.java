@@ -1,15 +1,18 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
-import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.common.culling.CullThreadLifecycle;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.PlayerView;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
+
+import java.util.function.BooleanSupplier;
 
 /**
  * Turbo Particles: background frustum + occlusion culling for billboard particles.
@@ -26,7 +29,6 @@ public class TurboParticles {
     private int captureTickCounter;
     @Getter
     private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
-    private final CullGameState gameState = new CullGameState();
     private final Settings settings;
     private final CullThreadLifecycle<ParticleCullTask> cullLifecycle;
 
@@ -34,10 +36,13 @@ public class TurboParticles {
      * Creates the culling lifecycle, which only runs its cull thread while the setting is on and supported.
      *
      * @param settings the global settings holding the turbo particles toggle
+     * @param clientView supplies whether a world is loaded and whether the game is paused
+     * @param playerView supplies whether a local player exists, since a level alone is not enough to cull
      */
-    public TurboParticles(Settings settings) {
+    public TurboParticles(Settings settings, ClientView clientView, PlayerView playerView) {
         this.settings = settings;
-        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboParticles().isEnabled() && !settings.getTurboParticles().isLocked(), gameState::inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-ParticleCulling", () -> {
+        BooleanSupplier inWorld = () -> clientView.inWorld() && playerView.present();
+        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboParticles().isEnabled() && !settings.getTurboParticles().isLocked(), inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), inWorld, clientView::isPaused), "FascinatedUtils-ParticleCulling", () -> {
             snapshotTick = -1;
             captureTickCounter = 0;
         });
