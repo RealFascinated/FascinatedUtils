@@ -7,7 +7,6 @@ import cc.fascinated.fascinatedutils.common.AlumiteEnvironment;
 import cc.fascinated.fascinatedutils.updater.verify.StagedJarVerifier;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import net.minecraft.util.Util;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executors;
@@ -37,6 +37,7 @@ public class Updater {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration DOWNLOAD_TIMEOUT = Duration.ofMinutes(2);
     private static final int WINDOWS_MOVE_ATTEMPTS = 600;
+    private static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
     private static final int MAX_REDIRECTS = 5;
     private static final long MAX_DOWNLOAD_BYTES = 50L * 1024 * 1024;
     private static final Set<Integer> REDIRECT_STATUSES = Set.of(301, 302, 303, 307, 308);
@@ -402,7 +403,7 @@ public class Updater {
             return;
         }
 
-        if (Util.getPlatform() == Util.OS.WINDOWS) {
+        if (WINDOWS) {
             runWindowsUpdater(staged, current);
             return;
         }

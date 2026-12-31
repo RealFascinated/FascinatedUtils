@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.input.TextInput;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
@@ -24,6 +25,7 @@ public class SettingsTabContext {
     private final ColorPickerController colorPicker;
     private final Translator translator;
     private final TextInput textInput;
+    private final TextService textService;
 
     /**
      * Explains why a module cannot be switched on.
@@ -33,6 +35,6 @@ public class SettingsTabContext {
      */
     public @Nullable String restrictionReason(Module module) {
         ModuleRestriction restriction = module.findActiveRestriction();
-        return restriction == null ? null : restriction.translatedReason(translator);
+        return restriction == null ? null : restriction.translatedReason(textService, translator);
     }
 }

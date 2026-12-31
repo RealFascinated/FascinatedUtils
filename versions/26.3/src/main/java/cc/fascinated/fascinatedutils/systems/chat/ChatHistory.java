@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.chat;
 
-import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatHistoryText;
 import cc.fascinated.fascinatedutils.platform.client.ChatLog;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
@@ -10,8 +9,6 @@ import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import meteordevelopment.orbit.EventHandler;
@@ -135,7 +132,7 @@ public class ChatHistory {
         ticksSinceFlush = 0;
         StringBuilder content = new StringBuilder();
         for (TextLine entry : entries) {
-            MinecraftChatHistoryText.encode(entry).ifPresent(json -> content.append(json).append(System.lineSeparator()));
+            chatLog.encode(entry).ifPresent(json -> content.append(json).append(System.lineSeparator()));
         }
         for (String unparsedLine : unparsedLines) {
             content.append(unparsedLine).append(System.lineSeparator());
@@ -158,8 +155,10 @@ public class ChatHistory {
                     continue;
                 }
                 try {
-                    JsonElement json = JsonParser.parseString(line);
-                    MinecraftChatHistoryText.decode(json).ifPresentOrElse(entries::add, () -> unparsedLines.add(line));
+                    chatLog.decode(line).ifPresentOrElse(entries::add, () -> {
+                        unparsedLines.add(line);
+                        log.warn("Skipping unreadable chat history line");
+                    });
                 } catch (RuntimeException exception) {
                     // Kept and written back on save so one bad line neither aborts the load nor erases the rest of the history.
                     unparsedLines.add(line);

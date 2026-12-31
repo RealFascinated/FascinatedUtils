@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
@@ -30,13 +30,14 @@ public class ModuleRestriction {
     /**
      * Resolves the text explaining the restriction for a plain-text UI control.
      *
+     * @param textService lays out the reason so it can be read as plain text
      * @param translator the active translations for the UI
      * @return the reason in the active language
      */
-    public String translatedReason(Translator translator) {
+    public String translatedReason(TextService textService, Translator translator) {
         int generation = translator.generation();
         if (translatedReason == null || generation != reasonGeneration) {
-            translatedReason = AdventureText.plain(reason);
+            translatedReason = textService.component(reason).plain();
             reasonGeneration = generation;
         }
         return translatedReason;

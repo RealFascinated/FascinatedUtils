@@ -7,8 +7,12 @@ import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,12 +49,15 @@ public class MinecraftChatLog implements ChatLog {
 
     @Override
     public void addSessionMarker() {
-        MinecraftChatHistoryText.addSessionMarker(chat());
+        chat().alumite$addDirect(Component.translatable("alumite.module.chat.previous_session")
+                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }
 
     @Override
     public Optional<String> encode(TextLine line) {
-        return MinecraftChatHistoryText.encode(line).map(JsonElement::toString);
+        return ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, ((MinecraftTextLine) line).getContents())
+                .result()
+                .map(JsonElement::toString);
     }
 
     @Override
@@ -61,6 +68,6 @@ public class MinecraftChatLog implements ChatLog {
         } catch (JsonParseException exception) {
             return Optional.empty();
         }
-        return MinecraftChatHistoryText.decode(element);
+        return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, element).result().map(MinecraftTextLine::new);
     }
 }

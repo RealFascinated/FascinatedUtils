@@ -104,7 +104,7 @@ public class ModSettingsScreen extends UiScreen {
         UiState<Integer> revision = settingsState.revision();
         Runnable refresh = () -> revision.set(revision.get() + 1);
         SettingsLayout layout = new SettingsLayout(scale);
-        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator, textInput);
+        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator, textInput, this.context.textService());
         SettingsTab tab = currentTab(context);
 
         PositionedNode<?> root = new PositionedNode<>().full();

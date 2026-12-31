@@ -187,7 +187,7 @@ public class AlumiteClient implements ClientModInitializer {
         GuiScreens screens = new GuiScreens(uiScale, input, textService, textInput);
         UiOverlays uiOverlays = new UiOverlays(textService, uiScale);
         ToastManager toastManager = new ToastManager(uiOverlays);
-        ScreenContext screenContext = new ScreenContext(screens, uiScale, textInput,
+        ScreenContext screenContext = new ScreenContext(screens, uiScale, textInput, textService,
                 () -> platform.desktop().openFolder(screenshotsDirectory()), toastManager);
         // Settings and the HUD refer to each other: the HUD edit keybind toggles the HUD, which reads the seamless panels setting.
         settings = new Settings(translator, platform.capabilities(), KeybindsWrapper.INSTANCE, screenContext,
