@@ -48,7 +48,7 @@ public class TextureManager {
     private final Cache<String, LoadedTexture> textures = CacheBuilder.newBuilder()
             .expireAfterAccess(30, TimeUnit.MINUTES)
             .maximumWeight(512 * 1024 * 1024L) // 512 MB cap
-            .weigher((String _, LoadedTexture v) -> (int) Math.min(v.size(), Integer.MAX_VALUE))
+            .weigher((String textureKey, LoadedTexture texture) -> (int) Math.min(texture.size(), Integer.MAX_VALUE))
             .removalListener(notification -> {
                 // Skip release for REPLACED: the new texture's registerTexture() already called
                 // mc.getTextureManager().register(), which closes the old DynamicTexture. Calling

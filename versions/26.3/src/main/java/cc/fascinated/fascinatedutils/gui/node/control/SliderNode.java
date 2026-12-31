@@ -1,13 +1,12 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
+import cc.fascinated.fascinatedutils.common.math.Argb;
 import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
@@ -122,7 +121,7 @@ public class SliderNode extends InteractiveNode<SliderNode> {
 
     private void applyPointer(float pointerX) {
         float usableWidth = Math.max(1, bounds().width() - THUMB_SIZE);
-        float fraction = Mth.clamp((pointerX - bounds().positionX() - THUMB_SIZE / 2f) / usableWidth, 0f, 1f);
+        float fraction = Math.clamp((pointerX - bounds().positionX() - THUMB_SIZE / 2f) / usableWidth, 0f, 1f);
         onChange.accept(snap(min + fraction * (max - min)));
     }
 
@@ -131,8 +130,15 @@ public class SliderNode extends InteractiveNode<SliderNode> {
      * never accumulate floating point error.
      */
     private double snap(double rawValue) {
-        double steps = Math.round((Mth.clamp(rawValue, min, max) - min) / step);
-        return Mth.clamp(min + steps * step, min, max);
+        double steps = Math.round((limitSliderValue(rawValue) - min) / step);
+        return limitSliderValue(min + steps * step);
+    }
+
+    private double limitSliderValue(double value) {
+        if (Double.isNaN(max) || Double.compare(min, max) > 0) {
+            return value < min ? min : Math.min(value, max);
+        }
+        return Math.clamp(value, min, max);
     }
 
     @Override
@@ -144,7 +150,7 @@ public class SliderNode extends InteractiveNode<SliderNode> {
         boolean disabled = isDisabled();
 
         double range = max - min;
-        float fraction = range <= 0.0 ? 0f : Mth.clamp((float) ((valueSupplier.getAsDouble() - min) / range), 0f, 1f);
+        float fraction = range <= 0.0 ? 0f : Math.clamp((float) ((valueSupplier.getAsDouble() - min) / range), 0f, 1f);
         int usableWidth = Math.max(1, width - THUMB_SIZE);
         int thumbX = positionX + Math.round(fraction * usableWidth);
         int trackY = positionY + (height - TRACK_HEIGHT) / 2;
@@ -156,7 +162,7 @@ public class SliderNode extends InteractiveNode<SliderNode> {
         activeAnim.target((isPressed() || isHovered()) && !disabled ? 1f : 0f);
         activeAnim.tick(deltaSeconds);
         float active = activeAnim.value();
-        int thumbColor = ARGB.srgbLerp(active, renderFrame.theme().textPrimary(), renderFrame.theme().buttonBorderHover());
+        int thumbColor = Argb.srgbLerp(active, renderFrame.theme().textPrimary(), renderFrame.theme().buttonBorderHover());
         float thumbSize = THUMB_SIZE + 3f * active + (isPressed() ? 1f : 0f);
         float thumbOffset = (THUMB_SIZE - thumbSize) / 2f;
         drawFocusRing(renderFrame, positionX, positionY, width, height, height / 2f);

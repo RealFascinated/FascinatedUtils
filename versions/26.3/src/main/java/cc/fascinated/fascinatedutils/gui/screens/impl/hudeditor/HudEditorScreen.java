@@ -30,7 +30,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 
@@ -74,7 +73,7 @@ public class HudEditorScreen extends RootScreen {
     @Override
     public void renderCustom(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         deltaSeconds = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks() / 20f;
-        deltaSeconds = Mth.clamp(deltaSeconds, 0f, 1f);
+        deltaSeconds = Math.clamp(deltaSeconds, 0f, 1f);
         screenAnim.tick(deltaSeconds);
         screenAnim.show();
         brandingAnim.tick(deltaSeconds);
@@ -149,13 +148,13 @@ public class HudEditorScreen extends RootScreen {
 
     private void addSnapGuides(PositionedNode<?> root, int canvasWidth, int canvasHeight) {
         if (Float.isFinite(pointerSession.snapGuideX())) {
-            int guideX = Math.round(Mth.clamp(pointerSession.snapGuideX(), 0f, canvasWidth));
+            int guideX = Math.round(Math.clamp(pointerSession.snapGuideX(), 0f, canvasWidth));
             root.addChild(new RectNode()
                     .setFillArgb(pointerSession.snapGuideXIsCenter() ? SNAP_GUIDE_CENTER_COLOR : SNAP_GUIDE_COLOR)
                     .left(guideX).top(0).size(1, canvasHeight));
         }
         if (Float.isFinite(pointerSession.snapGuideY())) {
-            int guideY = Math.round(Mth.clamp(pointerSession.snapGuideY(), 0f, canvasHeight));
+            int guideY = Math.round(Math.clamp(pointerSession.snapGuideY(), 0f, canvasHeight));
             root.addChild(new RectNode()
                     .setFillArgb(pointerSession.snapGuideYIsCenter() ? SNAP_GUIDE_CENTER_COLOR : SNAP_GUIDE_COLOR)
                     .left(0).top(guideY).size(canvasWidth, 1));

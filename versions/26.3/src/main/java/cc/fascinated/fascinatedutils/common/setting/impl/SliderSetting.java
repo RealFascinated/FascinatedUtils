@@ -5,7 +5,6 @@ import cc.fascinated.fascinatedutils.common.setting.Setting;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import lombok.Getter;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
@@ -35,7 +34,7 @@ public class SliderSetting extends Setting<Number> {
      */
     public static float snapValue(float rawValue, float min, float max, float step) {
         if (step <= 0f || Float.isNaN(step)) {
-            return Mth.clamp(rawValue, min, max);
+            return limitSliderValue(rawValue, min, max);
         }
         float stepIndex = (rawValue - min) / step;
         float snapped = min + Math.round(stepIndex) * step;
@@ -46,6 +45,13 @@ public class SliderSetting extends Setting<Number> {
             snapped = max;
         }
         return snapped;
+    }
+
+    private static float limitSliderValue(float value, float min, float max) {
+        if (Float.isNaN(max) || Float.compare(min, max) > 0) {
+            return value < min ? min : Math.min(value, max);
+        }
+        return Math.clamp(value, min, max);
     }
 
     /**
@@ -69,7 +75,7 @@ public class SliderSetting extends Setting<Number> {
             super.setValue(snapValue(getDefaultValue().floatValue(), min, max, step));
             return;
         }
-        super.setValue(snapValue(Mth.clamp(value.floatValue(), min, max), min, max, step));
+        super.setValue(snapValue(limitSliderValue(value.floatValue(), min, max), min, max, step));
     }
 
     /**

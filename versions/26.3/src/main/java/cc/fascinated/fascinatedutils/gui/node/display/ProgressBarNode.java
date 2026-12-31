@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.gui.node.display;
 
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import net.minecraft.util.Mth;
 
 import java.util.function.DoubleSupplier;
 
@@ -49,7 +48,7 @@ public class ProgressBarNode extends PositionedNode<ProgressBarNode> {
         float barY = bounds().positionY();
         float barWidth = bounds().width();
         float barHeight = bounds().height();
-        float fillWidth = barWidth * (float) Mth.clamp(progress.getAsDouble(), 0d, 1d);
+        float fillWidth = barWidth * (float) Math.clamp(progress.getAsDouble(), 0d, 1d);
         drawBar(renderFrame, barX, barY, barWidth, barHeight, trackArgb);
         if (fillWidth > 0f) {
             drawBar(renderFrame, barX, barY, fillWidth, barHeight, fillArgb);

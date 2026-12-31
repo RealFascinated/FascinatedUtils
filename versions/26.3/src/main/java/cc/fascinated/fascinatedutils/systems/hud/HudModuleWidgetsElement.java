@@ -9,7 +9,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
-import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.NonNull;
@@ -36,7 +35,7 @@ public class HudModuleWidgetsElement implements HudElement {
         }
         float canvasWidth = HudLayoutCanvas.width();
         float canvasHeight = HudLayoutCanvas.height();
-        hudManager.renderHUD(graphics, canvasWidth, canvasHeight, Mth.clamp(deltaSeconds, 0f, 1f));
+        hudManager.renderHUD(graphics, canvasWidth, canvasHeight, Math.clamp(deltaSeconds, 0f, 1f));
         profiler.pop();
     }
 }

@@ -96,7 +96,7 @@ public class Renderer2D {
         if (factor >= 0.999f) {
             return color;
         }
-        int scaledAlpha = Mth.clamp(Math.round(ARGB.alpha(color) * factor), 0, 255);
+        int scaledAlpha = Math.clamp(Math.round(ARGB.alpha(color) * factor), 0, 255);
         return ARGB.color(scaledAlpha, ARGB.red(color), ARGB.green(color), ARGB.blue(color));
     }
 
@@ -132,7 +132,7 @@ public class Renderer2D {
      * @param alphaFactor multiplier in the range 0 to 1
      */
     public void setAlpha(float alphaFactor) {
-        this.alpha = Mth.clamp(alphaFactor, 0f, 1f);
+        this.alpha = Math.clamp(alphaFactor, 0f, 1f);
     }
 
     /**

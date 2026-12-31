@@ -1,8 +1,7 @@
 package cc.fascinated.fascinatedutils.common.color;
 
+import cc.fascinated.fascinatedutils.common.math.Argb;
 import lombok.experimental.UtilityClass;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 @UtilityClass
 public class Colors {
@@ -24,12 +23,12 @@ public class Colors {
         if (reversed) {
             percentGood = 1f - percentGood;
         }
-        float clamped = Mth.clamp(percentGood, 0f, 1f);
+        float clamped = Math.clamp(percentGood, 0f, 1f);
         float eased = clamped * clamped * (3f - 2f * clamped);
         if (eased <= 0.5f) {
-            return ARGB.transparent(ARGB.srgbLerp(2f * eased, BAD_COLOR, WARNING_COLOR));
+            return Argb.transparent(Argb.srgbLerp(2f * eased, BAD_COLOR, WARNING_COLOR));
         }
-        return ARGB.transparent(ARGB.srgbLerp(2f * (eased - 0.5f), WARNING_COLOR, GOOD_COLOR));
+        return Argb.transparent(Argb.srgbLerp(2f * (eased - 0.5f), WARNING_COLOR, GOOD_COLOR));
     }
 
     /**

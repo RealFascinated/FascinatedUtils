@@ -17,7 +17,6 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget.CrosshairTarget;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -76,9 +75,9 @@ public class WawlaHudPanel extends HudPanel {
         }
 
         if (lastCrosshairTarget.showBreakBar()) {
-            float targetBreakProgress = Mth.clamp(lastCrosshairTarget.breakProgress(), 0f, 1f);
-            float lerpFactor = targetBreakProgress >= smoothedBreakProgress ? Mth.clamp(deltaSeconds * 20f, 0f, 1f) : Mth.clamp(deltaSeconds * BREAK_BAR_LERP_SPEED, 0f, 1f);
-            smoothedBreakProgress = Mth.lerp(lerpFactor, smoothedBreakProgress, targetBreakProgress);
+            float targetBreakProgress = Math.clamp(lastCrosshairTarget.breakProgress(), 0f, 1f);
+            float lerpFactor = targetBreakProgress >= smoothedBreakProgress ? Math.clamp(deltaSeconds * 20f, 0f, 1f) : Math.clamp(deltaSeconds * BREAK_BAR_LERP_SPEED, 0f, 1f);
+            smoothedBreakProgress += lerpFactor * (targetBreakProgress - smoothedBreakProgress);
             breakBarAnim.show();
         }
         else {

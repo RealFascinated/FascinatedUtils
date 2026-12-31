@@ -16,7 +16,6 @@ import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 @Getter
 public class ZoomModule extends Module {
@@ -55,7 +54,7 @@ public class ZoomModule extends Module {
     }
 
     private int baseMagnification() {
-        return Mth.clamp(Math.round(zoomLevel.getValue().floatValue()), 1, (int) ZOOM_MAX_MAGNIFICATION);
+        return Math.clamp(Math.round(zoomLevel.getValue().floatValue()), 1, (int) ZOOM_MAX_MAGNIFICATION);
     }
 
     /**
@@ -74,7 +73,9 @@ public class ZoomModule extends Module {
         if (!isEnabled()) {
             return fovDegrees;
         }
-        float displayScale = smoothZoom.isEnabled() ? Mth.lerp(Mth.clamp(tickProgress, 0f, 1f), appliedZoomScaleTickStart, appliedZoomScale) : appliedZoomScale;
+        float displayScale = smoothZoom.isEnabled()
+                ? appliedZoomScaleTickStart + Math.clamp(tickProgress, 0f, 1f) * (appliedZoomScale - appliedZoomScaleTickStart)
+                : appliedZoomScale;
         if (isUnzoomed(displayScale)) {
             return fovDegrees;
         }
@@ -95,7 +96,7 @@ public class ZoomModule extends Module {
         if (isUnzoomed(appliedZoomScale)) {
             return 1f;
         }
-        return Mth.clamp(appliedZoomScale, ZOOM_MOUSE_LOOK_SCALE_MIN, 1f);
+        return Math.clamp(appliedZoomScale, ZOOM_MOUSE_LOOK_SCALE_MIN, 1f);
     }
 
     /**
@@ -212,7 +213,7 @@ public class ZoomModule extends Module {
             targetScale = 1f / magnification;
         }
         if (smoothZoom.isEnabled()) {
-            appliedZoomScale = Mth.lerp(ZOOM_LERP_STEP_PER_TICK, appliedZoomScale, targetScale);
+            appliedZoomScale += ZOOM_LERP_STEP_PER_TICK * (targetScale - appliedZoomScale);
             if (Math.abs(appliedZoomScale - targetScale) < ZOOM_SCALE_EPSILON) {
                 appliedZoomScale = targetScale;
             }

@@ -24,7 +24,7 @@ public class ItemStackSizeCalculator {
             // Not cached: a size computed without a connection would otherwise stick as 0 for this stack.
             return 0L;
         }
-        return sizeCache.computeIfAbsent(ItemStack.hashItemAndComponents(stack), _ -> {
+        return sizeCache.computeIfAbsent(ItemStack.hashItemAndComponents(stack), stackHash -> {
             RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), client.getConnection().registryAccess());
             try {
                 ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack);

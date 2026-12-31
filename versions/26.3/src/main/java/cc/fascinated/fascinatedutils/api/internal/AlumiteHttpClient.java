@@ -10,7 +10,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.util.Mth;
 
 import java.io.IOException;
 import java.net.URI;
@@ -124,7 +123,7 @@ public final class AlumiteHttpClient {
                 return 0L;
             }
         }).orElse(0L);
-        return Mth.clamp(retryAfterMs, backoffMs, MAX_RETRY_DELAY_MS);
+        return Math.clamp(retryAfterMs, backoffMs, MAX_RETRY_DELAY_MS);
     }
 
     private void sleepBeforeRetry(long delayMs) {

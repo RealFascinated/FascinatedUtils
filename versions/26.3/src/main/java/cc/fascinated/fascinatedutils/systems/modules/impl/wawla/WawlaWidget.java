@@ -24,7 +24,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -104,7 +103,7 @@ public class WawlaWidget extends HudHostModule {
         if (currentBreakingPos == null || !currentBreakingPos.equals(blockPos)) {
             return 0f;
         }
-        return Mth.clamp(mc.gameMode.getDestroyStage() / 10f, 0f, 1f);
+        return Math.clamp(mc.gameMode.getDestroyStage() / 10f, 0f, 1f);
     }
 
     public @Nullable CrosshairTarget resolveCrosshairTarget(boolean editorMode) {

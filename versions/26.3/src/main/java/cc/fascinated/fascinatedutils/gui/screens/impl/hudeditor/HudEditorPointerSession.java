@@ -7,7 +7,6 @@ import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -132,7 +131,7 @@ public class HudEditorPointerSession {
         float dragOriginX = HudEditorChrome.scaleDragOriginX(scalingWidget);
         float dragOriginY = HudEditorChrome.scaleDragOriginY(scalingWidget);
         float pointerDistance = Math.max(HudEditorChrome.SCALE_DRAG_MIN_REFERENCE_DISTANCE, (float) Math.hypot(pointerX - dragOriginX, pointerY - dragOriginY));
-        float nextScale = Mth.clamp(scaleDragStartScale * (pointerDistance / scaleDragReferenceDistance), HudPanel.MIN_SCALE, HudPanel.MAX_SCALE);
+        float nextScale = Math.clamp(scaleDragStartScale * (pointerDistance / scaleDragReferenceDistance), HudPanel.MIN_SCALE, HudPanel.MAX_SCALE);
         scalingWidget.getHudState().setScale(HudEditorChrome.snapScaleNearUnity(nextScale));
         float shiftX = dragOriginX - HudEditorChrome.scaleDragOriginX(scalingWidget);
         float shiftY = dragOriginY - HudEditorChrome.scaleDragOriginY(scalingWidget);
@@ -159,8 +158,8 @@ public class HudEditorPointerSession {
         }
         float maxX = Math.max(0f, canvasWidth - widget.getScaledWidth());
         float maxY = Math.max(0f, canvasHeight - widget.getScaledHeight());
-        widget.getHudState().setPositionX(Mth.clamp(widget.getHudState().getPositionX(), 0f, maxX));
-        widget.getHudState().setPositionY(Mth.clamp(widget.getHudState().getPositionY(), 0f, maxY));
+        widget.getHudState().setPositionX(Math.clamp(widget.getHudState().getPositionX(), 0f, maxX));
+        widget.getHudState().setPositionY(Math.clamp(widget.getHudState().getPositionY(), 0f, maxY));
         widget.captureNearestHudAnchorFromPosition(canvasWidth, canvasHeight);
         widget.applyHudAnchorToPosition(canvasWidth, canvasHeight);
     }
@@ -202,8 +201,8 @@ public class HudEditorPointerSession {
         }
         float canvasWidth = HudLayoutCanvas.width();
         float canvasHeight = HudLayoutCanvas.height();
-        selected.getHudState().setPositionX(Mth.clamp(newX, 0f, Math.max(0f, canvasWidth - selected.getScaledWidth())));
-        selected.getHudState().setPositionY(Mth.clamp(newY, 0f, Math.max(0f, canvasHeight - selected.getScaledHeight())));
+        selected.getHudState().setPositionX(Math.clamp(newX, 0f, Math.max(0f, canvasWidth - selected.getScaledWidth())));
+        selected.getHudState().setPositionY(Math.clamp(newY, 0f, Math.max(0f, canvasHeight - selected.getScaledHeight())));
         selected.captureNearestHudAnchorFromPosition(canvasWidth, canvasHeight);
         return true;
     }

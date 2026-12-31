@@ -16,7 +16,6 @@ import lombok.Getter;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
@@ -347,8 +346,8 @@ public abstract class HudPanel {
             case CENTER -> halfCanvasHeight - halfWidgetHeight + offsetY;
         };
 
-        hudState.setPositionX(Mth.clamp(resolvedX, 0f, maxOffsetX));
-        hudState.setPositionY(Mth.clamp(resolvedY, 0f, maxOffsetY));
+        hudState.setPositionX(Math.clamp(resolvedX, 0f, maxOffsetX));
+        hudState.setPositionY(Math.clamp(resolvedY, 0f, maxOffsetY));
     }
 
     public void captureNearestHudAnchorFromPosition(float canvasWidth, float canvasHeight) {

@@ -7,7 +7,6 @@ import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.ClipRegion;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 import java.util.Objects;
@@ -135,7 +134,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         }
         // Shorter text must not leave the view scrolled past its end.
         int maxScroll = Math.max(0, renderFrame.measureTextWidth(text, false) - textAreaWidth);
-        scrollOffsetX = Mth.clamp(scrollOffsetX, 0, maxScroll);
+        scrollOffsetX = Math.clamp(scrollOffsetX, 0, maxScroll);
 
         lastLineHeight = lineHeight;
         lastTextAreaWidth = textAreaWidth;
@@ -301,8 +300,8 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         frame.pushClip(new ClipRegion(posX + UiMetrics.INPUT_PAD_X, posY + 1, lastTextAreaWidth, height - 2));
 
         if (focused && handler.hasSelection()) {
-            int selectionStart = Mth.clamp(handler.selectStart(), 0, text.length());
-            int selectionEnd = Mth.clamp(handler.selectEnd(), 0, text.length());
+            int selectionStart = Math.clamp(handler.selectStart(), 0, text.length());
+            int selectionEnd = Math.clamp(handler.selectEnd(), 0, text.length());
             int startPixels = frame.measureTextWidth(text.substring(0, selectionStart), false);
             int endPixels = frame.measureTextWidth(text.substring(0, selectionEnd), false);
             if (endPixels > startPixels) {

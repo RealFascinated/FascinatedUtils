@@ -126,7 +126,7 @@ public class ClientLevelMixin {
     @Unique
     private int getWardenHeartBeatDelay(Warden warden) {
         float f = (float) warden.getClientAngerLevel() / AngerLevel.ANGRY.getMinimumAnger();
-        return 40 - Mth.floor(Mth.clamp(f, 0.0F, 1.0F) * 30.0F);
+        return 40 - Mth.floor(Math.clamp(f, 0.0F, 1.0F) * 30.0F);
     }
 
     /**

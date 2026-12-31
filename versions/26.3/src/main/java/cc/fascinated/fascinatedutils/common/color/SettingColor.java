@@ -1,12 +1,11 @@
 package cc.fascinated.fascinatedutils.common.color;
 
+import cc.fascinated.fascinatedutils.common.math.Argb;
 import com.google.gson.JsonObject;
 import java.util.concurrent.ThreadLocalRandom;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 @Getter
 @Setter
@@ -57,8 +56,8 @@ public class SettingColor {
      * @return a new SettingColor
      */
     public static SettingColor fromHsv(float hue, float saturation, float value) {
-        int argb = Mth.hsvToRgb((hue % 360f) / 360f, saturation, value);
-        return new SettingColor(ARGB.red(argb), ARGB.green(argb), ARGB.blue(argb), 255);
+        int argb = Argb.hsvToRgb((hue % 360f) / 360f, saturation, value);
+        return new SettingColor(Argb.red(argb), Argb.green(argb), Argb.blue(argb), 255);
     }
 
     /**
@@ -72,7 +71,7 @@ public class SettingColor {
     }
 
     private static int clampChannel(int channel) {
-        return Mth.clamp(channel, 0, 255);
+        return Math.clamp(channel, 0, 255);
     }
 
     /**
@@ -83,7 +82,7 @@ public class SettingColor {
     public int getResolvedArgb() {
         if (rainbow) {
             SettingColor rainbowColor = RainbowColors.currentColor();
-            return ARGB.color(alpha, rainbowColor.red, rainbowColor.green, rainbowColor.blue);
+            return Argb.color(alpha, rainbowColor.red, rainbowColor.green, rainbowColor.blue);
         }
         return getPackedArgb();
     }
@@ -94,7 +93,7 @@ public class SettingColor {
      * @return packed ARGB integer
      */
     public int getPackedArgb() {
-        return ARGB.color(alpha, red, green, blue);
+        return Argb.color(alpha, red, green, blue);
     }
 
     /**

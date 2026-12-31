@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -172,7 +171,7 @@ public class AlumiteGuiRenderer {
      * @param alphaFactor multiplier in the range 0 to 1
      */
     public void pushAlpha(float alphaFactor) {
-        pushAlphaLayer(alphaStack[alphaDepth - 1] * Mth.clamp(alphaFactor, 0f, 1f));
+        pushAlphaLayer(alphaStack[alphaDepth - 1] * Math.clamp(alphaFactor, 0f, 1f));
     }
 
     /**

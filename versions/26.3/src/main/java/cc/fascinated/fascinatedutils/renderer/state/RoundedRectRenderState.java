@@ -7,7 +7,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
@@ -114,9 +113,9 @@ public class RoundedRectRenderState implements GuiElementRenderState {
     public void buildVertices(VertexConsumer buffer) {
         float halfWidth = (right - left) * 0.5f;
         float halfHeight = (bottom - top) * 0.5f;
-        int packedHalfWidth = Mth.clamp(Math.round(halfWidth * HALF_SIZE_STEPS_PER_UNIT), 0, Short.MAX_VALUE);
-        int packedHalfHeight = Mth.clamp(Math.round(halfHeight * HALF_SIZE_STEPS_PER_UNIT), 0, Short.MAX_VALUE);
-        int packedStroke = Mth.clamp(Math.round(ringStroke * STROKE_STEPS_PER_UNIT), 0, Short.MAX_VALUE);
+        int packedHalfWidth = Math.clamp(Math.round(halfWidth * HALF_SIZE_STEPS_PER_UNIT), 0, Short.MAX_VALUE);
+        int packedHalfHeight = Math.clamp(Math.round(halfHeight * HALF_SIZE_STEPS_PER_UNIT), 0, Short.MAX_VALUE);
+        int packedStroke = Math.clamp(Math.round(ringStroke * STROKE_STEPS_PER_UNIT), 0, Short.MAX_VALUE);
         addVertex(buffer, left, top, -halfWidth, -halfHeight, colorTop, packedHalfWidth, packedHalfHeight, packedStroke, textureU0, textureV0);
         addVertex(buffer, left, bottom, -halfWidth, halfHeight, colorBottom, packedHalfWidth, packedHalfHeight, packedStroke, textureU0, textureV1);
         addVertex(buffer, right, bottom, halfWidth, halfHeight, colorBottom, packedHalfWidth, packedHalfHeight, packedStroke, textureU1, textureV1);
@@ -131,7 +130,7 @@ public class RoundedRectRenderState implements GuiElementRenderState {
     }
 
     private static int packedTexCoord(float coordinate) {
-        return Mth.clamp(Math.round(coordinate * TEXCOORD_STEPS_PER_UNIT), Short.MIN_VALUE, Short.MAX_VALUE);
+        return Math.clamp(Math.round(coordinate * TEXCOORD_STEPS_PER_UNIT), Short.MIN_VALUE, Short.MAX_VALUE);
     }
 
     @Override

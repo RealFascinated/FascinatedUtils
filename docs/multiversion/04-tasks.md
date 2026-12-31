@@ -287,11 +287,11 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 - **Changes:** script (from `jdeps -verbose:class` plus a source scan, since constants are inlined) prints the largest strongly connected component and files naming game packages. `Mth.clamp` to `Math.clamp`, `floor/ceil/lerp` to JDK forms; copy `hsvToRgb`, `lerpDiscrete`, `srgbLerp` into core; rename `_`.
 - **Constraints:** `Math.clamp` throws when `min > max` or bounds are NaN: check every computed-bound call. Do not use `Color.HSBtoRGB` (rounding differs). No generic `MathUtil.clamp`.
 - **Guidance:** parity test compares core helpers with vanilla on random input including edge values.
-- **Result:** baseline cycle size recorded (about 267).
-- **Verify:** full gates; `python3 -I scripts/dependency-cycle.py` **[NEW this task]**; `rg 'net\.minecraft\.util\.(Mth|ARGB)' $SRC -g '!renderer/**' -g '!mixin/**'` shows only platform-bound files; `rg 'Mth\.clamp' $SRC` prints nothing.
+- **Result:** the 26.3 meter measured 268 top-level classes in the largest component both before and after P3-T01. The number of production sources naming game packages fell from 293 to 279.
+- **Verify:** full gates; `python3 -I scripts/dependency-cycle.py` after building **[NEW this task]**; `(cd "$SRC" && rg 'net\.minecraft\.util\.(Mth|ARGB)' -g '!renderer/**' -g '!mixin/**')` prints nothing; `rg 'Mth\.clamp' "$SRC"` prints nothing.
 - **Accept:** parity test green; no `_` left in core-bound files.
 - **Depends:** CP2. Before T03.
-- **Failure modes:** `UiScale.computeScreenScale` clamp when `guiScale < 1`; colour rounding.
+- **Clamp compatibility:** `UiScale.computeScreenScale` already floors the snapped scale at 1, so `Math.min` preserves vanilla's cap even when `guiScale < 1`. Slider bounds come from callers, so the slider paths retain vanilla's comparison for inverted or NaN bounds. The other computed bounds come from text lengths, nonnegative layout extents and scroll ranges, ordered world heights, or retry backoff below the delay cap.
 
 ### P3-T02 Core contracts and value types
 - **Objective:** every contract exists before any consumer changes (D10 to D15).

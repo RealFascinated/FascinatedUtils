@@ -122,7 +122,7 @@ public class Client implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(Client::dispatchEndClientTick);
         registerTextWidthCacheReloadListener();
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             PerfCommand.register(dispatcher);
         });
 

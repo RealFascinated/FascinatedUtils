@@ -60,7 +60,7 @@ public abstract class GuiRendererMixin {
         if (alpha >= 1f) {
             return color;
         }
-        int channel = Mth.clamp(Mth.floor(alpha * 255f), 0, 255);
+        int channel = Math.clamp(Mth.floor(alpha * 255f), 0, 255);
         return (channel << 24) | (channel << 16) | (channel << 8) | channel;
     }
 

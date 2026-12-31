@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.systems.hud.editor;
 
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,12 +78,12 @@ public class HudEditorSnap {
     }
 
     private static AxisSnapResult snapOneAxis(float raw, float maxCoord, List<SnapCandidate> candidates) {
-        float best = Mth.clamp(raw, 0f, maxCoord);
+        float best = Math.clamp(raw, 0f, maxCoord);
         float bestDistance = HudEditorSnap.SNAP_RADIUS;
         float bestGuide = Float.NaN;
         boolean bestIsCenter = false;
         for (SnapCandidate candidate : candidates) {
-            float clamped = Mth.clamp(candidate.snapCoord(), 0f, maxCoord);
+            float clamped = Math.clamp(candidate.snapCoord(), 0f, maxCoord);
             float distance = Math.abs(raw - clamped);
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -93,7 +92,7 @@ public class HudEditorSnap {
                 bestIsCenter = candidate.isCenter();
             }
         }
-        return new AxisSnapResult(Mth.clamp(best, 0f, maxCoord), bestGuide, bestIsCenter);
+        return new AxisSnapResult(Math.clamp(best, 0f, maxCoord), bestGuide, bestIsCenter);
     }
 
     public record SnapResult(float snappedLeft, float snappedTop, float verticalGuideX, float horizontalGuideY,

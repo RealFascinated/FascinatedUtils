@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.anim;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.util.Mth;
 
 @Getter
 @Setter
@@ -40,7 +39,7 @@ public class AnimHandle {
     public void tick(float deltaSeconds) {
         float clampedDelta = Math.max(0f, deltaSeconds);
         float interpolation = 1f - (float) Math.exp(-speed * clampedDelta);
-        value = Mth.lerp(interpolation, value, target);
+        value += interpolation * (target - value);
         if (Math.abs(target - value) < SNAP_EPSILON) {
             value = target;
         }

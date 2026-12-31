@@ -6,7 +6,6 @@ import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.freelook.FreelookModule;
 import net.minecraft.client.Camera;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,7 +31,7 @@ public class CameraMixin {
         if (module == null) {
             return entity.getViewXRot(partialTick);
         }
-        return Mth.clamp(entity.getViewXRot(partialTick) + module.getFreelookPitch(), -90f, 90f);
+        return Math.clamp(entity.getViewXRot(partialTick) + module.getFreelookPitch(), -90f, 90f);
     }
 
     @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)

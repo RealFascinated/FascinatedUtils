@@ -55,7 +55,7 @@ public class ActionsOverlay {
     private long lastRenderNanos;
 
     private ActionsOverlay() {
-        host.setComposer(_ -> composeRoot());
+        host.setComposer(overlayHost -> composeRoot());
     }
 
     private UiNode composeRoot() {

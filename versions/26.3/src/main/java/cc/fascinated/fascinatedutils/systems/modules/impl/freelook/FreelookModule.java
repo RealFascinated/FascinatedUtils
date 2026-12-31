@@ -12,7 +12,6 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 @Getter
 public class FreelookModule extends Module {
@@ -37,7 +36,7 @@ public class FreelookModule extends Module {
 
     public void addMouseDelta(double dx, double dy) {
         freelookYaw += (float) dx * 0.15f;
-        freelookPitch = Mth.clamp(freelookPitch + (float) dy * 0.15f, -MAX_PITCH, MAX_PITCH);
+        freelookPitch = Math.clamp(freelookPitch + (float) dy * 0.15f, -MAX_PITCH, MAX_PITCH);
     }
 
     @EventHandler

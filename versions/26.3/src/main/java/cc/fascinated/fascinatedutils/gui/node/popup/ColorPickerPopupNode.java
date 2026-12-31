@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
+import cc.fascinated.fascinatedutils.common.math.Argb;
 import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.control.CheckboxNode;
 
@@ -17,8 +18,6 @@ import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -192,10 +191,10 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
      * Writes the picker's hue, saturation and value back into the edited colour and the hex field.
      */
     private void syncColor() {
-        int rgb = Mth.hsvToRgb(hue / DEGREES, saturation, value);
-        editingColor.setRed(ARGB.red(rgb));
-        editingColor.setGreen(ARGB.green(rgb));
-        editingColor.setBlue(ARGB.blue(rgb));
+        int rgb = Argb.hsvToRgb(hue / DEGREES, saturation, value);
+        editingColor.setRed(Argb.red(rgb));
+        editingColor.setGreen(Argb.green(rgb));
+        editingColor.setBlue(Argb.blue(rgb));
         // Rewriting the field would reset the caret and undo history of text being typed in it.
         if (!hexInput.isFocused()) {
             refreshHexInput();
@@ -232,9 +231,9 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
     }
 
     private void applyHex(int rgb) {
-        editingColor.setRed(ARGB.red(rgb));
-        editingColor.setGreen(ARGB.green(rgb));
-        editingColor.setBlue(ARGB.blue(rgb));
+        editingColor.setRed(Argb.red(rgb));
+        editingColor.setGreen(Argb.green(rgb));
+        editingColor.setBlue(Argb.blue(rgb));
         editingColor.setRainbow(false);
         float[] hsv = editingColor.toHsv();
         hue = hsv[0];
@@ -285,7 +284,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
             float hueFraction = hue / DEGREES;
             for (int column = 0; column < width; column++) {
                 float columnSaturation = width > 1 ? column / (float) (width - 1) : 0f;
-                int topArgb = OPAQUE_ALPHA | Mth.hsvToRgb(hueFraction, columnSaturation, 1f);
+                int topArgb = OPAQUE_ALPHA | Argb.hsvToRgb(hueFraction, columnSaturation, 1f);
                 renderFrame.drawVerticalGradient(positionX + column, positionY, 1, height, topArgb, OPAQUE_BLACK);
             }
 
@@ -298,8 +297,8 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         }
 
         private void updateFromPointer(float pointerX, float pointerY) {
-            saturation = Mth.clamp((pointerX - bounds().positionX()) / Math.max(1, bounds().width() - 1), 0f, 1f);
-            value = 1f - Mth.clamp((pointerY - bounds().positionY()) / Math.max(1, bounds().height() - 1), 0f, 1f);
+            saturation = Math.clamp((pointerX - bounds().positionX()) / Math.max(1, bounds().width() - 1), 0f, 1f);
+            value = 1f - Math.clamp((pointerY - bounds().positionY()) / Math.max(1, bounds().height() - 1), 0f, 1f);
             syncColor();
         }
     }
@@ -340,7 +339,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
 
             for (int column = 0; column < width; column++) {
                 float columnHue = width > 1 ? column / (float) (width - 1) : 0f;
-                renderFrame.drawRect(positionX + column, positionY, 1, height, OPAQUE_ALPHA | Mth.hsvToRgb(columnHue, 1f, 1f));
+                renderFrame.drawRect(positionX + column, positionY, 1, height, OPAQUE_ALPHA | Argb.hsvToRgb(columnHue, 1f, 1f));
             }
 
             int markerX = positionX + Math.round((hue / DEGREES) * (width - 1));
@@ -349,7 +348,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         }
 
         private void updateFromPointer(float pointerX) {
-            hue = Mth.clamp((pointerX - bounds().positionX()) / Math.max(1, bounds().width() - 1), 0f, 1f) * DEGREES;
+            hue = Math.clamp((pointerX - bounds().positionX()) / Math.max(1, bounds().width() - 1), 0f, 1f) * DEGREES;
             syncColor();
         }
     }

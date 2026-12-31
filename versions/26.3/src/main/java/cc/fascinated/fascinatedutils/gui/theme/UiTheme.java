@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.gui.theme;
 
-import net.minecraft.util.Mth;
 
 /**
  * Semantic color tokens for the Alumite UI, with the dark Alumite palette. Components read these instead of literals so
@@ -417,7 +416,7 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int spinnerDot(float brightness) {
-        int channel = Math.round(Mth.clamp(brightness, 0f, 1f) * 255);
+        int channel = Math.round(Math.clamp(brightness, 0f, 1f) * 255);
         return BLACK | (channel << 16) | (channel << 8) | channel;
     }
 }

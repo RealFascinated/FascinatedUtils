@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.core;
 
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -47,7 +46,7 @@ public class PerfRunner {
         try {
             warmUp(test);
             int batchSize = calibrateBatchSize(test);
-            int sampleCount = Mth.clamp((int) Math.ceil(test.getMeasuredIterations() / (double) batchSize), MIN_SAMPLES, MAX_SAMPLES);
+            int sampleCount = Math.clamp((int) Math.ceil(test.getMeasuredIterations() / (double) batchSize), MIN_SAMPLES, MAX_SAMPLES);
             double[] samples = new double[sampleCount];
             PerfGcSnapshot gcBefore = PerfGcSnapshot.now();
             long allocatedBefore = PerfAllocation.INSTANCE.currentThreadBytes();
@@ -86,6 +85,6 @@ public class PerfRunner {
             test.runOnce();
         }
         long nanosPerCall = Math.max(1, (System.nanoTime() - start) / CALIBRATION_CALLS);
-        return Mth.clamp((int) (TARGET_BATCH_NANOS / nanosPerCall), 1, MAX_BATCH_SIZE);
+        return Math.clamp((int) (TARGET_BATCH_NANOS / nanosPerCall), 1, MAX_BATCH_SIZE);
     }
 }

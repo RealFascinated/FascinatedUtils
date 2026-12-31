@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.node.display;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import net.minecraft.util.Mth;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -46,8 +45,8 @@ public class TextNode extends PositionedNode<TextNode> {
     }
 
     public TextNode setTextAlign(float horizontalAlign, float verticalAlign) {
-        this.horizontalAlign = Mth.clamp(horizontalAlign, 0f, 1f);
-        this.verticalAlign = Mth.clamp(verticalAlign, 0f, 1f);
+        this.horizontalAlign = Math.clamp(horizontalAlign, 0f, 1f);
+        this.verticalAlign = Math.clamp(verticalAlign, 0f, 1f);
         return this;
     }
 

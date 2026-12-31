@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.node.display;
 
+import cc.fascinated.fascinatedutils.common.math.Interpolation;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +61,7 @@ public class SpriteProgressBarNode extends PositionedNode<SpriteProgressBarNode>
         for (Identifier sprite : trackSprites) {
             renderFrame.drawSprite(sprite, barX, barY, barWidth, barHeight, OPAQUE_WHITE);
         }
-        int fillWidth = Mth.lerpDiscrete((float) Mth.clamp(progress.getAsDouble(), 0d, 1d), 0, barWidth);
+        int fillWidth = Interpolation.lerpDiscrete((float) Math.clamp(progress.getAsDouble(), 0d, 1d), 0, barWidth);
         if (fillWidth <= 0) {
             return;
         }

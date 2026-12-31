@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayDeque;
 import java.util.function.Consumer;
@@ -232,7 +231,7 @@ public class TextInputHandler {
      */
     public void moveCaret(int newIndex, boolean extending) {
         inTypingRun = false;
-        int clamped = Mth.clamp(newIndex, 0, buffer.length());
+        int clamped = Math.clamp(newIndex, 0, buffer.length());
         if (extending) {
             if (selectionAnchor == -1) {
                 selectionAnchor = caretIndex;

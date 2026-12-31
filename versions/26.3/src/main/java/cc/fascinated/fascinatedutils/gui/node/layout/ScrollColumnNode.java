@@ -8,7 +8,6 @@ import cc.fascinated.fascinatedutils.gui.layout.Axis;
 import cc.fascinated.fascinatedutils.gui.layout.AxisConstraints;
 import cc.fascinated.fascinatedutils.gui.layout.MeasuredSize;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import net.minecraft.util.Mth;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 
@@ -156,7 +155,7 @@ public class ScrollColumnNode extends UiNode {
     }
 
     private boolean scrollTo(int targetOffset) {
-        int clampedOffset = Mth.clamp(targetOffset, 0, maxScrollOffset());
+        int clampedOffset = Math.clamp(targetOffset, 0, maxScrollOffset());
         if (clampedOffset == scrollOffset) {
             return false;
         }
@@ -329,10 +328,10 @@ public class ScrollColumnNode extends UiNode {
      */
     private void advanceVisualOffset(int maxScroll) {
         int nowMicros = (int) (System.nanoTime() / 1000L);
-        float frameSeconds = hasLastLayout ? Mth.clamp((nowMicros - lastLayoutMicros) / 1_000_000f, 0f, MAX_FRAME_SECONDS) : 1f / 60f;
+        float frameSeconds = hasLastLayout ? Math.clamp((nowMicros - lastLayoutMicros) / 1_000_000f, 0f, MAX_FRAME_SECONDS) : 1f / 60f;
         lastLayoutMicros = nowMicros;
         hasLastLayout = true;
-        visualOffset = Mth.clamp(visualOffset, 0f, maxScroll);
+        visualOffset = Math.clamp(visualOffset, 0f, maxScroll);
         float distance = scrollOffset - visualOffset;
         if (scrollbarDragging || Math.abs(distance) < 0.5f) {
             visualOffset = scrollOffset;

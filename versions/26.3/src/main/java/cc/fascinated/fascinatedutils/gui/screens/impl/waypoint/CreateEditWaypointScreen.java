@@ -29,7 +29,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -177,7 +176,7 @@ public class CreateEditWaypointScreen extends RootScreen {
                             .setLabel(I18n.get("alumite.waypoints.save"))
                             .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                             .setDisabled(() -> !isSavable(nameState.get(), xState.get(), zState.get()))
-                            .setOnPress(() -> save(player, nameState.get().trim(), xState.get(), Mth.clamp(yState.get(), minY, maxY), zState.get(), colorState.get())));
+                            .setOnPress(() -> save(player, nameState.get().trim(), xState.get(), Math.clamp(yState.get(), minY, maxY), zState.get(), colorState.get())));
                 })
                 .center();
 

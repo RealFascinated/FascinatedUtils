@@ -10,7 +10,6 @@ import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.util.Mth;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -168,7 +167,7 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
 
     @Override
     protected void configurePopup(AlumiteGuiRenderer renderFrame, int availableWidth, int availableHeight) {
-        int width = Mth.clamp(preferredContentWidth(renderFrame) + PAD_SIDE * 2, MIN_WIDTH, MAX_WIDTH);
+        int width = Math.clamp(preferredContentWidth(renderFrame) + PAD_SIDE * 2, MIN_WIDTH, MAX_WIDTH);
         if (availableWidth > 0) {
             width = Math.min(width, availableWidth);
         }
