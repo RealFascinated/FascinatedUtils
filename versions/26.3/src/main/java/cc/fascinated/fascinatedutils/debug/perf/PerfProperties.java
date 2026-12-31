@@ -17,6 +17,7 @@ public class PerfProperties {
     public static final String COMPARE = PREFIX + "compare";
     public static final String COMPARE_REPORTS = PREFIX + "compareReports";
     public static final String COVERAGE = PREFIX + "coverage";
+    public static final String MIXIN_AUDIT = PREFIX + "mixinAudit";
     public static final String REPORT_DIR = PREFIX + "reportDir";
     public static final String WORLD_NAME = PREFIX + "worldName";
     public static final String SEED = PREFIX + "seed";

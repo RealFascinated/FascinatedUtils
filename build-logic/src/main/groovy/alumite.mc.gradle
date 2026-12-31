@@ -1,4 +1,5 @@
 // Minecraft version project: Loom, Fabric dependencies, bundled core, JUnit and the dev client setup.
+import cc.fascinated.alumite.verification.mixin.VerifyMixinsTask
 import groovy.json.JsonSlurper
 
 plugins {
@@ -196,4 +197,31 @@ tasks.register('syncDevRuntimeMods', Copy) {
 
 tasks.matching { it.name == 'runClient' }.configureEach { task ->
     task.dependsOn 'syncDevRuntimeMods'
+}
+
+// Every mixin listed in the config is checked against this target's named classes before the build passes.
+// The fingerprint file holds the reviewed bytecode of the methods that replacement hooks inject into.
+def mixinConfig = new JsonSlurper().parse(file('src/main/resources/alumite.mixins.json'))
+tasks.register('verifyMixins', VerifyMixinsTask) {
+    group = 'verification'
+    description = 'Checks every compiled mixin against this target\'s named Minecraft classes and stored fingerprints.'
+    // The compile classpath can hold project class directories (core), so their producing tasks must run first.
+    dependsOn sourceSets.main.compileClasspath
+    // A project with no sources (core) lists a class directory Gradle never creates; it holds no classes to resolve.
+    targetClasspath.from(sourceSets.main.compileClasspath.filter { it.exists() })
+    mixinClassDirectories.from(sourceSets.main.output.classesDirs)
+    mixinClassNames = ['mixins', 'client', 'server'].collectMany { configKey -> mixinConfig[configKey] ?: [] }.collect { mixinName -> "${mixinConfig.package}.${mixinName}" }
+    // Replacement hooks whose injection targets are fingerprinted; each simple name must match exactly one config mixin.
+    fingerprintedMixinClassNames = ['ModelPartChildrenMixin', 'GlyphRenderStateMixin', 'GlobalSettingsUniformMixin', 'BlockModelRenderStateMixin'].collect { simpleName ->
+        def matches = mixinClassNames.get().findAll { mixinName -> mixinName.endsWith(".${simpleName}") }
+        if (matches.size() != 1) {
+            throw new GradleException("alumite.mc: fingerprinted hook ${simpleName} matches ${matches.size()} config mixins, expected 1")
+        }
+        matches[0]
+    }
+    fingerprintFile = file('mixin-fingerprints.txt')
+}
+
+tasks.named('check') {
+    dependsOn 'verifyMixins'
 }

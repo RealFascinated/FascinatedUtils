@@ -16,6 +16,7 @@ import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import java.util.Locale;
 
@@ -65,6 +66,23 @@ public class PerfAutoRun {
             FascinatedEventBus.INSTANCE.subscribe(this);
         }
         PerfWorldScenario.INSTANCE.register();
+        if (Boolean.getBoolean(PerfProperties.MIXIN_AUDIT)) {
+            auditMixins();
+        }
+    }
+
+    /**
+     * Runs Mixin's audit, which force-loads every mixin target that has not loaded yet so Mixin applies its mixins now. A
+     * {@code FAILED} line is printed when the audit throws, for example when a target was already loaded without its mixins.
+     * Mixin only logs a target it cannot force-load, so the smoke gate also checks the log for Mixin's apply errors.
+     */
+    private void auditMixins() {
+        try {
+            MixinEnvironment.getCurrentEnvironment().audit();
+            PerfOut.INSTANCE.printAndLog("mixin audit passed");
+        } catch (Throwable throwable) {
+            PerfOut.INSTANCE.printAndLog("FAILED mixin audit: " + throwable);
+        }
     }
 
     /**

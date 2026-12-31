@@ -45,7 +45,7 @@ else
     log="${TMPDIR:-/tmp}/alumite-smoke-$target.log"
     gradle_status=0
     sh ./gradlew ":versions:$target:runClient" --offline \
-        -Dalumite.perf.scenario=quick -Dalumite.perf.exit=true > "$log" 2>&1 || gradle_status=$?
+        -Dalumite.perf.scenario=quick -Dalumite.perf.exit=true -Dalumite.perf.mixinAudit=true > "$log" 2>&1 || gradle_status=$?
     if [ "$gradle_status" -ne 0 ]; then
         echo "smoke: gradle exited $gradle_status (the log decides the result)" >&2
     fi

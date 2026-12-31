@@ -1,0 +1,9 @@
+# Stored bytecode fingerprints for the replacement hooks of the 26.3 target (see verifyMixins).
+# Line format: <mixin> <target>#<method><desc> <sha256>, or <target>#<fields> for a hook that shadows the target's fields.
+# A changed entry fails the build until the hook is re-reviewed; update the entry to the computed value then.
+cc.fascinated.fascinatedutils.mixin.blur.GlobalSettingsUniformMixin net/minecraft/client/renderer/GlobalSettingsUniform#<fields> 0ec0a31242f71c1707df57142a09bb12c624ede522b803be60335dc861c103b5
+cc.fascinated.fascinatedutils.mixin.blur.GlobalSettingsUniformMixin net/minecraft/client/renderer/GlobalSettingsUniform#update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V 7784fea0272dbc5c4824236fc63e9b4c5486ab711b986b8d4b7894fd314fe38e
+cc.fascinated.fascinatedutils.mixin.render.GlyphRenderStateMixin net/minecraft/client/renderer/state/gui/GlyphRenderState#buildVertices(Lcom/mojang/blaze3d/vertex/VertexConsumer;)V 6544eb0e298b30434b14b8456df2a074a4c0974bca2e732685ec3b0f281ae54c
+cc.fascinated.fascinatedutils.mixin.render.ModelPartChildrenMixin net/minecraft/client/model/geom/ModelPart#<fields> 5e8732cd68877778cd15e534c5a29cc9110b6cf2b4cb13166c328ce3ae11b614
+cc.fascinated.fascinatedutils.mixin.render.ModelPartChildrenMixin net/minecraft/client/model/geom/ModelPart#render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V 830808c93175a1def82758e0793e8fe6c0721a1cd411e21a624ec6b533da74a7
+cc.fascinated.fascinatedutils.mixin.turboentities.BlockModelRenderStateMixin net/minecraft/client/renderer/block/BlockModelRenderState#<fields> 1f2f5753b0a937781cf9249536185b482724da0f529c2bfe48f7dd00aad1ca2c
