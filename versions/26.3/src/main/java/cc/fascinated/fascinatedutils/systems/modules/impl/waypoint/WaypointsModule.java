@@ -66,11 +66,8 @@ public class WaypointsModule extends Module {
         if (minecraft.level == null) {
             return;
         }
-        double x = event.player().getX();
-        double y = event.player().getY();
-        double z = event.player().getZ();
         String dimension = minecraft.level.dimension().identifier().toString();
         int deathCount = (int) waypointRepository.getForCurrentWorldKey().stream().filter(waypoint -> waypoint.getType() == WaypointType.DEATH).count() + 1;
-        waypointRepository.create("Death #" + deathCount, WaypointType.DEATH, x, y, z, dimension, deathColor.getValue().copy());
+        waypointRepository.create("Death #" + deathCount, WaypointType.DEATH, event.x(), event.y(), event.z(), dimension, deathColor.getValue().copy());
     }
 }

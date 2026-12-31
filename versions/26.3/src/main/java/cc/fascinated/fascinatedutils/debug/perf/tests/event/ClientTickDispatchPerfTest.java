@@ -10,10 +10,9 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy.VibrancyModul
 import cc.fascinated.fascinatedutils.systems.modules.impl.zoom.ZoomModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.reach.ReachWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.speed.SpeedWidget;
-import cc.fascinated.fascinatedutils.systems.modules.impl.tps.TpsWidget;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftTpsSampler;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
-import net.minecraft.client.Minecraft;
 
 import java.util.List;
 
@@ -29,7 +28,7 @@ public class ClientTickDispatchPerfTest extends PerfTest {
 
     @Override
     public void runOnce() {
-        AlumiteClient.dispatchEndClientTick(Minecraft.getInstance());
+        AlumiteClient.dispatchEndClientTick();
     }
 
     @Override
@@ -39,6 +38,6 @@ public class ClientTickDispatchPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.listener(RainbowColors.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(ReachWidget.class), PerfCoverage.listener(SpeedWidget.class), PerfCoverage.listener(TpsWidget.class), PerfCoverage.listener(VibrancyModule.class), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(TurboEntities.class), PerfCoverage.listener(TurboParticles.class));
+        return List.of(PerfCoverage.listener(RainbowColors.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(ReachWidget.class), PerfCoverage.listener(SpeedWidget.class), PerfCoverage.listener(MinecraftTpsSampler.class), PerfCoverage.listener(VibrancyModule.class), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(TurboEntities.class), PerfCoverage.listener(TurboParticles.class));
     }
 }

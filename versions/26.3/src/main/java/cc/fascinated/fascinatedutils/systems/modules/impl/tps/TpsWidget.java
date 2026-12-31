@@ -3,15 +3,11 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.tps;
 import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tps.hud.TpsHudPanel;
 import lombok.Getter;
-import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
-import net.minecraft.server.MinecraftServer;
 
 @Getter
 public class TpsWidget extends HudHostModule {
@@ -38,11 +34,6 @@ public class TpsWidget extends HudHostModule {
         registerHudPanel(new TpsHudPanel(this, textService));
     }
 
-    @EventHandler
-    private void alumite$onClientTick(ClientTickEvent event) {
-        updateSamples(event.minecraftClient());
-    }
-
     private void resetSamples() {
         ringHead = 0;
         ringCount = 0;
@@ -51,37 +42,39 @@ public class TpsWidget extends HudHostModule {
         lastSampleIntegratedServer = false;
     }
 
-    private void updateSamples(Minecraft minecraftClient) {
-        if (minecraftClient.level == null) {
+    /**
+     * Records one tick's sample from the game state, which the platform tick listener reads each client tick.
+     *
+     * @param inWorld whether a world is loaded; when false the samples are cleared
+     * @param integratedServerMspt the integrated server's average milliseconds per tick, or 0 when there is none
+     * @param worldGameTime the loaded world's game time in ticks
+     */
+    public void updateSamples(boolean inWorld, float integratedServerMspt, long worldGameTime) {
+        if (!inWorld) {
             resetSamples();
             return;
         }
-        MinecraftServer integratedServer = minecraftClient.getSingleplayerServer();
-        if (integratedServer != null) {
-            float integratedServerMspt = integratedServer.getAverageTickTimeNanos() / 1_000_000f;
-            if (integratedServerMspt > 0f) {
-                lastKnownMspt = integratedServerMspt;
-                lastKnownTps = Math.min(MAX_TPS, 1000f / integratedServerMspt);
-                lastSampleIntegratedServer = true;
-                return;
-            }
+        if (integratedServerMspt > 0f) {
+            lastKnownMspt = integratedServerMspt;
+            lastKnownTps = Math.min(MAX_TPS, 1000f / integratedServerMspt);
+            lastSampleIntegratedServer = true;
+            return;
         }
         lastSampleIntegratedServer = false;
-        long currentWorldTime = minecraftClient.level.getGameTime();
         long nowNanos = System.nanoTime();
 
         long prevWorldTime = ringCount > 0 ? ringWorldTimes[(ringHead - 1 + RING_CAPACITY) % RING_CAPACITY] : Long.MIN_VALUE;
 
-        if (currentWorldTime < prevWorldTime) {
+        if (worldGameTime < prevWorldTime) {
             resetSamples();
             return;
         }
 
-        if (currentWorldTime == prevWorldTime) {
+        if (worldGameTime == prevWorldTime) {
             return;
         }
 
-        ringWorldTimes[ringHead] = currentWorldTime;
+        ringWorldTimes[ringHead] = worldGameTime;
         ringNanoTimes[ringHead] = nowNanos;
         ringHead = (ringHead + 1) % RING_CAPACITY;
         if (ringCount < RING_CAPACITY) {

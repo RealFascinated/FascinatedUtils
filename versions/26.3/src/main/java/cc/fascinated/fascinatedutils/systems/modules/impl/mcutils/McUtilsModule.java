@@ -21,7 +21,6 @@ import java.util.concurrent.TimeUnit;
 
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.event.impl.packet.PacketReceiveEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
@@ -30,10 +29,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.Locale;
 import com.mojang.authlib.GameProfile;
-import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 
 @Slf4j
 public class McUtilsModule extends HudHostModule {
@@ -218,32 +214,25 @@ public class McUtilsModule extends HudHostModule {
         return submittedCount - initialCount;
     }
 
-    @EventHandler
-    public void onPacket(PacketReceiveEvent event) {
+    /**
+     * Queues a player seen in the server's player list for submission, skipping Bedrock and unnamed entries.
+     *
+     * @param id the player's UUID
+     * @param name the player's name as the server sent it
+     */
+    public void recordPlayerListEntry(UUID id, String name) {
         if (!isEnabled() || !submitPlayers.getValue()) {
             return;
         }
-        Packet<?> packet = event.packet();
-        if (!(packet instanceof ClientboundPlayerInfoUpdatePacket infoUpdatePacket)) {
+        // Skip Geyser (Bedrock) players - their UUIDs start with 00000000.
+        if (id.toString().startsWith("00000000")) {
             return;
         }
-
-        for (ClientboundPlayerInfoUpdatePacket.Entry entry : infoUpdatePacket.entries()) {
-            GameProfile profile = entry.profile();
-            if (profile == null) {
-                continue;
-            }
-            UUID id = profile.id();
-            // Skip Geyser (Bedrock) players - their UUIDs start with 00000000.
-            if (id.toString().startsWith("00000000")) {
-                continue;
-            }
-            // Skip empty names - usually found in servers with custom tabs.
-            if (profile.name().trim().isEmpty()) {
-                continue;
-            }
-            toSubmit.add(profile.name());
+        // Skip empty names - usually found in servers with custom tabs.
+        if (name.trim().isEmpty()) {
+            return;
         }
+        toSubmit.add(name);
     }
 
     private record SubmitPlayers(List<UUID> uuids, UUID submittedBy) { }

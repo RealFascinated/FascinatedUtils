@@ -7,8 +7,7 @@ import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.chat.ChatMessageEvent;
 import cc.fascinated.fascinatedutils.event.impl.packet.PacketReceiveEvent;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.feature.AutoGG;
-import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
-import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerInfoListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 
@@ -33,13 +32,13 @@ public class EventDispatchPerfTest extends PerfTest {
     public void runOnce() {
         PacketReceiveEvent packetEvent = new PacketReceiveEvent(packet);
         FascinatedEventBus.INSTANCE.postCancellable(packetEvent);
-        ChatMessageEvent chatEvent = new ChatMessageEvent(new MinecraftTextLine(chatLine), GuiMessageSource.SYSTEM_SERVER);
+        ChatMessageEvent chatEvent = new ChatMessageEvent(new MinecraftTextLine(chatLine));
         FascinatedEventBus.INSTANCE.postCancellable(chatEvent);
         lastCancelled = packetEvent.isCancelled() | chatEvent.isCancelled();
     }
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.listener(McUtilsModule.class), PerfCoverage.listener(AutoGG.class));
+        return List.of(PerfCoverage.listener(MinecraftPlayerInfoListener.class), PerfCoverage.listener(AutoGG.class));
     }
 }

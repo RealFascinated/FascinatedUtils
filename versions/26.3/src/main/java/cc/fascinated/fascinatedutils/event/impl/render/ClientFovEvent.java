@@ -2,12 +2,13 @@ package cc.fascinated.fascinatedutils.event.impl.render;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.Camera;
 
+/**
+ * Carries the field of view computed by the game so listeners can adjust it.
+ */
 @Getter
 @Accessors(fluent = true)
 public class ClientFovEvent {
-    private final Camera camera;
     private final float tickProgress;
     private final boolean changingFov;
     private final float vanillaFovDegrees;
@@ -16,13 +17,11 @@ public class ClientFovEvent {
     /**
      * Create an FOV event carrying vanilla output before mod listeners run.
      *
-     * @param camera            camera passed to {@code GameRenderer#getFov}
-     * @param tickProgress      partial tick passed to {@code GameRenderer#getFov}
-     * @param changingFov       changing-FOV flag passed to {@code GameRenderer#getFov}
+     * @param tickProgress      partial tick the FOV was computed for
+     * @param changingFov       whether the game's changing-FOV option was applied
      * @param vanillaFovDegrees FOV in degrees from vanilla before mod adjustment
      */
-    public ClientFovEvent(Camera camera, float tickProgress, boolean changingFov, float vanillaFovDegrees) {
-        this.camera = camera;
+    public ClientFovEvent(float tickProgress, boolean changingFov, float vanillaFovDegrees) {
         this.tickProgress = tickProgress;
         this.changingFov = changingFov;
         this.vanillaFovDegrees = vanillaFovDegrees;

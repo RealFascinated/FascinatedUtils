@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.event.impl.lifecycle;
 
-import lombok.experimental.Accessors;
-import net.minecraft.client.Minecraft;
-
-@Accessors(fluent = true)
-public record ClientStartedEvent(Minecraft minecraftClient) {}
+/**
+ * Fired once the game client has finished starting. Carries no game objects so core listeners can subscribe.
+ */
+public record ClientStartedEvent() {}

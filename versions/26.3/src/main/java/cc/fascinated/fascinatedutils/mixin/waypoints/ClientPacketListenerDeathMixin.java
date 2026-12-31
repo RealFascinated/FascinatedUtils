@@ -22,7 +22,7 @@ public class ClientPacketListenerDeathMixin {
         }
         Entity entity = minecraft.level.getEntity(packet.playerId());
         if (entity == minecraft.player) {
-            FascinatedEventBus.INSTANCE.post(new PlayerDeathEvent(minecraft.player));
+            FascinatedEventBus.INSTANCE.post(new PlayerDeathEvent(minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ()));
         }
     }
 }

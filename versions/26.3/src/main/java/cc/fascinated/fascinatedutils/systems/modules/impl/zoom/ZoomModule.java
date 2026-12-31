@@ -186,10 +186,6 @@ public class ZoomModule extends Module {
 
     @EventHandler
     private void onMouseScrollEvent(MouseScrollEvent event) {
-        Minecraft minecraftClient = Minecraft.getInstance();
-        if (minecraftClient == null || event.windowHandle() != minecraftClient.getWindow().handle()) {
-            return;
-        }
         onMouseScrollWhileInGame(event.verticalScroll());
         if (event.verticalScroll() != 0.0 && shouldSuppressInGameMouseScrollForZoom()) {
             event.cancel();

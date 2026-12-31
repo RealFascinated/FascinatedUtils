@@ -121,7 +121,7 @@ public class PerfAutoRun {
         if (finished) {
             return;
         }
-        Minecraft minecraft = event.minecraftClient();
+        Minecraft minecraft = Minecraft.getInstance();
         boolean ready = minecraft.gui.overlay() == null && minecraft.gui.screen() instanceof TitleScreen;
         readyTicks = ready ? readyTicks + 1 : 0;
         if (readyTicks < READY_SETTLE_TICKS) {

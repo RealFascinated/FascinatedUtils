@@ -177,7 +177,7 @@ public class PerfWorldScenario {
             return;
         }
         phaseTicks++;
-        Minecraft minecraft = event.minecraftClient();
+        Minecraft minecraft = Minecraft.getInstance();
         try {
             if (!optionsApplied) {
                 clientOptions.apply(minecraft);

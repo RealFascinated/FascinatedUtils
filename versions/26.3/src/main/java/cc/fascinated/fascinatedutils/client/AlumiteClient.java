@@ -22,6 +22,7 @@ import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerActions;
 import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerView;
 import cc.fascinated.fascinatedutils.platform.client.MinecraftSessionService;
 import cc.fascinated.fascinatedutils.platform.client.MinecraftSoundControl;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerInfoListener;
 import cc.fascinated.fascinatedutils.platform.client.MinecraftWorldIdentity;
 import cc.fascinated.fascinatedutils.platform.environment.MinecraftResourceReload;
 import cc.fascinated.fascinatedutils.platform.hud.MinecraftBossBarView;
@@ -29,6 +30,7 @@ import cc.fascinated.fascinatedutils.platform.hud.MinecraftEquipmentView;
 import cc.fascinated.fascinatedutils.platform.hud.MinecraftSidebarView;
 import cc.fascinated.fascinatedutils.platform.hud.MinecraftStatusEffectView;
 import cc.fascinated.fascinatedutils.platform.hud.MinecraftTargetProbe;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftTpsSampler;
 import cc.fascinated.fascinatedutils.platform.capability.MinecraftPlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.environment.MinecraftDesktop;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
@@ -69,6 +71,8 @@ import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.tps.TpsWidget;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
@@ -110,14 +114,12 @@ public class AlumiteClient implements ClientModInitializer {
 
     /**
      * Runs the mod's end-of-client-tick work: keybind callbacks, then the {@link ClientTickEvent} post.
-     *
-     * @param client the Minecraft client
      */
-    public static void dispatchEndClientTick(Minecraft client) {
+    public static void dispatchEndClientTick() {
         long tickStart = CLIENT_TICK_SECTION.begin();
         try {
             KeybindsWrapper.dispatchRegisteredCallbacks();
-            FascinatedEventBus.INSTANCE.post(new ClientTickEvent(client));
+            FascinatedEventBus.INSTANCE.post(new ClientTickEvent());
         } finally {
             CLIENT_TICK_SECTION.end(tickStart);
         }
@@ -217,7 +219,7 @@ public class AlumiteClient implements ClientModInitializer {
         PerfAutoRun.INSTANCE.register();
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
-            eventBus.post(new ClientStartedEvent(client));
+            eventBus.post(new ClientStartedEvent());
             try {
                 ScreenshotManager.init(screenshotsDirectory());
             } catch (Throwable throwable) {
@@ -225,9 +227,9 @@ public class AlumiteClient implements ClientModInitializer {
             }
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
-            eventBus.post(new ClientStoppingEvent(client));
+            eventBus.post(new ClientStoppingEvent());
         });
-        ClientTickEvents.END_CLIENT_TICK.register(AlumiteClient::dispatchEndClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(minecraftClient -> dispatchEndClientTick());
         registerGuiResourceReloadListener(assets, textService);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             PerfCommand.register(dispatcher);
@@ -236,6 +238,9 @@ public class AlumiteClient implements ClientModInitializer {
         registerItemTooltipCallback();
         ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), platform, gameViews,
                 () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()), screenContext, settings, uiScale, waypointRepository);
+        // Platform listeners read game state and feed the modules, which hold only core values.
+        ModuleRegistry.INSTANCE.getModule(TpsWidget.class).ifPresent(tpsWidget -> eventBus.subscribe(new MinecraftTpsSampler(tpsWidget)));
+        ModuleRegistry.INSTANCE.getModule(McUtilsModule.class).ifPresent(mcUtilsModule -> eventBus.subscribe(new MinecraftPlayerInfoListener(mcUtilsModule)));
         hudManager.init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();

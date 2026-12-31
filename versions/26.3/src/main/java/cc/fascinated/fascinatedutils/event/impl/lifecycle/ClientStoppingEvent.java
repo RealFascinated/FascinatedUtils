@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.event.impl.lifecycle;
 
-import lombok.experimental.Accessors;
-import net.minecraft.client.Minecraft;
-
-@Accessors(fluent = true)
-public record ClientStoppingEvent(Minecraft minecraftClient) {}
+/**
+ * Fired when the game client begins shutting down. Carries no game objects so core listeners can subscribe.
+ */
+public record ClientStoppingEvent() {}

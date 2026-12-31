@@ -36,9 +36,8 @@ public class CameraMixin {
 
     @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
     private void alumite$postClientFov(float partialTicks, CallbackInfoReturnable<Float> cir) {
-        Camera camera = (Camera) (Object) this;
         float vanillaFov = cir.getReturnValue();
-        ClientFovEvent event = new ClientFovEvent(camera, partialTicks, true, vanillaFov);
+        ClientFovEvent event = new ClientFovEvent(partialTicks, true, vanillaFov);
         FascinatedEventBus.INSTANCE.post(event);
         cir.setReturnValue(event.fovDegrees());
     }

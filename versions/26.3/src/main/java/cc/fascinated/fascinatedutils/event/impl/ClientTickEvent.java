@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.event.impl;
 
-import lombok.experimental.Accessors;
-import net.minecraft.client.Minecraft;
-
-@Accessors(fluent = true)
-public record ClientTickEvent(Minecraft minecraftClient) {}
+/**
+ * Fired once per client tick after the keybind callbacks run. Carries no game objects so core listeners can subscribe;
+ * platform listeners read the game state themselves.
+ */
+public record ClientTickEvent() {}

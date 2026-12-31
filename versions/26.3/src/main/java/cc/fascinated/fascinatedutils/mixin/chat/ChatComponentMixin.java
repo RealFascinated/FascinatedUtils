@@ -64,7 +64,7 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
             chatHistory.replayIfNewConnection();
 
             TextLine original = new MinecraftTextLine(contents);
-            ChatMessageEvent event = new ChatMessageEvent(original, source);
+            ChatMessageEvent event = new ChatMessageEvent(original);
             FascinatedEventBus.INSTANCE.postCancellable(event);
             if (event.isCancelled()) {
                 ci.cancel();
