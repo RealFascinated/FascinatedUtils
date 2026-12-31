@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.systems.hud.panel;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;

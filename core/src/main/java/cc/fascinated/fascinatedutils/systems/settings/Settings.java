@@ -2,8 +2,8 @@ package cc.fascinated.fascinatedutils.systems.settings;
 
 import cc.fascinated.fascinatedutils.platform.capability.Capability;
 import cc.fascinated.fascinatedutils.platform.capability.PlatformCapabilities;
-import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
-import cc.fascinated.fascinatedutils.platform.input.Keybinds;
+import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -11,7 +11,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModuleSort;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.ModuleSort;
 import lombok.Getter;
 
 import java.util.ArrayList;

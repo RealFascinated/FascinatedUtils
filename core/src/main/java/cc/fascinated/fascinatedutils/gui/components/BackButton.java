@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.client.ModUiTextures;
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 
 /**

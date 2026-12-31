@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.devtools.perf;
 
-import cc.fascinated.fascinatedutils.debug.perf.run.PerfScreenshots;
+import cc.fascinated.fascinatedutils.debug.perf.run.automation.PerfScreenshots;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;

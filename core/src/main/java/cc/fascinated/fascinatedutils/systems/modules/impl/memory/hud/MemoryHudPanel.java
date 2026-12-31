@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.memory.hud;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;

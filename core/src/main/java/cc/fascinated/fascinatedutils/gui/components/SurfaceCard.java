@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
-import cc.fascinated.fascinatedutils.gui.node.display.CardNode;
+import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 
 /**

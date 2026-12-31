@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.mixin.levelextractor.turboentities;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.common.culling.Cullable;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import net.minecraft.client.Camera;

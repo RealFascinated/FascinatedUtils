@@ -1,14 +1,14 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
-import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
-import cc.fascinated.fascinatedutils.gui.node.display.CardNode;
+import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
 
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import lombok.AccessLevel;
 import lombok.Getter;

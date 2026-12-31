@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.platform.chat;
 
 import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
-import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
-import cc.fascinated.fascinatedutils.platform.client.ChatLog;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.mixininterface.gui.ChatComponentAccess;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatLog;
+import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;

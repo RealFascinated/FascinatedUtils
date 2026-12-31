@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract.tab;
 
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tab.TabModule;

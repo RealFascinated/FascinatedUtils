@@ -1,17 +1,17 @@
 package cc.fascinated.fascinatedutils.debug.perf;
 
-import cc.fascinated.fascinatedutils.client.DevtoolsEntrypoint;
+import cc.fascinated.fascinatedutils.client.runtime.DevtoolsEntrypoint;
 import cc.fascinated.fascinatedutils.debug.perf.command.PerfCommand;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTestRegistry;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfReportStore;
-import cc.fascinated.fascinatedutils.debug.perf.run.PerfAutoRun;
-import cc.fascinated.fascinatedutils.debug.perf.run.PerfWorldScenario;
+import cc.fascinated.fascinatedutils.debug.perf.run.automation.PerfAutoRun;
+import cc.fascinated.fascinatedutils.debug.perf.run.world.PerfWorldScenario;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 

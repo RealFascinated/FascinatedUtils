@@ -1,17 +1,17 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.hud;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
-import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
-import cc.fascinated.fascinatedutils.platform.hud.BossBarView;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.asset.GuiAssets;
+import cc.fascinated.fascinatedutils.platform.gui.texture.SpriteRef;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import cc.fascinated.fascinatedutils.platform.hud.view.BossBarView;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import net.kyori.adventure.text.Component;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
-import cc.fascinated.fascinatedutils.gui.node.display.SpriteProgressBarNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.RichTextNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ColumnNode;
+import cc.fascinated.fascinatedutils.gui.node.display.progress.SpriteProgressBarNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.BossbarModule;

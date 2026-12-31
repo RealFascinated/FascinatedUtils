@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.common.turboparticles;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.common.culling.Cullable;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SingleQuadParticle;
 import org.spongepowered.asm.mixin.Mixin;

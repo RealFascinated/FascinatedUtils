@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.mixin.common.input;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.platform.input.InputBinding;
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseClickEvent;

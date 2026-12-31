@@ -1,15 +1,15 @@
 package cc.fascinated.fascinatedutils.gui.node.input;
 
-import cc.fascinated.fascinatedutils.platform.input.Modifiers;
-import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.ClipRegion;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
-import cc.fascinated.fascinatedutils.platform.input.TextInput;
+import cc.fascinated.fascinatedutils.platform.input.text.TextInput;
 
 import java.util.Objects;
 import java.util.function.Consumer;

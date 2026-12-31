@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.entity;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.systems.turboentities.BlockModelCache;
 import net.minecraft.client.Minecraft;

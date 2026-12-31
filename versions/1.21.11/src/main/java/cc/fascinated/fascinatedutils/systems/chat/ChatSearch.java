@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.chat;
 
-import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
+import cc.fascinated.fascinatedutils.mixininterface.gui.ChatComponentAccess;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.GuiMessage;

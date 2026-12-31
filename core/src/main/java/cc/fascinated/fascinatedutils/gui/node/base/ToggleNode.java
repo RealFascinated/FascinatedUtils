@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.node.base;
 
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import lombok.Getter;
 
 /**

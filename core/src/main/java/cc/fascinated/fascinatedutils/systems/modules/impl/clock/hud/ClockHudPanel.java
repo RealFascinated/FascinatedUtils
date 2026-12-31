@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.clock.hud;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.clock.ClockWidget;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;

@@ -1,13 +1,13 @@
 package cc.fascinated.fascinatedutils.gui.render;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
-import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
+import cc.fascinated.fascinatedutils.platform.gui.texture.SpriteRef;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.gui.core.TextLineLayout;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.item.ItemIcon;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;

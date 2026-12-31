@@ -1,14 +1,13 @@
 package cc.fascinated.fascinatedutils.platform.gui.screen;
 
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
-import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
+import cc.fascinated.fascinatedutils.platform.gui.text.AdventureText;
+import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
-import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
+import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

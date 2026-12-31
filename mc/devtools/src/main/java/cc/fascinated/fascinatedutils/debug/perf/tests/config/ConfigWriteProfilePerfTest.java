@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.config;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.config.impl.profiles.Profile;

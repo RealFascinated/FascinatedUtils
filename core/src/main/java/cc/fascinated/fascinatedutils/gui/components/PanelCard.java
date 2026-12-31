@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.layout.SpacerNode;
-import cc.fascinated.fascinatedutils.gui.node.display.CardNode;
-import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
+import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 

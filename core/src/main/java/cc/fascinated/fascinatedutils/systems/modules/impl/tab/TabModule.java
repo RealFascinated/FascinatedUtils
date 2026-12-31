@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tab;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -11,8 +11,8 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import lombok.AccessLevel;
 import lombok.Getter;
 

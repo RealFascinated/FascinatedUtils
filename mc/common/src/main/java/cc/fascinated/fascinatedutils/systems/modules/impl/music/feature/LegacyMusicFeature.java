@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.music.feature;
 
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.systems.modules.Feature;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.Feature;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.MusicModule;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;

@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.display;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 
 import java.util.function.DoubleSupplier;

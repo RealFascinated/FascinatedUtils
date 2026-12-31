@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.event.impl.chat;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.event.CancellableFascinatedEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

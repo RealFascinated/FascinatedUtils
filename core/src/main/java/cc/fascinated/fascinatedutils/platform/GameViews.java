@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.platform;
 
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.hud.BossBarView;
-import cc.fascinated.fascinatedutils.platform.hud.EquipmentView;
-import cc.fascinated.fascinatedutils.platform.hud.SidebarView;
-import cc.fascinated.fascinatedutils.platform.hud.StatusEffectView;
-import cc.fascinated.fascinatedutils.platform.hud.TargetProbe;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
+import cc.fascinated.fascinatedutils.platform.hud.view.BossBarView;
+import cc.fascinated.fascinatedutils.platform.hud.status.EquipmentView;
+import cc.fascinated.fascinatedutils.platform.hud.view.SidebarView;
+import cc.fascinated.fascinatedutils.platform.hud.status.StatusEffectView;
+import cc.fascinated.fascinatedutils.platform.hud.target.TargetProbe;
 
 import java.util.List;
 

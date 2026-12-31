@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.common.macosresolution;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.util.ClientUtils;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import com.mojang.blaze3d.platform.Window;

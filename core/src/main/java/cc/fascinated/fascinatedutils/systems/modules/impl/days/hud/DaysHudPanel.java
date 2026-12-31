@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.days.hud;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.PlayerView;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.days.DaysCounterWidget;

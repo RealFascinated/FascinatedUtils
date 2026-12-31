@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.debug.perf.command;
 
 import cc.fascinated.fascinatedutils.debug.perf.PerfSuite;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTestRegistry;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfComparison;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfReport;

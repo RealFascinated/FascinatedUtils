@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.rendersubmit.turboentities;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;

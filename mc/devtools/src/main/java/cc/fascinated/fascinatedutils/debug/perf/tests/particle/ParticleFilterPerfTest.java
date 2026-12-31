@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.particle;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.MinecraftParticleFilter;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;

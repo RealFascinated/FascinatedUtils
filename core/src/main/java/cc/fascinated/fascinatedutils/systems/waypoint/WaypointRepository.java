@@ -2,8 +2,8 @@ package cc.fascinated.fascinatedutils.systems.waypoint;
 
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
-import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.WorldIdentity;
+import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.session.WorldIdentity;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
 import cc.fascinated.fascinatedutils.systems.config.io.JsonOverlay;
 import com.google.gson.JsonArray;

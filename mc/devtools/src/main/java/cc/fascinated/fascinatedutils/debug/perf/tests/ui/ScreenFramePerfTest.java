@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.ui;
 
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

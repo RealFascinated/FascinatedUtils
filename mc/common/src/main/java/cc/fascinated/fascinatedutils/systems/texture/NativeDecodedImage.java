@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.texture;
 
-import cc.fascinated.fascinatedutils.platform.gui.DecodedImage;
+import cc.fascinated.fascinatedutils.platform.gui.texture.DecodedImage;
 import com.mojang.blaze3d.platform.NativeImage;
 
 /**

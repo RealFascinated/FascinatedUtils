@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.particle;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
-import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
-import cc.fascinated.fascinatedutils.debug.perf.scene.impl.ParticlesPerfScene;
-import cc.fascinated.fascinatedutils.mixininterface.ParticleEngineAccess;
+import cc.fascinated.fascinatedutils.debug.perf.scene.impl.environment.ParticlesPerfScene;
+import cc.fascinated.fascinatedutils.mixininterface.render.ParticleEngineAccess;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;

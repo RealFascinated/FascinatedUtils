@@ -3,7 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfRunner;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTestRegistry;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfComparison;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfReport;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfReportStore;

@@ -1,12 +1,12 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
-import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
+import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.gui.core.input.UiKeys;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 
 /**
  * A button that rebinds a key mapping. While listening, the next key or non-primary mouse button becomes the

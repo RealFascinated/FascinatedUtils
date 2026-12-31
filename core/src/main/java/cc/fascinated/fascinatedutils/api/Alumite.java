@@ -11,7 +11,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import meteordevelopment.orbit.EventHandler;
 
-import cc.fascinated.fascinatedutils.platform.client.SessionService;
+import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.nio.file.Path;

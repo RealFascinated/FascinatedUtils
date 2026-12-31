@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.node.layout;
 
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import cc.fascinated.fascinatedutils.gui.layout.MeasuredSize;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.layout.constraint.MeasuredSize;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 
 /**

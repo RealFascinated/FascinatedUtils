@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter;
 
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;

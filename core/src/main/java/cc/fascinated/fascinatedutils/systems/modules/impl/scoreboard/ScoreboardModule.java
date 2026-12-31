@@ -1,14 +1,14 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
+import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.hud.ScoreboardHudPanel;
-import cc.fascinated.fascinatedutils.platform.hud.SidebarView;
+import cc.fascinated.fascinatedutils.platform.hud.view.SidebarView;
 
 public class ScoreboardModule extends HudHostModule {
 

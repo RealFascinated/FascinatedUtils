@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.renderer;
 
 import cc.fascinated.fascinatedutils.renderer.pipeline.FascinatedUiPipelines;
-import cc.fascinated.fascinatedutils.renderer.state.RoundedRectRenderState;
+import cc.fascinated.fascinatedutils.renderer.state.shape.RoundedRectRenderState;
 import cc.fascinated.fascinatedutils.renderer.state.GlyphRunRenderState;
-import cc.fascinated.fascinatedutils.renderer.state.FrameRenderState;
-import cc.fascinated.fascinatedutils.renderer.state.DottedOutlineRenderState;
+import cc.fascinated.fascinatedutils.renderer.state.shape.FrameRenderState;
+import cc.fascinated.fascinatedutils.renderer.state.shape.DottedOutlineRenderState;
 import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;

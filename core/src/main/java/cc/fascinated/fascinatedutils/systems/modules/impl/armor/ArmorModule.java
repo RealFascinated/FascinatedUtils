@@ -1,16 +1,16 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.armor;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.config.ConfigVersion;
-import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
+import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.armor.hud.ArmorHudPanel;
-import cc.fascinated.fascinatedutils.platform.hud.EquipmentView;
+import cc.fascinated.fascinatedutils.platform.hud.status.EquipmentView;
 
 @ConfigVersion(2)
 public class ArmorModule extends HudHostModule {

@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.mcutils;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -21,14 +21,14 @@ import java.util.concurrent.TimeUnit;
 
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
+import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.hud.McUtilsHudPanel;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.Locale;
-import cc.fascinated.fascinatedutils.platform.client.SessionService;
+import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
 
 @Slf4j
 public class McUtilsModule extends HudHostModule {

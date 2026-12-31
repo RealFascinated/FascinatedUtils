@@ -2,25 +2,25 @@ package cc.fascinated.fascinatedutils.platform;
 
 import cc.fascinated.fascinatedutils.platform.capability.PlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.capability.ShaderPackStatus;
-import cc.fascinated.fascinatedutils.platform.client.CameraControl;
-import cc.fascinated.fascinatedutils.platform.client.ChatLog;
-import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
-import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.MainThread;
-import cc.fascinated.fascinatedutils.platform.client.PlayerActions;
-import cc.fascinated.fascinatedutils.platform.client.PlayerView;
-import cc.fascinated.fascinatedutils.platform.client.SessionService;
-import cc.fascinated.fascinatedutils.platform.client.SoundControl;
-import cc.fascinated.fascinatedutils.platform.client.WorldIdentity;
+import cc.fascinated.fascinatedutils.platform.client.camera.CameraControl;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatLog;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatDecorator;
+import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.thread.MainThread;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerActions;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
+import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
+import cc.fascinated.fascinatedutils.platform.client.sound.SoundControl;
+import cc.fascinated.fascinatedutils.platform.client.session.WorldIdentity;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
-import cc.fascinated.fascinatedutils.platform.environment.Desktop;
+import cc.fascinated.fascinatedutils.platform.environment.desktop.Desktop;
 import cc.fascinated.fascinatedutils.platform.environment.ModInstall;
-import cc.fascinated.fascinatedutils.platform.environment.ResourceReload;
+import cc.fascinated.fascinatedutils.platform.environment.resource.ResourceReload;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.gui.WindowMetrics;
-import cc.fascinated.fascinatedutils.platform.input.Keybinds;
+import cc.fascinated.fascinatedutils.platform.gui.asset.GuiAssets;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.screen.WindowMetrics;
+import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
 
 /**
  * Everything core needs from the running game. The version entrypoint builds it once and unpacks it into the classes that

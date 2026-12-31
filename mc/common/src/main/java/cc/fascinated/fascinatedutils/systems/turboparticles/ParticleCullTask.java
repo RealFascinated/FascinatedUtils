@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
-import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
+import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
-import cc.fascinated.fascinatedutils.common.culling.CullSnapshotBuffers;
-import cc.fascinated.fascinatedutils.common.culling.Cullable;
+import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers;
+import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import cc.fascinated.fascinatedutils.mixin.common.turboparticles.ParticleGroupAccessor;

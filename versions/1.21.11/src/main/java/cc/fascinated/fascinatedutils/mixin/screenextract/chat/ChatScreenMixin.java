@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract.chat;
 
 import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
-import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
+import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
 import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;

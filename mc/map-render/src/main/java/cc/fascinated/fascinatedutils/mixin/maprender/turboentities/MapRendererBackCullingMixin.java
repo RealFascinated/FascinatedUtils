@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.maprender.turboentities;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;

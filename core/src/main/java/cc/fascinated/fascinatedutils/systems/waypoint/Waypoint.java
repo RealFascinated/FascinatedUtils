@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.waypoint;
 
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
-import cc.fascinated.fascinatedutils.platform.client.PlayerView;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;

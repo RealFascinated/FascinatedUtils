@@ -1,24 +1,24 @@
 package cc.fascinated.fascinatedutils.gui.core.overlay;
 
-import cc.fascinated.fascinatedutils.platform.input.InputBinding;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 
 
-import cc.fascinated.fascinatedutils.gui.core.UiHost;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiHost;
 
-import cc.fascinated.fascinatedutils.gui.core.UiComposer;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiComposer;
 
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.gui.WindowMetrics;
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.screen.WindowMetrics;
 
 import java.util.HashSet;
 import java.util.Set;

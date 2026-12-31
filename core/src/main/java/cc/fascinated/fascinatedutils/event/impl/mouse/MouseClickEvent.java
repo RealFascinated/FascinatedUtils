@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.event.impl.mouse;
 
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import cc.fascinated.fascinatedutils.event.CancellableFascinatedEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.rendersubmit.particleengine;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.mixininterface.ParticleEngineAccess;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.mixininterface.render.ParticleEngineAccess;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.MinecraftParticleFilter;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;

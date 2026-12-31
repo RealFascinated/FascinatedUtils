@@ -1,13 +1,13 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.event;
 
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.chat.ChatMessageEvent;
 import cc.fascinated.fascinatedutils.event.impl.packet.PacketReceiveEvent;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.feature.AutoGG;
-import cc.fascinated.fascinatedutils.platform.client.MinecraftPlayerInfoListener;
+import cc.fascinated.fascinatedutils.platform.client.player.MinecraftPlayerInfoListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 

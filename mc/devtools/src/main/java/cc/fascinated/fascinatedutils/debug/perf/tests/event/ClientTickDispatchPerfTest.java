@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.event;
 
-import cc.fascinated.fascinatedutils.client.AlumiteClient;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteClient;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
-import cc.fascinated.fascinatedutils.debug.perf.scene.impl.IdlePerfScene;
+import cc.fascinated.fascinatedutils.debug.perf.scene.impl.entity.IdlePerfScene;
 import cc.fascinated.fascinatedutils.systems.modules.impl.freelook.FreelookModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy.VibrancyModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.zoom.ZoomModule;

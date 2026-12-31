@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract.inventorytweaks;
 
-import cc.fascinated.fascinatedutils.mixininterface.AbstractContainerScreenAccess;
+import cc.fascinated.fascinatedutils.mixininterface.gui.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewRenderer;
+import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.render.ContainerPreviewRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;

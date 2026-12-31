@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.chat;
 
-import cc.fascinated.fascinatedutils.platform.client.ChatLog;
-import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatLog;
+import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;

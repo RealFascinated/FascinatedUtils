@@ -1,13 +1,13 @@
 package cc.fascinated.fascinatedutils.gui.toast;
 
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlay;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
-import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

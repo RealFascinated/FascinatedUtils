@@ -1,14 +1,14 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.hud;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
-import cc.fascinated.fascinatedutils.platform.hud.SidebarView;
+import cc.fascinated.fascinatedutils.platform.hud.view.SidebarView;
 import net.kyori.adventure.text.Component;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.SplitRowNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.RichTextNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ColumnNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.SplitRowNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.ScoreboardModule;

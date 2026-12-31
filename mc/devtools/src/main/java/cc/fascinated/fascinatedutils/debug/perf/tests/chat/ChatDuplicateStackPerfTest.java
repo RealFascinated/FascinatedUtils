@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.chat;
 
 import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
-import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
+import cc.fascinated.fascinatedutils.mixininterface.gui.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
 import net.minecraft.client.Minecraft;

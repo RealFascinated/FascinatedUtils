@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.common.turboparticles;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.systems.turboparticles.CulledParticleIterator;
 import net.minecraft.client.particle.QuadParticleGroup;
 import net.minecraft.client.particle.SingleQuadParticle;

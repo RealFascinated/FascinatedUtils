@@ -4,7 +4,7 @@ import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.common.math.Interpolation;
 import cc.fascinated.fascinatedutils.gui.node.base.ToggleNode;
 
-import cc.fascinated.fascinatedutils.client.ModUiTextures;
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;

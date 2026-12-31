@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.common.math;
 
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Ease;

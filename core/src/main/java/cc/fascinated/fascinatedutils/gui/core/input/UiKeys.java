@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.core.input;
 
-import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass

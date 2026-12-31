@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.layout;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 
 public class DividerNode extends PositionedNode<DividerNode> {

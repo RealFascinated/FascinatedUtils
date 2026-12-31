@@ -7,7 +7,7 @@ import cc.fascinated.fascinatedutils.api.auth.json.VerifyRequestDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.VerifyResponseDTO;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.AlumiteAuthenticatedEvent;
-import cc.fascinated.fascinatedutils.platform.client.SessionService;
+import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;

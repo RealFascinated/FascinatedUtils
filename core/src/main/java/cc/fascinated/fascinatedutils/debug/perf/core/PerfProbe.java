@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.core;
 
+import cc.fascinated.fascinatedutils.debug.perf.core.allocation.PerfAllocation;
+
 /**
  * Hook that the game's hot paths call to time sections, count events and mark frames. The release jar attaches no
  * {@link Recorder}, so every call returns at once. The devtools source set attaches one in dev runs, which is the only

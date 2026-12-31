@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.zoom;
 
-import cc.fascinated.fascinatedutils.platform.client.ClientView;
-import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
-import cc.fascinated.fascinatedutils.platform.input.Keybinds;
+import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
+import cc.fascinated.fascinatedutils.platform.input.binding.BindingHandle;
+import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
@@ -12,8 +12,8 @@ import cc.fascinated.fascinatedutils.event.impl.mouse.MouseScrollEvent;
 import cc.fascinated.fascinatedutils.event.impl.render.ClientFovEvent;
 import cc.fascinated.fascinatedutils.event.impl.render.FirstPersonHeldItemRenderEvent;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 

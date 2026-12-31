@@ -1,7 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
+import cc.fascinated.fascinatedutils.systems.hud.appearance.HudWidgetAppearanceBuilders;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
 import cc.fascinated.fascinatedutils.common.setting.Setting;
@@ -10,8 +12,8 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

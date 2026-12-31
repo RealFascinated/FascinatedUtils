@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.client.keybind;
 
-import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
-import cc.fascinated.fascinatedutils.platform.input.InputBinding;
-import cc.fascinated.fascinatedutils.platform.input.Keybinds;
+import cc.fascinated.fascinatedutils.platform.input.binding.BindingHandle;
+import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;

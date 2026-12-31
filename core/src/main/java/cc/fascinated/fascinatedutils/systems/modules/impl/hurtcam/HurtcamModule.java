@@ -3,8 +3,8 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.hurtcam;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import lombok.Getter;
 
 @Getter

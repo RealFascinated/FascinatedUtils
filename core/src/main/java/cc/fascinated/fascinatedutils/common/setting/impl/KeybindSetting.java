@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.common.setting.impl;
 
-import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
-import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.binding.BindingHandle;
+import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 
 import java.util.Objects;

@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.node.base;
 
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.input.UiKeys;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 

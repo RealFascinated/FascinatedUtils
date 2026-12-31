@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.vibrancy;
 
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy.VibrancyModule;

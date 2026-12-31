@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.mixin.chatsource.chat;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.chat.ChatMessageEvent;
-import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
+import cc.fascinated.fascinatedutils.mixininterface.gui.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
 import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;

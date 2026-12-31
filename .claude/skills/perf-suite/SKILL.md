@@ -19,9 +19,9 @@ Every result is a perf number only; nothing asserts.
 ## Package map (under `debug/perf/`)
 
 - root: `PerfSuite` (run micro tests, live sessions, compare saved reports), `PerfMode` (property prefix, world-run check)
-- `core/`: `PerfTest`, `PerfTestRegistry`, `PerfRunner`, `PerfProbe` (with `PerfProbe.Section`), `PerfAllocation`, `PerfGcSnapshot`, `NanoSamples`
+- `core/`: `PerfRunner`, `PerfProbe` (with `PerfProbe.Section`), `NanoSamples`; `core/allocation/`: `PerfAllocation`, `PerfAllocationProfiler`; `core/snapshot/`: `PerfGcSnapshot`, `PerfJvmSnapshot`; `core/registry/`: `PerfTest`, `PerfTestRegistry`
 - `scene/`: `PerfScene`, `PerfSceneContext`, `PerfSceneRegistry` (scenes and scenario presets), `PerfScenario`
-- `scene/impl/`: the built-in scenes (`IdlePerfScene`, `EntitiesPerfScene`, ..., `ScreenPerfScene`)
+- `scene/impl/`: the built-in scenes, grouped by area in `camera/`, `entity/`, `environment/`, `turbo/`, `gui/`, `network/` (`IdlePerfScene` in `entity/`, `ScreenPerfScene` in `gui/`)
 - `report/`: `PerfResult`, `PerfReport`, `PerfReportStore`, `PerfComparison`, `PerfAggregate`
 - `coverage/`: `PerfCoverage` (inventory, `covers()` id helpers, `EXCLUSIONS`)
 - `run/`: `PerfAutoRun` (headless title-screen modes), `PerfWorldScenario` (world runner), `PerfClientOptions`
@@ -180,7 +180,7 @@ public class MyPerfTest extends PerfTest {
 }
 ```
 
-Register it with one line in `core/PerfTestRegistry.initialize()`. Override `setup()` / `teardown()` for untimed
+Register it with one line in `core/registry/PerfTestRegistry.initialize()`. Override `setup()` / `teardown()` for untimed
 preparation; write files only to a temp dir. Use a stable dotted id: reports match by id. Do not reuse a live section
 name as a test id.
 
@@ -192,7 +192,7 @@ is inside a mixin body, move it into a normal method on the mod class (smallest 
 
 ## Adding a scene
 
-1. Create a class in `debug/perf/scene/impl/` extending `PerfScene`:
+1. Create a class in the matching area under `debug/perf/scene/impl/` (for example `gui/`) extending `PerfScene`:
    ```java
    public class MyPerfScene extends PerfScene {
        public MyPerfScene() {

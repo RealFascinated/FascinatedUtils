@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.display;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 
@@ -63,7 +63,7 @@ public class RectNode extends PositionedNode<RectNode> {
      * @param borderArgb      border colour, zero for none
      * @param borderThickness border thickness in pixels
      */
-    static void drawBox(AlumiteGuiRenderer renderFrame, int positionX, int positionY, int width, int height, int cornerRadius, int fillArgb, int borderArgb, int borderThickness) {
+    public static void drawBox(AlumiteGuiRenderer renderFrame, int positionX, int positionY, int width, int height, int cornerRadius, int fillArgb, int borderArgb, int borderThickness) {
         if (fillArgb != 0) {
             if (cornerRadius > 0) {
                 renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, fillArgb);

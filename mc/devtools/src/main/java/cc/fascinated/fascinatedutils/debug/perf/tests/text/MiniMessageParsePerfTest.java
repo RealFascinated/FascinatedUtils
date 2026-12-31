@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.text;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
-import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 
 import java.util.List;
 import java.util.Locale;

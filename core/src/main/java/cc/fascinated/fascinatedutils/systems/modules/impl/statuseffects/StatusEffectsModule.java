@@ -1,17 +1,17 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
+import cc.fascinated.fascinatedutils.platform.gui.asset.GuiAssets;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
-import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
+import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.hud.StatusEffectsHudPanel;
 import lombok.AllArgsConstructor;
-import cc.fascinated.fascinatedutils.platform.hud.StatusEffectView;
+import cc.fascinated.fascinatedutils.platform.hud.status.StatusEffectView;
 
 public class StatusEffectsModule extends HudHostModule {
 

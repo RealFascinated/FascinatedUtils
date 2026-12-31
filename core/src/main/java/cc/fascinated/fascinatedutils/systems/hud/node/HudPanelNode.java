@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.systems.hud.node;
 
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import cc.fascinated.fascinatedutils.gui.layout.AxisConstraints;
-import cc.fascinated.fascinatedutils.gui.layout.Axis;
-import cc.fascinated.fascinatedutils.gui.layout.MeasuredSize;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.layout.constraint.AxisConstraints;
+import cc.fascinated.fascinatedutils.gui.layout.constraint.Axis;
+import cc.fascinated.fascinatedutils.gui.layout.constraint.MeasuredSize;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
-import cc.fascinated.fascinatedutils.gui.node.display.PanelBoxNode;
+import cc.fascinated.fascinatedutils.gui.node.display.panel.PanelBoxNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;

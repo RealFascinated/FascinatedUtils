@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.common.movement;
 
-import cc.fascinated.fascinatedutils.platform.client.MinecraftFlightSpeed;
+import cc.fascinated.fascinatedutils.platform.client.camera.MinecraftFlightSpeed;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;

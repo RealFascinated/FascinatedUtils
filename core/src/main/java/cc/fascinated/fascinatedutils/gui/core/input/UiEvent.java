@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.core.input;
 
-import cc.fascinated.fascinatedutils.platform.input.InputBinding;
-import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 
 public sealed interface UiEvent {
 

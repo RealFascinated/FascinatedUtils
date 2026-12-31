@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.hud;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
-import cc.fascinated.fascinatedutils.debug.perf.scene.impl.HudOverlaysPerfScene;
-import cc.fascinated.fascinatedutils.debug.perf.scene.impl.IdlePerfScene;
-import cc.fascinated.fascinatedutils.systems.hud.HudModuleWidgetsElement;
+import cc.fascinated.fascinatedutils.debug.perf.scene.impl.gui.HudOverlaysPerfScene;
+import cc.fascinated.fascinatedutils.debug.perf.scene.impl.entity.IdlePerfScene;
+import cc.fascinated.fascinatedutils.systems.hud.element.HudModuleWidgetsElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

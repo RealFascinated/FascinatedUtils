@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.hud;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
-import cc.fascinated.fascinatedutils.debug.perf.scene.impl.HudOverlaysPerfScene;
-import cc.fascinated.fascinatedutils.debug.perf.scene.impl.IdlePerfScene;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.scene.impl.gui.HudOverlaysPerfScene;
+import cc.fascinated.fascinatedutils.debug.perf.scene.impl.entity.IdlePerfScene;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlay;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;

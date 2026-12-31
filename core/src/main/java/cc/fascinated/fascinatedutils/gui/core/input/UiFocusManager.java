@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.core.input;
 
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;

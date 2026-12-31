@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.entity;
 
 import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
-import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
-import cc.fascinated.fascinatedutils.common.culling.Cullable;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
+import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;

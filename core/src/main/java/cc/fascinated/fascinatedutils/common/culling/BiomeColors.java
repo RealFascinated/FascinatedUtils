@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.common.culling;
 
 
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
 import java.util.HashMap;
 import java.util.Map;
 

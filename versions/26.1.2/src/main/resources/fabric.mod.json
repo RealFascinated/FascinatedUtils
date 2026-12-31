@@ -11,7 +11,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "cc.fascinated.fascinatedutils.client.AlumiteClient"
+      "cc.fascinated.fascinatedutils.client.runtime.AlumiteClient"
     ]
   },
   "mixins": ${mixin_configs},

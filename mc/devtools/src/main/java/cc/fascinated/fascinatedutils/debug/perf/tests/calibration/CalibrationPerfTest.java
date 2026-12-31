@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.calibration;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 
 
 /**

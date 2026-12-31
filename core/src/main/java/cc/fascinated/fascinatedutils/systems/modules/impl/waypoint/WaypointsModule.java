@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
-import cc.fascinated.fascinatedutils.platform.client.PlayerActions;
-import cc.fascinated.fascinatedutils.platform.client.PlayerView;
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
-import cc.fascinated.fascinatedutils.platform.input.Keybinds;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerActions;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -16,8 +16,8 @@ import cc.fascinated.fascinatedutils.gui.screens.impl.waypoint.WaypointsScreen;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointType;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 

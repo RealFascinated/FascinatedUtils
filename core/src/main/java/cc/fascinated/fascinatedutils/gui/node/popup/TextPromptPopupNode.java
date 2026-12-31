@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.gui.node.display.ParagraphNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;

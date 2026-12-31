@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.levelpartialtick.turboentities;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.common.culling.Cullable;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;

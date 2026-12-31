@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.platform.chat;
 
-import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatDecorator;
+import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

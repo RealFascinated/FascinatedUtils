@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.systems.hud.panel;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
-import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.RichTextNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ColumnNode;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
 

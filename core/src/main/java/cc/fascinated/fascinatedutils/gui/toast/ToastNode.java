@@ -1,14 +1,14 @@
 package cc.fascinated.fascinatedutils.gui.toast;
 
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
-import cc.fascinated.fascinatedutils.client.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.PadNode;
-import cc.fascinated.fascinatedutils.gui.node.display.ParagraphNode;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.frame.PadNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
-import cc.fascinated.fascinatedutils.gui.node.display.SpriteNode;
-import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
+import cc.fascinated.fascinatedutils.gui.node.display.media.SpriteNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 

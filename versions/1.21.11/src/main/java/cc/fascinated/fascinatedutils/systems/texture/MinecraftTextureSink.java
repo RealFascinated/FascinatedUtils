@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.systems.texture;
 
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.DecodedImage;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftGuiAssets;
-import cc.fascinated.fascinatedutils.platform.gui.TextureSink;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.texture.DecodedImage;
+import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftGuiAssets;
+import cc.fascinated.fascinatedutils.platform.gui.texture.TextureSink;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;

@@ -1,18 +1,18 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.hypixel;
 
-import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRestriction;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleRestriction;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.feature.AutoGG;
 import lombok.Getter;
 
 import java.util.regex.Pattern;
-import cc.fascinated.fascinatedutils.platform.client.MainThread;
-import cc.fascinated.fascinatedutils.platform.client.PlayerActions;
+import cc.fascinated.fascinatedutils.platform.client.thread.MainThread;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerActions;
 
 @Getter
 public class HypixelModule extends Module {

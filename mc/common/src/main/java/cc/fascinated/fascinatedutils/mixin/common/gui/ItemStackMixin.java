@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.common.gui;
 
-import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
+import cc.fascinated.fascinatedutils.platform.gui.item.ItemIcon;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

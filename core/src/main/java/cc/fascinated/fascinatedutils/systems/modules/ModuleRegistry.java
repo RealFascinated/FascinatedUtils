@@ -1,14 +1,14 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
-import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
-import cc.fascinated.fascinatedutils.platform.input.Keybinds;
+import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
 import cc.fascinated.fascinatedutils.platform.GameViews;
 import cc.fascinated.fascinatedutils.platform.Platform;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
+import cc.fascinated.fascinatedutils.platform.gui.asset.GuiAssets;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;

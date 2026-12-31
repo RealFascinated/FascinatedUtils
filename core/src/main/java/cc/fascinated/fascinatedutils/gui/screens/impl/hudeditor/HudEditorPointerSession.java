@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
-import cc.fascinated.fascinatedutils.platform.input.Modifiers;
-import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import cc.fascinated.fascinatedutils.systems.hud.editor.HudEditorSnap;
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;

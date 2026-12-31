@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.ui;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
-import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
+import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
 
 import java.util.List;
 import java.util.Locale;

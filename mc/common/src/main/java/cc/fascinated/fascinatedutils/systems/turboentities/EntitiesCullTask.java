@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.turboentities;
 
 import net.minecraft.core.SectionPos;
-import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
+import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
-import cc.fascinated.fascinatedutils.common.culling.CullSnapshotBuffers;
+import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import lombok.Getter;

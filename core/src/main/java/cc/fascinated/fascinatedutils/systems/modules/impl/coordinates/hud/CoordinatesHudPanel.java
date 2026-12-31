@@ -1,16 +1,16 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.hud;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.client.PlayerView;
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
 import cc.fascinated.fascinatedutils.common.culling.BiomeColors;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.WidestNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.RichTextNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ColumnNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.RowNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.frame.WidestNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;

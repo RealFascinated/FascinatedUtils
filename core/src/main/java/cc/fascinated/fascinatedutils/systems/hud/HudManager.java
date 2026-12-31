@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
 import org.jspecify.annotations.Nullable;
-import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
-import cc.fascinated.fascinatedutils.platform.gui.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 
@@ -15,8 +15,8 @@ import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlay;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;

@@ -1,8 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.core;
 
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import cc.fascinated.fascinatedutils.gui.layout.MeasuredSize;
-import cc.fascinated.fascinatedutils.gui.node.display.TooltipNode;
+import cc.fascinated.fascinatedutils.gui.layout.constraint.MeasuredSize;
+import cc.fascinated.fascinatedutils.gui.node.display.panel.TooltipNode;
 
 import java.util.Map;
 
@@ -58,7 +59,7 @@ public class UiTooltips {
      *
      * @param previousToNext mapping from previous nodes to their replacements
      */
-    void retarget(Map<UiNode, UiNode> previousToNext) {
+    public void retarget(Map<UiNode, UiNode> previousToNext) {
         if (tooltipNode != null) {
             tooltipNode = previousToNext.get(tooltipNode);
         }

@@ -1,27 +1,27 @@
 package cc.fascinated.fascinatedutils.renderer;
 
-import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
-import cc.fascinated.fascinatedutils.renderer.text.GlyphAtlas;
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.renderer.text.atlas.GlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.texture.LinearTextureSetup;
-import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
-import cc.fascinated.fascinatedutils.renderer.text.TextVariant;
-import cc.fascinated.fascinatedutils.renderer.text.VanillaTextRenderer;
+import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
+import cc.fascinated.fascinatedutils.renderer.text.atlas.TextVariant;
+import cc.fascinated.fascinatedutils.renderer.text.render.VanillaTextRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.GuiPipeline;
-import cc.fascinated.fascinatedutils.mixin.guirenderstate.gui.GuiSpriteBlitInvoker;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
-import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
-import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import cc.fascinated.fascinatedutils.mixin.guirenderstate.gui.renderer.GuiSpriteBlitInvoker;
+import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.texture.SpriteRef;
+import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
+import cc.fascinated.fascinatedutils.platform.gui.item.ItemIcon;
 import net.minecraft.world.item.ItemStack;
 
 /**

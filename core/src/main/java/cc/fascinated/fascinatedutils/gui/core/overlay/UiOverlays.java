@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.core.overlay;
 
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
-import cc.fascinated.fascinatedutils.platform.input.InputBinding;
-import cc.fascinated.fascinatedutils.platform.gui.TextService;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
+import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import lombok.Getter;
 
 import java.util.ArrayList;

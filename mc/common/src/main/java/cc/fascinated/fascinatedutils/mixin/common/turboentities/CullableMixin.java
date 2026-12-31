@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.common.turboentities;
 
-import cc.fascinated.fascinatedutils.common.culling.Cullable;
+import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;

@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
-import cc.fascinated.fascinatedutils.platform.input.TextInput;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.text.TextInput;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.gui.node.control.CheckboxNode;
@@ -11,11 +11,11 @@ import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 
-import cc.fascinated.fascinatedutils.gui.node.display.TextNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;

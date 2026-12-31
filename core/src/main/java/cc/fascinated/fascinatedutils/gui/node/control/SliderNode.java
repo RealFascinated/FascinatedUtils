@@ -1,13 +1,13 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
-import cc.fascinated.fascinatedutils.platform.input.Modifiers;
-import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
-import cc.fascinated.fascinatedutils.gui.core.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 
 import java.util.function.DoubleConsumer;

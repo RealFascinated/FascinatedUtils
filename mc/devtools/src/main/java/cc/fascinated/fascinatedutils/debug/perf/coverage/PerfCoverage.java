@@ -1,18 +1,18 @@
 package cc.fascinated.fascinatedutils.debug.perf.coverage;
 
-import cc.fascinated.fascinatedutils.platform.gui.UiScreen;
+import cc.fascinated.fascinatedutils.platform.gui.screen.UiScreen;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.debug.perf.PerfIds;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTestRegistry;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

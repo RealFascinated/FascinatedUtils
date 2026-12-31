@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.node.input;
 
-import cc.fascinated.fascinatedutils.platform.input.Clipboard;
-import cc.fascinated.fascinatedutils.platform.input.Key;
-import cc.fascinated.fascinatedutils.platform.input.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.text.Clipboard;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
+import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;

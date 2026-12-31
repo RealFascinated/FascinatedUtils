@@ -1,14 +1,14 @@
 package cc.fascinated.fascinatedutils.systems.texture;
 
-import cc.fascinated.fascinatedutils.platform.client.MainThread;
-import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.DecodedImage;
-import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
-import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
-import cc.fascinated.fascinatedutils.platform.gui.TextureSink;
+import cc.fascinated.fascinatedutils.platform.client.thread.MainThread;
+import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.texture.DecodedImage;
+import cc.fascinated.fascinatedutils.platform.gui.asset.GuiAssets;
+import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
+import cc.fascinated.fascinatedutils.platform.gui.texture.TextureSink;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.gui.core.PixelSize;
+import cc.fascinated.fascinatedutils.gui.core.geometry.PixelSize;
 
 import lombok.extern.slf4j.Slf4j;
 

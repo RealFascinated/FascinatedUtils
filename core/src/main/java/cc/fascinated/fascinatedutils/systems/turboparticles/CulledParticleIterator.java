@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
-import cc.fascinated.fascinatedutils.common.culling.Cullable;
+import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Iterator;

@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract.inventorytweaks;
 
-import cc.fascinated.fascinatedutils.mixininterface.AbstractContainerScreenAccess;
+import cc.fascinated.fascinatedutils.mixininterface.gui.AbstractContainerScreenAccess;
 import java.util.List;
 import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;

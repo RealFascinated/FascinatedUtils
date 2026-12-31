@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
-import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.ScrollColumnNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
 
 /**
  * Full-width slot of a fixed height that hosts a scrolling column.

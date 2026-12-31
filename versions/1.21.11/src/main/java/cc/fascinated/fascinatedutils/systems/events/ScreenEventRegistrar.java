@@ -1,13 +1,13 @@
 package cc.fascinated.fascinatedutils.systems.events;
 
-import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
-import cc.fascinated.fascinatedutils.mixininterface.AbstractContainerScreenAccess;
-import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
+import cc.fascinated.fascinatedutils.mixininterface.gui.AbstractContainerScreenAccess;
+import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
-import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
+import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryMouseGestures;
+import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.gesture.InventoryMouseGestures;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.worldsize.WorldSizeModule;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;

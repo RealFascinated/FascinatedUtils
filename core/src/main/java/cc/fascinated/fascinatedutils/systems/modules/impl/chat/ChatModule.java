@@ -1,24 +1,24 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.chat;
 
-import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
-import cc.fascinated.fascinatedutils.platform.client.ChatLog;
-import cc.fascinated.fascinatedutils.platform.client.SessionService;
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatDecorator;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatLog;
+import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.AccessLevel;
 import lombok.Getter;
 
 import java.time.LocalTime;
 import java.nio.file.Path;
-import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 
 @Getter
 public class ChatModule extends Module {

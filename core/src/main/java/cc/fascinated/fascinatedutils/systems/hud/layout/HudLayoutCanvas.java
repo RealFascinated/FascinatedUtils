@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud.layout;
 
-import cc.fascinated.fascinatedutils.gui.core.UiScale;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass

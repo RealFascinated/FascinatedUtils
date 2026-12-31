@@ -1,5 +1,8 @@
 package cc.fascinated.fascinatedutils.debug.perf.core;
 
+import cc.fascinated.fascinatedutils.debug.perf.core.allocation.PerfAllocation;
+import cc.fascinated.fascinatedutils.debug.perf.core.registry.PerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.core.snapshot.PerfGcSnapshot;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
 
 import java.util.ArrayList;

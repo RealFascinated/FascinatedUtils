@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.turboentities;
 
-import cc.fascinated.fascinatedutils.mixininterface.BlockModelRenderStateCopy;
+import cc.fascinated.fascinatedutils.mixininterface.render.BlockModelRenderStateCopy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelResolver;
