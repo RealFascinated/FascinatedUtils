@@ -4,7 +4,9 @@ import cc.fascinated.fascinatedutils.systems.config.ConfigVersion;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
 import java.util.UUID;
 
@@ -19,9 +21,8 @@ public record FascinatedConfig(UUID activeProfileId,
     @Override
     public JsonElement serialize(Gson gson) {
         JsonObject root = new JsonObject();
-        if (activeProfileId != null) {
-            root.addProperty("active_profile_id", activeProfileId.toString());
-        }
+        // A JSON null tells the save merge to remove the stored id, so a cleared active profile is not restored from disk.
+        root.add("active_profile_id", activeProfileId != null ? new JsonPrimitive(activeProfileId.toString()) : JsonNull.INSTANCE);
         root.add("settings", globalSettings != null ? globalSettings : new JsonObject());
         return root;
     }

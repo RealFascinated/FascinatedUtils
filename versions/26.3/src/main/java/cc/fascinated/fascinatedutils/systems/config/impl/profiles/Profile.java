@@ -13,6 +13,12 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Profile implements GsonSerializable<Profile> {
+    /**
+     * The newest {@code profile_version} this build reads and writes. A stored profile with a newer version is listed but
+     * neither applied nor saved.
+     */
+    public static final int SUPPORTED_VERSION = 1;
+
     private static final String PROFILE_ID_FIELD = "profile_id";
     private static final String PROFILE_NAME_FIELD = "profile_name";
     private static final String PROFILE_VERSION_FIELD = "profile_version";

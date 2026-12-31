@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.config;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
+import cc.fascinated.fascinatedutils.systems.config.io.JsonOverlay;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -90,12 +91,13 @@ public class ConfigManager<R extends GsonSerializable<R>> {
     }
 
     /**
-     * Serialises the current root config to disk atomically.
-     * The {@code "version"} field is injected automatically — config records do not manage it.
+     * Serialises the current root config to disk atomically. Root keys already in the file that this build does not
+     * know are kept. The {@code "version"} field is injected automatically — config records do not manage it.
      */
     public void save() {
         JsonElement serialized = current.serialize(gson);
-        JsonObject root = serialized.isJsonObject() ? serialized.getAsJsonObject() : new JsonObject();
+        JsonObject known = serialized.isJsonObject() ? serialized.getAsJsonObject() : new JsonObject();
+        JsonObject root = JsonOverlay.INSTANCE.overlay(JsonOverlay.INSTANCE.readStored(filePath), known);
         root.addProperty("version", codeVersion());
         try {
             AtomicFiles.INSTANCE.writeAtomically(filePath, root, gson);

@@ -51,6 +51,9 @@ public class SettingsJsonCodec {
             }
             try {
                 setting.deserialize(value, gson);
+                if (setting.hasRejectedValue()) {
+                    log.warn("Kept unreadable value of setting {} of {} for the next save", setting.getSettingKey(), owner);
+                }
             } catch (RuntimeException exception) {
                 log.warn("Failed to load setting {} of {}: {}", setting.getSettingKey(), owner, exception.toString());
             }

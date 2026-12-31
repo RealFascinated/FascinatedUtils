@@ -46,13 +46,15 @@ public class ColorSetting extends Setting<SettingColor> {
     }
 
     @Override
-    public void deserializeValue(JsonElement json) {
+    public boolean deserializeValue(JsonElement json) {
         if (json != null && json.isJsonObject()) {
             JsonObject jsonObject = json.getAsJsonObject();
             SettingColor color = getValue().copy();
             color.fromJson(jsonObject);
             setValue(color);
+            return true;
         }
+        return false;
     }
 
     public static class Builder extends Setting.Builder<SettingColor, Builder> {

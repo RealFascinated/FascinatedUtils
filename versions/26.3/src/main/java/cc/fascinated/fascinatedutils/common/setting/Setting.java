@@ -35,6 +35,12 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
     private T value;
+    /**
+     * The stored JSON this setting could not accept, written back on save until the user changes the value.
+     */
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private @Nullable JsonElement rejectedValue;
     private boolean subSetting;
 
     protected Setting(Builder<T, ?> builder) {
@@ -84,6 +90,7 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
      * @param value the new value
      */
     public void setValue(T value) {
+        rejectedValue = null;
         if (boundSetter != null) {
             boundSetter.accept(value);
             return;
@@ -167,24 +174,56 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         return null;
     }
 
-    public void deserializeValue(@Nullable JsonElement json) {
+    /**
+     * Applies a stored JSON value to this setting.
+     *
+     * @param json the stored value, possibly null
+     * @return true when the value was accepted, false when its type or content is not usable here
+     */
+    public boolean deserializeValue(@Nullable JsonElement json) {
+        return false;
     }
 
+    /**
+     * Whether the last stored value was rejected and is being kept for the next save.
+     *
+     * @return true when a rejected raw value is held
+     */
+    public boolean hasRejectedValue() {
+        return rejectedValue != null;
+    }
+
+    /**
+     * Writes the rejected raw value back unchanged while it is held, so data this build cannot read survives a save.
+     *
+     * @param gson the Gson instance used to serialise values
+     * @return the held raw value, the current value, or JSON null for bound settings
+     */
     @Override
     public JsonElement serialize(Gson gson) {
         if (isBound()) {
             return JsonNull.INSTANCE;
         }
+        if (rejectedValue != null) {
+            return rejectedValue.deepCopy();
+        }
         JsonElement serialized = serializeValue();
         return serialized != null ? serialized : JsonNull.INSTANCE;
     }
 
+    /**
+     * Applies a stored value and keeps the raw JSON when this build rejects it.
+     *
+     * @param data the stored value
+     * @param gson the Gson instance used to deserialise values
+     * @return this setting
+     */
     @Override
     public Setting<T> deserialize(JsonElement data, Gson gson) {
         if (isBound()) {
             return this;
         }
-        deserializeValue(data);
+        rejectedValue = deserializeValue(data) ? null : data.deepCopy();
         return this;
     }
 

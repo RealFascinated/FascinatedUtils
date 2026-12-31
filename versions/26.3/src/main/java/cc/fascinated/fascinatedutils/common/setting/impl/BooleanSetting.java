@@ -34,10 +34,12 @@ public class BooleanSetting extends Setting<Boolean> {
     }
 
     @Override
-    public void deserializeValue(@Nullable JsonElement json) {
-        if (json != null && json.isJsonPrimitive()) {
+    public boolean deserializeValue(@Nullable JsonElement json) {
+        if (json != null && json.isJsonPrimitive() && json.getAsJsonPrimitive().isBoolean()) {
             setValue(json.getAsBoolean());
+            return true;
         }
+        return false;
     }
 
     public static class Builder extends Setting.Builder<Boolean, Builder> {

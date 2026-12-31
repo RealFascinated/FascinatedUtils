@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.config.impl.profiles;
 
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
+import cc.fascinated.fascinatedutils.systems.config.io.JsonOverlay;
 import cc.fascinated.fascinatedutils.systems.config.ConfigManager;
 import cc.fascinated.fascinatedutils.systems.config.impl.config.FascinatedConfig;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -38,18 +39,34 @@ public class ProfileRepository {
         if (activeProfile.isEmpty()) {
             return;
         }
-        JsonObject moduleStates = activeProfile.get().getSettings();
+        applyModuleStates(activeProfile.get(), ModuleRegistry.INSTANCE.getModules());
+    }
+
+    /**
+     * Resets every module, then applies the stored state of the profile. A profile written by a newer build applies
+     * nothing, and a module blob written by a newer module version is skipped, so both stay in the file for the next save.
+     *
+     * @param profile the profile whose stored state is applied
+     * @param modules the modules this build knows
+     */
+    void applyModuleStates(Profile profile, List<Module> modules) {
+        boolean profileApplies = profile.getProfileVersion() <= Profile.SUPPORTED_VERSION;
+        if (!profileApplies) {
+            log.warn("Profile {} has profile_version {}, newer than supported {}; not applying it", profile.getProfileId(), profile.getProfileVersion(), Profile.SUPPORTED_VERSION);
+        }
+        JsonObject moduleStates = profile.getSettings();
         profileLoadInProgress = true;
         try {
-            for (Module module : ModuleRegistry.INSTANCE.getModules()) {
+            for (Module module : modules) {
                 module.resetToDefault();
                 JsonElement element = moduleStates.get(module.getModuleKey());
-                if (element != null && element.isJsonObject()) {
-                    try {
-                        module.deserialize(element, gson);
-                    } catch (Exception error) {
-                        log.warn("Failed to apply module settings for {}: {}", module.getModuleKey(), error.toString());
-                    }
+                if (!profileApplies || element == null || !element.isJsonObject() || isNewerThan(element.getAsJsonObject(), module)) {
+                    continue;
+                }
+                try {
+                    module.deserialize(element, gson);
+                } catch (Exception error) {
+                    log.warn("Failed to apply module settings for {}: {}", module.getModuleKey(), error.toString());
                 }
             }
         } finally {
@@ -66,23 +83,17 @@ public class ProfileRepository {
             return;
         }
         Profile profile = activeProfile.get();
-        profile.setSettings(captureModuleSettings());
+        profile.setSettings(overlayModuleStates(profile.getSettings(), ModuleRegistry.INSTANCE.getModules()));
         saveProfile(profile);
     }
 
     /**
-     * Serialises every module's settings, each stamped with its {@code version} field, as stored in a profile.
+     * Serialises every module's known settings, each stamped with its {@code version} field, as stored in an empty profile.
      *
      * @return one settings blob per module key
      */
     public JsonObject captureModuleSettings() {
-        JsonObject capturedModules = new JsonObject();
-        for (Module module : ModuleRegistry.INSTANCE.getModules()) {
-            JsonObject blob = module.serialize(gson).getAsJsonObject();
-            blob.addProperty("version", module.getVersion());
-            capturedModules.add(module.getModuleKey(), blob);
-        }
-        return capturedModules;
+        return overlayModuleStates(new JsonObject(), ModuleRegistry.INSTANCE.getModules());
     }
 
     public void saveModule(Module module) {
@@ -94,12 +105,44 @@ public class ProfileRepository {
             return;
         }
         Profile profile = activeProfile.get();
-        JsonObject moduleStates = profile.getSettings();
-        JsonObject blob = module.serialize(gson).getAsJsonObject();
-        blob.addProperty("version", module.getVersion());
-        moduleStates.add(module.getModuleKey(), blob);
-        profile.setSettings(moduleStates);
+        profile.setSettings(overlayModuleStates(profile.getSettings(), List.of(module)));
         saveProfile(profile);
+    }
+
+    /**
+     * Writes the known state of each module over the stored blob for that module key. Module keys and setting keys
+     * this build does not know are kept. A blob written by a newer module version is kept unchanged.
+     *
+     * @param base    the stored module states of the profile being written; not modified
+     * @param modules the modules whose state is written
+     * @return a new object holding the merged module states
+     */
+    JsonObject overlayModuleStates(JsonObject base, List<Module> modules) {
+        JsonObject merged = base.deepCopy();
+        for (Module module : modules) {
+            String moduleKey = module.getModuleKey();
+            JsonElement storedElement = base.get(moduleKey);
+            JsonObject stored = storedElement != null && storedElement.isJsonObject() ? storedElement.getAsJsonObject() : new JsonObject();
+            if (isNewerThan(stored, module)) {
+                continue;
+            }
+            JsonObject blob = module.serialize(gson).getAsJsonObject();
+            blob.addProperty("version", module.getVersion());
+            merged.add(moduleKey, JsonOverlay.INSTANCE.overlay(stored, blob));
+        }
+        return merged;
+    }
+
+    /**
+     * Whether a stored module blob was written by a newer module version than this build supports.
+     *
+     * @param moduleBlob the stored blob for the module
+     * @param module     the module the blob belongs to
+     * @return true when the blob's {@code version} is greater than the module's version
+     */
+    private static boolean isNewerThan(JsonObject moduleBlob, Module module) {
+        JsonElement storedVersion = moduleBlob.get("version");
+        return storedVersion != null && storedVersion.isJsonPrimitive() && storedVersion.getAsJsonPrimitive().isNumber() && storedVersion.getAsInt() > module.getVersion();
     }
 
     public void refreshCache() {
@@ -214,14 +257,22 @@ public class ProfileRepository {
     }
 
     /**
-     * Writes a profile atomically into a directory.
+     * Writes a profile atomically into a directory. Keys already in the file that this build does not know are kept.
+     * A profile written by a newer build is never written, so its file stays untouched.
      *
      * @param profile   the profile to write
      * @param directory the directory that holds profile files
      */
     public void writeProfile(Profile profile, Path directory) {
+        if (profile.getProfileVersion() > Profile.SUPPORTED_VERSION) {
+            log.warn("Not saving profile {}: profile_version {} is newer than supported {}", profile.getProfileId(), profile.getProfileVersion(), Profile.SUPPORTED_VERSION);
+            return;
+        }
+        Path profilePath = profile.resolveFilePath(directory);
+        JsonObject known = profile.serialize(gson).getAsJsonObject();
+        JsonObject merged = JsonOverlay.INSTANCE.overlay(JsonOverlay.INSTANCE.readStored(profilePath), known);
         try {
-            AtomicFiles.INSTANCE.writeAtomically(profile.resolveFilePath(directory), profile.serialize(gson), gson);
+            AtomicFiles.INSTANCE.writeAtomically(profilePath, merged, gson);
         } catch (IOException error) {
             log.warn("Failed to save profile {}: {}", profile.getProfileId(), error.toString());
         }

@@ -99,10 +99,12 @@ public class SliderSetting extends Setting<Number> {
     }
 
     @Override
-    public void deserializeValue(@Nullable JsonElement json) {
+    public boolean deserializeValue(@Nullable JsonElement json) {
         if (json != null && json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber()) {
             setValue(json.getAsFloat());
+            return true;
         }
+        return false;
     }
 
     public static class Builder extends Setting.Builder<Number, SliderSetting.Builder> {

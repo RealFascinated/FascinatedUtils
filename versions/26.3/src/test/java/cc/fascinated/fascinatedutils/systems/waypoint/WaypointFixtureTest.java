@@ -33,7 +33,7 @@ class WaypointFixtureTest {
 	Path temporaryDirectory;
 
 	/** Neutral client state; loading and saving the file never read it. */
-	private static final ClientView NEUTRAL_CLIENT_VIEW = new ClientView() {
+	static final ClientView NEUTRAL_CLIENT_VIEW = new ClientView() {
 		@Override
 		public boolean inWorld() {
 			return false;
@@ -71,7 +71,7 @@ class WaypointFixtureTest {
 	};
 
 	/** Neutral world identity; loading and saving the file never read it. */
-	private static final WorldIdentity NEUTRAL_WORLD_IDENTITY = new WorldIdentity() {
+	static final WorldIdentity NEUTRAL_WORLD_IDENTITY = new WorldIdentity() {
 		@Override
 		public String worldKey() {
 			return "";

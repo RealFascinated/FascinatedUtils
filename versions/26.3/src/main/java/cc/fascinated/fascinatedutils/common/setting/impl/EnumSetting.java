@@ -65,15 +65,17 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
     }
 
     /**
-     * Set the value from a persisted enum constant name; unknown names fall back to {@link #resetToDefault()}.
+     * Set the value from a persisted enum constant name. An unknown name leaves the value untouched.
      *
      * @param name {@link Enum#name()} of the desired constant
+     * @return true when the name matches a constant, false otherwise
      */
-    public void setFromPersistentName(String name) {
+    public boolean setFromPersistentName(String name) {
         try {
             setValue(Enum.valueOf(enumType, name));
+            return true;
         } catch (IllegalArgumentException ignored) {
-            resetToDefault();
+            return false;
         }
     }
 
@@ -83,10 +85,8 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
     }
 
     @Override
-    public void deserializeValue(@Nullable JsonElement json) {
-        if (json != null && json.isJsonPrimitive() && json.getAsJsonPrimitive().isString()) {
-            setFromPersistentName(json.getAsString());
-        }
+    public boolean deserializeValue(@Nullable JsonElement json) {
+        return json != null && json.isJsonPrimitive() && json.getAsJsonPrimitive().isString() && setFromPersistentName(json.getAsString());
     }
 
     public static class Builder<T extends Enum<T>> extends Setting.Builder<T, Builder<T>> {

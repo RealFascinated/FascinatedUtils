@@ -5,8 +5,10 @@ import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.platform.client.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.WorldIdentity;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
+import cc.fascinated.fascinatedutils.systems.config.io.JsonOverlay;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,6 +25,10 @@ public class WaypointRepository {
 
     private List<Waypoint> waypoints = new ArrayList<>();
     private List<JsonElement> unparsedEntries = new ArrayList<>();
+    /**
+     * The stored object of every loaded waypoint, so fields this build does not know are written back on save.
+     */
+    private Map<UUID, JsonObject> storedEntries = new HashMap<>();
     private Path waypointsFile;
     private boolean saveBlocked;
     private List<Waypoint> currentWorldWaypoints;
@@ -45,6 +51,7 @@ public class WaypointRepository {
 
     private void loadWaypoints() {
         currentWorldWaypoints = null;
+        storedEntries = new HashMap<>();
         if (!Files.isRegularFile(waypointsFile)) {
             waypoints = new ArrayList<>();
             return;
@@ -60,7 +67,9 @@ public class WaypointRepository {
             if (element != null) {
                 for (JsonElement entry : element.getAsJsonArray()) {
                     try {
-                        loaded.add(Waypoint.defaults().deserialize(entry, Constants.GSON));
+                        Waypoint waypoint = Waypoint.defaults().deserialize(entry, Constants.GSON);
+                        loaded.add(waypoint);
+                        storedEntries.put(waypoint.getId(), entry.getAsJsonObject());
                     } catch (Exception exception) {
                         // Keep the raw entry so it is written back instead of being silently erased on the next save.
                         unparsed.add(entry);
@@ -195,7 +204,7 @@ public class WaypointRepository {
     }
 
     /**
-     * Persists all cached waypoints to disk.
+     * Persists all cached waypoints to disk. Fields of a waypoint that this build does not know are kept.
      */
     public void save() {
         currentWorldWaypoints = null;
@@ -203,14 +212,19 @@ public class WaypointRepository {
             return;
         }
         JsonArray array = new JsonArray();
+        Map<UUID, JsonObject> savedEntries = new HashMap<>();
         for (Waypoint waypoint : waypoints) {
-            array.add(waypoint.serialize(Constants.GSON));
+            JsonObject known = waypoint.serialize(Constants.GSON).getAsJsonObject();
+            JsonObject merged = JsonOverlay.INSTANCE.overlay(storedEntries.getOrDefault(waypoint.getId(), new JsonObject()), known);
+            savedEntries.put(waypoint.getId(), merged);
+            array.add(merged);
         }
         for (JsonElement unparsedEntry : unparsedEntries) {
             array.add(unparsedEntry);
         }
         try {
             AtomicFiles.INSTANCE.writeAtomically(waypointsFile, Constants.GSON.toJson(array));
+            storedEntries = savedEntries;
         } catch (IOException exception) {
             log.warn("Failed to save waypoints: {}", exception.toString());
         }
