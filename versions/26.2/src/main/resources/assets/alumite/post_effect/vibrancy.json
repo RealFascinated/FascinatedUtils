@@ -5,7 +5,7 @@
   "passes": [
     {
       "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "alumite:post/vibrancy",
+      "fragment_shader": "alumite:post/vibrancy_unlocated",
       "inputs": [
         {
           "sampler_name": "Diffuse",
