@@ -1,6 +1,8 @@
 package cc.fascinated.fascinatedutils.debug;
 
 import lombok.Getter;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.lwjgl.opengl.GL;
@@ -100,7 +102,7 @@ public class HudFrameProfiler {
      * @return true when this frame is measured
      */
     public boolean beginFrame(GuiRenderState renderState) {
-        measuring = false;
+        measuring = Minecraft.getInstance().debugEntries.getStatus(AlumiteDebugScreenEntry.HUD_ENTRY_KEY) != DebugScreenEntryStatus.NEVER;
         hudStates.clear();
         if (measuring) {
             renderState.nextStratum();

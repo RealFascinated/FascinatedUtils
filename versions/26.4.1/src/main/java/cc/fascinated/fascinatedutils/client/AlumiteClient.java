@@ -52,6 +52,7 @@ import cc.fascinated.fascinatedutils.api.Alumite;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
+import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfStartup;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -177,6 +178,7 @@ public class AlumiteClient implements ClientModInitializer {
         ModUiTextures.initialize(assets);
         MinecraftMainThread mainThread = new MinecraftMainThread();
         TextureManager textureManager = new TextureManager(new MinecraftTextureSink(assets), assets, mainThread);
+        AlumiteDebugScreenEntry.register(textureManager);
         MinecraftTextService textService = new MinecraftTextService();
         Platform platform = new Platform(buildInfo, install, new MinecraftPlatformCapabilities(), translator,
                 new MinecraftWindowMetrics(), KeybindsWrapper.INSTANCE, textService, assets, new MinecraftChatDecorator(),

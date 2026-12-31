@@ -1048,7 +1048,9 @@ mc_dirs=gui-render-state,render-submit,chat-source,world-clock,draw-extractor,le
 | 26.1.2 | 0.155.5+26.1.2 | 6.9.0 | 1.10.9+mc26.1.1 | `gui-render-state,render-submit,chat-source,world-clock,draw-extractor,level-context,screen-extract,screen-minecraft,input-glfw,debug-entry-register,map-render` |
 | 26.2 | 0.161.2+26.2 | 7.1.1 | 1.11.4+mc26.2 | `gui-render-state,render-submit,chat-source,world-clock,draw-extractor,level-context,screen-extract,frame-extract,level-extractor,hud-class,screen-gui,input-glfw,debug-entry-register,map-render` |
 | 26.3 | 0.170.0+26.3 | 7.2.0 | 1.12.3+mc26.3 | `gui-render-state,render-submit,chat-source,world-clock,draw-extractor,level-context,screen-extract,frame-extract,level-extractor,hud-class,screen-gui,input-sdl,renderpearl,level-partial-tick,debug-entry-register,map-render` |
-| 26.4.1 | 0.170.1+26.4.1 | 7.3.0 | 1.12.5+mc26.4.1 | `gui-render-state,render-submit,chat-source,world-clock,frame-extract,level-extractor,hud-class,screen-gui,input-sdl,renderpearl,level-partial-tick` |
+| 26.4.1 | 0.170.1+26.4.1 | 7.3.0 | 1.12.5+mc26.4.1 | `gui-render-state,render-submit,chat-source,world-clock,frame-extract,level-extractor,hud-class,input-sdl,renderpearl,level-partial-tick` |
+
+> **26.4.1 folds `screen-gui` into `draw-extractor`.** Neither `screen-gui` nor `draw-extractor` is in the 26.4.1 `mc_dirs`. The GUI, screen and debug code that those two capabilities provide on 26.3 lives in the `versions/26.4.1/src` forks instead. The 26.4.1 screen and map mixins are per-version forks in `versions/26.4.1/src/main/resources` (`alumite.screen-extract.mixins.json`, `alumite.map-render.mixins.json`), and the F3 "Alumite" entry is registered from `versions/26.4.1/src` through `BuiltInClientRegistries.DEBUG_SCREEN_ENTRY`.
 
 ### `mc/common/src/main/resources/fabric.mod.json`
 

@@ -77,19 +77,10 @@ configurations.implementation.extendsFrom(configurations.bundled)
 
 // The devtools source set holds the perf harness, coverage and smoke tooling. It compiles against the release code and
 // loads only in dev runs as the alumite-devtools mod (loom.mods below), so its classes never enter the release jar.
-// A devtools class that calls an API changed on this version has a same-named variant in
-// versions/<project>/src/devtools/java. The variant replaces the shared copy in mc/devtools; versions without a variant
-// directory compile the shared sources unchanged.
-def devtoolsSharedDirectory = rootProject.file('mc/devtools/src/main/java')
-def devtoolsVariantDirectory = project.file('src/devtools/java')
-def devtoolsReplacedFiles = devtoolsVariantDirectory.exists()
-        ? fileTree(devtoolsVariantDirectory).include('**/*.java').files.collect { new File(devtoolsSharedDirectory, devtoolsVariantDirectory.toPath().relativize(it.toPath()).toString()) } as Set<File>
-        : [] as Set<File>
-
+// A version's own devtools classes live in versions/<project>/src/devtools/java and compile beside the shared ones.
 sourceSets {
     devtools {
-        java.setSrcDirs([devtoolsSharedDirectory, devtoolsVariantDirectory])
-        java.exclude { devtoolsReplacedFiles.contains(it.file) }
+        java.setSrcDirs([rootProject.file('mc/devtools/src/main/java'), project.file('src/devtools/java')])
         resources.setSrcDirs([rootProject.file('mc/devtools/src/main/resources')])
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
         runtimeClasspath += sourceSets.main.runtimeClasspath
@@ -129,11 +120,13 @@ test {
 
 // Mixin configs of every compiled source root: mc/common and the directories listed in mc_dirs. Each capability
 // directory ships its own alumite.<directory>.mixins.json, so this list (and fabric.mod.json) never names one by hand.
+// The version's own source root may hold configs for mixins that only this version compiles (see versions/<project>/src).
 def mcMixinConfigFiles = (['common'] + (findProperty('mc_dirs') ?: '').toString().split(',').collect { it.trim() }.findAll { it })
         .collectMany { directory ->
             (rootProject.file("mc/${directory}/src/main/resources").listFiles() ?: [] as File[])
                     .findAll { it.name ==~ /alumite\..+\.mixins\.json/ }
         }
+        .plus((project.file('src/main/resources').listFiles() ?: [] as File[]).findAll { it.name ==~ /alumite\..+\.mixins\.json/ })
         .sort { it.name }
 def mixinConfigNames = mcMixinConfigFiles*.name
 
