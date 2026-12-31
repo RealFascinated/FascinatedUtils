@@ -9,6 +9,7 @@ import java.lang.ref.WeakReference;
 import java.util.Arrays;
 
 public class TurboWeather {
+    public static final TurboWeather INSTANCE = new TurboWeather();
     private static final int TABLE_BITS = 6;
     private static final int TABLE_MASK = (1 << TABLE_BITS) - 1;
     private static final int TABLE_SIZE = 1 << (TABLE_BITS * 2);

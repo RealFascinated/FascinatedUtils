@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.turboparticles;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.systems.turboparticles.CulledParticleIterator;
+import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 import net.minecraft.client.particle.QuadParticleGroup;
 import net.minecraft.client.particle.SingleQuadParticle;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +20,7 @@ public class QuadParticleGroupCullMixin {
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/util/Queue;iterator()Ljava/util/Iterator;"))
     private Iterator<SingleQuadParticle> alumite$skipCulledParticles(Queue<SingleQuadParticle> particles, Operation<Iterator<SingleQuadParticle>> original) {
         Iterator<SingleQuadParticle> iterator = original.call(particles);
-        if (!Client.TURBO_PARTICLES.isEnabled()) {
+        if (!TurboParticles.INSTANCE.isEnabled()) {
             return iterator;
         }
         return new CulledParticleIterator(iterator);

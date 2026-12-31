@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.feature;
 
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.common.util.PlayerUtils;
 import cc.fascinated.fascinatedutils.common.util.StringUtils;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -11,11 +10,13 @@ import cc.fascinated.fascinatedutils.systems.modules.Feature;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.HypixelModule;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+@Slf4j
 public class AutoGG extends Feature<HypixelModule> {
 
     private static final String AUTOGG_TRIGGERS_RESOURCE = "/modules/hypixel/autogg.yml";
@@ -46,7 +47,7 @@ public class AutoGG extends Feature<HypixelModule> {
         Map<String, Object> configRoot = configFile.loadAsMap();
         Object rawTriggers = configRoot.get("triggers");
         if (!(rawTriggers instanceof List<?> triggersList)) {
-            Client.LOG.warn("Missing or invalid AutoGG trigger resource {}, triggers disabled.", AUTOGG_TRIGGERS_RESOURCE);
+            log.warn("Missing or invalid AutoGG trigger resource {}, triggers disabled.", AUTOGG_TRIGGERS_RESOURCE);
             return Collections.emptyList();
         }
         List<AutoGGTrigger> loadedTriggers = new ArrayList<>();
@@ -67,15 +68,15 @@ public class AutoGG extends Feature<HypixelModule> {
                     AutoGGType triggerType = AutoGGType.valueOf(typeString.trim().toUpperCase(Locale.ROOT));
                     loadedTriggers.add(new AutoGGTrigger(triggerType, patternString));
                 } catch (IllegalArgumentException exception) {
-                    Client.LOG.warn("Skipping AutoGG trigger with unknown type '{}' in {}", typeString, AUTOGG_TRIGGERS_RESOURCE);
+                    log.warn("Skipping AutoGG trigger with unknown type '{}' in {}", typeString, AUTOGG_TRIGGERS_RESOURCE);
                 }
             }
         } catch (Exception exception) {
-            Client.LOG.warn("Failed to load AutoGG triggers from {}, triggers disabled: {}", AUTOGG_TRIGGERS_RESOURCE, exception.toString());
+            log.warn("Failed to load AutoGG triggers from {}, triggers disabled: {}", AUTOGG_TRIGGERS_RESOURCE, exception.toString());
             return Collections.emptyList();
         }
         if (loadedTriggers.isEmpty()) {
-            Client.LOG.warn("AutoGG trigger resource {} has no valid triggers, triggers disabled.", AUTOGG_TRIGGERS_RESOURCE);
+            log.warn("AutoGG trigger resource {} has no valid triggers, triggers disabled.", AUTOGG_TRIGGERS_RESOURCE);
             return Collections.emptyList();
         }
         return List.copyOf(loadedTriggers);

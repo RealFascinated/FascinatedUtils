@@ -9,6 +9,7 @@ import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModSettingsScreen
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -47,7 +48,7 @@ public class HudEditorPanelNode extends UiNode {
      * @param actionOwner     supplies the panel that currently shows the settings and close buttons
      * @param showScaleHandle whether the scale handle is shown
      */
-    public HudEditorPanelNode(HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Screen returnScreen, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
+    public HudEditorPanelNode(BuildInfo buildInfo, HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Screen returnScreen, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
         this.panel = panel;
         this.panelNode = panelNode;
         this.session = session;
@@ -55,7 +56,7 @@ public class HudEditorPanelNode extends UiNode {
         settingsButton = new ButtonNode()
                 .setIconCenter(ModUiTextures.SETTINGS.getId())
                 .setIconSize(ACTION_ICON_SIZE)
-                .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(panel.hudSettingsNavigationTarget(), returnScreen)))
+                .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(buildInfo, panel.hudSettingsNavigationTarget(), returnScreen)))
                 .setTooltip(() -> I18n.get("alumite.hud_editor.panel_settings"));
         settingsButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         closeButton = new ButtonNode()

@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.common.culling;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfAllocation;
 import cc.fascinated.fascinatedutils.mixin.culling.FrustumAccess;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
@@ -9,6 +8,7 @@ import com.logisticscraft.occlusionculling.cache.ArrayOcclusionCache;
 import com.logisticscraft.occlusionculling.util.Vec3d;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -25,6 +25,7 @@ import java.util.concurrent.locks.LockSupport;
 /**
  * Background worker that culls a published snapshot against the latest camera and frustum handed over by the render thread.
  */
+@Slf4j
 public abstract class AbstractCullTask implements Runnable {
     private static final int OCCLUSION_RANGE = 128;
 
@@ -102,7 +103,7 @@ public abstract class AbstractCullTask implements Runnable {
                 }
             } catch (Throwable throwable) {
                 // A failed pass must not end the thread, or everything keeps its last culled flag forever.
-                Client.LOG.warn("{} cull pass failed: {}", getClass().getSimpleName(), throwable.toString());
+                log.warn("{} cull pass failed: {}", getClass().getSimpleName(), throwable.toString());
             }
         }
     }
@@ -367,7 +368,7 @@ public abstract class AbstractCullTask implements Runnable {
      */
     protected void logFailureOnce(String subject, Throwable exception) {
         if (loggedFailures.add(subject + exception.getClass().getName())) {
-            Client.LOG.debug("{} cull failed: {}", subject, exception.toString());
+            log.debug("{} cull failed: {}", subject, exception.toString());
         }
     }
 }

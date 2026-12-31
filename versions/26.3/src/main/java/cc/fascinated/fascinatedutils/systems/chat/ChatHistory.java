@@ -1,18 +1,17 @@
 package cc.fascinated.fascinatedutils.systems.chat;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
 import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
-import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -28,8 +27,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 public class ChatHistory {
-    public static final ChatHistory INSTANCE = new ChatHistory();
+    public static ChatHistory INSTANCE;
+
+    private final Path historyPath;
 
     private static final int MAX_ENTRIES = 100;
     private static final int FLUSH_INTERVAL_TICKS = 200;
@@ -46,9 +48,11 @@ public class ChatHistory {
     @Getter
     private boolean replaying;
 
-    private ChatHistory() {
+    public ChatHistory(Path dataDirectory) {
+        historyPath = dataDirectory.resolve("chat_history.jsonl");
         load();
         FascinatedEventBus.INSTANCE.subscribe(this);
+        INSTANCE = this;
     }
 
     /**
@@ -128,10 +132,6 @@ public class ChatHistory {
         }
     }
 
-    private static Path historyPath() {
-        return ModConfig.getDirectory().resolve("chat_history.jsonl");
-    }
-
     private void save() {
         dirty = false;
         ticksSinceFlush = 0;
@@ -143,14 +143,14 @@ public class ChatHistory {
             content.append(unparsedLine).append(System.lineSeparator());
         }
         try {
-            AtomicFiles.INSTANCE.writeAtomically(historyPath(), content.toString());
+            AtomicFiles.INSTANCE.writeAtomically(historyPath, content.toString());
         } catch (IOException exception) {
-            Client.LOG.warn("Failed to save chat history: {}", exception.toString());
+            log.warn("Failed to save chat history: {}", exception.toString());
         }
     }
 
     private void load() {
-        Path path = historyPath();
+        Path path = historyPath;
         if (!Files.exists(path)) {
             return;
         }
@@ -165,12 +165,12 @@ public class ChatHistory {
                 } catch (RuntimeException exception) {
                     // Kept and written back on save so one bad line neither aborts the load nor erases the rest of the history.
                     unparsedLines.add(line);
-                    Client.LOG.warn("Skipping unreadable chat history line: {}", exception.toString());
+                    log.warn("Skipping unreadable chat history line: {}", exception.toString());
                 }
             }
             trim();
         } catch (IOException exception) {
-            Client.LOG.warn("Failed to load chat history: {}", exception.toString());
+            log.warn("Failed to load chat history: {}", exception.toString());
         }
     }
 }

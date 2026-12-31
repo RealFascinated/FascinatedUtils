@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.config;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.config.impl.profiles.Profile;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,6 +19,7 @@ import java.util.stream.Stream;
  * The real profile save path (capture every module's settings with its version field, serialise, write a temporary
  * file and move it into place) aimed at a temporary directory, so the user's profile is never touched.
  */
+@Slf4j
 public class ConfigWriteProfilePerfTest extends PerfTest {
     private static final UUID PERF_PROFILE_ID = UUID.fromString("00000000-0000-0000-0000-00000000fe4f");
     private static final int PROFILE_VERSION = 1;
@@ -55,7 +56,7 @@ public class ConfigWriteProfilePerfTest extends PerfTest {
                 Files.deleteIfExists(path);
             }
         } catch (IOException exception) {
-            Client.LOG.warn("[perf] could not clean up temporary profile directory {}", directory, exception);
+            log.warn("[perf] could not clean up temporary profile directory {}", directory, exception);
         }
     }
 

@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.debug.perf.report;
 
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.debug.perf.PerfProperties;
-import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import com.google.gson.JsonObject;
 
 import java.io.IOException;
@@ -17,7 +16,14 @@ import java.util.stream.Stream;
  * directory named by {@code -Dalumite.perf.reportDir} so several checkouts can share one report folder.
  */
 public class PerfReportStore {
-    public static final PerfReportStore INSTANCE = new PerfReportStore();
+    public static PerfReportStore INSTANCE;
+
+    private final Path defaultDirectory;
+
+    public PerfReportStore(Path dataDirectory) {
+        defaultDirectory = dataDirectory.resolve("perf");
+        INSTANCE = this;
+    }
 
     private static final String EXTENSION = ".json";
 
@@ -108,6 +114,6 @@ public class PerfReportStore {
      */
     public Path directory() {
         String reportDir = System.getProperty(PerfProperties.REPORT_DIR);
-        return reportDir == null || reportDir.isBlank() ? ModConfig.getDirectory().resolve("perf") : Path.of(reportDir);
+        return reportDir == null || reportDir.isBlank() ? defaultDirectory : Path.of(reportDir);
     }
 }

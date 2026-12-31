@@ -4,13 +4,13 @@ import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.util.function.Supplier;
 
 @RequiredArgsConstructor
+@Slf4j
 public class ConfigManager<R extends GsonSerializable<R>> {
 
     private final Path filePath;
@@ -82,9 +83,9 @@ public class ConfigManager<R extends GsonSerializable<R>> {
     private void backUpUnreadableConfig(Exception cause) {
         try {
             Path backupPath = AtomicFiles.INSTANCE.quarantine(filePath, true);
-            Client.LOG.warn("Config {} could not be loaded ({}); original saved to {}", filePath, cause.toString(), backupPath);
+            log.warn("Config {} could not be loaded ({}); original saved to {}", filePath, cause.toString(), backupPath);
         } catch (IOException backupError) {
-            Client.LOG.warn("Config {} could not be loaded ({}) and could not be backed up: {}", filePath, cause.toString(), backupError.toString());
+            log.warn("Config {} could not be loaded ({}) and could not be backed up: {}", filePath, cause.toString(), backupError.toString());
         }
     }
 

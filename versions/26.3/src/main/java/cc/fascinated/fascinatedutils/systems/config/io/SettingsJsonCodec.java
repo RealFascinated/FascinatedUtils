@@ -1,14 +1,15 @@
 package cc.fascinated.fascinatedutils.systems.config.io;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
+@Slf4j
 public class SettingsJsonCodec {
     public static final SettingsJsonCodec INSTANCE = new SettingsJsonCodec();
 
@@ -51,7 +52,7 @@ public class SettingsJsonCodec {
             try {
                 setting.deserialize(value, gson);
             } catch (RuntimeException exception) {
-                Client.LOG.warn("Failed to load setting {} of {}: {}", setting.getSettingKey(), owner, exception.toString());
+                log.warn("Failed to load setting {} of {}: {}", setting.getSettingKey(), owner, exception.toString());
             }
         }
     }

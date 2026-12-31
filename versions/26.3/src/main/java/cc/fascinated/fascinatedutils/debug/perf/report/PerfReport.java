@@ -1,10 +1,9 @@
 package cc.fascinated.fascinatedutils.debug.perf.report;
 
-import cc.fascinated.fascinatedutils.Constants;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.SharedConstants;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
@@ -31,25 +30,27 @@ public record PerfReport(String label, long timestampMillis, String modVersion, 
     /**
      * Builds a report stamped with the current time and runtime details.
      *
+     * @param buildInfo the running mod build
      * @param label    the report name
      * @param scenario how the results were gathered, e.g. {@code micro}, {@code live} or {@code world}
      * @param results  the measured results
      * @return the new report
      */
-    public static PerfReport create(String label, String scenario, List<PerfResult> results) {
-        return create(label, scenario, results, Map.of());
+    public static PerfReport create(BuildInfo buildInfo, String label, String scenario, List<PerfResult> results) {
+        return create(buildInfo, label, scenario, results, Map.of());
     }
 
     /**
      * Builds a report stamped with the current time and runtime details, plus extra meta such as GC deltas.
      *
+     * @param buildInfo the running mod build
      * @param label     the report name
      * @param scenario  how the results were gathered, e.g. {@code micro}, {@code live} or {@code world:default}
      * @param results   the measured results
      * @param extraMeta extra entries appended to the meta
      * @return the new report
      */
-    public static PerfReport create(String label, String scenario, List<PerfResult> results, Map<String, String> extraMeta) {
+    public static PerfReport create(BuildInfo buildInfo, String label, String scenario, List<PerfResult> results, Map<String, String> extraMeta) {
         Map<String, String> meta = new LinkedHashMap<>();
         meta.put(META_SCENARIO, scenario);
         meta.put("cpus", String.valueOf(Runtime.getRuntime().availableProcessors()));
@@ -58,7 +59,7 @@ public record PerfReport(String label, long timestampMillis, String modVersion, 
         meta.put("jvmArgs", String.join(" ", ManagementFactory.getRuntimeMXBean().getInputArguments()));
         meta.put("os", System.getProperty("os.name") + " " + System.getProperty("os.arch"));
         meta.putAll(extraMeta);
-        return new PerfReport(label, System.currentTimeMillis(), Constants.MOD_VERSION, SharedConstants.getCurrentVersion().name(), System.getProperty("java.version"), meta, results);
+        return new PerfReport(label, System.currentTimeMillis(), buildInfo.modVersion(), buildInfo.minecraftVersion(), System.getProperty("java.version"), meta, results);
     }
 
     /**

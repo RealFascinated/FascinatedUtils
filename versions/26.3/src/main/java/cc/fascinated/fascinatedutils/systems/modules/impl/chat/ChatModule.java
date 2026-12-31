@@ -23,6 +23,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.nio.file.Path;
 
 @Getter
 public class ChatModule extends Module {
@@ -34,7 +35,7 @@ public class ChatModule extends Module {
     private final BooleanSetting saveHistory = BooleanSetting.builder().id("save_history").defaultValue(true).build();
 
     @Getter(AccessLevel.NONE)
-    private final ChatHistory history = ChatHistory.INSTANCE;
+    private final ChatHistory history;
     @Getter(AccessLevel.NONE)
     private String lastPlainText = "";
     @Getter(AccessLevel.NONE)
@@ -42,8 +43,9 @@ public class ChatModule extends Module {
     @Getter(AccessLevel.NONE)
     private int duplicateCount = 1;
 
-    public ChatModule() {
+    public ChatModule(Path dataDirectory) {
         super(ModuleId.CHAT, "Chat", ModuleCategory.GENERAL);
+        history = new ChatHistory(dataDirectory);
         addSetting(timestamps);
         addSetting(stackDuplicates);
         addSetting(highlightMentions);

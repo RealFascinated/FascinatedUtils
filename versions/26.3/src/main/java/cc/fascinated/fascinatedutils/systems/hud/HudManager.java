@@ -21,6 +21,7 @@ import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
@@ -29,9 +30,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 public class HudManager {
-    public static final HudManager INSTANCE = new HudManager();
+    public static HudManager INSTANCE;
+
+    private final BuildInfo buildInfo;
+    private final BooleanSupplier updateAvailable;
 
     private static final PerfProbe.Section RENDER_SECTION = PerfProbe.INSTANCE.section("hud.render");
 
@@ -50,8 +55,15 @@ public class HudManager {
     // Layout fingerprint taken when the editor opens, so closing it only writes the profile if something changed.
     private long editSessionSignature;
 
-    private HudManager() {
+    public HudManager(BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+        this.buildInfo = buildInfo;
+        this.updateAvailable = updateAvailable;
         FascinatedEventBus.INSTANCE.subscribe(this);
+        INSTANCE = this;
+    }
+
+    public HudEditorScreen createEditorScreen() {
+        return new HudEditorScreen(buildInfo, updateAvailable);
     }
 
     public void init() {
@@ -150,7 +162,7 @@ public class HudManager {
         Minecraft client = Minecraft.getInstance();
         if (editMode) {
             editSessionSignature = layoutSignature();
-            client.gui.setScreen(new HudEditorScreen());
+            client.gui.setScreen(createEditorScreen());
         }
         else {
             saveIfEditorChangedLayout();

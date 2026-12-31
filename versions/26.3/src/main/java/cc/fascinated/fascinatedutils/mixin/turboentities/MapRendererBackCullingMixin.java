@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.mixin.turboentities;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -12,6 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 
 @Mixin(MapRenderer.class)
 public class MapRendererBackCullingMixin {
@@ -20,7 +20,7 @@ public class MapRendererBackCullingMixin {
 
     @Inject(method = "render*", at = @At("HEAD"), cancellable = true)
     private void alumite$cullBack(MapRenderState mapRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, boolean showOnlyFrame, int lightCoords, CallbackInfo info) {
-        if (!Client.TURBO_ENTITIES.isEnabled()) {
+        if (!TurboEntities.INSTANCE.isEnabled()) {
             return;
         }
 
@@ -40,7 +40,7 @@ public class MapRendererBackCullingMixin {
         float dot = (mapRelX * worldNormal.x()) + (mapRelY * worldNormal.y()) + (mapRelZ * worldNormal.z());
 
         // Maps are counted with the item frames on purpose, so the item-frame counters include map back-face culls too.
-        if (Client.TURBO_ENTITIES.itemFrameCounters.cullIfFacingAway(dot, FACING_EPSILON)) {
+        if (TurboEntities.INSTANCE.itemFrameCounters.cullIfFacingAway(dot, FACING_EPSILON)) {
             info.cancel();
         }
     }

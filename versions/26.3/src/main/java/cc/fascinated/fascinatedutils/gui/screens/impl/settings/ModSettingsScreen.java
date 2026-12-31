@@ -18,6 +18,7 @@ import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.gui.screens.RootScreen;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -61,11 +62,12 @@ public class ModSettingsScreen extends RootScreen {
     /**
      * Creates the settings screen.
      *
+     * @param buildInfo the running mod build
      * @param navigateToModule module whose detail page should open first, or {@code null} for the module grid
      * @param returnToScreen   screen to restore when closing (the HUD editor), or {@code null} to return to the game
      */
-    public ModSettingsScreen(@Nullable Module navigateToModule, @Nullable Screen returnToScreen) {
-        super(ModBranding.modSettingsScreenTitle());
+    public ModSettingsScreen(BuildInfo buildInfo, @Nullable Module navigateToModule, @Nullable Screen returnToScreen) {
+        super(ModBranding.modSettingsScreenTitle(buildInfo));
         this.returnToScreen = returnToScreen;
         this.settingsState = new SettingsState(stateStore, navigateToModule, navigateToModule != null ? TAB_MODULES : lastTabKey);
     }

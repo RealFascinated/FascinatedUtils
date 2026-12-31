@@ -2,8 +2,6 @@ package cc.fascinated.fascinatedutils;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import lombok.NonNull;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -14,10 +12,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class Constants {
 
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-
-    @NonNull public static final String MOD_VERSION = FabricLoader.getInstance().getModContainer(AlumiteMod.MOD_ID).map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("?");
-
-    public static final boolean DEBUG_MODE = FabricLoader.getInstance().isDevelopmentEnvironment();
 
     /**
      * Shared worker pool for background I/O such as texture decoding, screenshot clipboard copies and auth requests.

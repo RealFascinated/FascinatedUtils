@@ -5,10 +5,10 @@ import cc.fascinated.fascinatedutils.api.auth.json.ChallengeResponseDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.RefreshResponseDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.VerifyRequestDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.VerifyResponseDTO;
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.AlumiteAuthenticatedEvent;
 import net.minecraft.client.Minecraft;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
 import java.util.concurrent.ScheduledFuture;
@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
+@Slf4j
 class AlumiteAuthManager {
 
     private static final int MAX_NETWORK_ATTEMPTS = 3;
@@ -52,7 +53,7 @@ class AlumiteAuthManager {
             try {
                 authenticateBlocking(accountKey, minecraftAccessToken);
             } catch (Exception exception) {
-                Client.LOG.warn("[Alumite] Authentication failed: {}", exception.getMessage());
+                log.warn("[Alumite] Authentication failed: {}", exception.getMessage());
             }
         });
     }
@@ -65,7 +66,7 @@ class AlumiteAuthManager {
             if (isAccessTokenValid(stored.accessExpiresAt())) {
                 session.set(new SessionState(accountKey, stored.accessToken(), stored.refreshToken()));
                 scheduleTokenRefresh(stored.accessExpiresAt());
-                Client.LOG.info("[Alumite] Resumed session from stored access token.");
+                log.info("[Alumite] Resumed session from stored access token.");
                 FascinatedEventBus.INSTANCE.post(new AlumiteAuthenticatedEvent());
                 return;
             }
@@ -106,7 +107,7 @@ class AlumiteAuthManager {
                 session.set(new SessionState(accountKey, refreshResponse.accessToken(), refreshResponse.refreshToken()));
                 tokenStore.save(accountKey, refreshResponse.refreshToken(), refreshResponse.accessToken(), refreshResponse.accessExpiresAt());
                 scheduleTokenRefresh(refreshResponse.accessExpiresAt());
-                Client.LOG.info("[Alumite] Session refreshed.");
+                log.info("[Alumite] Session refreshed.");
                 return true;
             } catch (Exception exception) {
                 session.updateAndGet(state -> {
@@ -116,7 +117,7 @@ class AlumiteAuthManager {
                     boolean failingTokenIsActive = state.refreshToken() == null || state.refreshToken().equals(refreshToken);
                     return failingTokenIsActive ? new SessionState(state.accountKey(), null, null) : state;
                 });
-                Client.LOG.warn("[Alumite] Refresh failed: {}", exception.getMessage());
+                log.warn("[Alumite] Refresh failed: {}", exception.getMessage());
                 return false;
             }
         }
@@ -124,7 +125,7 @@ class AlumiteAuthManager {
 
     private void performFullLogin(String accountKey, String minecraftAccessToken) {
         if (minecraftAccessToken.length() < 16) {
-            Client.LOG.info("[Alumite] Skipping auth — offline/dev session detected.");
+            log.info("[Alumite] Skipping auth — offline/dev session detected.");
             return;
         }
         try {
@@ -133,9 +134,9 @@ class AlumiteAuthManager {
             session.set(new SessionState(accountKey, result.accessToken(), result.refreshToken()));
             tokenStore.save(accountKey, result.refreshToken(), result.accessToken(), result.accessExpiresAt());
             scheduleTokenRefresh(result.accessExpiresAt());
-            Client.LOG.info("[Alumite] Authenticated as {}", alumite.getSelfUser().minecraftName());
+            log.info("[Alumite] Authenticated as {}", alumite.getSelfUser().minecraftName());
         } catch (Exception exception) {
-            Client.LOG.warn("[Alumite] Login failed: {}", exception.getMessage());
+            log.warn("[Alumite] Login failed: {}", exception.getMessage());
         }
     }
 
@@ -177,12 +178,12 @@ class AlumiteAuthManager {
             tokenRefreshTask = Constants.SCHEDULED_POOL.schedule(() -> {
                 SessionState current = session.get();
                 if (current != null && current.refreshToken() != null) {
-                    Client.LOG.info("[Alumite] Refreshing access token...");
+                    log.info("[Alumite] Refreshing access token...");
                     tryRefresh(current.accountKey(), current.refreshToken());
                 }
             }, delayMs, TimeUnit.MILLISECONDS);
         } catch (Exception exception) {
-            Client.LOG.warn("[Alumite] Failed to schedule token refresh: {}", exception.getMessage());
+            log.warn("[Alumite] Failed to schedule token refresh: {}", exception.getMessage());
         }
     }
 

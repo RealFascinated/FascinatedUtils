@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.mixin.particleengine;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.mixininterface.ParticleEngineAccess;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
+import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Camera;
@@ -87,12 +87,12 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
 
     @WrapMethod(method = "tick")
     private void alumite$tickAsync(Operation<Void> original) {
-        if (!Client.TURBO_PARTICLES.isEnabled()) {
-            Client.TURBO_PARTICLES.getAsyncTicker().await();
-            Client.TURBO_PARTICLES.getAsyncTicker().timed(original::call);
+        if (!TurboParticles.INSTANCE.isEnabled()) {
+            TurboParticles.INSTANCE.getAsyncTicker().await();
+            TurboParticles.INSTANCE.getAsyncTicker().timed(original::call);
             return;
         }
-        Client.TURBO_PARTICLES.getAsyncTicker().submit(original::call);
+        TurboParticles.INSTANCE.getAsyncTicker().submit(original::call);
     }
 
     // The particle limit counters are touched by the tick worker and by main-thread spawns.
@@ -112,23 +112,23 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
 
     @Inject(method = {"setLevel", "clearParticles"}, at = @At("HEAD"))
     private void alumite$awaitTickBeforeStateAccess(CallbackInfo ci) {
-        Client.TURBO_PARTICLES.getAsyncTicker().await();
+        TurboParticles.INSTANCE.getAsyncTicker().await();
     }
 
     @Inject(method = "countParticles", at = @At("HEAD"))
     private void alumite$awaitTickBeforeCount(CallbackInfoReturnable<String> cir) {
-        Client.TURBO_PARTICLES.getAsyncTicker().await();
+        TurboParticles.INSTANCE.getAsyncTicker().await();
     }
 
     @Inject(method = "extract", at = @At("HEAD"))
     private void alumite$onExtractHead(ParticlesRenderState particlesRenderState, Frustum frustum, Camera camera, float partialTickTime, CallbackInfo ci) {
         // Rendering reads every particle, so the async tick must be finished first.
-        Client.TURBO_PARTICLES.getAsyncTicker().await();
-        if (!Client.TURBO_PARTICLES.isEnabled()) {
+        TurboParticles.INSTANCE.getAsyncTicker().await();
+        if (!TurboParticles.INSTANCE.isEnabled()) {
             return;
         }
 
-        ParticleCullTask cullTask = Client.TURBO_PARTICLES.getCullTask();
+        ParticleCullTask cullTask = TurboParticles.INSTANCE.getCullTask();
         if (cullTask == null) {
             return;
         }
@@ -140,7 +140,7 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
 
         // Particles only move on client ticks, so a snapshot is published and a pass requested on the cadence set by
         // the module instead of every frame.
-        if (Client.TURBO_PARTICLES.claimTickSnapshot()) {
+        if (TurboParticles.INSTANCE.claimTickSnapshot()) {
             cullTask.publishParticleCullSnapshotFromGroups(particles.values());
             cullTask.requestCull();
         }

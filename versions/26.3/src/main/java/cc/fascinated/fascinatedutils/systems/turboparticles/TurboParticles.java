@@ -14,6 +14,7 @@ import meteordevelopment.orbit.EventHandler;
  * Turbo Particles: background frustum + occlusion culling for billboard particles.
  */
 public class TurboParticles {
+    public static final TurboParticles INSTANCE = new TurboParticles();
     // Particles move every tick, but their occlusion state changes slowly, so a pass every other tick halves the cull
     // cost with at most one tick of extra latency.
     private static final int CULL_SNAPSHOT_CAPTURE_RATE_TICKS = 2;

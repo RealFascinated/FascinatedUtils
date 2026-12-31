@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.debug;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.timing.ValueSmoother;
 import cc.fascinated.fascinatedutils.mixin.accessor.DebugScreenEntriesInvokerMixin;
@@ -97,7 +96,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     }
 
     private static List<String> turboEntitiesLines(double deltaSeconds) {
-        TurboEntities turboEntities = Client.TURBO_ENTITIES;
+        TurboEntities turboEntities = TurboEntities.INSTANCE;
         EntitiesCullTask cullTask = turboEntities.getCullTask();
         if (cullTask == null) {
             resetSmoothers("entities.");
@@ -129,7 +128,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     }
 
     private static List<String> turboParticlesLines(double deltaSeconds) {
-        TurboParticles particles = Client.TURBO_PARTICLES;
+        TurboParticles particles = TurboParticles.INSTANCE;
         ParticleCullTask particleCullTask = particles.getCullTask();
         if (particleCullTask == null) {
             resetSmoothers("particles.");
@@ -143,7 +142,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     }
 
     private static List<String> turboWeatherLines(double deltaSeconds) {
-        TurboWeather weather = Client.TURBO_WEATHER;
+        TurboWeather weather = TurboWeather.INSTANCE;
         if (!weather.isEnabled()) {
             resetSmoothers("weather.");
             return List.of(PREFIX + "Turbo Weather " + inactiveStatus(Settings.INSTANCE.getTurboWeather().isEnabled()));

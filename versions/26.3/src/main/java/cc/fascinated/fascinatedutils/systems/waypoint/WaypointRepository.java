@@ -1,10 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.waypoint;
 
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
-import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
@@ -13,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.world.level.storage.LevelResource;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.net.SocketAddress;
@@ -21,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
+@Slf4j
 public class WaypointRepository {
     private static List<Waypoint> WAYPOINTS = new ArrayList<>();
     private static List<JsonElement> UNPARSED_ENTRIES = new ArrayList<>();
@@ -33,18 +33,11 @@ public class WaypointRepository {
     private static String migratedWorldKey;
 
     /**
-     * Resolves the waypoints file and loads its waypoints. Must run once at client startup before any waypoint is read.
-     */
-    public static void init() {
-        init(ModConfig.getDirectory().resolve("waypoints.json"));
-    }
-
-    /**
-     * Loads waypoints from the given file. Split out from {@link #init()} so tests can point it at a temporary file.
+     * Loads waypoints from the given file before any waypoint is read.
      *
      * @param file the waypoints file to read and save to
      */
-    static void init(Path file) {
+    public static void init(Path file) {
         waypointsFile = file;
         loadWaypoints();
     }
@@ -70,14 +63,14 @@ public class WaypointRepository {
                     } catch (Exception exception) {
                         // Keep the raw entry so it is written back instead of being silently erased on the next save.
                         unparsed.add(entry);
-                        Client.LOG.warn("Failed to load waypoint: {}", exception.toString());
+                        log.warn("Failed to load waypoint: {}", exception.toString());
                     }
                 }
             }
         } catch (IOException exception) {
             // Do not overwrite a file we could not read with only the waypoints created this session.
             saveBlocked = true;
-            Client.LOG.warn("Failed to read waypoints file, saving is disabled this session: {}", exception.toString());
+            log.warn("Failed to read waypoints file, saving is disabled this session: {}", exception.toString());
         } catch (JsonParseException exception) {
             quarantineCorruptFile(exception);
         }
@@ -88,10 +81,10 @@ public class WaypointRepository {
     private static void quarantineCorruptFile(Exception error) {
         try {
             Path corruptPath = AtomicFiles.INSTANCE.quarantine(waypointsFile, false);
-            Client.LOG.warn("Waypoints file is corrupt ({}); moved to {}", error.toString(), corruptPath);
+            log.warn("Waypoints file is corrupt ({}); moved to {}", error.toString(), corruptPath);
         } catch (IOException moveError) {
             saveBlocked = true;
-            Client.LOG.warn("Waypoints file is corrupt ({}) and could not be moved aside, saving is disabled this session: {}", error.toString(), moveError.toString());
+            log.warn("Waypoints file is corrupt ({}) and could not be moved aside, saving is disabled this session: {}", error.toString(), moveError.toString());
         }
     }
 
@@ -237,7 +230,7 @@ public class WaypointRepository {
         try {
             AtomicFiles.INSTANCE.writeAtomically(waypointsFile, Constants.GSON.toJson(array));
         } catch (IOException exception) {
-            Client.LOG.warn("Failed to save waypoints: {}", exception.toString());
+            log.warn("Failed to save waypoints: {}", exception.toString());
         }
     }
 }

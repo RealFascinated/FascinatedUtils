@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.renderer;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.renderer.text.GlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.text.TextCaches;
 import cc.fascinated.fascinatedutils.renderer.text.TextVariant;
@@ -21,6 +20,7 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,6 +34,7 @@ import java.util.Map;
  * <p>Sizes and positions are in local units, that is, whatever the current pose maps to the screen. Rectangle edges are
  * rounded to whole local units.
  */
+@Slf4j
 public class Renderer2D {
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     private static final TextCaches TEXT_CACHES = new TextCaches();
@@ -355,7 +356,7 @@ public class Renderer2D {
             component = MinecraftClientAudiences.of().asNative(MINI_MESSAGE.deserialize(source));
         }
         catch (Exception exception) {
-            Client.LOG.debug("MiniMessage parse failed for UI text \"{}\", falling back to literal", source, exception);
+            log.debug("MiniMessage parse failed for UI text \"{}\", falling back to literal", source, exception);
             component = Component.literal(source);
         }
         finally {

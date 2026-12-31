@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.config;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
@@ -8,6 +7,7 @@ import cc.fascinated.fascinatedutils.systems.config.impl.profiles.Profile;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -22,6 +22,7 @@ import java.util.stream.Stream;
  * The real profile save path as in {@link ConfigWriteProfilePerfTest}, but every call first flips one setting, so each
  * save writes content that differs from the previous save. The setting is restored after the measured iterations.
  */
+@Slf4j
 public class ConfigWriteChangedProfilePerfTest extends PerfTest {
     private static final UUID PERF_PROFILE_ID = UUID.fromString("00000000-0000-0000-0000-00000000fe50");
     private static final int PROFILE_VERSION = 1;
@@ -66,7 +67,7 @@ public class ConfigWriteChangedProfilePerfTest extends PerfTest {
                 Files.deleteIfExists(path);
             }
         } catch (IOException exception) {
-            Client.LOG.warn("[perf] could not clean up temporary profile directory {}", directory, exception);
+            log.warn("[perf] could not clean up temporary profile directory {}", directory, exception);
         }
     }
 

@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Locale;
 
@@ -9,6 +9,7 @@ import java.util.Locale;
  * Writes the harness's stdout protocol. Every line starts with {@link #PREFIX} and a run ends with {@link #DONE_MARKER};
  * {@code scripts/perf-compare.sh}, {@code scripts/ui-shots.sh} and {@code build.gradle} grep for both, so they must not change.
  */
+@Slf4j
 public class PerfOut {
     public static final PerfOut INSTANCE = new PerfOut();
 
@@ -31,7 +32,7 @@ public class PerfOut {
      */
     public void printAndLog(String line) {
         print(line);
-        Client.LOG.info("[perf] {}", line);
+        log.info("[perf] {}", line);
     }
 
     /**

@@ -1,10 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
-import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.armor.ArmorModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineModule;
@@ -47,6 +45,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.worldsize.WorldSizeMod
 import cc.fascinated.fascinatedutils.systems.modules.impl.zoom.ZoomModule;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,8 +55,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.nio.file.Path;
 
 @Getter
+@Slf4j
 public class ModuleRegistry {
     public static final ModuleRegistry INSTANCE = new ModuleRegistry();
     private final List<Module> modules = new ArrayList<>();
@@ -72,8 +73,10 @@ public class ModuleRegistry {
 
     /**
      * Registers built-in modules, loads persisted config, and registers the end-of-tick hook.
+     *
+     * @param dataDirectory the directory for persisted mod data
      */
-    public void initialize() {
+    public void initialize(Path dataDirectory) {
         if (initialized) {
             return;
         }
@@ -82,7 +85,7 @@ public class ModuleRegistry {
         modules.add(new StatusEffectsModule());
         modules.add(new MovementModule());
         modules.add(new TitlesModule());
-        modules.add(new ChatModule());
+        modules.add(new ChatModule(dataDirectory));
         modules.add(new ZoomModule());
         modules.add(new FreelookModule());
         modules.add(new TabModule());
@@ -126,12 +129,12 @@ public class ModuleRegistry {
             FascinatedEventBus.INSTANCE.subscribe(module);
             modulesByClass.putIfAbsent(module.getClass(), Optional.of(module));
 
-            Client.LOG.info("Loaded module {} with {} settings", module.getDisplayName(), module.getAllSettings().size());
+            log.info("Loaded module {} with {} settings", module.getDisplayName(), module.getAllSettings().size());
         }
 
+        new ModConfig(dataDirectory);
         ModConfig.profiles().loadActiveProfile();
         ModConfig.config().load();
-        HudManager.INSTANCE.init();
 
         initialized = true;
     }

@@ -10,9 +10,9 @@ import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.display.CardNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor.HudEditorScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -38,7 +38,7 @@ public class ActionsOverlay {
                     "hud-editor",
                     "alumite.actions.hud_editor",
                     ModUiTextures.SETTINGS.getId(),
-                    () -> Minecraft.getInstance().gui.setScreen(new HudEditorScreen())
+                    () -> Minecraft.getInstance().gui.setScreen(HudManager.INSTANCE.createEditorScreen())
             ),
             new Action(
                     "screenshots",

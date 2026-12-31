@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.anim.FadeInAnim;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
@@ -23,8 +22,7 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudLayerNode;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
-import cc.fascinated.fascinatedutils.updater.Updater;
-import net.minecraft.SharedConstants;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
@@ -32,6 +30,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Full-screen HUD layout editor built from nodes: one {@link HudEditorPanelNode} per visible panel plus the branding,
@@ -60,8 +59,13 @@ public class HudEditorScreen extends RootScreen {
     private float deltaSeconds;
     private HudPanel actionOwner;
 
-    public HudEditorScreen() {
+    private final BuildInfo buildInfo;
+    private final BooleanSupplier updateAvailable;
+
+    public HudEditorScreen(BuildInfo buildInfo, BooleanSupplier updateAvailable) {
         super(Component.translatable("alumite.setting.hud_editor.title"));
+        this.buildInfo = buildInfo;
+        this.updateAvailable = updateAvailable;
     }
 
     @Override
@@ -135,7 +139,7 @@ public class HudEditorScreen extends RootScreen {
         for (HudPanel panel : panels) {
             boolean repositionFromAnchor = panel != pointerSession.dragging() && panel != pointerSession.scalingWidget();
             HudPanelNode panelNode = panel.composeNode(deltaSeconds, true, repositionFromAnchor);
-            layer.addChild(new HudEditorPanelNode(panel, panelNode, pointerSession, this, () -> actionOwner, panel == pointerSession.selected()).setNodeId("hud-panel-" + panel.getId()));
+            layer.addChild(new HudEditorPanelNode(buildInfo, panel, panelNode, pointerSession, this, () -> actionOwner, panel == pointerSession.selected()).setNodeId("hud-panel-" + panel.getId()));
         }
         root.addChild(layer);
 
@@ -182,7 +186,7 @@ public class HudEditorScreen extends RootScreen {
                     .height(LABEL_HEIGHT));
             ButtonNode modsButton = new ButtonNode(() -> I18n.get("alumite.setting.hud_editor.branding.mods_button"))
                     .setVariant(ButtonNode.ButtonVariant.PRIMARY)
-                    .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(null, this)));
+                    .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(buildInfo, null, this)));
             modsButton.fullWidth().height(MODS_BUTTON_HEIGHT);
             contents.addChild(modsButton);
         });
@@ -200,7 +204,7 @@ public class HudEditorScreen extends RootScreen {
     }
 
     private UiNode composeVersionLabels() {
-        boolean hasUpdate = Updater.INSTANCE.isHasUpdate();
+        boolean hasUpdate = updateAvailable.getAsBoolean();
         int lineCount = hasUpdate ? 2 : 1;
         PositionedNode<?> labels = new PositionedNode<>()
                 .left(CORNER_MARGIN).bottom(CORNER_MARGIN)
@@ -210,7 +214,7 @@ public class HudEditorScreen extends RootScreen {
             labels.addChild(new TextNode(() -> I18n.get("alumite.setting.hud_editor.branding.update_available"))
                     .setColorArgb(0xFF55FF55).setTextAlign(0f, 0.5f).fullWidth().height(LABEL_HEIGHT));
         }
-        labels.addChild(new TextNode(() -> Component.translatable("alumite.setting.hud_editor.branding.version_label", SharedConstants.getCurrentVersion().name(), Constants.MOD_VERSION).getString())
+        labels.addChild(new TextNode(() -> Component.translatable("alumite.setting.hud_editor.branding.version_label", buildInfo.minecraftVersion(), buildInfo.modVersion()).getString())
                 .setColorArgb(0x80FFFFFF).setTextAlign(0f, 0.5f).fullWidth().height(LABEL_HEIGHT));
         return labels;
     }

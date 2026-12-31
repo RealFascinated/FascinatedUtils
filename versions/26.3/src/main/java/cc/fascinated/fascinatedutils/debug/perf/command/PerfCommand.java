@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.debug.perf.command;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.debug.perf.PerfSuite;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
@@ -19,6 +18,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +40,7 @@ import java.util.Optional;
  * <p>Typical before/after workflow: {@code /perf run before}, make the change, {@code /perf run after},
  * {@code /perf compare before after}.
  */
+@Slf4j
 public class PerfCommand {
 	private static final List<String> ROOT_NAMES = List.of("perf", "alumiteperf");
 	private static final String DEFAULT_RUN_LABEL = "latest";
@@ -185,7 +186,7 @@ public class PerfCommand {
 		for (PerfResult result : report.results()) {
 			String line = String.format(Locale.ROOT, "%s: median %s ms/call (mean %s, p95 %s, p99 %s, max %s, %d stutters, cv %.1f%%), %s ms total, %d calls%s", result.id(), formatMs(result.medianMs()), formatMs(result.perCallMs()), formatMs(result.p95Ms()), formatMs(result.p99Ms()), formatMs(result.maxMs()), result.stutters(), result.cvPercent(), formatMs(result.totalMs()), result.calls(), result.allocBytesPerCall() < 0 ? "" : String.format(Locale.ROOT, ", %.0f B/call", result.allocBytesPerCall()));
 			source.sendFeedback(Component.literal(line).withStyle(ChatFormatting.WHITE));
-			Client.LOG.info("[perf:{}] {}", report.label(), line);
+			log.info("[perf:{}] {}", report.label(), line);
 		}
 		if (outcome.file() != null) {
 			source.sendFeedback(Component.literal("Saved " + outcome.file()).withStyle(ChatFormatting.GRAY));

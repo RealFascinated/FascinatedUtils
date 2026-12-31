@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.config.impl.profiles;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
 import cc.fascinated.fascinatedutils.systems.config.ConfigManager;
 import cc.fascinated.fascinatedutils.systems.config.impl.config.FascinatedConfig;
@@ -12,6 +11,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +21,7 @@ import java.util.*;
 import java.util.stream.Stream;
 
 @RequiredArgsConstructor
+@Slf4j
 public class ProfileRepository {
     public static final String DEFAULT_PROFILE_NAME = "Default";
 
@@ -47,7 +48,7 @@ public class ProfileRepository {
                     try {
                         module.deserialize(element, gson);
                     } catch (Exception error) {
-                        Client.LOG.warn("Failed to apply module settings for {}: {}", module.getModuleKey(), error.toString());
+                        log.warn("Failed to apply module settings for {}: {}", module.getModuleKey(), error.toString());
                     }
                 }
             }
@@ -107,7 +108,7 @@ public class ProfileRepository {
         boolean activeMissing = activeId == null || cachedProfiles.stream().noneMatch(profile -> profile.getProfileId().equals(activeId));
         if (activeMissing && activeId != null && Files.exists(profilesDirectory.resolve(activeId + ".json"))) {
             // The active profile file exists but failed to load; keep the file and the active id untouched.
-            Client.LOG.error("Active profile {} exists on disk but could not be loaded; leaving it untouched", activeId);
+            log.error("Active profile {} exists on disk but could not be loaded; leaving it untouched", activeId);
             return;
         }
         if (!cachedProfiles.isEmpty() && activeMissing) {
@@ -197,7 +198,7 @@ public class ProfileRepository {
         try {
             Files.delete(profilePath);
         } catch (IOException error) {
-            Client.LOG.warn("Failed to delete profile file {}: {}", profileId, error.toString());
+            log.warn("Failed to delete profile file {}: {}", profileId, error.toString());
             return false;
         }
         cachedProfiles = cachedProfiles.stream().filter(profile -> !profile.getProfileId().equals(profileId)).toList();
@@ -222,7 +223,7 @@ public class ProfileRepository {
         try {
             AtomicFiles.INSTANCE.writeAtomically(profile.resolveFilePath(directory), profile.serialize(gson), gson);
         } catch (IOException error) {
-            Client.LOG.warn("Failed to save profile {}: {}", profile.getProfileId(), error.toString());
+            log.warn("Failed to save profile {}: {}", profile.getProfileId(), error.toString());
         }
     }
 
@@ -243,11 +244,11 @@ public class ProfileRepository {
                 } catch (JsonParseException error) {
                     quarantineCorruptProfile(path, error);
                 } catch (Exception error) {
-                    Client.LOG.warn("Failed to load profile from {}: {}", path, error.toString());
+                    log.warn("Failed to load profile from {}: {}", path, error.toString());
                 }
             });
         } catch (IOException error) {
-            Client.LOG.warn("Failed to list profiles directory: {}", error.toString());
+            log.warn("Failed to list profiles directory: {}", error.toString());
         }
         profiles.sort((profileA, profileB) -> profileA.getProfileName().compareToIgnoreCase(profileB.getProfileName()));
         return profiles;
@@ -262,9 +263,9 @@ public class ProfileRepository {
     private void quarantineCorruptProfile(Path path, Exception error) {
         try {
             Path corruptPath = AtomicFiles.INSTANCE.quarantine(path, false);
-            Client.LOG.warn("Profile {} is corrupt ({}); moved to {}", path, error.toString(), corruptPath);
+            log.warn("Profile {} is corrupt ({}); moved to {}", path, error.toString(), corruptPath);
         } catch (IOException moveError) {
-            Client.LOG.warn("Profile {} is corrupt ({}) and could not be moved aside: {}", path, error.toString(), moveError.toString());
+            log.warn("Profile {} is corrupt ({}) and could not be moved aside: {}", path, error.toString(), moveError.toString());
         }
     }
 }

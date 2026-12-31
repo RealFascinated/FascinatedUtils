@@ -1,12 +1,12 @@
 package cc.fascinated.fascinatedutils.renderer.text;
 
 import cc.fascinated.fascinatedutils.AlumiteMod;
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.renderer.state.GlyphRunRenderState;
 import cc.fascinated.fascinatedutils.renderer.MeshRenderer;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -31,6 +31,7 @@ import java.nio.FloatBuffer;
  * jagged on the fixed-scale GUI canvas.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+@Slf4j
 public class GlyphAtlas {
     private static final int ATLAS_SIZE = 1024;
     private static final float EM_LOGICAL_PX = 10f;
@@ -133,7 +134,7 @@ public class GlyphAtlas {
             baked = true;
         }
         catch (IOException | RuntimeException exception) {
-            Client.LOG.error("Failed to bake glyph atlas {}", resourcePath, exception);
+            log.error("Failed to bake glyph atlas {}", resourcePath, exception);
             failed = true;
         }
     }

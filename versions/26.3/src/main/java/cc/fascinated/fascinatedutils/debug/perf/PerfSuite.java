@@ -7,6 +7,7 @@ import cc.fascinated.fascinatedutils.debug.perf.report.PerfComparison;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfReport;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfReportStore;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -22,7 +23,14 @@ import java.util.function.Consumer;
  * agentic workflow. Must be called on the client thread after the client has started.
  */
 public class PerfSuite {
-    public static final PerfSuite INSTANCE = new PerfSuite();
+    public static PerfSuite INSTANCE;
+
+    private final BuildInfo buildInfo;
+
+    public PerfSuite(BuildInfo buildInfo) {
+        this.buildInfo = buildInfo;
+        INSTANCE = this;
+    }
 
     private final PerfRunner runner = new PerfRunner();
     private final PerfComparison comparison = new PerfComparison();
@@ -50,7 +58,7 @@ public class PerfSuite {
         List<String> failures = new ArrayList<>();
         Map<String, String> gcMeta = new LinkedHashMap<>();
         List<PerfResult> results = runner.run(PerfTestRegistry.INSTANCE.selectMicro(filter), "", failures::add, gcMeta);
-        PerfReport report = PerfReport.create(label, "micro", results, gcMeta);
+        PerfReport report = PerfReport.create(buildInfo, label, "micro", results, gcMeta);
         Path file = null;
         if (save) {
             try {
@@ -72,7 +80,7 @@ public class PerfSuite {
      */
     public boolean startLive(String label, int durationTicks, Consumer<RunOutcome> onFinished) {
         return PerfProbe.INSTANCE.start(durationTicks, results -> {
-            PerfReport report = PerfReport.create(label, "live", results);
+            PerfReport report = PerfReport.create(buildInfo, label, "live", results);
             List<String> failures = new ArrayList<>();
             Path file = null;
             try {

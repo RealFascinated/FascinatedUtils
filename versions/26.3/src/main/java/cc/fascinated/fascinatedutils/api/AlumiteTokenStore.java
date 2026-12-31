@@ -1,25 +1,27 @@
 package cc.fascinated.fascinatedutils.api;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
-import cc.fascinated.fascinatedutils.systems.config.ModConfig;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 
+@Slf4j
 class AlumiteTokenStore {
 
     record StoredSession(String refreshToken, String accessToken, String accessExpiresAt) {}
 
 
-    private Path storeDirectory() {
-        return ModConfig.getDirectory().resolve("alumite_sessions");
+    private final Path storeDirectory;
+
+    AlumiteTokenStore(Path dataDirectory) {
+        storeDirectory = dataDirectory.resolve("alumite_sessions");
     }
 
     private Path storePath(String accountKey) {
-        return storeDirectory().resolve(sanitizeAccountKey(accountKey));
+        return storeDirectory.resolve(sanitizeAccountKey(accountKey));
     }
 
     StoredSession load(String accountKey) {
@@ -40,7 +42,7 @@ class AlumiteTokenStore {
             }
             return new StoredSession(refreshToken, accessToken, accessExpiresAt);
         } catch (IOException ioException) {
-            Client.LOG.warn("[Alumite] Failed to read session store: {}", ioException.getMessage());
+            log.warn("[Alumite] Failed to read session store: {}", ioException.getMessage());
             return null;
         }
     }
@@ -53,7 +55,7 @@ class AlumiteTokenStore {
             AtomicFiles.INSTANCE.writeAtomically(path, content);
             restrictToOwner(path);
         } catch (IOException ioException) {
-            Client.LOG.warn("[Alumite] Failed to save session: {}", ioException.getMessage());
+            log.warn("[Alumite] Failed to save session: {}", ioException.getMessage());
         }
     }
 
@@ -71,7 +73,7 @@ class AlumiteTokenStore {
         try {
             Files.deleteIfExists(storePath(accountKey));
         } catch (IOException ioException) {
-            Client.LOG.warn("[Alumite] Failed to clear session: {}", ioException.getMessage());
+            log.warn("[Alumite] Failed to clear session: {}", ioException.getMessage());
         }
     }
 

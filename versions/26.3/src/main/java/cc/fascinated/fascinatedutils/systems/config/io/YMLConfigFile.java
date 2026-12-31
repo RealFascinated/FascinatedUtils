@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.config.io;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.InputStream;
@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RequiredArgsConstructor
+@Slf4j
 public class YMLConfigFile {
     private final String resourcePath;
 
@@ -33,7 +34,7 @@ public class YMLConfigFile {
             }
             return castedRoot;
         } catch (Exception exception) {
-            Client.LOG.warn("Failed to load YML resource {}: {}", resourcePath, exception.toString());
+            log.warn("Failed to load YML resource {}: {}", resourcePath, exception.toString());
             return Collections.emptyMap();
         }
     }

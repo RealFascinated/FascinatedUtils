@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.config;
 
-import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -9,45 +8,37 @@ import cc.fascinated.fascinatedutils.systems.config.impl.config.ConfigRepository
 import cc.fascinated.fascinatedutils.systems.config.impl.config.FascinatedConfig;
 import cc.fascinated.fascinatedutils.systems.config.impl.profiles.ProfileRepository;
 import meteordevelopment.orbit.EventHandler;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Path;
 
 public class ModConfig {
-    public static final ModConfig INSTANCE = new ModConfig();
+    private static ModConfig instance;
 
     private final ProfileRepository profileRepository;
     private final ConfigRepository configRepository;
 
-    private ModConfig() {
+    public ModConfig(Path dataDirectory) {
         FascinatedEventBus.INSTANCE.subscribe(this);
 
-        ConfigManager<FascinatedConfig> configManager = new ConfigManager<>(getConfigPath(), FascinatedConfig.class, FascinatedConfig::defaults, Constants.GSON);
+        ConfigManager<FascinatedConfig> configManager = new ConfigManager<>(dataDirectory.resolve("config.json"), FascinatedConfig.class, FascinatedConfig::defaults, Constants.GSON);
         configManager.load();
 
-        profileRepository = new ProfileRepository(getDirectory().resolve("profiles"), Constants.GSON, configManager);
+        profileRepository = new ProfileRepository(dataDirectory.resolve("profiles"), Constants.GSON, configManager);
         profileRepository.refreshCache();
         if (!profileRepository.profileNameExists(ProfileRepository.DEFAULT_PROFILE_NAME)) {
             profileRepository.createProfile(ProfileRepository.DEFAULT_PROFILE_NAME);
         }
 
         configRepository = new ConfigRepository(configManager);
-    }
-
-    public static Path getDirectory() {
-        return FabricLoader.getInstance().getConfigDir().resolve(AlumiteMod.MOD_ID);
-    }
-
-    public static Path getConfigPath() {
-        return getDirectory().resolve("config.json");
+        instance = this;
     }
 
     public static ProfileRepository profiles() {
-        return INSTANCE.profileRepository;
+        return instance.profileRepository;
     }
 
     public static ConfigRepository config() {
-        return INSTANCE.configRepository;
+        return instance.configRepository;
     }
 
     @EventHandler

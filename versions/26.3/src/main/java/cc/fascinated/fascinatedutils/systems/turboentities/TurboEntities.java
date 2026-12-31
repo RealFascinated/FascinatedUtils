@@ -22,6 +22,7 @@ import net.minecraft.world.entity.EntityTypes;
 import java.util.Map;
 
 public class TurboEntities {
+    public static final TurboEntities INSTANCE = new TurboEntities();
     public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(EntityTypes.ITEM, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.EXPERIENCE_ORB, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.ARMOR_STAND, CullDistances.DECORATION_RENDER_DISTANCE_SQ, EntityTypes.ITEM_DISPLAY, CullDistances.DECORATION_RENDER_DISTANCE_SQ);
 
     /**

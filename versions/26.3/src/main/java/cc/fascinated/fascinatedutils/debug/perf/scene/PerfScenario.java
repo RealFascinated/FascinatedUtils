@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.debug.perf.PerfProperties;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
 import java.util.List;
@@ -21,6 +21,7 @@ import java.util.Locale;
  * @param sceneIds       the scenes to run, in order
  * @param printSummary   whether to print the per-area coverage summary at the end
  */
+@Slf4j
 public record PerfScenario(String name, String worldName, long seed, WorldType worldType, int settleTicks, int measureTicks, ModuleMode moduleMode, List<String> sceneIds, boolean printSummary) {
     public static final int TICKS_PER_SECOND = 20;
 
@@ -78,7 +79,7 @@ public record PerfScenario(String name, String worldName, long seed, WorldType w
         } catch (NumberFormatException exception) {
             // Falls through to the warning below.
         }
-        Client.LOG.warn("[perf] ignoring -D{}={}: expected a non-negative number of seconds, using {} ticks", property, value, defaultTicks);
+        log.warn("[perf] ignoring -D{}={}: expected a non-negative number of seconds, using {} ticks", property, value, defaultTicks);
         return defaultTicks;
     }
 
@@ -90,7 +91,7 @@ public record PerfScenario(String name, String worldName, long seed, WorldType w
         try {
             return Enum.valueOf(type, value.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException exception) {
-            Client.LOG.warn("[perf] ignoring -D{}={}: expected one of {}, using {}", property, value, Arrays.toString(type.getEnumConstants()), defaultValue);
+            log.warn("[perf] ignoring -D{}={}: expected one of {}, using {}", property, value, Arrays.toString(type.getEnumConstants()), defaultValue);
             return defaultValue;
         }
     }

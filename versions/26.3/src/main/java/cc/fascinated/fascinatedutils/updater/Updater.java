@@ -1,12 +1,11 @@
 package cc.fascinated.fascinatedutils.updater;
 
-import cc.fascinated.fascinatedutils.AlumiteMod;
+import cc.fascinated.fascinatedutils.platform.environment.ModInstall;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.AlumiteEnvironment;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.util.Util;
 
 import java.io.IOException;
@@ -32,7 +31,6 @@ import java.util.stream.Stream;
 
 @Slf4j
 public class Updater {
-    public static final Updater INSTANCE = new Updater();
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration DOWNLOAD_TIMEOUT = Duration.ofMinutes(2);
     private static final int WINDOWS_MOVE_ATTEMPTS = 600;
@@ -48,7 +46,16 @@ public class Updater {
     @Getter private volatile boolean hasUpdate = false;
     private final HttpClient client;
 
-    private Updater() {
+    private final BuildInfo buildInfo;
+    private final ModInstall install;
+    private final boolean modContainerPresent;
+    private final String userAgent;
+
+    public Updater(BuildInfo buildInfo, ModInstall install, boolean modContainerPresent) {
+        this.buildInfo = buildInfo;
+        this.install = install;
+        this.modContainerPresent = modContainerPresent;
+        this.userAgent = AlumiteEnvironment.userAgent(buildInfo);
         this.client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .followRedirects(HttpClient.Redirect.NEVER)
@@ -56,7 +63,7 @@ public class Updater {
     }
 
     public void start() {
-        if (Constants.DEBUG_MODE) {
+        if (buildInfo.development()) {
             return;
         }
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
@@ -71,7 +78,7 @@ public class Updater {
     }
 
     private Path modsDirectory() {
-        return FabricLoader.getInstance().getGameDir().resolve("mods");
+        return install.gameDirectory().resolve("mods");
     }
 
     /**
@@ -127,16 +134,12 @@ public class Updater {
 
     private void check() {
         try {
-            String currentVersion = FabricLoader.getInstance().getModContainer(AlumiteMod.MOD_ID)
-                    .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
-                    .orElse(null);
-
             String url = AlumiteEnvironment.API_BASE_URL + "/updater/check"
-                    + (currentVersion != null ? "?version=" + URLEncoder.encode(currentVersion, StandardCharsets.UTF_8) : "");
+                    + (modContainerPresent ? "?version=" + URLEncoder.encode(buildInfo.modVersion(), StandardCharsets.UTF_8) : "");
 
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .header("User-Agent", AlumiteEnvironment.USER_AGENT)
+                    .header("User-Agent", userAgent)
                     .timeout(REQUEST_TIMEOUT)
                     .GET()
                     .build();
@@ -216,7 +219,7 @@ public class Updater {
                 }
                 HttpRequest req = HttpRequest.newBuilder()
                         .uri(URI.create(currentUrl))
-                        .header("User-Agent", AlumiteEnvironment.USER_AGENT)
+                        .header("User-Agent", userAgent)
                         .timeout(remaining)
                         .GET()
                         .build();
@@ -306,13 +309,12 @@ public class Updater {
             return;
         }
 
-        ModContainer mod = FabricLoader.getInstance().getModContainer(AlumiteMod.MOD_ID).orElse(null);
-        if (mod == null) {
+        if (!modContainerPresent) {
             log.warn("Mod container not found; cannot apply staged update");
             return;
         }
 
-        Path current = mod.getOrigin().getPaths().stream().findFirst().orElse(null);
+        Path current = install.jarPath().orElse(null);
         if (current == null) {
             log.warn("Current mod path unknown; cannot apply staged update");
             return;

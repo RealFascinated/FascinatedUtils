@@ -3,10 +3,10 @@ package cc.fascinated.fascinatedutils.systems.screenshot;
 import cc.fascinated.fascinatedutils.gui.toast.Toast;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.client.Client;
 import net.minecraft.network.chat.Component;
 import lombok.Getter;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 
 import javax.imageio.ImageIO;
@@ -22,6 +22,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 
 @Getter
+@Slf4j
 public class Screenshot {
     private final String name;
     private final Path path;
@@ -58,7 +59,7 @@ public class Screenshot {
             try {
                 BufferedImage img = ImageIO.read(path.toFile());
                 if (img == null) {
-                    Client.LOG.warn("Failed to decode screenshot {} for clipboard copy", path);
+                    log.warn("Failed to decode screenshot {} for clipboard copy", path);
                     return;
                 }
                 Transferable transferable = new Transferable() {
@@ -81,7 +82,7 @@ public class Screenshot {
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(transferable, null);
                 Toast.show().message(Component.translatable("alumite.screenshot.copied").getString()).info();
             } catch (Exception exception) {
-                Client.LOG.warn("Failed to copy screenshot {} to clipboard", path, exception);
+                log.warn("Failed to copy screenshot {} to clipboard", path, exception);
             }
         });
     }

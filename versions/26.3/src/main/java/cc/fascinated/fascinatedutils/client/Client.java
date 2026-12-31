@@ -1,5 +1,10 @@
 package cc.fascinated.fascinatedutils.client;
 
+import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.metadata.ModOrigin;
+import net.fabricmc.loader.api.FabricLoader;
+import cc.fascinated.fascinatedutils.platform.environment.ModInstall;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.api.Alumite;
 import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
@@ -8,12 +13,15 @@ import cc.fascinated.fascinatedutils.common.color.RainbowColors;
 import cc.fascinated.fascinatedutils.debug.perf.command.PerfCommand;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfStartup;
+import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
 import cc.fascinated.fascinatedutils.debug.perf.run.PerfAutoRun;
+import cc.fascinated.fascinatedutils.debug.perf.run.PerfWorldScenario;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudElementRegistrar;
+import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
@@ -23,9 +31,11 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemToolti
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
-import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.updater.Updater;
+import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
+import cc.fascinated.fascinatedutils.debug.perf.report.PerfReportStore;
+import cc.fascinated.fascinatedutils.debug.perf.PerfSuite;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -37,15 +47,13 @@ import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.SharedConstants;
+import lombok.extern.slf4j.Slf4j;
 
+import java.util.Optional;
+
+@Slf4j
 public class Client implements ClientModInitializer {
-    public static final Logger LOG = LoggerFactory.getLogger(AlumiteMod.MOD_ID);
-
-    public static final TurboEntities TURBO_ENTITIES = new TurboEntities();
-    public static final TurboParticles TURBO_PARTICLES = new TurboParticles();
-    public static final TurboWeather TURBO_WEATHER = new TurboWeather();
     private static final PerfProbe.Section CLIENT_TICK_SECTION = PerfProbe.INSTANCE.section("client.tick");
 
     /**
@@ -95,13 +103,29 @@ public class Client implements ClientModInitializer {
         PerfStartup.INSTANCE.markInitStart();
         AlumiteDebugScreenEntry.register();
         System.setProperty("java.awt.headless", "false");
-        new Alumite(); // Init the api and auth system
+        FabricLoader loader = FabricLoader.getInstance();
+        Optional<ModContainer> modContainer = loader.getModContainer(BuildInfo.MOD_ID);
+        BuildInfo buildInfo = new BuildInfo(
+                modContainer.map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("?"),
+                SharedConstants.getCurrentVersion().name(),
+                loader.isDevelopmentEnvironment());
+        ModInstall install = new ModInstall(loader.getGameDir(), loader.getConfigDir().resolve(BuildInfo.MOD_ID),
+                modContainer.map(ModContainer::getOrigin)
+                        .filter(origin -> origin.getKind() == ModOrigin.Kind.PATH)
+                        .flatMap(origin -> origin.getPaths().stream().findFirst()));
+        Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
+        Alumite alumite = new Alumite(buildInfo, install.dataDirectory());
 
         FascinatedEventBus eventBus = FascinatedEventBus.INSTANCE;
         eventBus.ensureSetup();
-        eventBus.subscribe(Alumite.INSTANCE);
-        eventBus.subscribe(TURBO_PARTICLES);
-        eventBus.subscribe(TURBO_ENTITIES);
+        eventBus.subscribe(alumite);
+        eventBus.subscribe(TurboParticles.INSTANCE);
+        eventBus.subscribe(TurboEntities.INSTANCE);
+        new PerfReportStore(install.dataDirectory());
+        new PerfTestRegistry(buildInfo);
+        new PerfSceneRegistry(buildInfo);
+        new PerfSuite(buildInfo);
+        new PerfWorldScenario(buildInfo);
         PerfAutoRun.INSTANCE.register();
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
@@ -109,12 +133,12 @@ public class Client implements ClientModInitializer {
             try {
                 ModUiTextures.loadTextures(client);
             } catch (Throwable throwable) {
-                LOG.error("Failed to load mod UI textures", throwable);
+                log.error("Failed to load mod UI textures", throwable);
             }
             try {
                 ScreenshotManager.init();
             } catch (Throwable throwable) {
-                LOG.error("Failed to initialise screenshot manager", throwable);
+                log.error("Failed to initialise screenshot manager", throwable);
             }
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -127,15 +151,16 @@ public class Client implements ClientModInitializer {
         });
 
         registerItemTooltipCallback();
-        ModuleRegistry.INSTANCE.initialize();
+        ModuleRegistry.INSTANCE.initialize(install.dataDirectory());
+        new HudManager(buildInfo, updater::isHasUpdate).init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineModule::onBeforeBlockOutline);
         HudElementRegistrar.register();
-        WaypointRepository.init();
+        WaypointRepository.init(install.dataDirectory().resolve("waypoints.json"));
 
         // Starts the periodic update check; staged updates are applied on shutdown.
-        Updater.INSTANCE.start();
+        updater.start();
         PerfStartup.INSTANCE.markInitEnd();
     }
 }

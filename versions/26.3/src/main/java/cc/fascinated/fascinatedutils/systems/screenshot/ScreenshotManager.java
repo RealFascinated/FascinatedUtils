@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.screenshot;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import net.minecraft.client.Minecraft;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+@Slf4j
 public class ScreenshotManager {
     /**
      * Kept sorted newest first on insert, so readers never need to sort.
@@ -42,7 +43,7 @@ public class ScreenshotManager {
                 // The constructor reads the file attributes once, and fails for anything that is not a readable file.
                 addScreenshot(new Screenshot(filePath));
             } catch (Exception exception) {
-                Client.LOG.warn("Failed to load screenshot {}: {}", filePath, exception.toString());
+                log.warn("Failed to load screenshot {}: {}", filePath, exception.toString());
             }
         }
     }
@@ -80,7 +81,7 @@ public class ScreenshotManager {
         try {
             Files.deleteIfExists(screenshot.getPath());
         } catch (IOException exception) {
-            Client.LOG.warn("Failed to delete screenshot {}: {}", screenshot.getPath(), exception.toString());
+            log.warn("Failed to delete screenshot {}: {}", screenshot.getPath(), exception.toString());
             return;
         }
         removeScreenshot(screenshot);

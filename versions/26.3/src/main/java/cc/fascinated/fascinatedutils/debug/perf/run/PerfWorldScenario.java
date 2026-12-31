@@ -27,6 +27,7 @@ import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
@@ -77,7 +78,14 @@ import java.util.concurrent.TimeUnit;
  * While a world run is active the mod does not write its config, profile or waypoints, so the user's files are safe.
  */
 public class PerfWorldScenario {
-    public static final PerfWorldScenario INSTANCE = new PerfWorldScenario();
+    public static PerfWorldScenario INSTANCE;
+
+    private final BuildInfo buildInfo;
+
+    public PerfWorldScenario(BuildInfo buildInfo) {
+        this.buildInfo = buildInfo;
+        INSTANCE = this;
+    }
 
     private static final String SCENARIO_META_PREFIX = "world:";
     private static final String ONE_OFF_RESULT_PREFIX = "oneoff.";
@@ -591,7 +599,7 @@ public class PerfWorldScenario {
         extraMeta.put("settleTicks", String.valueOf(scenario.settleTicks()));
         extraMeta.put("measureTicks", String.valueOf(scenario.measureTicks()));
         extraMeta.put("moduleMode", scenario.moduleMode().name());
-        PerfReport report = PerfReport.create(label, SCENARIO_META_PREFIX + scenario.name(), collected, extraMeta);
+        PerfReport report = PerfReport.create(buildInfo, label, SCENARIO_META_PREFIX + scenario.name(), collected, extraMeta);
         for (PerfResult result : report.results()) {
             PerfOut.INSTANCE.printResult(result);
         }

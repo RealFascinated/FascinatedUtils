@@ -309,7 +309,7 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 ### P3-T03 Build info, paths, loggers
 - **Objective:** remove `Constants`/FabricLoader/`Client.LOG` taint (reaches 118 classes).
 - **Prerequisites:** T01, T02.
-- **Files:** `Constants.java`, `client/Client.java`, every `Client.LOG` and `Constants` user, `ModConfig`, `Updater`.
+- **Files:** `Constants.java`, `client/Client.java`, every `Client.LOG` and `Constants` user, `ModConfig`, `Updater`, the turbo systems and their callers, and the indirect consumers and startup wiring for build info and paths (including `AlumiteHttpClient`, HUD and settings screens, chat history, waypoints, and perf reports).
 - **Changes:** `BuildInfo` and data-root `Path`s injected; per-class SLF4J loggers; move `Client.TURBO_*` next to the turbo systems.
 - **Constraints:** data root stays `<configDir>/alumite`.
 - **Guidance:** mechanical; one change per concern.

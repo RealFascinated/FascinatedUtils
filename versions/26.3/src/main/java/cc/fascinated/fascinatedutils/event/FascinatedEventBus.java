@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.event;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import meteordevelopment.orbit.EventBus;
 import meteordevelopment.orbit.ICancellable;
 
@@ -17,7 +16,7 @@ public class FascinatedEventBus {
 
     /**
      * Register Orbit lambda access for {@code cc.fascinated.fascinatedutils}. Call this before subscribing any
-     * listeners from {@code cc.fascinated.fascinatedutils} (see {@link Client#onInitializeClient()}).
+     * listeners from {@code cc.fascinated.fascinatedutils}.
      */
     public void ensureSetup() {
         if (setupDone) {

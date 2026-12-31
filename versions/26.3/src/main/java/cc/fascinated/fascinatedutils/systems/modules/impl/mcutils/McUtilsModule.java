@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.mcutils;
 
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -17,7 +18,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.packet.PacketReceiveEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -33,6 +33,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 
+@Slf4j
 public class McUtilsModule extends HudHostModule {
 
     private static final int MAX_NAMES = 50_000;
@@ -63,14 +64,14 @@ public class McUtilsModule extends HudHostModule {
             try {
                 this.submitPending();
             } catch (Exception exception) {
-                Client.LOG.error("Scheduled McUtils submit failed", exception);
+                log.error("Scheduled McUtils submit failed", exception);
             }
         }, 0, 1, TimeUnit.MINUTES);
         Constants.SCHEDULED_POOL.scheduleAtFixedRate(() -> {
             try {
                 this.fetchStats();
             } catch (Exception exception) {
-                Client.LOG.error("Scheduled McUtils stats fetch failed", exception);
+                log.error("Scheduled McUtils stats fetch failed", exception);
             }
         }, 0, 10, TimeUnit.SECONDS);
     }
@@ -114,7 +115,7 @@ public class McUtilsModule extends HudHostModule {
                 try {
                     validatedUuids.addAll(lookupUuids(batch));
                 } catch (Exception exception) {
-                    Client.LOG.warn("McUtils name lookup failed, retrying later: {}", exception.toString());
+                    log.warn("McUtils name lookup failed, retrying later: {}", exception.toString());
                     toSubmit.addAll(names.subList(batchStart, names.size()));
                     break;
                 }
@@ -145,9 +146,9 @@ public class McUtilsModule extends HudHostModule {
             if (response.statusCode() / 100 != 2) {
                 throw new IOException("McUtils submit returned HTTP " + response.statusCode());
             }
-            Client.LOG.info("Submitted {} UUIDs!", validatedUuids.size());
+            log.info("Submitted {} UUIDs!", validatedUuids.size());
         } catch (Exception exception) {
-            Client.LOG.error("Failed to submit UUIDs to McUtils", exception);
+            log.error("Failed to submit UUIDs to McUtils", exception);
             for (String processed : processedNames) {
                 submittedNames.remove(processed.toLowerCase(Locale.ROOT));
                 toSubmit.add(processed);
@@ -193,7 +194,7 @@ public class McUtilsModule extends HudHostModule {
 
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                Client.LOG.warn("McUtils player stats returned HTTP {}", response.statusCode());
+                log.warn("McUtils player stats returned HTTP {}", response.statusCode());
                 return;
             }
             JsonObject json = Constants.GSON.fromJson(response.body(), JsonObject.class);
@@ -204,7 +205,7 @@ public class McUtilsModule extends HudHostModule {
             }
             submittedCount = count;
         } catch (Exception exception) {
-            Client.LOG.error("Failed to fetch McUtils player stats", exception);
+            log.error("Failed to fetch McUtils player stats", exception);
         }
     }
 

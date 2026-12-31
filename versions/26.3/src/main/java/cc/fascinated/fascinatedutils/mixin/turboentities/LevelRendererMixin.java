@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.mixin.turboentities;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
@@ -33,7 +32,7 @@ public class LevelRendererMixin {
 
     @Inject(method = "extractEntity", at = @At("HEAD"), cancellable = true)
     private void alumite$extractEntity(Entity entity, float partialTickTime, CallbackInfoReturnable<EntityRenderState> info) {
-        if (!Client.TURBO_ENTITIES.isEnabled()) {
+        if (!TurboEntities.INSTANCE.isEnabled()) {
             return;
         }
 
@@ -66,11 +65,11 @@ public class LevelRendererMixin {
     @Inject(method = "extractVisibleEntities", at = @At("HEAD"))
     private void alumite$extractVisibleEntities(Camera camera, Frustum frustum, DeltaTracker deltaTracker, LevelRenderState output, CallbackInfo info) {
         alumite$frameCameraPos = camera.position();
-        if (!Client.TURBO_ENTITIES.isEnabled()) {
+        if (!TurboEntities.INSTANCE.isEnabled()) {
             return;
         }
 
-        TurboEntities module = Client.TURBO_ENTITIES;
+        TurboEntities module = TurboEntities.INSTANCE;
         module.setViewFrustum(frustum);
         EntitiesCullTask cullTask = module.getCullTask();
         if (cullTask == null) {

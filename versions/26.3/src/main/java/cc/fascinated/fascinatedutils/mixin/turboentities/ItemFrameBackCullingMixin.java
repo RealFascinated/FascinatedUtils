@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.mixin.turboentities;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
@@ -12,6 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 
 @Mixin(ItemFrameRenderer.class)
 public class ItemFrameBackCullingMixin {
@@ -20,7 +20,7 @@ public class ItemFrameBackCullingMixin {
 
     @Inject(method = "submit*", at = @At("HEAD"), cancellable = true)
     private void alumite$cullBack(ItemFrameRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo info) {
-        if (!Client.TURBO_ENTITIES.isEnabled()) {
+        if (!TurboEntities.INSTANCE.isEnabled()) {
             return;
         }
 
@@ -30,7 +30,7 @@ public class ItemFrameBackCullingMixin {
         double toCameraZ = camera.pos.z - state.z;
         double dot = toCameraX * direction.getStepX() + toCameraY * direction.getStepY() + toCameraZ * direction.getStepZ();
 
-        if (Client.TURBO_ENTITIES.itemFrameCounters.cullIfFacingAway(dot, FACING_EPSILON)) {
+        if (TurboEntities.INSTANCE.itemFrameCounters.cullIfFacingAway(dot, FACING_EPSILON)) {
             info.cancel();
         }
     }

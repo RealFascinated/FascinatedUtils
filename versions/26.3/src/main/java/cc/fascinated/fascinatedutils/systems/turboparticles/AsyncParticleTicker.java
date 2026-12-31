@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
-import cc.fascinated.fascinatedutils.client.Client;
 
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -12,6 +12,7 @@ import java.util.concurrent.Future;
  * Runs the particle engine tick on a background thread so it overlaps the rest of the client tick. The main thread
  * must call {@link #await()} before touching particle state (rendering, level changes, clearing).
  */
+@Slf4j
 public class AsyncParticleTicker {
     private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "FascinatedUtils-ParticleTick");
@@ -52,7 +53,7 @@ public class AsyncParticleTicker {
                 timed(tickTask);
             } catch (Throwable throwable) {
                 // A race with the main thread must not crash the game; the dropped tick is recovered next tick.
-                Client.LOG.warn("Async particle tick failed", throwable);
+                log.warn("Async particle tick failed", throwable);
             }
         });
     }

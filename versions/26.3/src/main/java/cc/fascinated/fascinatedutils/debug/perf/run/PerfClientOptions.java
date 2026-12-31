@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -16,6 +16,7 @@ import java.nio.file.Path;
  * no inactivity throttling and no pause when the window loses focus. The player's {@code options.txt} is restored
  * when the JVM exits, so a perf run never changes their settings.
  */
+@Slf4j
 public class PerfClientOptions {
     private static final int UNLIMITED_FRAMERATE = 260;
 
@@ -63,7 +64,7 @@ public class PerfClientOptions {
         try {
             original = Files.exists(optionsFile) ? Files.readAllBytes(optionsFile) : null;
         } catch (IOException exception) {
-            Client.LOG.warn("Perf run could not snapshot options.txt: {}", exception.toString());
+            log.warn("Perf run could not snapshot options.txt: {}", exception.toString());
             return;
         }
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

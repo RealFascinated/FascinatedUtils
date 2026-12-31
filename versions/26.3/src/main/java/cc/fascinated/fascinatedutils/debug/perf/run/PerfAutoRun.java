@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
 import cc.fascinated.fascinatedutils.debug.perf.PerfProperties;
@@ -17,6 +16,7 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.MixinEnvironment;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Locale;
 
@@ -48,6 +48,7 @@ import java.util.Locale;
  * {@link PerfWorldScenario}; when one is requested the title-screen modes above are skipped. Output is
  * printed to stdout as lines prefixed {@code ALUMITE_PERF}, ending with {@code ALUMITE_PERF_DONE}.
  */
+@Slf4j
 public class PerfAutoRun {
     public static final PerfAutoRun INSTANCE = new PerfAutoRun();
 
@@ -144,7 +145,7 @@ public class PerfAutoRun {
                 runMicroBenchmarks();
             }
         } catch (Throwable throwable) {
-            Client.LOG.error("[perf] micro-benchmark run failed", throwable);
+            log.error("[perf] micro-benchmark run failed", throwable);
             PerfOut.INSTANCE.printAndLog("FAILED run: " + throwable);
         } finally {
             PerfOut.INSTANCE.done();

@@ -30,6 +30,7 @@ public final class AlumiteHttpClient {
     private static final int MAX_ERROR_BODY_CHARS = 200;
 
     private final HttpClient httpClient;
+    private final String userAgent;
     @Getter
     private final Gson gson;
     private final Supplier<String> accessTokenSupplier;
@@ -139,7 +140,7 @@ public final class AlumiteHttpClient {
         HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create(AlumiteEnvironment.API_BASE_URL + path))
                 .header("Content-Type", "application/json")
-                .header("User-Agent", AlumiteEnvironment.USER_AGENT)
+                .header("User-Agent", userAgent)
                 .timeout(Duration.ofSeconds(15))
                 .method(method, body != null ? HttpRequest.BodyPublishers.ofString(body) : HttpRequest.BodyPublishers.noBody());
         if (token != null) {

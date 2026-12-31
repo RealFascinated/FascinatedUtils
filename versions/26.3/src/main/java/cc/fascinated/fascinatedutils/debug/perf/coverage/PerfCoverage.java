@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.coverage;
 
 import cc.fascinated.fascinatedutils.AlumiteMod;
-import cc.fascinated.fascinatedutils.client.Client;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.debug.perf.PerfIds;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
@@ -23,6 +22,7 @@ import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,6 +53,7 @@ import java.util.stream.Stream;
  *
  * <p>Inventory ids are {@code <area>:<name>}, for example {@code mixin:camera.CameraMixin} or {@code module:zoom}.
  */
+@Slf4j
 public class PerfCoverage {
     public static final PerfCoverage INSTANCE = new PerfCoverage();
 
@@ -335,7 +336,7 @@ public class PerfCoverage {
         try {
             type = Class.forName(className, false, PerfCoverage.class.getClassLoader());
         } catch (ReflectiveOperationException | LinkageError exception) {
-            Client.LOG.debug("[perf] coverage skipped {}: {}", className, exception.toString());
+            log.debug("[perf] coverage skipped {}: {}", className, exception.toString());
             return;
         }
         String outerName = className.contains("$") ? className.substring(className.lastIndexOf('.') + 1, className.indexOf('$')) : type.getSimpleName();
@@ -350,7 +351,7 @@ public class PerfCoverage {
                 inventory.add(screen(type.getSimpleName()));
             }
         } catch (LinkageError exception) {
-            Client.LOG.debug("[perf] coverage skipped {}: {}", className, exception.toString());
+            log.debug("[perf] coverage skipped {}: {}", className, exception.toString());
         }
     }
 
