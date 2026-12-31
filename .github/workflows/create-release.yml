@@ -1,7 +1,9 @@
 name: Create Release
 
+# One release per commit holding every target's jar, or none (D18). Jars are never replaced once published.
+
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -10,15 +12,111 @@ on:
       - "mc/**"
       - "versions/**"
       - "build-logic/**"
+      - "gradle/**"
       - "**/*.gradle"
+      - "**/*.gradle.kts"
       - "gradle.properties"
+      - "scripts/release-manifest.py"
+      - "THIRD-PARTY-NOTICES.txt"
+      - "LICENSE.txt"
+      - ".github/workflows/create-release.yml"
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      allow_partial:
+        description: "Publish the targets that built and list the rest in manifest failed. Never set when a persisted schema version changed."
+        type: boolean
+        default: false
+
+# Only one release runs at a time; a second push waits instead of racing for the same tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
+  prepare:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      targets: ${{ steps.targets.outputs.targets }}
+      build: ${{ steps.build.outputs.build }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Read targets
+        id: targets
+        run: echo "targets=$(jq -c . versions/targets.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Get short SHA
+        id: build
+        run: echo "build=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.targets) }}
+    name: build ${{ matrix.project }}
+    env:
+      PROJECT: ${{ matrix.project }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Gradle itself runs on Java 25; each target's bytecode level comes from the build.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "25"
+          cache: gradle
+
+      - name: Build and verify
+        run: >-
+          sh ./gradlew -Pmc="$PROJECT" -Pbuild_id="$BUILD"
+          :versions:"$PROJECT":build
+          :versions:"$PROJECT":verifyMixins
+          :versions:"$PROJECT":verifyArtifact
+
+      - name: Stage the jar and its checksum
+        run: |
+          set -euo pipefail
+          JAR_NAME="alumite-${PROJECT}-${BUILD}.jar"
+          JAR_PATH="versions/${PROJECT}/build/libs/${JAR_NAME}"
+          test -f "$JAR_PATH"
+          STAGE_DIR="$RUNNER_TEMP/staged"
+          mkdir -p "$STAGE_DIR"
+          cp "$JAR_PATH" "$STAGE_DIR/$JAR_NAME"
+          (cd "$STAGE_DIR" && sha256sum "$JAR_NAME" > "$JAR_NAME.sha256")
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: alumite-${{ matrix.project }}
+          path: ${{ runner.temp }}/staged
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [prepare, build]
+    # Runs when every target built, or when allow_partial was requested for the ones that did.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.build.result == 'success' || inputs.allow_partial) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      BUILD: ${{ needs.prepare.outputs.build }}
+      ARTIFACTS_DIR: ${{ runner.temp }}/artifacts
+      RELEASE_DIR: ${{ runner.temp }}/release
+      ALLOW_PARTIAL: ${{ inputs.allow_partial }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -26,105 +124,98 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Download build outputs
+        uses: actions/download-artifact@v4
         with:
-          distribution: "temurin"
-          java-version: "25"
+          pattern: alumite-*
+          path: ${{ runner.temp }}/artifacts
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
-      - name: Get short SHA
-        id: vars
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-
-      - name: Append short SHA to mod_version
+      # Fails, and publishes nothing, when a target has no valid jar unless allow_partial was set.
+      - name: Assemble manifest and checksums
         run: |
-          echo "Appending short sha ${{ steps.vars.outputs.sha_short }} to mod_version in gradle.properties"
-          MC=$(grep -E '^minecraft_version' versions/26.3/gradle.properties | cut -d= -f2- | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-          if [ -z "$MC" ]; then
-            MC="unknown"
+          set -euo pipefail
+          ARGS=(
+            --targets versions/targets.json
+            --artifacts-dir "$ARTIFACTS_DIR"
+            --output-dir "$RELEASE_DIR"
+            --commit "$GITHUB_SHA"
+            --build "$BUILD"
+          )
+          if [ "$ALLOW_PARTIAL" = "true" ]; then
+            ARGS+=(--allow-partial)
           fi
-          NEW="${MC}-${{ steps.vars.outputs.sha_short }}"
-          sed -E -i "s/^(mod_version[[:space:]]*=[[:space:]]*).*/\1${NEW}/" gradle.properties
-          echo "mod_version updated to $(grep -E '^mod_version' gradle.properties)"
-
-      - name: Build with Gradle
-        run: ./gradlew :versions:26.3:build
-
-      - name: Compute main JAR SHA-256
-        id: artifact
-        run: |
-          MAIN_JAR=$(ls versions/26.3/build/libs/*.jar | grep -viE 'sources|javadoc' | head -n1)
-          if [ -z "$MAIN_JAR" ] || [ ! -f "$MAIN_JAR" ]; then
-            echo "No main jar found under versions/26.3/build/libs" >&2
-            exit 1
-          fi
-          echo "jar_path=$MAIN_JAR" >> "$GITHUB_OUTPUT"
-          echo "sha256=$(sha256sum "$MAIN_JAR" | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-
-      - name: Get Minecraft version
-        id: mc
-        run: |
-          mc=$(grep -E '^minecraft_version=' versions/26.3/gradle.properties | cut -d= -f2 || true)
-          if [ -z "$mc" ]; then
-            mc="unknown"
-          fi
-          echo "mc_version=$mc" >> $GITHUB_OUTPUT
+          python3 -I scripts/release-manifest.py "${ARGS[@]}"
+          cat "$RELEASE_DIR/manifest.json"
 
       - name: Create and push tag
         id: tag
         run: |
-          TAG="${{ steps.mc.outputs.mc_version }}-${{ steps.vars.outputs.sha_short }}"
-          echo "Tag will be: $TAG"
+          set -euo pipefail
+          TAG="build-${BUILD}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
             echo "Tag $TAG already exists, skipping creation"
           else
             git tag -a "$TAG" -m "Automated release $TAG"
-            git push origin "$TAG"
+            git push origin "refs/tags/$TAG"
           fi
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Create release_info.json
-        id: release_info
+      # The draft is published only after every asset is attached, so it is never visible half filled.
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          echo "Creating release_info.json with minecraft_version=${{ steps.mc.outputs.mc_version }} artifact_sha256=${{ steps.artifact.outputs.sha256 }}"
-          printf '{"minecraft_version":"%s","artifact_sha256":"%s"}' "${{ steps.mc.outputs.mc_version }}" "${{ steps.artifact.outputs.sha256 }}" > release_info.json
+          set -euo pipefail
+          RELEASE_ID="$(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n1)"
+          if [ -z "$RELEASE_ID" ]; then
+            RELEASE_ID="$(gh api -X POST "repos/$GH_REPO/releases" \
+              -f tag_name="$TAG" \
+              -f name="Release $TAG" \
+              -f body="Automated release for commit $GITHUB_SHA" \
+              -F draft=true \
+              -F prerelease=false \
+              --jq .id)"
+            echo "Created draft GitHub release $TAG"
+          fi
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.tag.outputs.tag }}
-          name: Release ${{ steps.tag.outputs.tag }}
-          body: |
-            Automated release for commit ${{ github.sha }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXISTING_ASSETS="$(gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq '.assets[].name')"
+          for ASSET_FILE in "$RELEASE_DIR"/*; do
+            ASSET_NAME="$(basename "$ASSET_FILE")"
+            if grep -Fxq "$ASSET_NAME" <<< "$EXISTING_ASSETS"; then
+              case "$ASSET_NAME" in
+                *.jar)
+                  echo "Keeping published $ASSET_NAME"
+                  continue
+                  ;;
+              esac
+              # The manifest and checksums describe this run's targets, so they are regenerated on re-runs.
+              OLD_ASSET_ID="$(gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq ".assets[] | select(.name == \"$ASSET_NAME\") | .id")"
+              gh api -X DELETE "repos/$GH_REPO/releases/assets/$OLD_ASSET_ID"
+            fi
+            gh api -X POST "https://uploads.github.com/repos/$GH_REPO/releases/$RELEASE_ID/assets?name=$ASSET_NAME" \
+              -H "Content-Type: application/octet-stream" \
+              --input "$ASSET_FILE" > /dev/null
+            echo "Uploaded $ASSET_NAME to GitHub"
+          done
 
-      - name: Upload Files
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.tag.outputs.tag }}
-          files: |
-            ${{ steps.artifact.outputs.jar_path }}
-            release_info.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          gh api -X PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false > /dev/null
+          echo "Published GitHub release $TAG"
 
       # Mirrors the GitHub release to Forgejo. Runs last so a Forgejo failure
       # fails the job without touching the GitHub release. Every call is
-      # idempotent: the tag push is a no-op when it already matches, and existing
-      # assets with the same name are replaced rather than duplicated.
+      # idempotent: the tag push is a no-op when it already matches, and jars
+      # already attached are kept rather than replaced.
       - name: Publish release to Forgejo
         env:
           FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
           FORGEJO_BASE_URL: https://git.fascinated.cc
           FORGEJO_REPO: fascinated/FascinatedUtils
           TAG: ${{ steps.tag.outputs.tag }}
-          JAR_PATH: ${{ steps.artifact.outputs.jar_path }}
         run: |
           set -euo pipefail
 
@@ -177,43 +268,44 @@ jobs:
           if [ "$STATUS_CODE" = "200" ]; then
             echo "Forgejo release for $TAG already exists"
           elif [ "$STATUS_CODE" = "404" ]; then
+            # Created as a draft so it stays hidden until every asset is attached.
             jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" \
-              '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}' > "$PAYLOAD_FILE"
+              '{tag_name: $tag, name: $name, body: $body, draft: true, prerelease: false}' > "$PAYLOAD_FILE"
             forgejo_call POST "/releases" 201 -H 'Content-Type: application/json' --data-binary "@$PAYLOAD_FILE"
-            echo "Created Forgejo release for $TAG"
+            echo "Created Forgejo draft release for $TAG"
           else
             echo "Forgejo GET release $TAG returned HTTP $STATUS_CODE" >&2
             exit 1
           fi
           RELEASE_ID="$(jq -r '.id' "$RESPONSE_FILE")"
 
-          # Keep name, body and flags in sync with the GitHub release on re-runs.
-          jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" \
-            '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}' > "$PAYLOAD_FILE"
-          forgejo_call PATCH "/releases/$RELEASE_ID" 200 -H 'Content-Type: application/json' --data-binary "@$PAYLOAD_FILE"
-
-          # Same files as the GitHub upload step.
-          shopt -s nullglob
-          ASSET_FILES=("$JAR_PATH" release_info.json)
-          shopt -u nullglob
-          if [ "${#ASSET_FILES[@]}" -eq 0 ]; then
-            echo "No release assets found" >&2
-            exit 1
-          fi
-
+          # Same files as the GitHub release.
           forgejo_call GET "/releases/$RELEASE_ID" 200
           EXISTING_ASSETS="$(cat "$RESPONSE_FILE")"
 
-          for ASSET_FILE in "${ASSET_FILES[@]}"; do
+          for ASSET_FILE in "$RELEASE_DIR"/*; do
             ASSET_NAME="$(basename "$ASSET_FILE")"
-            # Drop any asset with the same name so re-runs replace instead of duplicating.
-            while read -r OLD_ASSET_ID; do
-              [ -n "$OLD_ASSET_ID" ] || continue
-              forgejo_call DELETE "/releases/$RELEASE_ID/assets/$OLD_ASSET_ID" 204
-            done < <(printf '%s' "$EXISTING_ASSETS" | jq -r --arg name "$ASSET_NAME" '.assets[]? | select(.name == $name) | .id')
+            if printf '%s' "$EXISTING_ASSETS" | jq -e --arg name "$ASSET_NAME" '.assets[]? | select(.name == $name)' > /dev/null; then
+              case "$ASSET_NAME" in
+                *.jar)
+                  echo "Keeping published $ASSET_NAME on Forgejo"
+                  continue
+                  ;;
+              esac
+              while read -r OLD_ASSET_ID; do
+                [ -n "$OLD_ASSET_ID" ] || continue
+                forgejo_call DELETE "/releases/$RELEASE_ID/assets/$OLD_ASSET_ID" 204
+              done < <(printf '%s' "$EXISTING_ASSETS" | jq -r --arg name "$ASSET_NAME" '.assets[]? | select(.name == $name) | .id')
+            fi
 
             ASSET_NAME_PARAM="$(jq -rn --arg value "$ASSET_NAME" '$value | @uri')"
             forgejo_call POST "/releases/$RELEASE_ID/assets?name=$ASSET_NAME_PARAM" 201 \
               --form "attachment=@$ASSET_FILE"
             echo "Uploaded $ASSET_NAME to Forgejo"
           done
+
+          # Publish last, after every asset is attached.
+          jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" \
+            '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}' > "$PAYLOAD_FILE"
+          forgejo_call PATCH "/releases/$RELEASE_ID" 200 -H 'Content-Type: application/json' --data-binary "@$PAYLOAD_FILE"
+          echo "Published Forgejo release $TAG"

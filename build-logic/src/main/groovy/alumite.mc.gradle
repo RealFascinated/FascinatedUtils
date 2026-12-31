@@ -19,6 +19,10 @@ if (!target.minecraft.contains(project.minecraft_version)) {
 }
 def targetJavaVersion = target.java as int
 
+// CI passes -Pbuild_id=<short sha> so the release version is <target>-<sha> without editing gradle.properties.
+if (project.hasProperty('build_id')) {
+    project.ext.mod_version = "${project.name}-${project.build_id}"
+}
 version = project.mod_version
 group = project.maven_group
 
@@ -189,6 +193,9 @@ jar {
     }
     duplicatesStrategy = DuplicatesStrategy.FAIL
     from(rootProject.file("LICENSE.txt")) {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+    from(rootProject.file("THIRD-PARTY-NOTICES.txt")) {
         rename { "${it}_${project.archives_base_name}" }
     }
 }
