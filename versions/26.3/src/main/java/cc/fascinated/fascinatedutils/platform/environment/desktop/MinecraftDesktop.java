@@ -5,12 +5,11 @@ import com.mojang.blaze3d.Blaze3D;
 import java.nio.file.Path;
 
 /**
- * Opens folders with the operating system's file manager through the vanilla helper.
+ * Opens a path through the {@code Blaze3D} helper of Minecraft 26.3 and later.
  */
-public class MinecraftDesktop implements Desktop {
-
+public class MinecraftDesktop extends AbstractMinecraftDesktop {
     @Override
-    public void openFolder(Path directory) {
+    protected void openNativePath(Path directory) {
         Blaze3D.openPath(directory);
     }
 }

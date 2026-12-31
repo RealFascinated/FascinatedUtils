@@ -158,7 +158,7 @@ public class AlumiteBootstrap {
     private void registerGuiResourceReloadListener(MinecraftGuiAssets assets, MinecraftTextService textService) {
         Identifier listenerId = Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "mini_message_width_cache");
         versionHooks.registerReloadListener(listenerId, () -> {
-            MinecraftUiTextureLoader.loadTextures(Minecraft.getInstance());
+            new MinecraftUiTextureLoader().loadTextures(Minecraft.getInstance());
             assets.clearResolvedAssets();
             textService.clearCaches();
             AlumiteGuiRenderer.clearTextWidthCache();

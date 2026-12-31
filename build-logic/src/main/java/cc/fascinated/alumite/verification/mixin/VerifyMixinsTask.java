@@ -14,10 +14,11 @@ import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Runs {@link MixinVerifier} for one version project and fails the build when any check fails. It is wired into
+ * Runs {@link MixinVerifier} and {@link HookCallCheck} for one version project and fails the build when any check fails. It is wired into
  * {@code check} by the {@code alumite.mc} convention plugin.
  */
 public abstract class VerifyMixinsTask extends DefaultTask {
@@ -64,9 +65,17 @@ public abstract class VerifyMixinsTask extends DefaultTask {
 	public abstract RegularFileProperty getFingerprintFile();
 
 	/**
-	 * Runs every mixin check, logs the counts, and fails the build with each failure listed.
+	 * Returns the dotted names of the shared hook classes, whose public methods every version must call.
 	 *
-	 * @throws IOException if the classpath or the fingerprint file cannot be read
+	 * @return the shared hook class names
+	 */
+	@Input
+	public abstract ListProperty<String> getSharedHookClassNames();
+
+	/**
+	 * Runs every mixin and hook check, logs the counts, and fails the build with each failure listed.
+	 *
+	 * @throws IOException if the classpath, the fingerprint file or a compiled class cannot be read
 	 */
 	@TaskAction
 	public void verifyMixins() throws IOException {
@@ -76,9 +85,11 @@ public abstract class VerifyMixinsTask extends DefaultTask {
 			MixinVerificationReport report = verifier.verify(getMixinClassNames().get(), getFingerprintedMixinClassNames().get(), getFingerprintFile().get().getAsFile().toPath());
 			getLogger().lifecycle("verifyMixins: {}/{} mixins passed, checked {} members and {} fingerprints",
 					report.passedMixinCount(), report.mixinCount(), report.memberCount(), report.fingerprintCount());
-			if (!report.failures().isEmpty()) {
-				report.failures().forEach(failure -> getLogger().error("verifyMixins: {}", failure));
-				throw new GradleException("verifyMixins: " + report.failures().size() + " check(s) failed");
+			List<String> failures = new ArrayList<>(report.failures());
+			failures.addAll(HookCallCheck.findUncalledHookMethods(mixinDirectories, getSharedHookClassNames().get()));
+			if (!failures.isEmpty()) {
+				failures.forEach(failure -> getLogger().error("verifyMixins: {}", failure));
+				throw new GradleException("verifyMixins: " + failures.size() + " check(s) failed");
 			}
 		}
 	}
