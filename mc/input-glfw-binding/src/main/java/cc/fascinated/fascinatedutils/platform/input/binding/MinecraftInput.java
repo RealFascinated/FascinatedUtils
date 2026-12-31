@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.platform.input.binding;
 
+import cc.fascinated.fascinatedutils.client.keybind.KeyMappings;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
 import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
@@ -142,7 +142,7 @@ public class MinecraftInput {
         if (client.options == null) {
             return false;
         }
-        InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(client.options.keySprint);
+        InputConstants.Key boundKey = KeyMappings.boundKey(client.options.keySprint);
         return switch (boundKey.getType()) {
             case KEYSYM -> InputConstants.isKeyDown(client.getWindow(), boundKey.getValue());
             case MOUSE -> GLFW.glfwGetMouseButton(client.getWindow().handle(), boundKey.getValue()) == GLFW.GLFW_PRESS;

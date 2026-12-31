@@ -5,7 +5,6 @@ import cc.fascinated.fascinatedutils.platform.input.binding.InputBinding;
 import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -51,7 +50,7 @@ public class KeybindsWrapper implements Keybinds {
 
     private KeyMapping registerMapping(String translationKey, String defaultName) {
         InputConstants.Key defaultKey = InputConstants.getKey(defaultName);
-        return KeyBindingHelper.registerKeyBinding(new KeyMapping(translationKey, defaultKey.getType(), defaultKey.getValue(), CATEGORY));
+        return KeyMappings.register(new KeyMapping(translationKey, defaultKey.getType(), defaultKey.getValue(), CATEGORY));
     }
 
     private record MinecraftBindingHandle(KeyMapping mapping) implements BindingHandle {
