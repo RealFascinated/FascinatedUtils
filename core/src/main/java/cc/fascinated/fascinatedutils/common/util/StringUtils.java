@@ -12,6 +12,24 @@ public class StringUtils {
     private static final Pattern HASH_HEX_PATTERN = Pattern.compile("(?i)[&§]#[0-9A-F]{6}");
 
     /**
+     * Uppercases the first character of text and leaves the rest unchanged.
+     *
+     * @param string the text to capitalize, may be null or empty
+     * @return the capitalized text, or the input unchanged when it is null or empty
+     */
+    public static String capitalize(String string) {
+        if (string == null || string.isEmpty()) {
+            return string;
+        }
+        int firstCodePoint = string.codePointAt(0);
+        int titleCodePoint = Character.toTitleCase(firstCodePoint);
+        if (firstCodePoint == titleCodePoint) {
+            return string;
+        }
+        return new String(Character.toChars(titleCodePoint)) + string.substring(Character.charCount(firstCodePoint));
+    }
+
+    /**
      * Removes legacy and modern Minecraft color/formatting codes from text.
      */
     public static String stripColors(String string) {

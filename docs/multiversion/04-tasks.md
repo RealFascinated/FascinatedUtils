@@ -505,6 +505,10 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 
 Moves only: `git mv` plus package, import and build edits as needed for the grouped layout (D21). Every task ends with G-build, G-test, G-core, G-smoke, G-mixins, G-jar.
 
+**Plan correction (P4-T02):** `core` also takes `net.kyori:adventure-text-minimessage` as a compile-only dependency at the adventure version (4.25.0; 4.26.1 and 5.2.0 on the extra test runtimes), the same way it takes `adventure-api`. `HudPanel.escapeMiniMessage` needs `MiniMessage.escapeTags`; 01-architecture.md already lists MiniMessage in the core allow-list. The Maven artifacts are pinned in `gradle/verification-metadata.xml`.
+
+**Plan correction (P4-T02/T03):** Minecraft-bootstrapped data tests (`ConfigFixtureTest`, `WaypointFixtureTest`, `WaypointUnknownDataTest`, `ProfileUnknownDataTest`) and their `fixtures/26.3` stay in `versions/26.3/src/test`, because they call `SharedConstants`/`Bootstrap`. The other data tests move to `core/src/test`.
+
 ### P4-T01 Foundations to core
 - **Objective:** move value, common, event, Orbit, config and data code.
 - **Prerequisites:** CP3; no other branch touching the moved files.

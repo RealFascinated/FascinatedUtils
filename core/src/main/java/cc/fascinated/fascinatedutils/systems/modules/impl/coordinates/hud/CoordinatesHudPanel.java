@@ -18,7 +18,7 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
 import cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.CoordinatesWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.CoordinatesWidget.CoordinatesLayout;
-import org.apache.commons.lang3.StringUtils;
+import cc.fascinated.fascinatedutils.common.util.StringUtils;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;

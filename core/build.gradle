@@ -32,9 +32,13 @@ configurations {
 // Libraries that Minecraft or the mod's loader provides at runtime: compile-only here, and on the test classpath too.
 dependencies {
     compileOnly 'net.kyori:adventure-api:4.25.0'
+    compileOnly 'net.kyori:adventure-text-minimessage:4.25.0'
     adventure426Runtime 'net.kyori:adventure-api:4.26.1'
+    adventure426Runtime 'net.kyori:adventure-text-minimessage:4.26.1'
     adventure52RuntimeClasspath 'net.kyori:adventure-api:5.2.0'
+    adventure52RuntimeClasspath 'net.kyori:adventure-text-minimessage:5.2.0'
     compileOnly 'com.google.code.gson:gson:2.14.0'
+    compileOnly 'com.google.guava:guava:33.6.0-jre'
     compileOnly 'org.slf4j:slf4j-api:2.0.17'
     compileOnly 'org.jspecify:jspecify:1.0.0'
     compileOnly 'org.yaml:snakeyaml:2.7'
@@ -44,6 +48,8 @@ dependencies {
     testCompileOnly "org.projectlombok:lombok:${project.lombok_version}"
     testAnnotationProcessor "org.projectlombok:lombok:${project.lombok_version}"
     testImplementation 'com.google.code.gson:gson:2.14.0'
+    testImplementation 'com.google.guava:guava:33.6.0-jre'
+    testImplementation 'net.kyori:adventure-text-minimessage:4.25.0'
     testImplementation 'org.slf4j:slf4j-api:2.0.17'
     testImplementation 'org.jspecify:jspecify:1.0.0'
     testImplementation 'org.yaml:snakeyaml:2.7'
