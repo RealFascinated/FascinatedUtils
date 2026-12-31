@@ -45,3 +45,4 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | Perf coverage (`uncovered=0 unknown=0`) after the devtools split | Needs a separate run with `-Dalumite.perf.coverage=true` |
 | Production jar boot without devtools | Only jar contents checked so far; run at each target's final gate |
 | `alumite-dev-sources.jar` contains devtools sources | Only the binary jar is checked; the release workflow excludes sources jars |
+| Container shift-drag last target and scroll-to-move | A live probe on 26.3 behaved the same before (`a8bfa8ff`) and after (`d454bffc`) the event move: two of three dragged slots moved and the wheel moved nothing. Not explained; may be the probe. Shift-click, pause overlay click and release worked |
