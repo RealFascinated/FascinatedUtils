@@ -38,9 +38,9 @@ public class KeybindNode extends ButtonNode {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int modifiers) {
+    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
         if (!listening) {
-            boolean activated = super.onKeyPress(keyCode, modifiers);
+            boolean activated = super.onKeyPress(keyCode, shortcutKey, modifiers);
             if (activated && listening && UiKeys.isActivationKey(keyCode)) {
                 startedByKey = keyCode;
             }

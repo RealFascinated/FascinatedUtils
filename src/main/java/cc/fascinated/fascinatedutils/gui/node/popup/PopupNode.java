@@ -99,7 +99,7 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int modifiers) {
+    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
         if (keyCode == InputConstants.KEY_ESCAPE) {
             onDismiss.run();
             return true;

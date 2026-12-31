@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.ClipRegion;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
@@ -160,6 +161,10 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         handler.inheritInteractionFrom(previousInput.handler);
         scrollOffsetX = previousInput.scrollOffsetX;
         lastInteractionMillis = previousInput.lastInteractionMillis;
+        // Focus moves to the replacement without focus callbacks, so this node takes over text input ownership here.
+        if (handler.focused()) {
+            Minecraft.getInstance().textInputManager().startTextInput(this);
+        }
     }
 
     @Override
@@ -175,12 +180,18 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     @Override
     public void onFocusGained() {
         handler.setFocused(true);
+        Minecraft.getInstance().textInputManager().startTextInput(this);
         touch();
     }
 
+    /**
+     * Stops text input when focus leaves this node. Also reached when the owning screen closes, because closing clears
+     * focus, so the platform IME is never left active.
+     */
     @Override
     public void onFocusLost() {
         handler.setFocused(false);
+        Minecraft.getInstance().textInputManager().stopTextInput(this);
     }
 
     private void touch() {
@@ -224,7 +235,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int modifiers) {
+    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
         if (!handler.focused()) {
             return false;
         }
@@ -244,7 +255,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
             return true;
         }
         if (isShortcutDown(modifiers)) {
-            return handler.handleShortcutKeyPress(keyCode, modifiers);
+            return handler.handleShortcutKeyPress(shortcutKey, modifiers);
         }
         return handler.handleBasicKeyPress(keyCode, modifiers);
     }

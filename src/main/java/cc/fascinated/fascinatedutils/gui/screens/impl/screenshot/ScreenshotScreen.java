@@ -109,7 +109,7 @@ public class ScreenshotScreen extends RootScreen {
                                 }
 
                                 @Override
-                                public boolean onKeyPress(int keyCode, int modifiers) {
+                                public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
                                     if (UiKeys.isActivationKey(keyCode)) {
                                         openViewer.run();
                                         return true;

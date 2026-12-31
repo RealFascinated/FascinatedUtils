@@ -65,7 +65,7 @@ public abstract class InteractiveNode<T extends InteractiveNode<T>> extends Posi
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int modifiers) {
+    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
         return UiKeys.isActivationKey(keyCode) && !isDisabled() && activate();
     }
 

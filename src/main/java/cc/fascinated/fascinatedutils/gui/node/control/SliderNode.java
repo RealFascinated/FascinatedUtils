@@ -74,7 +74,7 @@ public class SliderNode extends InteractiveNode<SliderNode> {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int modifiers) {
+    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
         if (isDisabled()) {
             return false;
         }

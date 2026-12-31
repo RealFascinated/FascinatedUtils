@@ -317,32 +317,32 @@ public class TextInputHandler {
      * <p>Home and End are intentionally excluded; their behaviour differs between single-line (buffer bounds) and
      * multi-line (visual-line bounds) inputs.
      *
-     * @param keyCode   GLFW key code
-     * @param modifiers GLFW modifier mask
+     * @param shortcutKey the layout-aware key code, so letters match the key the user sees on their layout
+     * @param modifiers   the SDL modifier mask
      * @return {@code true} if the key was consumed
      */
-    public boolean handleShortcutKeyPress(int keyCode, int modifiers) {
+    public boolean handleShortcutKeyPress(int shortcutKey, int modifiers) {
         boolean shift = (modifiers & InputConstants.MOD_SHIFT) != 0;
-        switch (keyCode) {
-            case InputConstants.KEY_Z -> {
+        switch (shortcutKey) {
+            case InputConstants.KEYCODE_Z -> {
                 return shift ? redo() : undo();
             }
-            case InputConstants.KEY_Y -> {
+            case InputConstants.KEYCODE_Y -> {
                 return redo();
             }
-            case InputConstants.KEY_A -> {
+            case InputConstants.KEYCODE_A -> {
                 inTypingRun = false;
                 selectionAnchor = 0;
                 caretIndex = buffer.length();
                 return true;
             }
-            case InputConstants.KEY_C -> {
+            case InputConstants.KEYCODE_C -> {
                 if (hasSelection()) {
                     Minecraft.getInstance().keyboardHandler.setClipboard(buffer.substring(selectStart(), selectEnd()));
                 }
                 return true;
             }
-            case InputConstants.KEY_X -> {
+            case InputConstants.KEYCODE_X -> {
                 if (hasSelection()) {
                     inTypingRun = false;
                     saveUndoSnapshot();
@@ -351,7 +351,7 @@ public class TextInputHandler {
                 }
                 return true;
             }
-            case InputConstants.KEY_V -> {
+            case InputConstants.KEYCODE_V -> {
                 paste(Minecraft.getInstance().keyboardHandler.getClipboard());
                 return true;
             }

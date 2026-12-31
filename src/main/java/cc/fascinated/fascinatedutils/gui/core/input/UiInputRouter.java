@@ -239,14 +239,14 @@ public class UiInputRouter {
         focusManager.showFocusVisible();
         if (keyPress.keyCode() == InputConstants.KEY_TAB) {
             // The focused node may use Tab itself (for example to insert indentation) before navigation takes over.
-            if (focusedNode != null && focusedNode.onKeyPress(keyPress.keyCode(), keyPress.modifiers())) {
+            if (focusedNode != null && focusedNode.onKeyPress(keyPress.keyCode(), keyPress.shortcutKey(), keyPress.modifiers())) {
                 return true;
             }
             boolean backwards = (keyPress.modifiers() & InputConstants.MOD_SHIFT) != 0;
             return backwards ? focusManager.focusPrevious(scopeRoot) : focusManager.focusNext(scopeRoot);
         }
         for (UiNode node = focusedNode; node != null; node = parentWithinBoundary(node)) {
-            if (node.onKeyPress(keyPress.keyCode(), keyPress.modifiers())) {
+            if (node.onKeyPress(keyPress.keyCode(), keyPress.shortcutKey(), keyPress.modifiers())) {
                 return true;
             }
         }

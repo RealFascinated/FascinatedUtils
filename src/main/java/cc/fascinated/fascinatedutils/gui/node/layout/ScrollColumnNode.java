@@ -125,7 +125,7 @@ public class ScrollColumnNode extends UiNode {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int modifiers) {
+    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
         int viewportHeight = bounds().height();
         int pageDistance = Math.max(1, Math.round(viewportHeight * PAGE_SCROLL_FRACTION));
         int targetOffset;

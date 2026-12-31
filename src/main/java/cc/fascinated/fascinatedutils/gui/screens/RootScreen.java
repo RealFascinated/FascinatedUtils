@@ -158,7 +158,7 @@ public abstract class RootScreen extends WidgetScreen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         ensureInitialized();
-        if (host.dispatch(new UiEvent.KeyPress(event.key(), event.modifiers()))) {
+        if (host.dispatch(new UiEvent.KeyPress(event.key(), event.shortcutKey(), event.modifiers()))) {
             return true;
         }
         if (event.key() == InputConstants.KEY_ESCAPE) {

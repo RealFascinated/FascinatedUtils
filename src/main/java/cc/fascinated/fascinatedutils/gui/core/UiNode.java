@@ -594,7 +594,7 @@ public abstract class UiNode {
         }
     }
 
-    public boolean onKeyPress(int keyCode, int modifiers) {
+    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
         return false;
     }
 
