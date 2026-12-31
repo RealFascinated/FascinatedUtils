@@ -1,0 +1,51 @@
+name: Build
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.targets.outputs.targets }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Read targets
+        id: targets
+        run: echo "targets=$(jq -c . versions/targets.json)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.targets) }}
+    name: build ${{ matrix.project }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Gradle itself runs on Java 25; each target's bytecode level comes from the build.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "25"
+          cache: gradle
+
+      - name: Build and verify
+        run: >-
+          sh ./gradlew -Pmc=${{ matrix.project }}
+          :core:test
+          :versions:${{ matrix.project }}:build
+          :versions:${{ matrix.project }}:verifyMixins
+          :versions:${{ matrix.project }}:verifyArtifact
