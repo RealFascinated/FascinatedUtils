@@ -58,6 +58,6 @@ public class TitleRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.TITLES));
+        return List.of(PerfCoverage.system("hud"), PerfCoverage.module(ModuleId.TITLES));
     }
 }

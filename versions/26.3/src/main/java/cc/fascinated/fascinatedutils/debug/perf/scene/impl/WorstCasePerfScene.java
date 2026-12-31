@@ -63,6 +63,6 @@ public class WorstCasePerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("weather.WeatherEffectRendererMixin"), PerfCoverage.system("turboweather"), PerfCoverage.system("turboentities"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.system("turboparticles"), PerfCoverage.mixin("particleengine.ParticleEngineMixin"), PerfCoverage.mixin("bossbar.BossHealthOverlayMixin"), PerfCoverage.module(ModuleId.BOSSBAR), PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.STATUS_EFFECTS));
+        return List.of(PerfCoverage.mixin("weather.WeatherEffectRendererMixin"), PerfCoverage.system("turboweather"), PerfCoverage.system("turboentities"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.system("turboparticles"), PerfCoverage.mixin("particleengine.ParticleEngineMixin"), PerfCoverage.module(ModuleId.BOSSBAR), PerfCoverage.system("hud"), PerfCoverage.module(ModuleId.STATUS_EFFECTS));
     }
 }

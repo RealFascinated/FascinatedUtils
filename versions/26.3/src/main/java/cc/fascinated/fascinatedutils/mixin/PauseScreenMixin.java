@@ -3,30 +3,24 @@ package cc.fascinated.fascinatedutils.mixin;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.lang.reflect.Field;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 /**
- * Adds the server list row and the actions overlay to the pause menu, and wraps the disconnect button in a confirm step.
+ * Adds the server list row to the pause menu, and wraps the disconnect button in a confirm step.
  */
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin {
-    @Shadow
-    private @Nullable Button disconnectButton;
-
     @Unique
     private boolean awaitingConfirm = false;
 
@@ -39,38 +33,35 @@ public abstract class PauseScreenMixin {
         }
     }
 
-    @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void alumite$drawPauseMenuOverlay(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callbackInfo) {
-        AlumiteRuntime.INSTANCE.getActionsOverlay().render(graphics);
-    }
-
-    @Inject(method = "createPauseMenu", at = @At("RETURN"))
-    private void alumite$wrapDisconnectWithConfirm(CallbackInfo callbackInfo) {
-        // The pause menu is rebuilt on resize and gets a fresh button label, so a pending confirmation must not survive.
-        this.awaitingConfirm = false;
-        if (!AlumiteRuntime.INSTANCE.getSettings().getConfirmDisconnect().isEnabled() || Minecraft.getInstance().hasSingleplayerServer() || this.disconnectButton == null) {
+    /**
+     * Gives the disconnect button a two-press confirmation by wrapping its press handler when the button is built. The second
+     * builder call in {@code createPauseMenu} is the disconnect button; the first is return to game.
+     *
+     * @param args the builder arguments: the label at index 0 and the press handler at index 1
+     */
+    @ModifyArgs(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;", ordinal = 1))
+    private void alumite$wrapDisconnectWithConfirm(Args args) {
+        if (!AlumiteRuntime.INSTANCE.getSettings().getConfirmDisconnect().isEnabled() || Minecraft.getInstance().hasSingleplayerServer()) {
             return;
         }
 
-        try {
-            Field onPressField = Button.class.getDeclaredField("onPress");
-            onPressField.setAccessible(true);
+        Component originalLabel = args.get(0);
+        Button.OnPress original = args.get(1);
+        args.set(1, (Button.OnPress) button -> {
+            if (!this.awaitingConfirm) {
+                this.awaitingConfirm = true;
+                button.setMessage(Component.translatable("alumite.confirm_disconnect").withColor(0xFF5555));
+                return;
+            }
+            button.setMessage(originalLabel);
+            this.awaitingConfirm = false;
+            original.onPress(button);
+        });
+    }
 
-            Button.OnPress original = (Button.OnPress) onPressField.get(this.disconnectButton);
-            Component originalLabel = this.disconnectButton.getMessage();
-
-            onPressField.set(this.disconnectButton, (Button.OnPress) button -> {
-                if (!this.awaitingConfirm) {
-                    this.awaitingConfirm = true;
-                    button.setMessage(Component.translatable("alumite.confirm_disconnect").withColor(0xFF5555));
-                    return;
-                }
-                button.setMessage(originalLabel);
-                this.awaitingConfirm = false;
-                original.onPress(button);
-            });
-        } catch (ReflectiveOperationException exception) {
-            throw new RuntimeException("Failed to wrap disconnect button", exception);
-        }
+    @Inject(method = "createPauseMenu", at = @At("RETURN"))
+    private void alumite$resetDisconnectConfirm(CallbackInfo callbackInfo) {
+        // The pause menu is rebuilt on resize and gets a fresh button label, so a pending confirmation must not survive.
+        this.awaitingConfirm = false;
     }
 }

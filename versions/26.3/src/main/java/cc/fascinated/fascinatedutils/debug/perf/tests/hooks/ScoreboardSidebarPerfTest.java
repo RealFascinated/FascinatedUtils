@@ -9,7 +9,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.ScoreboardM
 import java.util.List;
 
 /**
- * The per-frame check that HudMixin runs before the vanilla sidebar is drawn: whether the scoreboard
+ * The per-frame check that the HUD element replacing the vanilla sidebar runs before it is drawn: whether the scoreboard
  * module is enabled, which cancels the vanilla draw.
  */
 public class ScoreboardSidebarPerfTest extends PerfTest {
@@ -26,6 +26,6 @@ public class ScoreboardSidebarPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.SCOREBOARD));
+        return List.of(PerfCoverage.system("hud"), PerfCoverage.module(ModuleId.SCOREBOARD));
     }
 }

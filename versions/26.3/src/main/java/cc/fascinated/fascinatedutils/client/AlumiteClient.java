@@ -62,6 +62,9 @@ import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
+import cc.fascinated.fascinatedutils.systems.events.InteractionEventRegistrar;
+import cc.fascinated.fascinatedutils.systems.events.ScreenEventRegistrar;
+import cc.fascinated.fascinatedutils.systems.events.WaypointEventRegistrar;
 import cc.fascinated.fascinatedutils.systems.hud.HudElementRegistrar;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
@@ -246,6 +249,9 @@ public class AlumiteClient implements ClientModInitializer {
         FascinatedWorldRenderTypes.registerWithIris();
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineModule::onBeforeBlockOutline);
         HudElementRegistrar.register(hudModuleWidgets, waypointLabels);
+        new ScreenEventRegistrar().register();
+        new InteractionEventRegistrar().register();
+        new WaypointEventRegistrar().register();
 
         // Starts the periodic update check; staged updates are applied on shutdown.
         updater.start();

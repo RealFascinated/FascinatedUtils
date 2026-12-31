@@ -1,44 +1,44 @@
-package cc.fascinated.fascinatedutils.mixin.waypoints;
+package cc.fascinated.fascinatedutils.systems.events;
 
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.renderer.world.WorldBoxFaces;
-import cc.fascinated.fascinatedutils.systems.waypoint.Waypoint;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointsModule;
-import com.mojang.blaze3d.vertex.PoseStack;
+import cc.fascinated.fascinatedutils.systems.waypoint.Waypoint;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 import java.util.Optional;
 
-@Mixin(LevelRenderer.class)
-public class LevelRendererMixin {
-
-    @Unique
-    private static final PerfProbe.Section ALUMITE$BEAMS = PerfProbe.INSTANCE.section("waypoints.beams");
-    @Unique
+/**
+ * Submits the beams of visible waypoints into the level's submit collection, so they draw with the other world geometry.
+ */
+public class WaypointEventRegistrar {
+    private static final PerfProbe.Section BEAMS = PerfProbe.INSTANCE.section("waypoints.beams");
     private static final int BEAM_TOP_Y = 320;
-    @Unique
     private static final int BEAM_MAX_DISTANCE = 1000;
-    @Unique
     private static final int BEAM_MAX_ALPHA = 160;
-    @Unique
     private static final double BEAM_ALPHA_RAMP_DISTANCE = 100.0;
 
-    @Inject(method = "submitBlockOutline", at = @At("RETURN"))
-    private void alumite$renderWaypointBeams(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LevelRenderState levelRenderState, CallbackInfo ci) {
-        long start = ALUMITE$BEAMS.begin();
+    /**
+     * Subscribes the beam submission to the level's collect-submits stage.
+     */
+    public void register() {
+        LevelRenderEvents.COLLECT_SUBMITS.register(this::renderWaypointBeams);
+    }
+
+    /**
+     * Submits one beam per visible waypoint in the current dimension, fading with distance from the player.
+     *
+     * @param context the level render context of this frame
+     */
+    private void renderWaypointBeams(LevelRenderContext context) {
+        long start = BEAMS.begin();
         try {
             Optional<WaypointsModule> opt = ModuleRegistry.INSTANCE.getModule(WaypointsModule.class);
             if (opt.isEmpty() || !opt.get().isEnabled() || !opt.get().getShowBeam().isEnabled()) {
@@ -56,7 +56,7 @@ public class LevelRendererMixin {
                 return;
             }
 
-            Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
+            Vec3 cameraPos = context.levelState().cameraRenderState.pos;
             double playerX = minecraft.player.getX();
             double playerZ = minecraft.player.getZ();
 
@@ -89,10 +89,10 @@ public class LevelRendererMixin {
                 float minY = (float) (waypoint.getY() - cameraPos.y);
                 float maxY = (float) (BEAM_TOP_Y - cameraPos.y);
 
-                submitNodeCollector.submitCustomGeometry(poseStack, FascinatedWorldRenderTypes.WORLD_BEAM, (pose, beamConsumer) -> WorldBoxFaces.emitBoxFaces(beamConsumer, pose, minX, minY, minZ, maxX, maxY, maxZ, beamArgb, false));
+                context.submitNodeCollector().submitCustomGeometry(context.poseStack(), FascinatedWorldRenderTypes.WORLD_BEAM, (pose, beamConsumer) -> WorldBoxFaces.emitBoxFaces(beamConsumer, pose, minX, minY, minZ, maxX, maxY, maxZ, beamArgb, false));
             }
         } finally {
-            ALUMITE$BEAMS.end(start);
+            BEAMS.end(start);
         }
     }
 }

@@ -9,7 +9,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEf
 import java.util.List;
 
 /**
- * The per-frame check that HudMixin runs before the vanilla effect HUD is drawn: whether the
+ * The per-frame check that the HUD element replacing the vanilla effect HUD runs before it is drawn: whether the
  * status effects module is enabled, which cancels the vanilla draw.
  */
 public class StatusEffectsRenderPerfTest extends PerfTest {
@@ -26,6 +26,6 @@ public class StatusEffectsRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("HudMixin"), PerfCoverage.module(ModuleId.STATUS_EFFECTS));
+        return List.of(PerfCoverage.system("hud"), PerfCoverage.module(ModuleId.STATUS_EFFECTS));
     }
 }

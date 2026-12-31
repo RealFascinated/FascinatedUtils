@@ -138,7 +138,7 @@ public class PerfSceneRegistry {
         register(new ScreenPerfScene("chat", "Chat screen with the chat search box open", () -> new ChatScreen("", false), List.of(PerfCoverage.mixin("chat.ChatScreenMixin"), PerfCoverage.module(ModuleId.CHAT))));
         register(new ScreenPerfScene("waypoints", "Waypoint list", () -> guiScreens.hostStandalone(new WaypointsScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), new MinecraftPlayerView())), List.of(PerfCoverage.screen(WaypointsScreen.class), PerfCoverage.system("waypoint"), PerfCoverage.gui("components"))));
         register(new ScreenPerfScene("waypoint_edit", "Create waypoint form", () -> guiScreens.hostStandalone(new CreateEditWaypointScreen(screenContext, translator, AlumiteRuntime.INSTANCE.getWaypointRepository(), CreateEditWaypointScreen.Type.CREATE, null)), List.of(PerfCoverage.screen(CreateEditWaypointScreen.class))));
-        register(new ScreenPerfScene("select_world", "Vanilla world list with world sizes", () -> new SelectWorldScreen(new TitleScreen()), List.of(PerfCoverage.mixin("worldsize.SelectWorldScreenMixin"), PerfCoverage.mixin("worldsize.WorldListEntryMixin"), PerfCoverage.mixin("worldsize.WorldSelectionListMixin"), PerfCoverage.module(ModuleId.WORLD_SIZE))));
+        register(new ScreenPerfScene("select_world", "Vanilla world list with world sizes", () -> new SelectWorldScreen(new TitleScreen()), List.of(PerfCoverage.mixin("worldsize.WorldListEntryMixin"), PerfCoverage.mixin("worldsize.WorldSelectionListMixin"), PerfCoverage.module(ModuleId.WORLD_SIZE))));
         register(new ScreenPerfScene("title", "Vanilla title screen with the mod's additions", TitleScreen::new, List.of()));
 
         List<String> allScenes = new ArrayList<>(scenes.keySet());
