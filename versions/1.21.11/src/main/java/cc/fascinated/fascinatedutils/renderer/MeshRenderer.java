@@ -6,7 +6,6 @@ import cc.fascinated.fascinatedutils.renderer.state.GlyphRunRenderState;
 import cc.fascinated.fascinatedutils.renderer.state.shape.FrameRenderState;
 import cc.fascinated.fascinatedutils.renderer.state.shape.DottedOutlineRenderState;
 import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
-import cc.fascinated.fascinatedutils.mixin.guirenderstate.gui.state.GuiGraphicsRenderStateAccessor;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -48,7 +47,7 @@ public class MeshRenderer extends AbstractMeshRenderer {
      * @param element the element to add at the current paint position
      */
     public void submit(GuiElementRenderState element) {
-        ((GuiGraphicsRenderStateAccessor) graphics).alumite$guiRenderState().submitGuiElement(element);
+        graphics.guiRenderState.submitGuiElement(element);
     }
 
     @Override

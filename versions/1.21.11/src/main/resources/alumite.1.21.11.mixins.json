@@ -5,7 +5,6 @@
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
 		"guirenderstate.gui.renderer.GuiSpriteBlitInvoker",
-		"guirenderstate.gui.state.GuiGraphicsRenderStateAccessor",
 		"guirenderstate.inventorytweaks.GuiGraphicsTooltipInvoker",
 		"guirenderstate.blur.ScreenMixin",
 		"guirenderstate.gui.state.GuiItemRenderStateMixin",
