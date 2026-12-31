@@ -8,10 +8,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -254,12 +256,16 @@ class ChatHistoryBytesTest {
 	void unbackableHistoryIsNotOverwritten() throws IOException {
 		byte[] original = {'o', 'n', 'e', '\n', (byte) 0xFF, '\n'};
 		Files.write(historyFile(), original);
-		Path blockingDirectory = Files.createDirectory(temporaryDirectory.resolve("chat_history.jsonl.corrupt"));
-		Files.writeString(blockingDirectory.resolve("occupied"), "x");
-		createHistory();
+		Files.setPosixFilePermissions(temporaryDirectory, PosixFilePermissions.fromString("r-x------"));
+		try {
+			Assumptions.assumeFalse(Files.isWritable(temporaryDirectory), "a read-only directory needs a non-root user");
+			createHistory();
 
-		stopClient();
+			stopClient();
 
-		Assertions.assertArrayEquals(original, Files.readAllBytes(historyFile()));
+			Assertions.assertArrayEquals(original, Files.readAllBytes(historyFile()));
+		} finally {
+			Files.setPosixFilePermissions(temporaryDirectory, PosixFilePermissions.fromString("rwx------"));
+		}
 	}
 }

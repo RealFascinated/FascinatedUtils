@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 
 @Slf4j
 class AlumiteTokenStore {
@@ -53,19 +52,8 @@ class AlumiteTokenStore {
             Files.createDirectories(path.getParent());
             String content = refreshToken + "\n" + (accessToken != null ? accessToken : "") + "\n" + (accessExpiresAt != null ? accessExpiresAt : "");
             AtomicFiles.INSTANCE.writeAtomically(path, content);
-            restrictToOwner(path);
         } catch (IOException ioException) {
             log.warn("[Alumite] Failed to save session: {}", ioException.getMessage());
-        }
-    }
-
-    private void restrictToOwner(Path path) {
-        try {
-            if (Files.exists(path)) {
-                Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-------"));
-            }
-        } catch (UnsupportedOperationException | IOException ignored) {
-            // Non-POSIX file system: nothing to restrict.
         }
     }
 

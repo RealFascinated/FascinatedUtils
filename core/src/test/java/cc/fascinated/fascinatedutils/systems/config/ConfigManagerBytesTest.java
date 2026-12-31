@@ -12,8 +12,10 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -204,15 +206,17 @@ class ConfigManagerBytesTest {
 		Path configPath = temporaryDirectory.resolve("config.json");
 		byte[] original = {'{', (byte) 0xFF, '}'};
 		Files.write(configPath, original);
-		Path blockingDirectory = temporaryDirectory.resolve("config.json.corrupt");
-		Files.createDirectories(blockingDirectory);
-		Files.writeString(blockingDirectory.resolve("occupant"), "x", StandardCharsets.UTF_8);
-		ConfigManager<FascinatedConfig> manager = fascinatedManager(configPath);
+		Files.setPosixFilePermissions(temporaryDirectory, PosixFilePermissions.fromString("r-x------"));
+		try {
+			Assumptions.assumeFalse(Files.isWritable(temporaryDirectory), "a read-only directory needs a non-root user");
+			ConfigManager<FascinatedConfig> manager = fascinatedManager(configPath);
 
-		Assertions.assertThrows(IllegalStateException.class, manager::load);
+			Assertions.assertThrows(IllegalStateException.class, manager::load);
 
-		Assertions.assertArrayEquals(original, Files.readAllBytes(configPath));
-		Assertions.assertTrue(Files.isDirectory(blockingDirectory));
+			Assertions.assertArrayEquals(original, Files.readAllBytes(configPath));
+		} finally {
+			Files.setPosixFilePermissions(temporaryDirectory, PosixFilePermissions.fromString("rwx------"));
+		}
 	}
 
 	/**

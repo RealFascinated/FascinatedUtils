@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -54,12 +55,13 @@ class AtomicFilesTest {
 	}
 
 	/**
-	 * A stale {@code .tmp} sibling left by an earlier crash is replaced by the next write and does not survive it.
+	 * A {@code .tmp} sibling left by an earlier crash is not used by the next write, so it cannot collide with the write
+	 * or be overwritten by it. Each write gets its own temporary file, which is removed once it is moved into place.
 	 *
 	 * @throws IOException if the test files cannot be written or read
 	 */
 	@Test
-	void staleTemporaryFileIsReplacedAndRemoved() throws IOException {
+	void staleTemporaryFileIsLeftAloneAndWriteSucceeds() throws IOException {
 		Path target = temporaryDirectory.resolve("state.json");
 		Path staleTemporary = temporaryDirectory.resolve("state.json.tmp");
 		Files.writeString(staleTemporary, "stale leftovers", StandardCharsets.UTF_8);
@@ -67,7 +69,10 @@ class AtomicFilesTest {
 		AtomicFiles.INSTANCE.writeAtomically(target, "fresh");
 
 		Assertions.assertEquals("fresh", Files.readString(target, StandardCharsets.UTF_8));
-		Assertions.assertFalse(Files.exists(staleTemporary));
+		Assertions.assertEquals("stale leftovers", Files.readString(staleTemporary, StandardCharsets.UTF_8));
+		try (Stream<Path> entries = Files.list(temporaryDirectory)) {
+			Assertions.assertEquals(2, entries.count());
+		}
 	}
 
 	/**
@@ -139,20 +144,21 @@ class AtomicFilesTest {
 	}
 
 	/**
-	 * There is one {@code .corrupt} slot per file: a second quarantine replaces the first backup. This is a known weakness
-	 * (A9 finding F6); the test pins it so the fix shows up as a deliberate change.
+	 * A second quarantine takes the next free {@code .corrupt} slot, so the first backup is never replaced.
 	 *
 	 * @throws IOException if the test files cannot be written or read
 	 */
 	@Test
-	void secondQuarantineReplacesFirstBackup() throws IOException {
+	void secondQuarantineKeepsFirstBackup() throws IOException {
 		Path file = temporaryDirectory.resolve("config.json");
 		Files.writeString(file, "first corruption", StandardCharsets.UTF_8);
 		AtomicFiles.INSTANCE.quarantine(file, true);
 		Files.writeString(file, "second corruption", StandardCharsets.UTF_8);
 
-		AtomicFiles.INSTANCE.quarantine(file, true);
+		Path secondBackup = AtomicFiles.INSTANCE.quarantine(file, true);
 
-		Assertions.assertEquals("second corruption", Files.readString(temporaryDirectory.resolve("config.json.corrupt"), StandardCharsets.UTF_8));
+		Assertions.assertEquals(temporaryDirectory.resolve("config.json.corrupt.1"), secondBackup);
+		Assertions.assertEquals("first corruption", Files.readString(temporaryDirectory.resolve("config.json.corrupt"), StandardCharsets.UTF_8));
+		Assertions.assertEquals("second corruption", Files.readString(secondBackup, StandardCharsets.UTF_8));
 	}
 }
