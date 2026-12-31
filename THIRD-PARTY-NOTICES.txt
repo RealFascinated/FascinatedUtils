@@ -6,7 +6,6 @@ compiles against (Minecraft, Fabric Loader, Fabric API, Iris, Lombok) is not par
 Bundled in the jar (Gradle `include`)
 
   adventure-platform-fabric        MIT License            https://github.com/KyoriPowered/adventure-platform-fabric
-  SnakeYAML 2.7                    Apache License 2.0     https://bitbucket.org/snakeyaml/snakeyaml
   webp-imageio 0.1.6               Apache License 2.0     https://github.com/sejda-pdf/webp-imageio
   occlusionculling 0.0.8-SNAPSHOT  MIT License            https://github.com/LogisticsCraft/OcclusionCulling
 

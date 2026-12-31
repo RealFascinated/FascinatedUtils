@@ -81,7 +81,6 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     add(modConfigurationName, "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
     add(modConfigurationName, include("net.kyori:adventure-platform-fabric:${project.adventure_version}"))
-    implementation(include("org.yaml:snakeyaml:2.7"))
     implementation(include("org.sejda.imageio:webp-imageio:0.1.6"))
     implementation(include("com.logisticscraft:occlusionculling:0.0.8-SNAPSHOT"))
 
