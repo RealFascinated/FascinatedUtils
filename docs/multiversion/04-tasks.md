@@ -59,7 +59,7 @@ No release with more than one jar may happen before CP9.
 - **Objective:** `/updater/check` never returns a jar for another Minecraft version.
 - **Prerequisites:** access to `RealFascinated/Alumite-API` (branch `master`, not checked out locally); owner approval to push, which deploys via Coolify.
 - **Files:** that repo: `src/service/updater/index.ts`, the controller query schema, a new test.
-- **Changes:** accept optional `minecraft`; otherwise derive it from `version` up to the last `-`. Read `GET /repos/{repo}/releases?per_page=100` (skip drafts and prereleases, at most 3 pages) instead of `/releases/latest`. Choose the newest release with a jar named `alumite-<mc>-<sha>.jar` for exactly that `<mc>`. No match or no derivable version: `upToDate: true`, `downloadUrl: null`. Delete the "any jar" fallback.
+- **Changes:** derive the Minecraft version from `version` up to the last `-`; accept no `minecraft` query parameter. Read `GET /repos/{repo}/releases?per_page=100` (skip drafts and prereleases, at most 3 pages) instead of `/releases/latest`. Choose the newest release with a jar named `alumite-<mc>-<sha>.jar` for exactly that `<mc>`. No match or no derivable version: `upToDate: true`, `downloadUrl: null`. Delete the "any jar" fallback.
 - **Constraints:** response shape stays parseable by released clients; no database or auth change.
 - **Guidance:** clone into a new directory under `$TMPDIR` or the owner's projects folder. Keep the 5 minute cache; unauthenticated GitHub allows 60 requests per hour.
 - **Result:** 26.1.2 clients are offered only 26.1.2 jars.
@@ -780,7 +780,7 @@ Each port has the same three core tasks: **skeleton**, **non-mixin compile**, **
 - **Objective:** the client never installs an incompatible or corrupt jar.
 - **Prerequisites:** CP2 (runs on the current `Updater`); T01 deployed before release.
 - **Files:** `updater/Updater.java`, `UpdateCheckResult.java`, tests.
-- **Changes:** send `minecraft` from Fabric Loader's `minecraft` container; refuse a response without `sha256` or without the running version; verify size and SHA-256, then `id`, `version`, `depends.minecraft` and `depends.java`; delete staged files from earlier sessions at startup; apply only the file validated this session after re-checking; delete on any failure.
+- **Changes:** send only `version` (the API derives the Minecraft version from it); refuse a response without `sha256` or without the running version; verify size and SHA-256, then `id`, `version`, `depends.minecraft` and `depends.java`; delete staged files from earlier sessions at startup; apply only the file validated this session after re-checking; delete on any failure.
 - **Constraints:** keep host allowlist, redirect checks, 50 MiB cap, Windows helper.
 - **Guidance:** no newest-mtime scan.
 - **Result:** safe self-update.

@@ -243,7 +243,7 @@ Fail the target unless:
 
 ## 7. Updater design [R]
 
-Request: `GET /updater/check?version=<modVersion>&minecraft=<running version>`.
+Request: `GET /updater/check?version=<modVersion>`. The API derives the Minecraft version from `version`.
 
 Response (old clients use Gson and ignore extra fields):
 
@@ -268,7 +268,7 @@ Keep the host allowlist, redirect checking, size cap and Windows helper. The has
 
 **B1 (now, before anything else):**
 
-- Derive the client's Minecraft version: `minecraft` query parameter if present, otherwise `version` up to the last `-`. Add `minecraft: z.string().optional()` to the controller schema.
+- Derive the Minecraft version from `version`: the part up to the last `-`. The controller accepts no `minecraft` query parameter.
 - Fetch `GET /repos/{repo}/releases?per_page=100` (skip drafts and prereleases) instead of `/releases/latest`; keep following pages until each Minecraft version seen in requests or the manifest has a match, or cap at 3 pages.
 - Pick the newest release holding an artifact for that version: legacy releases by jar name `alumite-<mc>-<sha>.jar`, exact `<mc>` match.
 - No match, or no derivable version (`dev`, missing): return `upToDate: true`, `latestVersion` = the sent version (or empty), `downloadUrl: null`. Old clients stop at `upToDate`. Never fall back to another version's jar; delete the "any jar" fallback.
