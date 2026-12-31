@@ -228,19 +228,38 @@ class ChatHistoryBytesTest {
 	}
 
 	/**
-	 * A history file that is not valid UTF-8 makes the whole load fail, so no line is read. The next stop then saves the
-	 * empty history over the file, which destroys the saved lines. This is a known data-loss path (A9 bug 1), pinned as it
-	 * is today.
+	 * A line that is not valid UTF-8 does not stop the other lines from loading. The original bytes are kept in a
+	 * {@code .corrupt} backup, and the next stop saves the readable lines without the bad one.
 	 *
 	 * @throws IOException if the test files cannot be read or written
 	 */
 	@Test
-	void invalidUtf8LoadsNothingAndStopReplacesFileWithEmptyHistory() throws IOException {
-		Files.write(historyFile(), new byte[] {'o', 'n', 'e', '\n', (byte) 0xFF, '\n'});
+	void invalidUtf8LineKeepsReadableLinesAndBackupOfOriginalBytes() throws IOException {
+		byte[] original = {'o', 'n', 'e', '\n', (byte) 0xFF, '\n', 't', 'w', 'o', '\n'};
+		Files.write(historyFile(), original);
 		createHistory();
 
 		stopClient();
 
-		Assertions.assertEquals("", Files.readString(historyFile(), StandardCharsets.UTF_8));
+		Assertions.assertEquals(expectedFile("one", "two"), Files.readString(historyFile(), StandardCharsets.UTF_8));
+		Assertions.assertArrayEquals(original, Files.readAllBytes(temporaryDirectory.resolve("chat_history.jsonl.corrupt")));
+	}
+
+	/**
+	 * When the original bytes cannot be backed up, the history file is left untouched rather than overwritten.
+	 *
+	 * @throws IOException if the test files cannot be read or written
+	 */
+	@Test
+	void unbackableHistoryIsNotOverwritten() throws IOException {
+		byte[] original = {'o', 'n', 'e', '\n', (byte) 0xFF, '\n'};
+		Files.write(historyFile(), original);
+		Path blockingDirectory = Files.createDirectory(temporaryDirectory.resolve("chat_history.jsonl.corrupt"));
+		Files.writeString(blockingDirectory.resolve("occupied"), "x");
+		createHistory();
+
+		stopClient();
+
+		Assertions.assertArrayEquals(original, Files.readAllBytes(historyFile()));
 	}
 }
