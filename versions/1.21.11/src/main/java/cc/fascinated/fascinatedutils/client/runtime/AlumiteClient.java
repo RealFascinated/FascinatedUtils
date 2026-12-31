@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.client.runtime;
 
 import cc.fascinated.fascinatedutils.platform.capability.Minecraft1211PlatformCapabilities;
 import cc.fascinated.fascinatedutils.platform.capability.PlatformCapabilities;
+import cc.fascinated.fascinatedutils.renderer.world.FascinatedWorldRenderTypes;
 import cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline.BlockOutlineSubmitter;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -47,10 +48,11 @@ public class AlumiteClient implements ClientModInitializer, VersionHooks {
     }
 
     /**
-     * Registers the block outline submitter on the world render events of this game version.
+     * Registers the Iris world render pipeline and the block outline submitter on the world render events of this game version.
      */
     @Override
     public void registerWorldRender() {
+        FascinatedWorldRenderTypes.registerWithIris();
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineSubmitter::onBeforeBlockOutline);
     }
 }
