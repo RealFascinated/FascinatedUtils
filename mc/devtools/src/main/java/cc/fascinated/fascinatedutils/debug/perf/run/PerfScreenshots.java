@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
@@ -46,7 +47,7 @@ public class PerfScreenshots {
 
     boolean isFrameReady(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.gui.overlay() != null || !minecraft.levelRenderer.hasRenderedAllSections()) {
+        if (player == null || ClientAccess.hasOverlay() || !minecraft.levelRenderer.hasRenderedAllSections()) {
             return false;
         }
         PlayerInfo playerInfo = player.connection.getPlayerInfo(player.getUUID());
@@ -92,7 +93,7 @@ public class PerfScreenshots {
      * @param minecraft the running client
      */
     public void prepareOverlays(Minecraft minecraft) {
-        minecraft.gui.toastManager().clear();
+        ClientAccess.clearToasts();
         ChatComponent chat = HudAccess.chat();
         chat.clearMessages(true);
         // Chat timestamps show the wall clock, so they are switched off only while the fixed lines are added.
@@ -116,7 +117,7 @@ public class PerfScreenshots {
      */
     public void capture(Minecraft minecraft, String sceneId, Runnable onSaved, Consumer<String> onFailure) {
         Path file = Path.of(System.getProperty(PerfProperties.SHOTS)).toAbsolutePath().resolve(sceneId + ".png");
-        Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), image -> {
+        Screenshot.takeScreenshot(ClientAccess.mainRenderTarget(), image -> {
             try (image) {
                 Files.createDirectories(file.getParent());
                 image.writeToFile(file);

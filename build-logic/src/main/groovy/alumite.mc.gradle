@@ -282,7 +282,8 @@ tasks.register('verifyMixins', VerifyMixinsTask) {
         ['mixins', 'client', 'server'].collectMany { configKey -> (mixinConfig[configKey] ?: []).collect { mixinName -> "${mixinConfig.package}.${mixinName}" } }
     }
     // Replacement hooks whose injection targets are fingerprinted; each simple name must match exactly one config mixin.
-    fingerprintedMixinClassNames = ['ModelPartChildrenMixin', 'GlyphRenderStateMixin', 'GlobalSettingsUniformMixin', 'BlockModelRenderStateMixin'].collect { simpleName ->
+    // A target lists only the hooks its own directories compile (fingerprinted_hooks in its gradle.properties).
+    fingerprintedMixinClassNames = (findProperty('fingerprinted_hooks') ?: 'ModelPartChildrenMixin,GlyphRenderStateMixin,GlobalSettingsUniformMixin,BlockModelRenderStateMixin').toString().split(',').collect { it.trim() }.findAll { it }.collect { simpleName ->
         def matches = mixinClassNames.get().findAll { mixinName -> mixinName.endsWith(".${simpleName}") }
         if (matches.size() != 1) {
             throw new GradleException("alumite.mc: fingerprinted hook ${simpleName} matches ${matches.size()} config mixins, expected 1")

@@ -32,6 +32,12 @@ public class FascinatedUiPipelines {
     public static final VertexFormat ROUNDED_RECT_FORMAT = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).add("UV0", VertexFormatElement.UV0).add("Color", VertexFormatElement.COLOR).add("UV1", VertexFormatElement.UV1).add("UV2", VertexFormatElement.UV2).build();
 
     /**
+     * Shader define that selects the 26.2 {@code DynamicTransforms} block order in the rounded-rect shader. 26.1.2 uses
+     * the same order as 26.2, where the color modulator sits before the texture matrix, so the define must be set.
+     */
+    private static final String LEGACY_DYNAMIC_TRANSFORMS_DEFINE = "FUI_DYNAMIC_TRANSFORMS_LEGACY_ORDER";
+
+    /**
      * Rounded fill or ring with per-vertex color (solid or vertical gradient).
      */
     public static final RenderPipeline ROUNDED_RECT = register("pipeline/rounded_rect", false);
@@ -42,7 +48,7 @@ public class FascinatedUiPipelines {
     public static final RenderPipeline ROUNDED_RECT_TEXTURED = register("pipeline/rounded_rect_textured", true);
 
     private static RenderPipeline register(String pipelinePath, boolean textured) {
-        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET).withLocation(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withVertexFormat(ROUNDED_RECT_FORMAT, VertexFormat.Mode.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false)).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET).withLocation(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withVertexFormat(ROUNDED_RECT_FORMAT, VertexFormat.Mode.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false)).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withShaderDefine(LEGACY_DYNAMIC_TRANSFORMS_DEFINE);
         if (textured) {
             builder.withShaderDefine("TEXTURED").withSampler("Sampler0");
         }

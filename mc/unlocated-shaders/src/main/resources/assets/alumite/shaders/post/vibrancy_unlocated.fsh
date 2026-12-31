@@ -1,5 +1,8 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
+// Unlocated copy of vibrancy.fsh: the vanilla 26.2 and 26.1.2 core/screenquad.vsh declare texCoord without a location, so
+// a located varying here reads garbage on those versions.
 // Imported from Vibrant Vanilla and adapted for FascinatedUtils post-processing.
 const vec4 coeff = vec4(0.299, 0.587, 0.114, 0.0);
 

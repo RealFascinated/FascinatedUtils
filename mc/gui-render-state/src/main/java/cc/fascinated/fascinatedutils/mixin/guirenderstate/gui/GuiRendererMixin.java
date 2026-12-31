@@ -8,7 +8,6 @@ import java.util.List;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
@@ -41,8 +40,6 @@ public abstract class GuiRendererMixin {
     @Unique
     private long alumite$meshStart;
 
-    @Shadow
-    private StagedVertexBuffer.Draw previousDraw;
     @Shadow
     private List<?> draws;
 
@@ -96,7 +93,6 @@ public abstract class GuiRendererMixin {
         }
         boolean hudElement = profiler.isHudElement(elementState);
         if (hudElement != alumite$currentMeshHud) {
-            previousDraw = null;
             alumite$currentMeshHud = hudElement;
             if (!hudElement) {
                 alumite$endHudRun();

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.platform.client;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
@@ -28,6 +29,22 @@ public class ClientAccess {
      */
     public static boolean hasOverlay() {
         return Minecraft.getInstance().getOverlay() != null;
+    }
+
+    /**
+     * Removes every toast from the toast stack, used by the perf harness before it takes a screenshot.
+     */
+    public static void clearToasts() {
+        Minecraft.getInstance().getToastManager().clear();
+    }
+
+    /**
+     * Returns the render target the game draws the frame into.
+     *
+     * @return the main render target
+     */
+    public static RenderTarget mainRenderTarget() {
+        return Minecraft.getInstance().getMainRenderTarget();
     }
 
     /**
