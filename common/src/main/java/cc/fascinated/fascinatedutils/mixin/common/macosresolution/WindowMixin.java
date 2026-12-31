@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.mixin.common.macosresolution;
 
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.common.util.ClientUtils;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
+import com.mojang.blaze3d.platform.MacosUtil;
 import com.mojang.blaze3d.platform.Window;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -23,7 +23,7 @@ public class WindowMixin {
         BooleanSetting reduceMacOSResolution = AlumiteRuntime.INSTANCE.getSettings().getReduceMacOSResolution();
 
         // prevents mis-scaled startup screen
-        if (ClientUtils.isMacOS() && reduceMacOSResolution.isEnabled()) {
+        if (MacosUtil.IS_MACOS && reduceMacOSResolution.isEnabled()) {
             framebufferWidth /= 2;
             framebufferHeight /= 2;
         }
