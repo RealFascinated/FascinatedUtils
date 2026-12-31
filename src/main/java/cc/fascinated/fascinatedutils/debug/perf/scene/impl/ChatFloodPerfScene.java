@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneContext;
+import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
 
 import java.util.List;
 
@@ -44,6 +45,6 @@ public class ChatFloodPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("ChatComponentMixin"));
+        return List.of(PerfCoverage.mixin("chat.ChatComponentMixin"), PerfCoverage.module("chat"), PerfCoverage.listener(ChatHistory.class));
     }
 }

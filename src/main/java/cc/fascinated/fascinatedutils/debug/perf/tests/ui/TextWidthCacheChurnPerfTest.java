@@ -52,6 +52,6 @@ public class TextWidthCacheChurnPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.gui("AlumiteGuiRenderer"));
+        return List.of(PerfCoverage.gui("render"));
     }
 }

@@ -43,6 +43,6 @@ public class HudRenderPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.system("hud"), PerfCoverage.gui("render"), PerfCoverage.gui("toast"), PerfCoverage.gui("theme"), PerfCoverage.renderer("Renderer2D"), PerfCoverage.renderer("MeshBuilder"), PerfCoverage.renderer("text"));
+        return List.of(PerfCoverage.system("hud"), PerfCoverage.gui("render"), PerfCoverage.gui("toast"), PerfCoverage.gui("theme"), PerfCoverage.renderer("Renderer2D"), PerfCoverage.renderer("text"));
     }
 }

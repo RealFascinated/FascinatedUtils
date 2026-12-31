@@ -58,6 +58,6 @@ public class CameraPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("MouseHandlerMixin"), PerfCoverage.mixin("camera.CameraMixin"), PerfCoverage.mixin("perf.MouseHandlerPerfInvoker"), PerfCoverage.module("zoom"), PerfCoverage.module("freelook"), PerfCoverage.module("cpswidget"), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(MouseClickRateTracker.class), PerfCoverage.gui("input"), PerfCoverage.keybind(ZOOM_KEY), PerfCoverage.keybind(FREELOOK_KEY));
+        return List.of(PerfCoverage.mixin("input.MouseHandlerMixin"), PerfCoverage.mixin("camera.CameraMixin"), PerfCoverage.mixin("perf.MouseHandlerPerfInvoker"), PerfCoverage.module("zoom"), PerfCoverage.module("freelook"), PerfCoverage.module("cpswidget"), PerfCoverage.listener(ZoomModule.class), PerfCoverage.listener(FreelookModule.class), PerfCoverage.listener(MouseClickRateTracker.class), PerfCoverage.gui("core"), PerfCoverage.keybind(ZOOM_KEY), PerfCoverage.keybind(FREELOOK_KEY));
     }
 }

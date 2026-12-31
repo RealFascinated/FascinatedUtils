@@ -44,6 +44,6 @@ public class ModuleTogglePerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.listener(ModuleRegistry.class), PerfCoverage.system("modules"));
+        return List.of(PerfCoverage.system("modules"));
     }
 }

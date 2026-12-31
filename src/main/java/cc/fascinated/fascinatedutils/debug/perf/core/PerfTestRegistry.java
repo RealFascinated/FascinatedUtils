@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.debug.perf.core;
 
 import cc.fascinated.fascinatedutils.debug.perf.tests.hud.HudPanelPerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.ui.ScreenFramePerfTest;
+import cc.fascinated.fascinatedutils.debug.perf.tests.ui.ContainerPreviewPerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.ui.ScreenOpenPerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.ui.TextWidthCacheChurnPerfTest;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
@@ -94,6 +95,7 @@ public class PerfTestRegistry {
         register(new MiniMessageParsePerfTest());
         register(new MiniMessageCacheChurnPerfTest());
         register(new TextWidthCacheChurnPerfTest());
+        register(new ContainerPreviewPerfTest());
         register(new ConfigWriteProfilePerfTest());
         register(new ConfigWriteChangedProfilePerfTest());
         register(new ModuleTogglePerfTest());

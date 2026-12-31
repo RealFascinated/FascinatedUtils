@@ -72,6 +72,6 @@ public class InteractPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.mixin("waypoints.LevelRendererMixin"), PerfCoverage.mixin("interaction.MultiPlayerGameModeMixin"), PerfCoverage.module("blockoutline"), PerfCoverage.module("wawlawidget"), PerfCoverage.module("reachwidget"), PerfCoverage.module("waypoints"), PerfCoverage.listener(ReachWidget.class), PerfCoverage.system("waypoint"), PerfCoverage.renderer("FascinatedWorldRenderTypes"), PerfCoverage.gui("anim"));
+        return List.of(PerfCoverage.mixin("blockoutline.BlockOutlineMixin"), PerfCoverage.mixin("waypoints.LevelRendererMixin"), PerfCoverage.mixin("interaction.MultiPlayerGameModeMixin"), PerfCoverage.module("blockoutline"), PerfCoverage.module("wawlawidget"), PerfCoverage.module("reachwidget"), PerfCoverage.module("waypoints"), PerfCoverage.listener(ReachWidget.class), PerfCoverage.system("waypoint"), PerfCoverage.renderer("world"), PerfCoverage.gui("anim"));
     }
 }

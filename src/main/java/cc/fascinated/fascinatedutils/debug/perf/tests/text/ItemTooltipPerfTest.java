@@ -46,6 +46,6 @@ public class ItemTooltipPerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.module("itemtooltip"), PerfCoverage.common("LRUCache"), PerfCoverage.common("ByteUtils"));
+        return List.of(PerfCoverage.module("itemtooltip"), PerfCoverage.common("collection"), PerfCoverage.common("util"), PerfCoverage.common("item"));
     }
 }

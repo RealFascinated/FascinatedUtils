@@ -30,7 +30,7 @@ public class EntitiesPerfScene extends PerfScene {
      * @param gridSize the grid side length in entity cells
      */
     public EntitiesPerfScene(String id, int gridSize) {
-        super(id, gridSize * gridSize + " sheep, " + gridSize * gridSize + " armor stands and a row of signs, chests and item frames");
+        super(id, gridSize * gridSize + " sheep, " + gridSize * gridSize + " armor stands and a row of signs, chests, item frames, block displays and villagers");
         this.gridSize = gridSize;
     }
 
@@ -42,6 +42,8 @@ public class EntitiesPerfScene extends PerfScene {
                 int offsetZ = GRID_START_Z + row * GRID_SPACING;
                 context.surfaceCommand(offsetX, offsetZ, "summon sheep ~ ~ ~ {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
                 context.surfaceCommand(offsetX + 1, offsetZ + 1, "summon armor_stand ~ ~ ~ {NoGravity:1b,Silent:1b}");
+                context.surfaceCommand(offsetX + 2, offsetZ + 1, "summon block_display ~ ~ ~ {block_state:{Name:\"minecraft:stone\"}}");
+                context.surfaceCommand(offsetX, offsetZ + 2, "summon villager ~ ~ ~ {VillagerData:{profession:\"minecraft:farmer\",level:1,type:\"minecraft:plains\"},NoAI:1b,Silent:1b,PersistenceRequired:1b}");
             }
         }
         for (int column = 0; column < gridSize; column++) {
@@ -77,6 +79,6 @@ public class EntitiesPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.mixin("turboentities.BlockEntityRenderDispatcherMixin"), PerfCoverage.mixin("clientlevel.ClientLevelMixin"), PerfCoverage.mixin("turboentities.CullableMixin"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.ItemFrameBackCullingMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.mixin("turboentities.SignBackCullingMixin"), PerfCoverage.mixin("LivingEntityRendererMixin"), PerfCoverage.system("turboentities"), PerfCoverage.listener(TurboEntities.class), PerfCoverage.common("culling"));
+        return List.of(PerfCoverage.mixin("turboentities.BlockEntityRenderDispatcherMixin"), PerfCoverage.mixin("culling.FrustumAccess"), PerfCoverage.mixin("turboentities.BlockDisplayRendererMixin"), PerfCoverage.mixin("turboentities.BlockModelRenderStateMixin"), PerfCoverage.mixin("turboentities.EntityRenderDispatcherMixin"), PerfCoverage.mixin("render.ModelPartChildrenMixin"), PerfCoverage.mixin("render.VillagerProfessionLayerIdentifierMixin"), PerfCoverage.mixin("clientlevel.ClientLevelMixin"), PerfCoverage.mixin("turboentities.CullableMixin"), PerfCoverage.mixin("turboentities.EntityRendererMixin"), PerfCoverage.mixin("turboentities.ItemFrameBackCullingMixin"), PerfCoverage.mixin("turboentities.LevelRendererMixin"), PerfCoverage.mixin("turboentities.SignBackCullingMixin"), PerfCoverage.mixin("render.LivingEntityRendererMixin"), PerfCoverage.system("turboentities"), PerfCoverage.listener(TurboEntities.class), PerfCoverage.common("culling"));
     }
 }

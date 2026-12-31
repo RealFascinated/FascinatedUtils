@@ -65,9 +65,8 @@ public class PerfCoverage {
      * The only place an inventory id may be skipped, each with the reason it cannot be measured headlessly.
      */
     private static final Map<String, String> EXCLUSIONS = Map.ofEntries(
-            Map.entry(mixin("macosresolution.GlBackendMixin"), "only applies on macOS"),
             Map.entry(mixin("macosresolution.WindowMixin"), "only applies on macOS"),
-            Map.entry(mixin("JoinMultiplayerScreenMixin"), "the multiplayer screen pings saved servers and LAN, a network side effect"),
+            Map.entry(mixin("gui.JoinMultiplayerScreenMixin"), "the multiplayer screen pings saved servers and LAN, a network side effect"),
             Map.entry(mixin("waypoints.ClientPacketListenerDeathMixin"), "needs the player to die, which would also write death waypoints"),
             Map.entry(listener("WaypointsModule"), "only handles PlayerDeathEvent, see the death mixin"),
             Map.entry(mixin("screenshot.ScreenshotMixin"), "taking a screenshot writes a file into the user's screenshots folder"),
@@ -75,9 +74,10 @@ public class PerfCoverage {
             Map.entry(mixin("turboentities.MapRendererBackCullingMixin"), "needs server-side map data for a filled map in an item frame"),
             Map.entry(module("mcutils"), "sends player names to the mcutils web API"),
             Map.entry(module("hypixel"), "only active on the Hypixel server"),
-            Map.entry(common("ClientUtils"), "only used for macOS checks"),
             Map.entry(common("AlumiteEnvironment"), "only used by the updater and texture downloads"),
             Map.entry(system("updater"), "checks and downloads releases over the network at exit"),
+            Map.entry(listener("Alumite"), "only handles ClientStartedEvent, once per launch"),
+            Map.entry(mixin("accessor.DebugScreenEntriesInvokerMixin"), "registers the F3 debug entries once at client startup"),
             Map.entry(listener("ModConfig"), "only handles ClientStoppingEvent, once per launch"),
             Map.entry(listener("HudManager"), "only handles ClientStarted/ClientStopping events, once per launch"),
             Map.entry(listener("PerfAutoRun"), "the perf harness itself"),

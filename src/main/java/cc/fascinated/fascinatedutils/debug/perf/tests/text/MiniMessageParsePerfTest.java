@@ -45,6 +45,6 @@ public class MiniMessageParsePerfTest extends PerfTest {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.renderer("Renderer2D"), PerfCoverage.common("LRUCache"));
+        return List.of(PerfCoverage.renderer("Renderer2D"), PerfCoverage.common("collection"));
     }
 }
