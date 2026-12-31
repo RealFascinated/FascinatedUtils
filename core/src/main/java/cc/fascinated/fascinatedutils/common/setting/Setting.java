@@ -46,7 +46,7 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
     protected Setting(Builder<T, ?> builder) {
         this.settingKey = Objects.requireNonNull(builder.id, "setting id is required");
         this.defaultValue = Objects.requireNonNull(builder.defaultValue, "default value is required");
-        this.value = builder.value != null ? builder.value : this.defaultValue;
+        this.value = this.defaultValue;
         this.boundGetter = builder.boundGetter;
         this.boundSetter = builder.boundSetter;
         this.categoryDisplayKey = builder.categoryDisplayKey;
@@ -226,7 +226,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
     public static abstract class Builder<T, B extends Builder<T, B>> {
         private String id;
         private T defaultValue;
-        private T value;
         private @Nullable String categoryDisplayKey;
         private @Nullable Supplier<T> boundGetter;
         private @Nullable Consumer<T> boundSetter;

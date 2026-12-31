@@ -61,3 +61,15 @@ def mergeLang = tasks.register('mergeLang') {
 tasks.named('processResources') {
     from(mergeLang)
 }
+
+// Version-side tests shared by every version project: they compile against that version's game and run on each target.
+sourceSets {
+    test {
+        java {
+            srcDir rootProject.file('mc/common/src/test/java')
+        }
+        resources {
+            srcDir rootProject.file('mc/common/src/test/resources')
+        }
+    }
+}

@@ -1,0 +1,246 @@
+package cc.fascinated.fascinatedutils.systems.chat;
+
+import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
+import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
+import cc.fascinated.fascinatedutils.platform.client.chat.ChatLog;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Pins the bytes {@link ChatHistory} writes to {@code chat_history.jsonl}, with a stand-in codec in which a line's saved text
+ * is its plain text. The real component codec is covered by the shared version tests. Each test works in a temporary
+ * directory.
+ */
+class ChatHistoryBytesTest {
+	private static final String UNREADABLE_LINE = "UNREADABLE";
+	private static final String THROWING_LINE = "THROW boom";
+
+	@TempDir
+	Path temporaryDirectory;
+
+	/**
+	 * A chat line whose saved text is its plain text.
+	 *
+	 * @param plain the text of the line
+	 */
+	private record TestLine(String plain) implements TextLine {
+		/**
+		 * The width is not used by history, so the character count stands in for it.
+		 *
+		 * @return the character count of the text
+		 */
+		@Override
+		public int width() {
+			return plain.length();
+		}
+	}
+
+	/**
+	 * A stand-in codec: a line is saved as its plain text. Text equal to {@code UNREADABLE} does not decode, and text that
+	 * starts with {@code THROW} makes decoding throw.
+	 */
+	private static final class TestChatLog implements ChatLog {
+		/**
+		 * Unused by history.
+		 */
+		@Override
+		public void removeNewest() {
+		}
+
+		/**
+		 * Unused by history.
+		 *
+		 * @param line the line to compare
+		 * @return always false
+		 */
+		@Override
+		public boolean newestIs(TextLine line) {
+			return false;
+		}
+
+		/**
+		 * Unused by history.
+		 *
+		 * @param line the line to show
+		 */
+		@Override
+		public void addDirect(TextLine line) {
+		}
+
+		/**
+		 * Unused by history.
+		 */
+		@Override
+		public void addSessionMarker() {
+		}
+
+		/**
+		 * Saves a line as its plain text.
+		 *
+		 * @param line the line to save
+		 * @return the plain text
+		 */
+		@Override
+		public Optional<String> encode(TextLine line) {
+			return Optional.of(line.plain());
+		}
+
+		/**
+		 * Reads a saved line back, failing for the two markers the tests use.
+		 *
+		 * @param json the saved text
+		 * @return the line, or empty for the unreadable marker
+		 */
+		@Override
+		public Optional<TextLine> decode(String json) {
+			if (json.startsWith(THROWING_LINE)) {
+				throw new IllegalStateException(json);
+			}
+			if (json.equals(UNREADABLE_LINE)) {
+				return Optional.empty();
+			}
+			return Optional.of(new TestLine(json));
+		}
+	}
+
+	/**
+	 * Writes the history file with the given raw bytes.
+	 *
+	 * @param content the raw file content
+	 * @throws IOException if the file cannot be written
+	 */
+	private void writeHistory(String content) throws IOException {
+		Files.writeString(historyFile(), content, StandardCharsets.UTF_8);
+	}
+
+	/**
+	 * Resolves the history file the repository uses.
+	 *
+	 * @return the history file path
+	 */
+	private Path historyFile() {
+		return temporaryDirectory.resolve("chat_history.jsonl");
+	}
+
+	/**
+	 * Builds the history over the temporary directory.
+	 *
+	 * @return the chat history
+	 */
+	private ChatHistory createHistory() {
+		return new ChatHistory(temporaryDirectory, null, new TestChatLog());
+	}
+
+	/**
+	 * Triggers the client-stopping save every history instance listens for.
+	 */
+	private static void stopClient() {
+		FascinatedEventBus.INSTANCE.post(new ClientStoppingEvent());
+	}
+
+	/**
+	 * Joins lines with the platform line separator, which is what the history writes after every line.
+	 *
+	 * @param lines the lines in file order
+	 * @return the expected file content
+	 */
+	private static String expectedFile(String... lines) {
+		StringBuilder content = new StringBuilder();
+		for (String line : lines) {
+			content.append(line).append(System.lineSeparator());
+		}
+		return content.toString();
+	}
+
+	/**
+	 * Lines that do not decode are written after the readable lines, not where they were, and blank lines are dropped.
+	 *
+	 * @throws IOException if the test files cannot be read or written
+	 */
+	@Test
+	void unparsedLinesAreMovedAfterReadableLinesAndBlankLinesDropped() throws IOException {
+		writeHistory("one\n\n" + UNREADABLE_LINE + "\ntwo\n" + THROWING_LINE + "\n");
+		createHistory();
+
+		stopClient();
+
+		Assertions.assertEquals(expectedFile("one", "two", UNREADABLE_LINE, THROWING_LINE), Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * A stop with no new messages still rewrites the file, which normalises a missing final newline.
+	 *
+	 * @throws IOException if the test files cannot be read or written
+	 */
+	@Test
+	void stopWithoutChangesRewritesFileWithLineSeparators() throws IOException {
+		writeHistory("one\ntwo");
+		createHistory();
+
+		stopClient();
+
+		Assertions.assertEquals(expectedFile("one", "two"), Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * Only the newest 100 readable lines are kept; older ones are dropped on load.
+	 *
+	 * @throws IOException if the test files cannot be read or written
+	 */
+	@Test
+	void historyIsTrimmedToNewestHundredLines() throws IOException {
+		List<String> lines = new ArrayList<>();
+		for (int index = 0; index < 101; index++) {
+			lines.add("line " + index);
+		}
+		writeHistory(String.join("\n", lines) + "\n");
+		createHistory();
+
+		stopClient();
+
+		List<String> expected = lines.subList(1, 101);
+		Assertions.assertEquals(expectedFile(expected.toArray(String[]::new)), Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * A stacked duplicate replaces the newest recorded line, and replacing when nothing is recorded records the line.
+	 *
+	 * @throws IOException if the test files cannot be read
+	 */
+	@Test
+	void replaceLastOverwritesNewestOrRecordsWhenEmpty() throws IOException {
+		ChatHistory history = createHistory();
+		history.replaceLast(new TestLine("first"));
+		history.replaceLast(new TestLine("second"));
+
+		stopClient();
+
+		Assertions.assertEquals(expectedFile("second"), Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * A history file that is not valid UTF-8 makes the whole load fail, so no line is read. The next stop then saves the
+	 * empty history over the file, which destroys the saved lines. This is a known data-loss path (A9 bug 1), pinned as it
+	 * is today.
+	 *
+	 * @throws IOException if the test files cannot be read or written
+	 */
+	@Test
+	void invalidUtf8LoadsNothingAndStopReplacesFileWithEmptyHistory() throws IOException {
+		Files.write(historyFile(), new byte[] {'o', 'n', 'e', '\n', (byte) 0xFF, '\n'});
+		createHistory();
+
+		stopClient();
+
+		Assertions.assertEquals("", Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+}

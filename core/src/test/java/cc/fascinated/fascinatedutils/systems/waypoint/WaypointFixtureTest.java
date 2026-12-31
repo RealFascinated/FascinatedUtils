@@ -7,12 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
-import net.minecraft.SharedConstants;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.session.WorldIdentity;
-import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,14 +18,6 @@ import org.junit.jupiter.api.io.TempDir;
  * moved aside (D14). Every test works on a copy in a temporary directory.
  */
 class WaypointFixtureTest {
-	/**
-	 * Registers Minecraft's registries; the code under test logs through the mod's client class, which needs them.
-	 */
-	@BeforeAll
-	static void bootstrapMinecraft() {
-		SharedConstants.tryDetectVersion();
-		Bootstrap.bootStrap();
-	}
 	@TempDir
 	Path temporaryDirectory;
 

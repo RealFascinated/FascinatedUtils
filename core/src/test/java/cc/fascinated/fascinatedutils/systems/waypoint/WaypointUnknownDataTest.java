@@ -8,10 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,15 +19,6 @@ import org.junit.jupiter.api.io.TempDir;
 class WaypointUnknownDataTest {
 	private static final String FUTURE_TYPE_ID = "0b6f4c1e-2a3d-4e5f-8a9b-1c2d3e4f5a6b";
 	private static final String KNOWN_ID = "7c8d9e0f-1a2b-4c3d-9e8f-7a6b5c4d3e2f";
-
-	/**
-	 * Registers Minecraft's registries; the code under test logs through the mod's client class, which needs them.
-	 */
-	@BeforeAll
-	static void bootstrapMinecraft() {
-		SharedConstants.tryDetectVersion();
-		Bootstrap.bootStrap();
-	}
 
 	@TempDir
 	Path temporaryDirectory;
