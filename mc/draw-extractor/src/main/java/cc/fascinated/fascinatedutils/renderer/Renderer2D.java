@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.renderer.text.GlyphAtlas;
+import cc.fascinated.fascinatedutils.renderer.texture.LinearTextureSetup;
 import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 import cc.fascinated.fascinatedutils.renderer.text.TextVariant;
 import cc.fascinated.fascinatedutils.renderer.text.VanillaTextRenderer;
@@ -284,7 +285,7 @@ public class Renderer2D implements GuiCanvas {
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
-        mesh.texturedRect(MeshRenderer.linearTextureSetup(((MinecraftAsset) texture).texture()), positionX, positionY, width, height, tint);
+        mesh.texturedRect(LinearTextureSetup.of(((MinecraftAsset) texture).texture()), positionX, positionY, width, height, tint);
     }
 
     /**
@@ -309,7 +310,7 @@ public class Renderer2D implements GuiCanvas {
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
-        mesh.roundedTexturedRect(MeshRenderer.linearTextureSetup(((MinecraftAsset) texture).texture()), positionX, positionY, width, height, cornerRadius, tint, textureU0, textureV0, textureU1, textureV1);
+        mesh.roundedTexturedRect(LinearTextureSetup.of(((MinecraftAsset) texture).texture()), positionX, positionY, width, height, cornerRadius, tint, textureU0, textureV0, textureU1, textureV1);
     }
 
     /**

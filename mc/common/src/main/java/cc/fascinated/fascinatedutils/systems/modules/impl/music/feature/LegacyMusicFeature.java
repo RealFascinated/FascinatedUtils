@@ -5,7 +5,6 @@ import cc.fascinated.fascinatedutils.systems.modules.Feature;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.MusicModule;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -73,11 +72,7 @@ public class LegacyMusicFeature extends Feature<MusicModule> {
         if (instance.getSource() != SoundSource.MUSIC) {
             return false;
         }
-        Sound picked = instance.getSound();
-        if (picked == SoundManager.EMPTY_SOUND || picked == SoundManager.INTENTIONALLY_EMPTY_SOUND) {
-            return false;
-        }
-        Identifier location = picked.getLocation();
+        Identifier location = instance.getSound().getLocation();
         if (!Identifier.DEFAULT_NAMESPACE.equals(location.getNamespace())) {
             return false;
         }
