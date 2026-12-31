@@ -212,12 +212,43 @@ public class ProfileRepository {
         return cachedProfiles.stream().anyMatch(profile -> profile.getProfileId().equals(profileId) && DEFAULT_PROFILE_NAME.equals(profile.getProfileName()));
     }
 
+    /**
+     * Whether any profile already has this name, ignoring case and surrounding spaces.
+     *
+     * @param profileName the name to look for
+     * @return true when a profile has the name
+     */
     public boolean profileNameExists(String profileName) {
+        return nameMatchesAnyProfile(profileName, null);
+    }
+
+    /**
+     * Whether a profile other than the given one already has this name, ignoring case and surrounding spaces. A profile
+     * may therefore be renamed to another capitalisation of its own name.
+     *
+     * @param profileName the name to look for
+     * @param profileId   the profile being renamed, which is not counted as a clash
+     * @return true when a different profile has the name
+     */
+    public boolean profileNameTakenByOtherProfile(String profileName, UUID profileId) {
+        return nameMatchesAnyProfile(profileName, profileId);
+    }
+
+    /**
+     * Compares a name with every cached profile except the one with the ignored id.
+     *
+     * @param profileName the name to look for, which may be null
+     * @param ignoredId   the profile id to skip, or null to skip none
+     * @return true when a compared profile has the same name
+     */
+    private boolean nameMatchesAnyProfile(String profileName, UUID ignoredId) {
         if (profileName == null) {
             return false;
         }
         String normalized = profileName.trim().toLowerCase(java.util.Locale.ROOT);
-        return cachedProfiles.stream().anyMatch(profile -> profile.getProfileName().trim().toLowerCase(java.util.Locale.ROOT).equals(normalized));
+        return cachedProfiles.stream()
+                .filter(profile -> ignoredId == null || !profile.getProfileId().equals(ignoredId))
+                .anyMatch(profile -> profile.getProfileName().trim().toLowerCase(java.util.Locale.ROOT).equals(normalized));
     }
 
     public Profile createProfile(String requestedName) {
@@ -235,7 +266,7 @@ public class ProfileRepository {
     }
 
     public boolean renameProfile(UUID profileId, String newName) {
-        if (newName == null || newName.isBlank()) {
+        if (newName == null || newName.isBlank() || profileNameTakenByOtherProfile(newName, profileId)) {
             return false;
         }
         for (Profile profile : cachedProfiles) {

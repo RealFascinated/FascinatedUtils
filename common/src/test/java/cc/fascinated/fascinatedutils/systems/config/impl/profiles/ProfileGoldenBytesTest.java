@@ -251,6 +251,25 @@ class ProfileGoldenBytesTest {
 	}
 
 	/**
+	 * A profile can be renamed to another capitalisation of its own name, but not to the name of a different profile.
+	 *
+	 * @throws IOException if the test files cannot be written
+	 */
+	@Test
+	void caseOnlyRenameOfOwnNameIsAllowed() throws IOException {
+		ProfileRepository repository = createRepository(temporaryDirectory.resolve("profiles"));
+		Profile alpha = repository.createProfile("Alpha");
+		repository.createProfile("Beta");
+
+		Assertions.assertFalse(repository.profileNameTakenByOtherProfile("ALPHA", alpha.getProfileId()));
+		Assertions.assertTrue(repository.profileNameTakenByOtherProfile("beta", alpha.getProfileId()));
+		Assertions.assertTrue(repository.renameProfile(alpha.getProfileId(), "ALPHA"));
+		Assertions.assertEquals("ALPHA", alpha.getProfileName());
+		Assertions.assertFalse(repository.renameProfile(alpha.getProfileId(), "beta"));
+		Assertions.assertEquals("ALPHA", alpha.getProfileName());
+	}
+
+	/**
 	 * A colour whose channel is not a number throws while it loads. Its setting keeps the default in memory, but the next
 	 * save writes the stored value back unchanged, as it does for any value this build rejects.
 	 *

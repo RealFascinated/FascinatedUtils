@@ -134,17 +134,16 @@ public class ProfilesTab implements SettingsTab {
         }
         UUID renaming = state.profileRename().get();
         if (renaming != null) {
-            String currentName = profileNameOf(renaming);
             root.addChild(new TextPromptPopupNode(translator,
                     () -> translator.translate("alumite.setting.shell.profile_rename_popup_title"),
                     nameInput(profileName),
                     () -> translator.translate("alumite.setting.shell.profile_rename_popup_confirm"),
-                    () -> profileName.get().isBlank() || ModConfig.profiles().profileNameExists(profileName.get()))
+                    () -> profileName.get().isBlank() || ModConfig.profiles().profileNameTakenByOtherProfile(profileName.get(), renaming))
                     .setErrorSupplier(() -> {
                         if (profileName.get().isBlank()) {
                             return translator.translate("alumite.setting.shell.profile_name_error_empty");
                         }
-                        if (!profileName.get().trim().equalsIgnoreCase(currentName.trim()) && ModConfig.profiles().profileNameExists(profileName.get())) {
+                        if (ModConfig.profiles().profileNameTakenByOtherProfile(profileName.get(), renaming)) {
                             return translator.translate("alumite.setting.shell.profile_name_error_duplicate_rename");
                         }
                         return null;
