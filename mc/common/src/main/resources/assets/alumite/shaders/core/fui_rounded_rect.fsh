@@ -3,12 +3,22 @@
 
 // Can't moj_import in things used during startup, when resource packs don't exist.
 // This is a copy of dynamictransforms.glsl
+// Must match the vertex shader's block layout for the version in use (see FUI_DYNAMIC_TRANSFORMS_LEGACY_ORDER).
+#ifdef FUI_DYNAMIC_TRANSFORMS_LEGACY_ORDER
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+    mat4 TextureMat;
+};
+#else
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
     mat4 TextureMat;
     vec4 ColorModulator;
     vec3 ModelOffset;
 };
+#endif
 
 #ifdef TEXTURED
 uniform sampler2D Sampler0;

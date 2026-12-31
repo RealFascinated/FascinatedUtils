@@ -6,6 +6,7 @@
 	"client": [
 		"blur.GlobalSettingsUniformMixin",
 		"render.TextureSetupMixin",
+		"gui.GuiRendererDrawProfilerMixin",
 		"zoom.HeldItemRendererMixin"
 	],
 	"injectors": {

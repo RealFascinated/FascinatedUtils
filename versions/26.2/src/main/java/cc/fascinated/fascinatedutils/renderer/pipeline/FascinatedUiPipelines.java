@@ -32,6 +32,12 @@ public class FascinatedUiPipelines {
     public static final VertexFormat ROUNDED_RECT_FORMAT = VertexFormat.builder(0).addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT).addAttribute(DefaultVertexFormat.UV0_SEMANTIC_NAME, GpuFormat.RG32_FLOAT).addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM).addAttribute(DefaultVertexFormat.UV1_SEMANTIC_NAME, GpuFormat.RG16_SINT).addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT).build();
 
     /**
+     * Shader define that selects the 26.2 {@code DynamicTransforms} block order in the rounded-rect shader, where the
+     * color modulator sits before the texture matrix.
+     */
+    private static final String LEGACY_DYNAMIC_TRANSFORMS_DEFINE = "FUI_DYNAMIC_TRANSFORMS_LEGACY_ORDER";
+
+    /**
      * Rounded fill or ring with per-vertex color (solid or vertical gradient).
      */
     public static final RenderPipeline ROUNDED_RECT = register("pipeline/rounded_rect", false);
@@ -42,7 +48,7 @@ public class FascinatedUiPipelines {
     public static final RenderPipeline ROUNDED_RECT_TEXTURED = register("pipeline/rounded_rect_textured", true);
 
     private static RenderPipeline register(String pipelinePath, boolean textured) {
-        RenderPipeline.Builder builder = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withLocation(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withVertexBinding(0, ROUNDED_RECT_FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+        RenderPipeline.Builder builder = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withLocation(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, pipelinePath)).withVertexShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withFragmentShader(Identifier.fromNamespaceAndPath(BuildInfo.MOD_ID, "core/fui_rounded_rect")).withVertexBinding(0, ROUNDED_RECT_FORMAT).withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withShaderDefine(LEGACY_DYNAMIC_TRANSFORMS_DEFINE);
         if (textured) {
             builder.withShaderDefine("TEXTURED").withBindGroupLayout(BindGroupLayouts.SAMPLER0);
         }

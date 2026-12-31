@@ -16,7 +16,6 @@ class MinecraftInputTest {
     @Test
     void mapsAllSupportedKeysAndRoundTripsTheirBindings() {
         KeyCase[] cases = {
-                new KeyCase(Key.UNKNOWN, "unknown"),
                 new KeyCase(Key.ESCAPE, "escape"),
                 new KeyCase(Key.ENTER, "enter"),
                 new KeyCase(Key.NUMPAD_ENTER, "keypad.enter"),
@@ -51,16 +50,23 @@ class MinecraftInputTest {
             assertSame(nativeKey, InputConstants.getKey(event.binding().name()));
             covered.add(entry.key());
         }
-        assertEquals(EnumSet.allOf(Key.class), covered);
+        assertEquals(EnumSet.complementOf(EnumSet.of(Key.UNKNOWN)), covered);
+
+        // GLFW reports keys it cannot identify as keysym -1; vanilla keeps their scancode as the binding.
+        UiEvent.KeyPress unidentifiedKey = input.keyPress(new KeyEvent(-1, 0, 0));
+        assertEquals(Key.UNKNOWN, unidentifiedKey.key());
+        assertEquals("scancode.0", unidentifiedKey.binding().name());
+        assertSame(InputConstants.Type.SCANCODE.getOrCreate(0), InputConstants.getKey(unidentifiedKey.binding().name()));
     }
 
     @Test
     void keepsExtraMouseButtonsDistinctAndRoundTripsTheirNames() {
-        PointerButton[] buttons = {PointerButton.LEFT, PointerButton.MIDDLE, PointerButton.RIGHT,
+        // GLFW mouse buttons are 0-based: 0 left, 1 right, 2 middle, 3+ extra.
+        PointerButton[] buttons = {PointerButton.LEFT, PointerButton.RIGHT, PointerButton.MIDDLE,
                 PointerButton.OTHER, PointerButton.OTHER, PointerButton.OTHER, PointerButton.OTHER, PointerButton.OTHER};
-        String[] names = {"left", "middle", "right", "4", "5", "6", "7", "8"};
+        String[] names = {"left", "right", "middle", "4", "5", "6", "7", "8"};
         for (int index = 0; index < buttons.length; index++) {
-            int nativeButton = index + 1;
+            int nativeButton = index;
             UiEvent.PointerPress press = input.pointerPress(10, 20, nativeButton);
             UiEvent.PointerRelease release = input.pointerRelease(10, 20, nativeButton);
             assertEquals(buttons[index], press.button());

@@ -179,20 +179,6 @@ public abstract class GuiRendererMixin {
         }
     }
 
-    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;executeDraw(Lnet/minecraft/client/gui/render/GuiRenderer$Draw;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
-    private void alumite$beforeDraw(CallbackInfo callbackInfo, @Local(ordinal = 2) int drawIndex) {
-        if (HudFrameProfiler.INSTANCE.isMeasuring()) {
-            HudFrameProfiler.INSTANCE.onDrawStart(drawIndex);
-        }
-    }
-
-    @Inject(method = "executeDrawRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;executeDraw(Lnet/minecraft/client/gui/render/GuiRenderer$Draw;Lcom/mojang/renderpearl/api/commands/RenderPass;)V", shift = At.Shift.AFTER))
-    private void alumite$afterDraw(CallbackInfo callbackInfo, @Local(ordinal = 2) int drawIndex) {
-        if (HudFrameProfiler.INSTANCE.isMeasuring()) {
-            HudFrameProfiler.INSTANCE.onDrawEnd(drawIndex);
-        }
-    }
-
     @Inject(method = "render", at = @At("RETURN"))
     private void alumite$endHudPass(CallbackInfo callbackInfo) {
         HudFrameProfiler.INSTANCE.endGuiPass();

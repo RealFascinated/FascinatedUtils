@@ -11,10 +11,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,6 +33,7 @@ import java.util.function.Consumer;
 public class PerfScreenshots {
     public static final PerfScreenshots INSTANCE = new PerfScreenshots();
     private static final List<String> SHOT_CHAT_LINES = List.of("Shot chat line one", "Shot chat line two", "Shot chat line three");
+    private final PerfRenderedPlayer renderedPlayer = new PerfRenderedPlayer();
 
     /**
      * Reports whether the run was asked to take screenshots.
@@ -56,18 +54,7 @@ public class PerfScreenshots {
             return false;
         }
 
-        PlayerRenderState renderedPlayer = minecraft.gameRenderer.gameRenderState().levelRenderState.playerRenderState;
-        if (!renderedPlayer.hasPlayer) {
-            return true;
-        }
-        if (!player.getSkin().equals(renderedPlayer.avatarRenderState.skin)) {
-            return false;
-        }
-        FirstPersonHandsAndItemsRenderState hands = renderedPlayer.firstPersonHandsAndItems;
-        return hands.mainHandHeight == 1.0F && hands.oldMainHandHeight == 1.0F
-            && hands.offHandHeight == 1.0F && hands.oldOffHandHeight == 1.0F
-            && ItemStack.matches(hands.mainHandItem, player.getMainHandItem())
-            && ItemStack.matches(hands.offHandItem, player.getOffhandItem());
+        return renderedPlayer.isCurrent(minecraft, player);
     }
 
     /**

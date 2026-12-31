@@ -3,12 +3,22 @@
 
 // Can't moj_import in things used during startup, when resource packs don't exist.
 // This is a copy of dynamictransforms.glsl and projection.glsl
+// 26.2 orders the block differently from 26.3 onwards, so the pipeline defines this when the vanilla block is the 26.2 one.
+#ifdef FUI_DYNAMIC_TRANSFORMS_LEGACY_ORDER
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+    mat4 TextureMat;
+};
+#else
 layout(std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
     mat4 TextureMat;
     vec4 ColorModulator;
     vec3 ModelOffset;
 };
+#endif
 layout(std140) uniform Projection {
     mat4 ProjMat;
 };

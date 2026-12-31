@@ -88,7 +88,7 @@ public class BlockOutlineRenderPerfTest extends PerfTest {
             return this;
         }
 
-        @Override
+        // 26.3 added setUv3 to VertexConsumer; without @Override this also compiles on 26.2, where it is an extra method.
         public VertexConsumer setUv3(float firstCoordinate, float secondCoordinate) {
             return this;
         }
