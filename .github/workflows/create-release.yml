@@ -82,6 +82,7 @@ jobs:
       - name: Build and verify
         run: >-
           sh ./gradlew -Pmc="$PROJECT" -Pbuild_id="$BUILD"
+          :core:test
           :versions:"$PROJECT":build
           :versions:"$PROJECT":verifyMixins
           :versions:"$PROJECT":verifyArtifact
@@ -107,8 +108,9 @@ jobs:
 
   publish:
     needs: [prepare, build]
-    # Runs when every target built, or when allow_partial was requested for the ones that did.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.build.result == 'success' || inputs.allow_partial) }}
+    # Runs when every target built, or when allow_partial was requested for the ones that did. Only main publishes, so a
+    # workflow_dispatch from another branch cannot create a release.
+    if: ${{ github.ref == 'refs/heads/main' && !cancelled() && needs.prepare.result == 'success' && (needs.build.result == 'success' || inputs.allow_partial) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
