@@ -9,7 +9,7 @@ on:
   push:
     paths:
       - "core/**"
-      - "mc/**"
+      - "common/**"
       - "versions/**"
       - "build-logic/**"
       - "gradle/**"

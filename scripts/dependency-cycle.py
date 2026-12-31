@@ -112,7 +112,8 @@ def main():
         raise SystemExit("Build core and 26.3 first with sh ./gradlew classes.")
     graph = compiled_graph(class_dirs)
     source_dirs = [project / "src/main/java" for project in projects]
-    source_dirs.extend(sorted((ROOT / "mc").glob("*/src/main/java")))
+    source_dirs.append(ROOT / "common/src/main/java")
+    source_dirs.extend(sorted((ROOT / "versions").glob("*/src/main/java")))
     game_sources = sorted(set(scan_sources(graph, source_dirs)))
     component = largest_component(graph)
     print(f"Largest strongly connected component: {len(component)} classes")
