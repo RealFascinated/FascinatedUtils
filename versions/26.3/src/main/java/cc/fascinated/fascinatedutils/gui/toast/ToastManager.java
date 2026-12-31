@@ -7,7 +7,7 @@ import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlay;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public class ToastManager {
 
     private final ArrayDeque<Toast> pending = new ArrayDeque<>();
     private final List<Entry> entries = new ArrayList<>();
-    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(this::composeToasts).guiFont(true).acceptsInput(true).recomposeEveryFrame(true), UiOverlays.ORDER_TOASTS);
+    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(UiOverlays.INSTANCE.getTextService(), this::composeToasts).guiFont(true).acceptsInput(true).recomposeEveryFrame(true), UiOverlays.ORDER_TOASTS);
     private Toast lastAdded;
     private float canvasWidth;
     private float frameDeltaSeconds;
@@ -78,20 +78,20 @@ public class ToastManager {
     /**
      * Ticks animations and draws all active toasts through the toast overlay. Hovering a toast pauses its countdown.
      *
-     * @param graphics     the draw context to submit to
+     * @param canvas       the bound drawing target
      * @param canvasWidth  logical UI canvas width
      * @param canvasHeight logical UI canvas height
      * @param pointerX     UI-space pointer X
      * @param pointerY     UI-space pointer Y
      * @param deltaSeconds elapsed seconds since last frame
      */
-    public void render(GuiGraphicsExtractor graphics, float canvasWidth, float canvasHeight, float pointerX, float pointerY, float deltaSeconds) {
+    public void render(GuiCanvas canvas, float canvasWidth, float canvasHeight, float pointerX, float pointerY, float deltaSeconds) {
         if (entries.isEmpty() && !hasPending()) {
             return;
         }
         this.canvasWidth = canvasWidth;
         this.frameDeltaSeconds = deltaSeconds;
-        overlay.render(graphics, canvasWidth, canvasHeight, pointerX, pointerY, deltaSeconds);
+        overlay.render(canvas, canvasWidth, canvasHeight, pointerX, pointerY, deltaSeconds);
     }
 
     private UiNode composeToasts(UiStateStore stateStore) {

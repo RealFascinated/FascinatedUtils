@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.renderer;
 
+import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.renderer.text.GlyphAtlas;
@@ -18,7 +19,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
 import net.minecraft.world.item.ItemStack;
@@ -26,13 +26,12 @@ import net.minecraft.world.item.ItemStack;
 /**
  * GUI draw primitives. Every call is submitted immediately with the pose and scissor of the draw context at call time,
  * so paint order is call order. Geometry goes through {@link MeshRenderer}; text, sprites and items go through the
- * draw context. Frame state (pose stack, clips, alpha stack) lives in
- * {@code AlumiteGuiRenderer}, which tells this class the alpha factor to apply through {@link #setAlpha}.
+ * draw context. Frame state (pose stack, clips, alpha stack) lives in {@code AlumiteGuiRenderer}.
  *
  * <p>Sizes and positions are in local units, that is, whatever the current pose maps to the screen. Rectangle edges are
  * rounded to whole local units.
  */
-public class Renderer2D {
+public class Renderer2D implements GuiCanvas {
     private final MinecraftTextService textService;
     private final VanillaTextRenderer textRenderer;
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
@@ -44,35 +43,17 @@ public class Renderer2D {
      */
     private static float guiItemAlpha = 1f;
     private GuiGraphicsExtractor graphics;
-    private boolean guiFont;
     private final MeshRenderer mesh;
-    private float alpha = 1f;
 
     /**
      * Creates a renderer.
      *
-     * @param graphics the draw context to submit to
-     * @param guiFont  whether literal text uses the mod's GUI font
      * @param textService the shared text layout service
      */
-    public Renderer2D(GuiGraphicsExtractor graphics, boolean guiFont, MinecraftTextService textService) {
-        this.graphics = graphics;
-        this.guiFont = guiFont;
-        this.mesh = new MeshRenderer(graphics);
+    public Renderer2D(MinecraftTextService textService) {
+        this.mesh = new MeshRenderer();
         this.textService = textService;
         this.textRenderer = textService.getTextRenderer();
-    }
-
-    /**
-     * Stroke thickness applied inside {@link #fillRoundedRectFrame}; use the same value to inset content that must sit
-     * flush with that pass's inner fill.
-     *
-     * @param borderThicknessX requested horizontal stroke in logical pixels
-     * @param borderThicknessY requested vertical stroke in logical pixels
-     * @return the larger of one pixel and the rounded minimum of the two requested strokes
-     */
-    public static float roundedRectFrameBorderThickness(float borderThicknessX, float borderThicknessY) {
-        return Math.max(1f, Math.round(Math.min(borderThicknessX, borderThicknessY)));
     }
 
     /**
@@ -100,41 +81,47 @@ public class Renderer2D {
     }
 
     /**
-     * Points this renderer at another draw context so one instance can be reused across frames.
+     * Points this canvas at another draw context so one instance can be reused across frames.
      *
      * @param graphics the new draw context
-     * @param guiFont  whether literal text uses the mod's GUI font
      */
-    public void rebind(GuiGraphicsExtractor graphics, boolean guiFont) {
+    public void rebind(GuiGraphicsExtractor graphics) {
         this.graphics = graphics;
-        this.guiFont = guiFont;
         this.mesh.rebind(graphics);
     }
 
-    /**
-     * Sets the alpha multiplier applied to everything drawn from now on.
-     *
-     * @param alphaFactor multiplier in the range 0 to 1
-     */
-    public void setAlpha(float alphaFactor) {
-        this.alpha = Math.clamp(alphaFactor, 0f, 1f);
+    @Override
+    public void beginStratum() {
+        graphics.nextStratum();
     }
 
-    /**
-     * Fills a rectangle.
-     *
-     * @param positionX local left
-     * @param positionY local top
-     * @param width     local width
-     * @param height    local height
-     * @param color     packed ARGB
-     */
-    public void drawRect(float positionX, float positionY, float width, float height, int color) {
-        int argb = withAlpha(color);
-        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(argb) == 0) {
-            return;
-        }
-        mesh.fillRect(positionX, positionY, width, height, argb, argb);
+    @Override
+    public void pushTransform(float translateX, float translateY, float scaleX, float scaleY) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(translateX, translateY);
+        graphics.pose().scale(scaleX, scaleY);
+    }
+
+    @Override
+    public void pushIdentityScale(float scaleX, float scaleY) {
+        graphics.pose().pushMatrix();
+        graphics.pose().identity();
+        graphics.pose().scale(scaleX, scaleY);
+    }
+
+    @Override
+    public void popTransform() {
+        graphics.pose().popMatrix();
+    }
+
+    @Override
+    public void pushScissor(int left, int top, int right, int bottom) {
+        graphics.enableScissor(left, top, right, bottom);
+    }
+
+    @Override
+    public void popScissor() {
+        graphics.disableScissor();
     }
 
     /**
@@ -146,12 +133,12 @@ public class Renderer2D {
      * @param step    distance between dot starts
      * @param color   packed ARGB
      */
-    public void drawDottedOutline(float width, float height, float dotSize, float step, int color) {
-        int argb = withAlpha(color);
-        if (ARGB.alpha(argb) == 0) {
+    @Override
+    public void dottedOutline(float width, float height, float dotSize, float step, int color) {
+        if (ARGB.alpha(color) == 0) {
             return;
         }
-        mesh.dottedOutline(width, height, dotSize, step, argb);
+        mesh.dottedOutline(width, height, dotSize, step, color);
     }
 
     /**
@@ -164,13 +151,12 @@ public class Renderer2D {
      * @param colorTop    packed ARGB at the top
      * @param colorBottom packed ARGB at the bottom
      */
-    public void fillGradientVertical(float positionX, float positionY, float width, float height, int colorTop, int colorBottom) {
-        int top = withAlpha(colorTop);
-        int bottom = withAlpha(colorBottom);
-        if (width < 1e-3f || height < 1e-3f || (ARGB.alpha(top) == 0 && ARGB.alpha(bottom) == 0)) {
+    @Override
+    public void fillRect(float positionX, float positionY, float width, float height, int colorTop, int colorBottom) {
+        if (width < 1e-3f || height < 1e-3f || (ARGB.alpha(colorTop) == 0 && ARGB.alpha(colorBottom) == 0)) {
             return;
         }
-        mesh.fillRect(positionX, positionY, width, height, top, bottom);
+        mesh.fillRect(positionX, positionY, width, height, colorTop, colorBottom);
     }
 
     /**
@@ -183,194 +169,100 @@ public class Renderer2D {
      * @param thickness requested thickness; rounded, at least one
      * @param color     packed ARGB
      */
-    public void drawBorder(float positionX, float positionY, float width, float height, float thickness, int color) {
-        int argb = withAlpha(color);
-        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(argb) == 0) {
+    @Override
+    public void border(float positionX, float positionY, float width, float height, float thickness, int color) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(color) == 0) {
             return;
         }
-        mesh.border(positionX, positionY, width, height, thickness, argb);
+        mesh.border(positionX, positionY, width, height, thickness, color);
+    }
+
+    @Override
+    public void roundedRect(float positionX, float positionY, float width, float height, float cornerRadius,
+                            int colorTop, int colorBottom, int cornerMask, float ringStroke) {
+        if (width < 1e-3f || height < 1e-3f || (ARGB.alpha(colorTop) == 0 && ARGB.alpha(colorBottom) == 0)) {
+            return;
+        }
+        mesh.roundedRect(positionX, positionY, width, height, cornerRadius, colorTop, colorBottom, cornerMask, ringStroke);
     }
 
     /**
-     * Fills a rounded rectangle.
-     *
-     * @param positionX       local left
-     * @param positionY       local top
-     * @param width           local width
-     * @param height          local height
-     * @param cornerRadius    corner radius
-     * @param fillArgb        packed ARGB
-     * @param cornerRoundMask which corners are rounded
-     */
-    public void fillRoundedRect(float positionX, float positionY, float width, float height, float cornerRadius, int fillArgb, int cornerRoundMask) {
-        int argb = withAlpha(fillArgb);
-        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(argb) == 0) {
-            return;
-        }
-        mesh.roundedRect(positionX, positionY, width, height, cornerRadius, argb, argb, cornerRoundMask, 0f);
-    }
-
-    /**
-     * Draws only an outer band of the rounded rectangle, for stacking on a separate fill pass. The stroke is measured
-     * in local units, so it scales with the pose like the rectangle itself.
-     *
-     * @param positionX       local left
-     * @param positionY       local top
-     * @param width           local width
-     * @param height          local height
-     * @param cornerRadius    corner radius
-     * @param ringStroke      band thickness
-     * @param borderArgb      packed ARGB
-     * @param cornerRoundMask which corners are rounded
-     */
-    public void fillRoundedRectBorderRing(float positionX, float positionY, float width, float height, float cornerRadius, float ringStroke, int borderArgb, int cornerRoundMask) {
-        int argb = withAlpha(borderArgb);
-        if (width < 1e-3f || height < 1e-3f || ringStroke <= 0f || ARGB.alpha(argb) == 0) {
-            return;
-        }
-        mesh.roundedRect(positionX, positionY, width, height, cornerRadius, argb, argb, cornerRoundMask, ringStroke);
-    }
-
-    /**
-     * Draws a rounded rectangle as a border-colored shape with a smaller fill-colored shape on top.
-     *
-     * @param positionX        local left
-     * @param positionY        local top
-     * @param width            local width
-     * @param height           local height
-     * @param cornerRadius     outer corner radius
-     * @param borderArgb       packed ARGB of the border
-     * @param fillArgb         packed ARGB of the inside
-     * @param borderThicknessX requested horizontal border thickness
-     * @param borderThicknessY requested vertical border thickness
-     * @param cornerRoundMask  which corners are rounded
-     */
-    public void fillRoundedRectFrame(float positionX, float positionY, float width, float height, float cornerRadius, int borderArgb, int fillArgb, float borderThicknessX, float borderThicknessY, int cornerRoundMask) {
-        if (width < 1e-3f || height < 1e-3f) {
-            return;
-        }
-        float thickness = roundedRectFrameBorderThickness(borderThicknessX, borderThicknessY);
-        int border = withAlpha(borderArgb);
-        int fill = withAlpha(fillArgb);
-        if (ARGB.alpha(border) != 0) {
-            mesh.roundedRect(positionX, positionY, width, height, cornerRadius, border, border, cornerRoundMask, 0f);
-        }
-        float innerWidth = width - 2f * thickness;
-        float innerHeight = height - 2f * thickness;
-        if (innerWidth > 0.5f && innerHeight > 0.5f && ARGB.alpha(fill) != 0) {
-            mesh.roundedRect(positionX + thickness, positionY + thickness, innerWidth, innerHeight, Math.max(0f, cornerRadius - thickness), fill, fill, cornerRoundMask, 0f);
-        }
-    }
-
-    /**
-     * Draws rich text with the alpha applied.
+     * Draws a resolved rich text line.
      *
      * @param text      rich text
      * @param positionX left origin
      * @param positionY layout line top
-     * @param color     packed ARGB before alpha
+     * @param color     packed ARGB text color
      * @param shadow    whether to draw vanilla text shadow
      */
-    public void drawTextLine(TextLine text, float positionX, float positionY, int color, boolean shadow) {
-        int argb = withAlpha(color);
-        if (isTextInvisible(argb)) {
+    @Override
+    public void text(TextLine text, float positionX, float positionY, int color, boolean shadow) {
+        if (isTextInvisible(color)) {
             return;
         }
-        textRenderer.draw(graphics, (MinecraftTextLine) text, positionX, positionY, argb, shadow);
+        textRenderer.draw(graphics, (MinecraftTextLine) text, positionX, positionY, color, shadow);
     }
 
-    public void drawText(Component text, float positionX, float positionY, int color, boolean shadow) {
-        int argb = withAlpha(color);
-        if (isTextInvisible(argb)) {
+    private void drawItemCount(Component text, float positionX, float positionY, int color, boolean shadow) {
+        if (isTextInvisible(color)) {
             return;
         }
-        textRenderer.draw(graphics, text, positionX, positionY, argb, shadow);
-    }
-
-    /**
-     * Draws a pre-ordered glyph sequence with the alpha applied.
-     *
-     * @param text      visual-order glyph sequence
-     * @param positionX left origin
-     * @param positionY layout line top
-     * @param color     packed ARGB before alpha
-     * @param shadow    whether vanilla text shadow is drawn
-     */
-    public void drawText(FormattedCharSequence text, float positionX, float positionY, int color, boolean shadow) {
-        int argb = withAlpha(color);
-        if (isTextInvisible(argb)) {
-            return;
-        }
-        textRenderer.draw(graphics, text, positionX, positionY, argb, shadow);
+        textRenderer.draw(graphics, text, positionX, positionY, color, shadow);
     }
 
     /**
-     * Draws a literal string with the alpha applied. With the GUI font, strings the glyph atlas covers are drawn
+     * Draws a literal string. With the GUI font, strings the glyph atlas covers are drawn
      * from it (without shadow); everything else uses the vanilla font.
      *
      * @param text      string content
      * @param positionX left origin
      * @param positionY layout line top
-     * @param color     packed ARGB before alpha
+     * @param color     packed ARGB text color
      * @param shadow    whether vanilla shadow is drawn
      * @param bold      whether bold styling is applied
+     * @param guiFont   whether to prefer the mod's GUI font
      */
-    public void drawText(String text, float positionX, float positionY, int color, boolean shadow, boolean bold) {
-        int argb = withAlpha(color);
-        if (text == null || text.isEmpty() || isTextInvisible(argb)) {
+    @Override
+    public void text(String text, float positionX, float positionY, int color, boolean shadow, boolean bold, boolean guiFont) {
+        if (isTextInvisible(color)) {
             return;
         }
         if (guiFont) {
             GlyphAtlas atlas = GlyphAtlas.get(bold);
             if (atlas.canRender(text)) {
-                atlas.draw(mesh, text, positionX, positionY, argb);
+                atlas.draw(mesh, text, positionX, positionY, color);
                 return;
             }
         }
-        textRenderer.draw(graphics, textService.literalSequence(TextVariant.of(guiFont, bold), text), positionX, positionY, argb, shadow);
+        textRenderer.draw(graphics, textService.literalSequence(TextVariant.of(guiFont, bold), text), positionX, positionY, color, shadow);
     }
 
-    public int measureRichLiteralWidth(String text) {
-        return textRenderer.width(textService.literalSequence(TextVariant.of(false, false), text));
-    }
-
-    public void drawRichLiteral(String text, float positionX, float positionY, int color, boolean shadow) {
-        drawText(textService.literalSequence(TextVariant.of(false, false), text), positionX, positionY, color, shadow);
-    }
-
-    public int measureTextWidth(String text, boolean bold) {
-        return textService.width(text, bold, guiFont);
-    }
-
-    public int getFontHeight() {
-        return textService.lineHeight();
-    }
-
+    @Override
     public int itemWidth(ItemIcon icon, int iconSize) {
         ItemStack stack = (ItemStack) (Object) icon;
         return iconSize + (icon.isEmptyIcon() || stack.getCount() == 1 ? 0 : 1 + itemCountLeftOverflow(stack));
     }
 
-    public void drawGuiItem(ItemIcon icon, float positionX, float positionY) {
+    @Override
+    public void item(ItemIcon icon, int positionX, int positionY, float alpha) {
         ItemStack stack = (ItemStack) (Object) icon;
         if (icon.isEmptyIcon() || alpha <= 0f) {
             return;
         }
-        int originX = Math.round(positionX) + (stack.getCount() == 1 ? 0 : itemCountLeftOverflow(stack));
-        int originY = Math.round(positionY);
+        int originX = positionX + (stack.getCount() == 1 ? 0 : itemCountLeftOverflow(stack));
         LocalPlayer player = Minecraft.getInstance().player;
         guiItemAlpha = alpha;
         try {
             if (player == null) {
-                graphics.fakeItem(stack, originX, originY);
+                graphics.fakeItem(stack, originX, positionY);
             } else {
                 int seed = Math.floorMod(player.tickCount * 31 + stack.hashCode(), Integer.MAX_VALUE);
-                graphics.item(player, stack, originX, originY, seed);
+                graphics.item(player, stack, originX, positionY, seed);
             }
         } finally {
             guiItemAlpha = 1f;
         }
-        drawItemDecorations(stack, originX, originY);
+        drawItemDecorations(stack, originX, positionY, alpha);
     }
 
     private int itemCountLeftOverflow(ItemStack stack) {
@@ -385,10 +277,10 @@ public class Renderer2D {
      * @param positionY local top
      * @param width     local width
      * @param height    local height
-     * @param tintArgb  packed ARGB tint
+     * @param tint  packed ARGB tint
      */
-    public void drawTexture(TextureRef texture, float positionX, float positionY, float width, float height, int tintArgb) {
-        int tint = withAlpha(tintArgb);
+    @Override
+    public void texture(TextureRef texture, float positionX, float positionY, float width, float height, int tint) {
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
@@ -406,14 +298,14 @@ public class Renderer2D {
      * @param width        local width
      * @param height       local height
      * @param cornerRadius corner radius
-     * @param tintArgb     packed ARGB tint
+     * @param tint     packed ARGB tint
      * @param textureU0    texture u at the left edge, 0 to 1 across the full texture
      * @param textureV0    texture v at the top edge
      * @param textureU1    texture u at the right edge
      * @param textureV1    texture v at the bottom edge
      */
-    public void drawRoundedTexture(TextureRef texture, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
-        int tint = withAlpha(tintArgb);
+    @Override
+    public void roundedTexture(TextureRef texture, float positionX, float positionY, float width, float height, float cornerRadius, int tint, float textureU0, float textureV0, float textureU1, float textureV1) {
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
@@ -428,10 +320,10 @@ public class Renderer2D {
      * @param positionY local top
      * @param width     local width
      * @param height    local height
-     * @param tintArgb  packed ARGB tint
+     * @param tint  packed ARGB tint
      */
-    public void drawSprite(SpriteRef spriteRef, float positionX, float positionY, float width, float height, int tintArgb) {
-        int tint = withAlpha(tintArgb);
+    @Override
+    public void sprite(SpriteRef spriteRef, float positionX, float positionY, float width, float height, int tint) {
         if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
             return;
         }
@@ -454,8 +346,9 @@ public class Renderer2D {
      * @param width         local width
      * @param height        local height
      */
-    public void drawSprite(SpriteRef spriteRef, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
-        if (width < 1e-3f || height < 1e-3f || alpha <= 0f) {
+    @Override
+    public void spriteRegion(SpriteRef spriteRef, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
+        if (width < 1e-3f || height < 1e-3f) {
             return;
         }
         graphics.pose().pushMatrix();
@@ -475,23 +368,24 @@ public class Renderer2D {
         graphics.pose().popMatrix();
     }
 
-    private void drawItemDecorations(ItemStack stack, int originX, int originY) {
+    private void drawItemDecorations(ItemStack stack, int originX, int originY, float alpha) {
         if (stack.isBarVisible()) {
             int left = originX + 2;
             int top = originY + 13;
-            drawRect(left, top, 13, 2, ITEM_BAR_BACKGROUND);
-            drawRect(left, top, stack.getBarWidth(), 1, ARGB.opaque(stack.getBarColor()));
+            fillItemRect(left, top, 13, 2, ITEM_BAR_BACKGROUND, alpha);
+            fillItemRect(left, top, stack.getBarWidth(), 1, ARGB.opaque(stack.getBarColor()), alpha);
         }
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         float cooldown = player == null ? 0f : player.getCooldowns().getCooldownPercent(stack, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
         if (cooldown > 0f) {
             int top = originY + Mth.floor(16f * (1f - cooldown));
-            drawRect(originX, top, 16, Mth.ceil(16f * cooldown), ITEM_COOLDOWN_OVERLAY);
+            fillItemRect(originX, top, 16, Mth.ceil(16f * cooldown), ITEM_COOLDOWN_OVERLAY, alpha);
         }
         if (stack.getCount() != 1) {
             String amount = String.valueOf(stack.getCount());
-            drawText(Component.literal(amount), originX + 19 - 2 - minecraft.font.width(amount), originY + 6 + 2, OPAQUE_WHITE, true);
+            drawItemCount(Component.literal(amount), originX + 19 - 2 - minecraft.font.width(amount), originY + 6 + 2,
+                    scaleColorAlpha(OPAQUE_WHITE, alpha), true);
         }
     }
 
@@ -508,7 +402,8 @@ public class Renderer2D {
         }
     }
 
-    private int withAlpha(int color) {
-        return scaleColorAlpha(color, alpha);
+    private void fillItemRect(int left, int top, int width, int height, int color, float alpha) {
+        int tint = scaleColorAlpha(color, alpha);
+        fillRect(left, top, width, height, tint, tint);
     }
 }

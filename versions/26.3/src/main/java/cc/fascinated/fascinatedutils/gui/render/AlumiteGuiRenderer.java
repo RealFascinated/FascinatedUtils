@@ -5,10 +5,8 @@ import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.gui.core.TextLineLayout;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.renderer.Renderer2D;
-import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
 import cc.fascinated.fascinatedutils.platform.gui.ItemIcon;
 import org.jspecify.annotations.Nullable;
 
@@ -17,7 +15,7 @@ import java.util.List;
 
 /**
  * The GUI frame: owns the state that scopes drawing (the pose stack through the draw context, nested clips and the
- * alpha stack) and forwards drawing to {@link Renderer2D}.
+ * alpha stack) and forwards drawing to {@link GuiCanvas}.
  *
  * <p>Every draw is submitted immediately with the pose, scissor and alpha in effect at the call, and vanilla layers
  * each element above whatever it overlaps, so paint order is simply call order. Nothing is deferred, which means
@@ -30,10 +28,9 @@ public class AlumiteGuiRenderer {
     private static final TextLineLayout VANILLA_FONT_WRAPPED_LINES = new TextLineLayout();
     private static final int INITIAL_STACK_DEPTH = 8;
     private static final int CLIP_FLOATS = 4;
-    private GuiGraphicsExtractor drawContext;
+    private GuiCanvas canvas;
     private boolean guiFont;
-    private final Minecraft minecraftClient;
-    private final Renderer2D backend;
+    private final TextService textService;
     private float[] clipStack = new float[INITIAL_STACK_DEPTH * CLIP_FLOATS];
     private ClipRegion[] clipRegionCache;
     private int clipDepth;
@@ -44,15 +41,14 @@ public class AlumiteGuiRenderer {
     /**
      * Creates a renderer for the mod screen canvas.
      *
-     * @param drawContext the draw context to submit to
-     * @param guiFont     whether literal text uses the mod's GUI font
+     * @param canvas the drawing target
+     * @param guiFont whether literal text uses the mod's GUI font
      * @param textService the shared text layout service
      */
-    public AlumiteGuiRenderer(GuiGraphicsExtractor drawContext, boolean guiFont, MinecraftTextService textService) {
-        this.drawContext = drawContext;
+    public AlumiteGuiRenderer(GuiCanvas canvas, boolean guiFont, TextService textService) {
+        this.canvas = canvas;
         this.guiFont = guiFont;
-        this.minecraftClient = Minecraft.getInstance();
-        this.backend = new Renderer2D(drawContext, guiFont, textService);
+        this.textService = textService;
     }
 
     /**
@@ -66,13 +62,12 @@ public class AlumiteGuiRenderer {
     /**
      * Points this renderer at another draw context so one instance can serve many frames.
      *
-     * @param drawContext the new draw context
+     * @param canvas the drawing target for this frame
      * @param guiFont     whether literal text uses the mod's GUI font
      */
-    public void rebind(GuiGraphicsExtractor drawContext, boolean guiFont) {
-        this.drawContext = drawContext;
+    public void rebind(GuiCanvas canvas, boolean guiFont) {
+        this.canvas = canvas;
         this.guiFont = guiFont;
-        backend.rebind(drawContext, guiFont);
     }
 
     /**
@@ -84,22 +79,22 @@ public class AlumiteGuiRenderer {
 
     /**
      * Begins a frame: resets every stack and the click regions, maps the logical canvas onto the vanilla GUI area and
-     * opens a root clip covering it. Starts a new vanilla stratum so layering only has to compare this frame's elements.
+     * opens a root clip covering it. Starts a new draw stratum so layering only has to compare this frame's elements.
      *
      * @param logicalWidth  logical width of the canvas in pixels
      * @param logicalHeight logical height of the canvas in pixels
+     * @param targetWidth width of the native drawing area
+     * @param targetHeight height of the native drawing area
      */
-    public void beginFrame(float logicalWidth, float logicalHeight) {
+    public void beginFrame(float logicalWidth, float logicalHeight, int targetWidth, int targetHeight) {
         clipDepth = 0;
         alphaDepth = 0;
         poseDepth = 0;
-        float scaleX = (float) minecraftClient.getWindow().getGuiScaledWidth() / Math.max(1f, logicalWidth);
-        float scaleY = (float) minecraftClient.getWindow().getGuiScaledHeight() / Math.max(1f, logicalHeight);
+        float scaleX = targetWidth / Math.max(1f, logicalWidth);
+        float scaleY = targetHeight / Math.max(1f, logicalHeight);
 
-        drawContext.nextStratum();
-        drawContext.pose().pushMatrix();
-        drawContext.pose().identity();
-        drawContext.pose().scale(scaleX, scaleY);
+        canvas.beginStratum();
+        canvas.pushIdentityScale(scaleX, scaleY);
 
         pushAlphaLayer(1f);
         pushClipLayer(0f, 0f, logicalWidth, logicalHeight);
@@ -111,15 +106,14 @@ public class AlumiteGuiRenderer {
     public void endFrame() {
         while (clipDepth > 0) {
             clipDepth--;
-            drawContext.disableScissor();
+            canvas.popScissor();
         }
         while (poseDepth > 0) {
             poseDepth--;
-            drawContext.pose().popMatrix();
+            canvas.popTransform();
         }
         alphaDepth = 0;
-        backend.setAlpha(1f);
-        drawContext.pose().popMatrix();
+        canvas.popTransform();
     }
 
     /**
@@ -162,7 +156,7 @@ public class AlumiteGuiRenderer {
             return;
         }
         clipDepth--;
-        drawContext.disableScissor();
+        canvas.popScissor();
     }
 
     /**
@@ -182,7 +176,6 @@ public class AlumiteGuiRenderer {
             return;
         }
         alphaDepth--;
-        applyAlpha();
     }
 
     /**
@@ -194,9 +187,7 @@ public class AlumiteGuiRenderer {
      * @param scaleY     vertical scale
      */
     public void pushTransform(float translateX, float translateY, float scaleX, float scaleY) {
-        drawContext.pose().pushMatrix();
-        drawContext.pose().translate(translateX, translateY);
-        drawContext.pose().scale(scaleX, scaleY);
+        canvas.pushTransform(translateX, translateY, scaleX, scaleY);
         poseDepth++;
     }
 
@@ -225,32 +216,43 @@ public class AlumiteGuiRenderer {
     }
 
     public void drawRect(float positionX, float positionY, float width, float height, int argbColor) {
-        backend.drawRect(positionX, positionY, width, height, argbColor);
+        drawVerticalGradient(positionX, positionY, width, height, argbColor, argbColor);
     }
 
     public void drawDottedOutline(float width, float height, float dotSize, float step, int argbColor) {
-        backend.drawDottedOutline(width, height, dotSize, step, argbColor);
+        canvas.dottedOutline(width, height, dotSize, step, withAlpha(argbColor));
     }
 
     public void drawBorder(float positionX, float positionY, float width, float height, float thickness, int argbColor) {
-        backend.drawBorder(positionX, positionY, width, height, thickness, argbColor);
+        canvas.border(positionX, positionY, width, height, thickness, withAlpha(argbColor));
     }
 
     public void drawRoundedRect(float positionX, float positionY, float width, float height, float cornerRadius, int argbColor) {
-        backend.fillRoundedRect(positionX, positionY, width, height, cornerRadius, argbColor, RectCornerRoundMask.ALL);
+        fillRoundedRect(positionX, positionY, width, height, cornerRadius, argbColor, RectCornerRoundMask.ALL);
     }
 
     public void fillRoundedRect(float positionX, float positionY, float width, float height, float cornerRadius, int fillArgb, int cornerRoundMask) {
-        backend.fillRoundedRect(positionX, positionY, width, height, cornerRadius, fillArgb, cornerRoundMask);
+        int color = withAlpha(fillArgb);
+        canvas.roundedRect(positionX, positionY, width, height, cornerRadius, color, color, cornerRoundMask, 0f);
     }
 
     public void drawRoundedRectFrame(float positionX, float positionY, float width, float height, float cornerRadius, int borderArgbColor, int fillArgbColor, float borderThickness) {
-        backend.fillRoundedRect(positionX, positionY, width, height, cornerRadius, fillArgbColor, RectCornerRoundMask.ALL);
-        backend.fillRoundedRectBorderRing(positionX, positionY, width, height, cornerRadius, borderThickness, borderArgbColor, RectCornerRoundMask.ALL);
+        fillRoundedRect(positionX, positionY, width, height, cornerRadius, fillArgbColor, RectCornerRoundMask.ALL);
+        fillRoundedRectBorderRing(positionX, positionY, width, height, cornerRadius, borderThickness, borderArgbColor, RectCornerRoundMask.ALL);
     }
 
     public void fillRoundedRectFrame(float positionX, float positionY, float width, float height, float cornerRadius, int borderArgb, int fillArgb, float borderThicknessX, float borderThicknessY, int cornerRoundMask) {
-        backend.fillRoundedRectFrame(positionX, positionY, width, height, cornerRadius, borderArgb, fillArgb, borderThicknessX, borderThicknessY, cornerRoundMask);
+        if (width < 1e-3f || height < 1e-3f) {
+            return;
+        }
+        float thickness = Math.max(1f, Math.round(Math.min(borderThicknessX, borderThicknessY)));
+        fillRoundedRect(positionX, positionY, width, height, cornerRadius, borderArgb, cornerRoundMask);
+        float innerWidth = width - 2f * thickness;
+        float innerHeight = height - 2f * thickness;
+        if (innerWidth > 0.5f && innerHeight > 0.5f) {
+            fillRoundedRect(positionX + thickness, positionY + thickness, innerWidth, innerHeight,
+                    Math.max(0f, cornerRadius - thickness), fillArgb, cornerRoundMask);
+        }
     }
 
     /**
@@ -266,15 +268,22 @@ public class AlumiteGuiRenderer {
      * @param cornerRoundMask which corners are rounded
      */
     public void fillRoundedRectBorderRing(float positionX, float positionY, float width, float height, float cornerRadius, float ringStroke, int borderArgb, int cornerRoundMask) {
-        backend.fillRoundedRectBorderRing(positionX, positionY, width, height, cornerRadius, ringStroke, borderArgb, cornerRoundMask);
+        if (ringStroke <= 0f) {
+            return;
+        }
+        int color = withAlpha(borderArgb);
+        canvas.roundedRect(positionX, positionY, width, height, cornerRadius, color, color, cornerRoundMask, ringStroke);
     }
 
     public void drawVerticalGradient(float positionX, float positionY, float width, float height, int topArgbColor, int bottomArgbColor) {
-        backend.fillGradientVertical(positionX, positionY, width, height, topArgbColor, bottomArgbColor);
+        canvas.fillRect(positionX, positionY, width, height, withAlpha(topArgbColor), withAlpha(bottomArgbColor));
     }
 
     public void drawText(String text, float positionX, float positionY, int argbColor, boolean shadow, boolean bold) {
-        backend.drawText(text, positionX, positionY, argbColor, shadow, bold);
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+        canvas.text(text, positionX, positionY, withAlpha(argbColor), shadow, bold, guiFont);
     }
 
     /**
@@ -287,7 +296,7 @@ public class AlumiteGuiRenderer {
      * @param shadow    whether to draw vanilla text shadow
      */
     public void drawTextLine(TextLine text, float positionX, float positionY, int color, boolean shadow) {
-        backend.drawTextLine(text, positionX, positionY, color, shadow);
+        canvas.text(text, positionX, positionY, withAlpha(color), shadow);
     }
 
     /**
@@ -299,7 +308,7 @@ public class AlumiteGuiRenderer {
      * @return the width in logical pixels
      */
     public int measureTextWidth(String text, boolean bold) {
-        return backend.measureTextWidth(text, bold);
+        return textService.width(text, bold, guiFont);
     }
 
     public int measureTextWidth(TextLine text) {
@@ -307,11 +316,11 @@ public class AlumiteGuiRenderer {
     }
 
     public int measureRichLiteralWidth(String text) {
-        return backend.measureRichLiteralWidth(text);
+        return textService.width(text, false, false);
     }
 
     public void drawRichLiteral(String text, float positionX, float positionY, int color, boolean shadow) {
-        backend.drawRichLiteral(text, positionX, positionY, color, shadow);
+        canvas.text(text, positionX, positionY, withAlpha(color), shadow, false, false);
     }
 
     /**
@@ -326,35 +335,38 @@ public class AlumiteGuiRenderer {
      */
     public List<String> wrapLines(String text, float maxWidth, boolean bold, int maxLines) {
         TextLineLayout layout = guiFont ? GUI_FONT_WRAPPED_LINES : VANILLA_FONT_WRAPPED_LINES;
-        return layout.wrapLines(text, maxWidth, bold, maxLines, line -> backend.measureTextWidth(line, bold));
+        return layout.wrapLines(text, maxWidth, bold, maxLines, line -> textService.width(line, bold, guiFont));
     }
 
     public int fontHeight() {
-        return backend.getFontHeight();
+        return textService.lineHeight();
     }
 
     public void drawTexture(TextureRef textureId, float positionX, float positionY, float width, float height, int tintArgb) {
-        backend.drawTexture(textureId, positionX, positionY, width, height, tintArgb);
+        canvas.texture(textureId, positionX, positionY, width, height, withAlpha(tintArgb));
     }
 
     public void drawRoundedTexture(TextureRef textureId, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
-        backend.drawRoundedTexture(textureId, positionX, positionY, width, height, cornerRadius, tintArgb, textureU0, textureV0, textureU1, textureV1);
+        canvas.roundedTexture(textureId, positionX, positionY, width, height, cornerRadius, withAlpha(tintArgb), textureU0, textureV0, textureU1, textureV1);
     }
 
     public void drawSprite(SpriteRef spriteId, float positionX, float positionY, float width, float height, int tintArgb) {
-        backend.drawSprite(spriteId, positionX, positionY, width, height, tintArgb);
+        canvas.sprite(spriteId, positionX, positionY, width, height, withAlpha(tintArgb));
     }
 
     public void drawSprite(SpriteRef spriteId, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
-        backend.drawSprite(spriteId, textureWidth, textureHeight, sourceX, sourceY, positionX, positionY, width, height);
+        if (currentAlpha() <= 0f) {
+            return;
+        }
+        canvas.spriteRegion(spriteId, textureWidth, textureHeight, sourceX, sourceY, positionX, positionY, width, height);
     }
 
     public int itemWidth(ItemIcon icon, int iconSize) {
-        return backend.itemWidth(icon, iconSize);
+        return canvas.itemWidth(icon, iconSize);
     }
 
     public void drawGuiItem(ItemIcon icon, float positionX, float positionY) {
-        backend.drawGuiItem(icon, positionX, positionY);
+        canvas.item(icon, Math.round(positionX), Math.round(positionY), currentAlpha());
     }
 
     /**
@@ -384,7 +396,7 @@ public class AlumiteGuiRenderer {
     private void popPose() {
         if (poseDepth > 0) {
             poseDepth--;
-            drawContext.pose().popMatrix();
+            canvas.popTransform();
         }
     }
 
@@ -406,7 +418,7 @@ public class AlumiteGuiRenderer {
         // so it is given in current units; both geometry and text read that one scissor.
         int left = Math.round(positionX);
         int top = Math.round(positionY);
-        drawContext.enableScissor(left, top, Math.max(left, Math.round(positionX + width)), Math.max(top, Math.round(positionY + height)));
+        canvas.pushScissor(left, top, Math.max(left, Math.round(positionX + width)), Math.max(top, Math.round(positionY + height)));
     }
 
     private void pushAlphaLayer(float alphaFactor) {
@@ -414,10 +426,18 @@ public class AlumiteGuiRenderer {
             alphaStack = Arrays.copyOf(alphaStack, alphaStack.length * 2);
         }
         alphaStack[alphaDepth++] = alphaFactor;
-        applyAlpha();
     }
 
-    private void applyAlpha() {
-        backend.setAlpha(alphaStack[alphaDepth - 1]);
+    private float currentAlpha() {
+        return alphaDepth == 0 ? 1f : alphaStack[alphaDepth - 1];
+    }
+
+    private int withAlpha(int color) {
+        float factor = currentAlpha();
+        if (factor >= 0.999f) {
+            return color;
+        }
+        int scaledAlpha = Math.clamp(Math.round((color >>> 24) * factor), 0, 255);
+        return (color & 0x00FFFFFF) | (scaledAlpha << 24);
     }
 }

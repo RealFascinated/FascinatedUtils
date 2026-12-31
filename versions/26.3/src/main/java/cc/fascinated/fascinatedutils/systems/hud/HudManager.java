@@ -26,6 +26,7 @@ import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
@@ -46,7 +47,8 @@ public class HudManager {
     private final HudPanelMerger panelMerger = new HudPanelMerger();
     private final HudLayerNode layer = new HudLayerNode(panelMerger);
     private final List<HudPanelNode> frameNodes = new ArrayList<>();
-    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(this::composeHud).recomposeEveryFrame(true), UiOverlays.ORDER_HUD);
+    private final Renderer2D canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(UiOverlays.INSTANCE.getTextService(), this::composeHud).recomposeEveryFrame(true), UiOverlays.ORDER_HUD);
     private float frameDeltaSeconds;
     @Getter
     private boolean editMode;
@@ -96,7 +98,8 @@ public class HudManager {
         long renderStart = System.nanoTime();
         long renderAllocStart = PerfProbe.INSTANCE.beginAllocation();
         frameDeltaSeconds = deltaSeconds;
-        overlay.render(graphics, canvasWidth, canvasHeight, 0f, 0f, deltaSeconds);
+        canvas.rebind(graphics);
+        overlay.render(canvas, canvasWidth, canvasHeight, 0f, 0f, deltaSeconds);
         lastRenderNanos = System.nanoTime() - renderStart;
         profiler.endSubmit(graphics.guiRenderState, lastRenderNanos);
         RENDER_SECTION.record(lastRenderNanos);

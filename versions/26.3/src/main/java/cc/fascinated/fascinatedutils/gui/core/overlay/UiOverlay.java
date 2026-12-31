@@ -18,7 +18,9 @@ import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import cc.fascinated.fascinatedutils.platform.gui.GuiCanvas;
+import cc.fascinated.fascinatedutils.platform.gui.TextService;
+import com.mojang.blaze3d.platform.Window;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -38,6 +40,7 @@ public class UiOverlay {
     private static final float OFFSCREEN_POINTER = -1_000_000f;
 
     private final UiHost host = new UiHost();
+    private final TextService textService;
     private final Set<InputBinding> capturedButtons = new HashSet<>();
     private PositionedNode<?> contentRoot;
     private UiNode composedContent;
@@ -60,9 +63,11 @@ public class UiOverlay {
      * Creates an overlay for a composer. The content it returns is recomposed when its state changes and at least once
      * a second; use {@link #recomposeEveryFrame(boolean)} for content that changes every frame.
      *
+     * @param textService the shared text layout service
      * @param composer builds the overlay's content; the returned node is placed inside a full-canvas root
      */
-    public UiOverlay(UiComposer composer) {
+    public UiOverlay(TextService textService, UiComposer composer) {
+        this.textService = textService;
         host.setComposer(stateStore -> {
             UiNode content = composer.compose(stateStore);
             // The same content node means nothing changed, so the same root keeps the host from composing again.
@@ -91,19 +96,19 @@ public class UiOverlay {
     /**
      * Composes, lays out and draws the overlay on a canvas, and updates hover from the pointer.
      *
-     * @param graphics      the draw context to submit to
+     * @param canvas        the bound drawing target
      * @param canvasWidth   canvas width in UI pixels
      * @param canvasHeight  canvas height in UI pixels
      * @param pointerX      pointer X in canvas UI pixels
      * @param pointerY      pointer Y in canvas UI pixels
      * @param deltaSeconds  seconds since the previous frame
      */
-    public void render(GuiGraphicsExtractor graphics, float canvasWidth, float canvasHeight, float pointerX, float pointerY, float deltaSeconds) {
+    public void render(GuiCanvas canvas, float canvasWidth, float canvasHeight, float pointerX, float pointerY, float deltaSeconds) {
         if (renderer == null) {
-            renderer = new AlumiteGuiRenderer(graphics, guiFont, UiOverlays.INSTANCE.getTextService());
+            renderer = new AlumiteGuiRenderer(canvas, guiFont, textService);
         }
         else {
-            renderer.rebind(graphics, guiFont);
+            renderer.rebind(canvas, guiFont);
         }
         this.canvasWidth = canvasWidth;
         this.canvasHeight = canvasHeight;
@@ -112,7 +117,8 @@ public class UiOverlay {
         float hoverX = pointerAvailable ? pointerX : OFFSCREEN_POINTER;
         float hoverY = pointerAvailable ? pointerY : OFFSCREEN_POINTER;
 
-        renderer.beginFrame(canvasWidth, canvasHeight);
+        Window window = Minecraft.getInstance().getWindow();
+        renderer.beginFrame(canvasWidth, canvasHeight, window.getGuiScaledWidth(), window.getGuiScaledHeight());
         host.layout(0, 0, Math.round(canvasWidth), Math.round(canvasHeight), renderer);
         if (acceptsInput) {
             host.dispatch(new UiEvent.PointerMove(hoverX, hoverY));

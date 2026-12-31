@@ -17,6 +17,8 @@ import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -61,6 +63,7 @@ public class ActionsOverlay {
     public static ActionsOverlay INSTANCE;
 
     private final UiHost host = new UiHost();
+    private Renderer2D canvas;
     private AlumiteGuiRenderer renderer;
     private long lastRenderNanos;
 
@@ -102,12 +105,13 @@ public class ActionsOverlay {
         float pointerY = UiScale.screenPointerY();
 
         if (renderer == null) {
-            renderer = new AlumiteGuiRenderer(graphics, true, UiOverlays.INSTANCE.getTextService());
+            canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+            renderer = new AlumiteGuiRenderer(canvas, true, UiOverlays.INSTANCE.getTextService());
         }
-        else {
-            renderer.rebind(graphics, true);
-        }
-        renderer.beginFrame(uiWidth, uiHeight);
+        canvas.rebind(graphics);
+        renderer.rebind(canvas, true);
+        Window window = Minecraft.getInstance().getWindow();
+        renderer.beginFrame(uiWidth, uiHeight, window.getGuiScaledWidth(), window.getGuiScaledHeight());
         host.layout(0, 0, Math.round(uiWidth), Math.round(uiHeight), renderer);
         host.dispatch(new UiEvent.PointerMove(pointerX, pointerY));
         long now = System.nanoTime();

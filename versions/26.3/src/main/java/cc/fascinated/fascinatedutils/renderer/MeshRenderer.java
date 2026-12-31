@@ -32,15 +32,6 @@ public class MeshRenderer {
     private Matrix3x2f sharedPose;
 
     /**
-     * Creates a renderer bound to the given draw context.
-     *
-     * @param graphics the draw context elements are submitted to
-     */
-    public MeshRenderer(GuiGraphicsExtractor graphics) {
-        this.graphics = graphics;
-    }
-
-    /**
      * Texture setup that samples the given texture with linear filtering and edge clamping.
      *
      * @param texture the texture to sample

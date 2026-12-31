@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -45,7 +46,8 @@ public class WaypointLabelHudElement implements HudElement {
     private record ProjectedLabel(String text, float centerX, float centerY, int borderArgb) {}
 
     private final List<ProjectedLabel> labels = new ArrayList<>();
-    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(stateStore -> composeLabels()).recomposeEveryFrame(true), UiOverlays.ORDER_WORLD);
+    private final Renderer2D canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+    private final UiOverlay overlay = UiOverlays.INSTANCE.register(new UiOverlay(UiOverlays.INSTANCE.getTextService(), stateStore -> composeLabels()).recomposeEveryFrame(true), UiOverlays.ORDER_WORLD);
     private volatile float lastFovDegrees = 70f;
     private float canvasWidth;
     private float canvasHeight;
@@ -83,7 +85,8 @@ public class WaypointLabelHudElement implements HudElement {
         labelPadding = Math.round(module.getLabelPadding().getValue().floatValue());
         projectLabels(minecraft, module, waypoints);
         if (!labels.isEmpty()) {
-            overlay.render(graphics, canvasWidth, canvasHeight, UiScale.uiPointerX(), UiScale.uiPointerY(), tickCounter.getRealtimeDeltaTicks() / 20f);
+            canvas.rebind(graphics);
+            overlay.render(canvas, canvasWidth, canvasHeight, UiScale.uiPointerX(), UiScale.uiPointerY(), tickCounter.getRealtimeDeltaTicks() / 20f);
         }
     }
 

@@ -18,6 +18,7 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
@@ -50,6 +51,9 @@ public abstract class GameRendererMixin {
     @Shadow
     @Final
     private GuiRenderer guiRenderer;
+
+    @Unique
+    private Renderer2D alumite$toastCanvas;
 
     @Unique
     private long alumite$frameStart;
@@ -152,7 +156,11 @@ public abstract class GameRendererMixin {
             widgetScreen.renderCustom(drawContext, mouseX * scale, mouseY * scale, deltaTracker.getRealtimeDeltaTicks());
         }
 
-        ToastManager.INSTANCE.render(drawContext, uiWidth, uiHeight, UiScale.uiPointerX(), UiScale.uiPointerY(), deltaSeconds);
+        if (alumite$toastCanvas == null) {
+            alumite$toastCanvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+        }
+        alumite$toastCanvas.rebind(drawContext);
+        ToastManager.INSTANCE.render(alumite$toastCanvas, uiWidth, uiHeight, UiScale.uiPointerX(), UiScale.uiPointerY(), deltaSeconds);
         // Every overlay has rendered this frame; input arriving before the next one sees them as live.
         UiOverlays.INSTANCE.endFrame();
         if (alumite$hasQueuedGui(gameRenderState.guiRenderState)) {

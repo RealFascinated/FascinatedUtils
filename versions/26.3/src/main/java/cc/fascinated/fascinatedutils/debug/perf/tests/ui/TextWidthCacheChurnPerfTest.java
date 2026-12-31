@@ -4,9 +4,8 @@ import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
 
 import java.util.List;
 import java.util.Locale;
@@ -35,7 +34,8 @@ public class TextWidthCacheChurnPerfTest extends PerfTest {
         for (int index = 0; index < HOT_STRINGS; index++) {
             hotInputs[index] = String.format(Locale.ROOT, "Module %d: value %d ms", index, index % 300);
         }
-        guiRenderer = new AlumiteGuiRenderer(new GuiGraphicsExtractor(Minecraft.getInstance(), new GuiRenderState(), 0, 0), false, UiOverlays.INSTANCE.getTextService());
+        MinecraftTextService textService = UiOverlays.INSTANCE.getTextService();
+        guiRenderer = new AlumiteGuiRenderer(new Renderer2D(textService), false, textService);
     }
 
     @Override

@@ -12,6 +12,8 @@ import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,6 +28,8 @@ public abstract class RootScreen extends WidgetScreen {
 
     protected final TextInput textInput = new MinecraftTextInput();
     private final UiHost host = new UiHost();
+    private Renderer2D canvas;
+    private AlumiteGuiRenderer renderFrame;
     private boolean initialized;
     protected final UiStateStore stateStore = host.stateStore();
 
@@ -118,8 +122,14 @@ public abstract class RootScreen extends WidgetScreen {
         float pointerY = canvasPointerY();
 
         float deltaSeconds = delta / 20f;
-        AlumiteGuiRenderer renderFrame = new AlumiteGuiRenderer(drawContext, true, UiOverlays.INSTANCE.getTextService());
-        renderFrame.beginFrame(uiWidth, uiHeight);
+        if (renderFrame == null) {
+            canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+            renderFrame = new AlumiteGuiRenderer(canvas, true, UiOverlays.INSTANCE.getTextService());
+        }
+        canvas.rebind(drawContext);
+        renderFrame.rebind(canvas, true);
+        Window window = Minecraft.getInstance().getWindow();
+        renderFrame.beginFrame(uiWidth, uiHeight, window.getGuiScaledWidth(), window.getGuiScaledHeight());
         host.layout(0, 0, Math.round(uiWidth), Math.round(uiHeight), renderFrame);
         host.dispatch(new UiEvent.PointerMove(pointerX, pointerY));
         host.render(renderFrame, deltaSeconds);

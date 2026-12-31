@@ -181,6 +181,15 @@ public interface GuiCanvas {
     void text(String text, float positionX, float lineTop, int color, boolean shadow, boolean bold, boolean guiFont);
 
     /**
+     * Measures an icon including space for its decorations.
+     *
+     * @param icon the item icon to measure
+     * @param iconSize the width of the undecorated icon
+     * @return the required width in local units
+     */
+    int itemWidth(ItemIcon icon, int iconSize);
+
+    /**
      * Draws an item with its decorations.
      *
      * @param icon the item icon to draw

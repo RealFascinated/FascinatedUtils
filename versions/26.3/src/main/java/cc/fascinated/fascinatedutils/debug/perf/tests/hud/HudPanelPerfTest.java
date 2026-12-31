@@ -5,6 +5,8 @@ import cc.fascinated.fascinatedutils.debug.perf.scene.impl.HudOverlaysPerfScene;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.IdlePerfScene;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlay;
+import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
+import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
@@ -30,6 +32,7 @@ public class HudPanelPerfTest extends PerfTest {
     private final GuiRenderState renderState = new GuiRenderState();
     private final HudPanelMerger panelMerger = new HudPanelMerger();
     private GuiGraphicsExtractor graphics;
+    private Renderer2D canvas;
     private UiOverlay overlay;
     private HudPanel panel;
     private int drawn;
@@ -43,7 +46,8 @@ public class HudPanelPerfTest extends PerfTest {
     public void setup() {
         panel = HudManager.INSTANCE.getWidgets().stream().filter(widget -> widget.getId().equals(panelId)).findFirst().orElse(null);
         graphics = new GuiGraphicsExtractor(Minecraft.getInstance(), renderState, 0, 0);
-        overlay = new UiOverlay(this::composePanel).recomposeEveryFrame(true);
+        canvas = new Renderer2D(UiOverlays.INSTANCE.getTextService());
+        overlay = new UiOverlay(UiOverlays.INSTANCE.getTextService(), this::composePanel).recomposeEveryFrame(true);
     }
 
     private UiNode composePanel(UiStateStore stateStore) {
@@ -62,7 +66,8 @@ public class HudPanelPerfTest extends PerfTest {
             return;
         }
         renderState.reset();
-        overlay.render(graphics, HudLayoutCanvas.width(), HudLayoutCanvas.height(), 0f, 0f, DELTA_SECONDS);
+        canvas.rebind(graphics);
+        overlay.render(canvas, HudLayoutCanvas.width(), HudLayoutCanvas.height(), 0f, 0f, DELTA_SECONDS);
     }
 
     @Override
@@ -71,6 +76,7 @@ public class HudPanelPerfTest extends PerfTest {
         overlay.dispose();
         overlay = null;
         graphics = null;
+        canvas = null;
         panel = null;
     }
 
