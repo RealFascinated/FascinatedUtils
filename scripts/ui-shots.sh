@@ -1,7 +1,7 @@
 #!/bin/sh
 # Takes one PNG per UI scene (mod screens, inventory, HUD overlays) from the real game, for UI/UX review.
 #
-# Usage: scripts/ui-shots.sh --target <mc> [--scenes a,b] [--gui-scale N] [--size WxH] [--out DIR]
+# Usage: scripts/ui-shots.sh --target <mc> [--scenes a,b] [--gui-scale N (default 2)] [--size WxH] [--out DIR]
 #
 #   --target  the version project to capture, e.g. 26.3 (a versions/targets.json entry); required
 #   --out     output folder (default build/ui-shots/<mc>)
@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.."
 TARGET=""
 OUT=""
 SCENES=""
-GUI_SCALE=""
+GUI_SCALE="2"
 SIZE="1920x1080"
 while [ $# -gt 0 ]; do
     case "$1" in

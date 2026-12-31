@@ -1,13 +1,22 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
+import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
 import cc.fascinated.fascinatedutils.debug.perf.PerfProperties;
+import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
+import cc.fascinated.fascinatedutils.event.impl.render.FirstPersonHeldItemRenderEvent;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
+import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -23,6 +32,14 @@ import java.util.function.Consumer;
  */
 public class PerfScreenshots {
     public static final PerfScreenshots INSTANCE = new PerfScreenshots();
+    private static final List<String> SHOT_CHAT_LINES = List.of("Shot chat line one", "Shot chat line two", "Shot chat line three");
+
+    /**
+     * Subscribes to the first-person render event so screenshot runs can hide the arm.
+     */
+    private PerfScreenshots() {
+        FascinatedEventBus.INSTANCE.subscribe(this);
+    }
 
     /**
      * Reports whether the run was asked to take screenshots.
@@ -31,6 +48,19 @@ public class PerfScreenshots {
      */
     public boolean isEnabled() {
         return System.getProperty(PerfProperties.SHOTS) != null;
+    }
+
+    /**
+     * Hides the first-person arm and held item in screenshot runs. The arm is drawn with the player's skin, which loads
+     * asynchronously, so its look differs between captures; removing it keeps every frame the same.
+     *
+     * @param event the event posted before the hands and held item are submitted
+     */
+    @EventHandler
+    private void onFirstPersonHeldItemRender(FirstPersonHeldItemRenderEvent event) {
+        if (isEnabled()) {
+            event.cancel();
+        }
     }
 
     /**
@@ -59,6 +89,27 @@ public class PerfScreenshots {
         }
         minecraft.options.guiScale().set(Integer.parseInt(guiScale));
         minecraft.resizeGui();
+    }
+
+    /**
+     * Clears the chat and toasts, then writes fixed chat lines, so the overlays look the same in every capture. Command
+     * feedback, scene messages and toasts (advancements, tutorial hints) would otherwise differ between runs.
+     *
+     * @param minecraft the running client
+     */
+    public void prepareOverlays(Minecraft minecraft) {
+        minecraft.gui.toastManager().clear();
+        ChatComponent chat = minecraft.gui.hud.getChat();
+        chat.clearMessages(true);
+        // Chat timestamps show the wall clock, so they are switched off only while the fixed lines are added.
+        BooleanSetting timestamps = ModuleRegistry.INSTANCE.getModule(ChatModule.class).orElseThrow().getSetting(BooleanSetting.class, "timestamps").orElseThrow();
+        boolean previousTimestamps = timestamps.getValue();
+        timestamps.setValue(false);
+        try {
+            SHOT_CHAT_LINES.forEach(line -> chat.addClientSystemMessage(Component.literal(line)));
+        } finally {
+            timestamps.setValue(previousTimestamps);
+        }
     }
 
     /**

@@ -31,6 +31,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.level.GameType;
@@ -92,6 +93,11 @@ public class PerfWorldScenario {
     private static final int DEEP_SOAK_MINUTES = 10;
 
     private static final List<String> CAMERA_COMMANDS = List.of("gamemode creative", "time set noon", "weather clear", "kill @e[type=!player]", "execute positioned 0 0 0 positioned over world_surface run tp @s ~ ~18 ~ 0 20");
+    /**
+     * Stops everything in the world that changes between captures: the day clock, weather, mob spawning, random block
+     * ticks and mob AI. Only sent for screenshot runs, after each scene's own setup, so scene-spawned mobs are frozen too.
+     */
+    private static final List<String> SHOT_FREEZE_COMMANDS = List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule random_tick_speed 0", "data merge entity @e[type=!player] {NoAI:1b}");
 
     private enum Phase {
         IDLE, WAIT_TITLE, WAIT_WORLD, SCENE_CAMERA, SCENE_SETUP, SCENE_SETTLE, SCENE_SHOT, SCENE_MEASURE, SCENE_TESTS, SCENE_TEARDOWN, RELOAD, DONE
@@ -268,7 +274,14 @@ public class PerfWorldScenario {
                 }
             }
         }
+        if (PerfScreenshots.INSTANCE.isEnabled()) {
+            // The clock draws wall-clock time, which changes between captures and overlaps the reach panel.
+            ModuleRegistry.INSTANCE.getModules().stream().filter(module -> module.getModuleId() == ModuleId.CLOCK_WIDGET).forEach(module -> module.setEnabled(false));
+        }
         PerfScreenshots.INSTANCE.applyGuiScale(minecraft);
+        if (PerfScreenshots.INSTANCE.isEnabled()) {
+            minecraft.getTutorial().setStep(TutorialSteps.NONE);
+        }
         keepFlying(minecraft);
     }
 
@@ -315,6 +328,9 @@ public class PerfWorldScenario {
 
     private void setupScene() {
         scenes.get(sceneIndex).setup(context);
+        if (PerfScreenshots.INSTANCE.isEnabled()) {
+            SHOT_FREEZE_COMMANDS.forEach(context::command);
+        }
         sceneTick = 0;
         enter(Phase.SCENE_SETUP);
     }
@@ -327,6 +343,7 @@ public class PerfWorldScenario {
         }
         if (PerfScreenshots.INSTANCE.isEnabled()) {
             shotSaved = false;
+            PerfScreenshots.INSTANCE.prepareOverlays(minecraft);
             enter(Phase.SCENE_SHOT);
             return;
         }
@@ -347,7 +364,8 @@ public class PerfWorldScenario {
     }
 
     private void shoot(Minecraft minecraft) {
-        tickScene();
+        // The scene stops ticking here, so nothing it sends (chat, titles) lands in the frame being captured.
+        context.reopenScreenIfClosed();
         if (phaseTicks == 1) {
             PerfScreenshots.INSTANCE.capture(minecraft, scenes.get(sceneIndex).getId(), () -> shotSaved = true, reason -> minecraft.execute(() -> fail(minecraft, reason)));
         } else if (phaseTicks > SHOT_TIMEOUT_TICKS) {

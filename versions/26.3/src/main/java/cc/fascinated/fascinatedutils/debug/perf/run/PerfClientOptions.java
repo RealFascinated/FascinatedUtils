@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.debug.perf.run;
 
 import cc.fascinated.fascinatedutils.client.Client;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -32,6 +33,21 @@ public class PerfClientOptions {
         options.framerateLimit().set(UNLIMITED_FRAMERATE);
         options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
         options.pauseOnLostFocus = false;
+        if (PerfScreenshots.INSTANCE.isEnabled()) {
+            applyStillShotOptions(options);
+        }
+    }
+
+    /**
+     * Hides the clouds, stops the title screen panorama spin and hides the random splash text, which would otherwise move
+     * or change between captures. Only applied to screenshot runs.
+     *
+     * @param options the client options to change in memory; the player's file is restored at exit
+     */
+    private void applyStillShotOptions(Options options) {
+        options.cloudStatus().set(CloudStatus.OFF);
+        options.panoramaSpeed().set(0.0D);
+        options.hideSplashTexts().set(true);
     }
 
     /**

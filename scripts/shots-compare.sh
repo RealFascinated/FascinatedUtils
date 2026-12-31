@@ -5,10 +5,10 @@
 #
 # Prints one line per scene. Exits 1 when a golden PNG is missing from the candidate, when the candidate holds a PNG
 # the golden run does not, when a pair cannot be compared (for example different sizes), or when any AE count is above
-# --tolerance (default 0). Exits 2 on usage errors.
+# --tolerance (default 1500). Exits 2 on usage errors.
 set -eu
 
-TOLERANCE=100000
+TOLERANCE=1500
 while [ $# -gt 0 ]; do
     case "$1" in
         --tolerance) TOLERANCE="$2"; shift 2 ;;
