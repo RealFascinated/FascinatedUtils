@@ -1,3 +1,46 @@
 plugins {
     id 'alumite.core'
 }
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    adventure426Runtime {
+        canBeConsumed = false
+        canBeResolved = false
+    }
+    testRuntimeClasspath {
+        extendsFrom adventure426Runtime
+    }
+    adventure52RuntimeClasspath {
+        canBeConsumed = false
+        extendsFrom testImplementation, testRuntimeOnly
+        configurations.testRuntimeClasspath.attributes.keySet().each { key ->
+            attributes.attribute(key, configurations.testRuntimeClasspath.attributes.getAttribute(key))
+        }
+    }
+    testCompileOnly {
+        extendsFrom compileOnly
+    }
+}
+
+dependencies {
+    compileOnly 'net.kyori:adventure-api:4.25.0'
+    adventure426Runtime 'net.kyori:adventure-api:4.26.1'
+    adventure52RuntimeClasspath 'net.kyori:adventure-api:5.2.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def testAdventure52 = tasks.register('testAdventure52', Test) {
+    description = 'Runs the core test suite with Adventure API 5.2.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.output + sourceSets.main.output + configurations.adventure52RuntimeClasspath
+    useJUnitPlatform()
+}
+
+tasks.named('test') {
+    finalizedBy testAdventure52
+}
