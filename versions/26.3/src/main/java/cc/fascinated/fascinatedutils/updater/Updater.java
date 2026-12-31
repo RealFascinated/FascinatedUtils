@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.platform.environment.ModInstall;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.AlumiteEnvironment;
+import cc.fascinated.fascinatedutils.updater.verify.StagedJarVerifier;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.util.Util;
@@ -21,12 +22,14 @@ import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
-import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -42,8 +45,13 @@ public class Updater {
     private static final String DOWNLOAD_PREFIX = "FascinatedUtils-download-";
     private static final String DOWNLOAD_SUFFIX = ".part";
     private static final Set<String> TRUSTED_DOWNLOAD_HOSTS = Set.of("github.com", "release-assets.githubusercontent.com");
+    private static final Pattern SHA256_PATTERN = Pattern.compile("[0-9a-fA-F]{64}");
 
     @Getter private volatile boolean hasUpdate = false;
+    /**
+     * The one update this session has verified and staged. Shutdown applies only this file, never a newer-looking one.
+     */
+    private volatile StagedUpdate stagedUpdate;
     private final HttpClient client;
 
     private final BuildInfo buildInfo;
@@ -82,14 +90,15 @@ public class Updater {
     }
 
     /**
-     * Deletes partial downloads and legacy staged files that still end in {@code .jar} (which Fabric would load).
+     * Deletes partial downloads and every staged update left by an earlier session. Nothing staged before this session
+     * was verified by this session, so none of it may be applied.
      */
-    private void cleanLeftoverFiles() {
+    void cleanLeftoverFiles() {
         Path modsDir = modsDirectory();
         if (!Files.isDirectory(modsDir)) {
             return;
         }
-        deleteModsFiles(modsDir, name -> name.startsWith(DOWNLOAD_PREFIX) || (name.startsWith(STAGED_PREFIX) && name.endsWith(".jar")), "leftover update");
+        deleteModsFiles(modsDir, name -> name.startsWith(DOWNLOAD_PREFIX) || name.startsWith(STAGED_PREFIX), "leftover update");
     }
 
     /**
@@ -113,7 +122,13 @@ public class Updater {
         }
     }
 
-    private boolean isTrustedDownloadUrl(String downloadUrl) {
+    /**
+     * Checks whether a download URL may be fetched: HTTPS to the API host or to a GitHub release host.
+     *
+     * @param downloadUrl the URL to check, from the update API or a redirect
+     * @return true if the URL may be fetched
+     */
+    boolean isTrustedDownloadUrl(String downloadUrl) {
         try {
             URI downloadUri = URI.create(downloadUrl);
             URI apiUri = URI.create(AlumiteEnvironment.API_BASE_URL);
@@ -169,18 +184,24 @@ public class Updater {
                 return;
             }
 
+            Optional<String> responseProblem = findResponseProblem(result);
+            if (responseProblem.isPresent()) {
+                log.warn("Refusing update {}: {}", latestVersion, responseProblem.get());
+                return;
+            }
+
             if (!isTrustedDownloadUrl(downloadUrl)) {
                 log.warn("Refusing to download update from untrusted URL: {}", downloadUrl);
                 return;
             }
 
-            Path modsDir = modsDirectory();
-            if (Files.exists(stagedPathFor(modsDir, latestVersion))) {
+            StagedUpdate current = stagedUpdate;
+            if (current != null && current.version().equals(latestVersion) && Files.exists(current.jar())) {
                 log.info("Update {} is already staged", latestVersion);
                 hasUpdate = true;
                 return;
             }
-            if (downloadToStaged(downloadUrl, latestVersion)) {
+            if (downloadToStaged(result)) {
                 hasUpdate = true;
             }
         } catch (Throwable throwable) {
@@ -189,23 +210,45 @@ public class Updater {
     }
 
     /**
-     * Downloads the update to a staged file. Redirects are followed manually so every hop is checked against the
-     * host allowlist, and the download is capped in size and total time. The update API response carries no checksum,
-     * so no hash verification is done.
+     * Checks that an update response carries what is needed to verify the download for the running game. A response
+     * without a checksum, a size, or this Minecraft version is refused before anything is downloaded.
      *
-     * @param downloadUrl the trusted download URL from the update API
-     * @param tagName     the version being staged
+     * @param result the parsed update API response
+     * @return why the response cannot be used, or empty when it can
+     */
+    private Optional<String> findResponseProblem(UpdateCheckResult result) {
+        String sha256 = result.getSha256();
+        if (sha256 == null || !SHA256_PATTERN.matcher(sha256).matches()) {
+            return Optional.of("missing or malformed sha256");
+        }
+        if (result.getSize() <= 0 || result.getSize() > MAX_DOWNLOAD_BYTES) {
+            return Optional.of("size " + result.getSize() + " is outside the allowed range");
+        }
+        List<String> minecraftVersions = result.getMinecraft();
+        if (minecraftVersions == null || !minecraftVersions.contains(buildInfo.minecraftVersion())) {
+            return Optional.of("does not list Minecraft " + buildInfo.minecraftVersion());
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Downloads the update, verifies it, and only then moves it to the staged file. Redirects are followed manually so
+     * every hop is checked against the host allowlist, and the download is capped in size and total time. A download
+     * whose size, SHA-256 or mod metadata does not match is deleted and never staged.
+     *
+     * @param result the verified update API response, with a trusted download URL
      * @return true if the update was staged
      * @throws Exception if the download or staging failed
      */
-    private boolean downloadToStaged(String downloadUrl, String tagName) throws Exception {
+    private boolean downloadToStaged(UpdateCheckResult result) throws Exception {
+        String tagName = result.getLatestVersion();
         Path modsDir = modsDirectory();
         Files.createDirectories(modsDir);
 
         Path temp = Files.createTempFile(modsDir, DOWNLOAD_PREFIX, DOWNLOAD_SUFFIX);
         try {
             long deadlineNanos = System.nanoTime() + DOWNLOAD_TIMEOUT.toNanos();
-            String currentUrl = downloadUrl;
+            String currentUrl = result.getDownloadUrl();
             HttpResponse<InputStream> res = null;
             for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
                 if (!isTrustedDownloadUrl(currentUrl)) {
@@ -253,10 +296,25 @@ public class Updater {
                 copyBounded(inputStream, temp, deadlineNanos);
             }
 
+            StagedJarVerifier verifier = new StagedJarVerifier(
+                    tagName,
+                    result.getSha256(),
+                    result.getSize(),
+                    buildInfo.minecraftVersion(),
+                    String.valueOf(Runtime.version().feature())
+            );
+            Optional<String> downloadProblem = verifier.findProblem(temp);
+            if (downloadProblem.isPresent()) {
+                log.warn("Refusing to stage update {}: {}", tagName, downloadProblem.get());
+                Files.deleteIfExists(temp);
+                return false;
+            }
+
             deleteModsFiles(modsDir, name -> name.startsWith(STAGED_PREFIX), "old staged update");
 
             Path staged = stagedPathFor(modsDir, tagName);
             Files.move(temp, staged, StandardCopyOption.REPLACE_EXISTING);
+            stagedUpdate = new StagedUpdate(tagName, staged, verifier);
             log.info("Staged update {} -> {}", tagName, staged);
             return true;
         } catch (Exception exception) {
@@ -269,7 +327,15 @@ public class Updater {
         }
     }
 
-    private void copyBounded(InputStream inputStream, Path target, long deadlineNanos) throws IOException {
+    /**
+     * Copies a response body to a file, failing as soon as it exceeds the size cap or the deadline passes.
+     *
+     * @param inputStream  the response body
+     * @param target       the file to write, which the caller deletes on failure
+     * @param deadlineNanos the {@link System#nanoTime()} after which the copy fails
+     * @throws IOException if the body is too large, too slow, or cannot be written
+     */
+    void copyBounded(InputStream inputStream, Path target, long deadlineNanos) throws IOException {
         byte[] buffer = new byte[64 * 1024];
         long total = 0;
         try (OutputStream outputStream = Files.newOutputStream(target)) {
@@ -287,20 +353,36 @@ public class Updater {
         }
     }
 
+    /**
+     * Applies the update verified this session, after checking its contents again. A file that no longer matches is
+     * deleted instead of applied.
+     */
     private void applyStaged() {
+        StagedUpdate staged = stagedUpdate;
+        if (staged == null) {
+            return;
+        }
         try {
-            Path modsDir = modsDirectory();
-            try (Stream<Path> stream = Files.list(modsDir)) {
-                stream.filter(path -> {
-                            String name = path.getFileName().toString();
-                            return name.startsWith(STAGED_PREFIX) && name.endsWith(STAGED_SUFFIX);
-                        })
-                        .max(Comparator.comparingLong(path -> path.toFile().lastModified()))
-                        .ifPresent(this::applyStagedJar);
+            Optional<String> problem = staged.verifier().findProblem(staged.jar());
+            if (problem.isPresent()) {
+                log.warn("Discarding staged update {}: {}", staged.version(), problem.get());
+                Files.deleteIfExists(staged.jar());
+                return;
             }
+            applyStagedJar(staged.jar());
         } catch (Throwable throwable) {
             log.warn("Unexpected error applying staged update", throwable);
         }
+    }
+
+    /**
+     * An update jar that passed verification this session.
+     *
+     * @param version  the staged version
+     * @param jar      the staged file in the mods directory
+     * @param verifier re-checks the file just before it is applied
+     */
+    private record StagedUpdate(String version, Path jar, StagedJarVerifier verifier) {
     }
 
     private void applyStagedJar(Path staged) {
