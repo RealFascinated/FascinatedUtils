@@ -194,22 +194,24 @@ class ConfigManagerBytesTest {
 	}
 
 	/**
-	 * When the backup itself fails, the defaults are still written over the unreadable file, so its bytes are lost. This is
-	 * a known data-loss path (A9 finding F3); here a non-empty directory at the {@code .corrupt} path makes the copy fail.
+	 * When the backup itself fails, loading stops with an error and the unreadable file is left as it is. Writing defaults
+	 * over it would destroy the only copy of the user's settings (A9 finding F3).
 	 *
 	 * @throws IOException if the test files cannot be written or read
 	 */
 	@Test
-	void defaultsOverwriteFileEvenWhenBackupFails() throws IOException {
+	void unbackableFileIsNotOverwrittenAndLoadFails() throws IOException {
 		Path configPath = temporaryDirectory.resolve("config.json");
-		Files.write(configPath, new byte[] {'{', (byte) 0xFF, '}'});
+		byte[] original = {'{', (byte) 0xFF, '}'};
+		Files.write(configPath, original);
 		Path blockingDirectory = temporaryDirectory.resolve("config.json.corrupt");
 		Files.createDirectories(blockingDirectory);
 		Files.writeString(blockingDirectory.resolve("occupant"), "x", StandardCharsets.UTF_8);
+		ConfigManager<FascinatedConfig> manager = fascinatedManager(configPath);
 
-		fascinatedManager(configPath).load();
+		Assertions.assertThrows(IllegalStateException.class, manager::load);
 
-		Assertions.assertEquals(readGolden("config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
+		Assertions.assertArrayEquals(original, Files.readAllBytes(configPath));
 		Assertions.assertTrue(Files.isDirectory(blockingDirectory));
 	}
 

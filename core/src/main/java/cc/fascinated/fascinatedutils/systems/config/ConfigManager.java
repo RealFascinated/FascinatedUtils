@@ -33,9 +33,9 @@ public class ConfigManager<R extends GsonSerializable<R>> {
     /**
      * Reads and deserialises the root config from disk.
      * If the on-disk version is behind the current code version, the config is saved again under the current version.
-     * If the file is missing or malformed, defaults are used and saved immediately.
+     * If the file is missing or malformed, defaults are used and saved immediately, after the malformed file is backed up.
      *
-     * @throws IllegalStateException if the on-disk version is newer than the code version
+     * @throws IllegalStateException if the on-disk version is newer than the code version, or a malformed file cannot be backed up
      */
     public void load() {
         if (!Files.exists(filePath)) {
@@ -77,16 +77,17 @@ public class ConfigManager<R extends GsonSerializable<R>> {
 
     /**
      * Copies a config file that could not be read or parsed to a {@code .corrupt} sibling so the defaults written
-     * next do not destroy it.
+     * next do not destroy it. When the copy fails, the defaults are never written over the file, so loading fails.
      *
      * @param cause why the file was rejected
+     * @throws IllegalStateException if the file could not be backed up
      */
     private void backUpUnreadableConfig(Exception cause) {
         try {
             Path backupPath = AtomicFiles.INSTANCE.quarantine(filePath, true);
             log.warn("Config {} could not be loaded ({}); original saved to {}", filePath, cause.toString(), backupPath);
         } catch (IOException backupError) {
-            log.warn("Config {} could not be loaded ({}) and could not be backed up: {}", filePath, cause.toString(), backupError.toString());
+            throw new IllegalStateException("Config " + filePath + " could not be loaded (" + cause + ") and could not be backed up; not overwriting it", backupError);
         }
     }
 
