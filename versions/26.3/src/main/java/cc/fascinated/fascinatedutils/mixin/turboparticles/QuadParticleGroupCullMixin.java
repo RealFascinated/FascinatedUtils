@@ -23,6 +23,6 @@ public class QuadParticleGroupCullMixin {
         if (!TurboParticles.INSTANCE.isEnabled()) {
             return iterator;
         }
-        return new CulledParticleIterator(iterator);
+        return new CulledParticleIterator<>(iterator);
     }
 }

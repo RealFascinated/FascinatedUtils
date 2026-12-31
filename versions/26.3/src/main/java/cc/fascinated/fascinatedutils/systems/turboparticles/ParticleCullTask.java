@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 public class ParticleCullTask extends AbstractCullTask {
     private static final int SLEEP_DELAY = 20;
@@ -30,8 +31,15 @@ public class ParticleCullTask extends AbstractCullTask {
     @Getter
     private volatile int culledParticleCount = 0;
 
-    public ParticleCullTask(OcclusionCullingInstance culling) {
-        super(culling, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS, CULL_PASS_SECTION);
+    /**
+     * Creates the particle cull task.
+     *
+     * @param culling the occlusion culler
+     * @param inWorld whether a level and player are loaded
+     * @param paused  whether the game is paused
+     */
+    public ParticleCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused) {
+        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS, CULL_PASS_SECTION);
     }
 
     @Override

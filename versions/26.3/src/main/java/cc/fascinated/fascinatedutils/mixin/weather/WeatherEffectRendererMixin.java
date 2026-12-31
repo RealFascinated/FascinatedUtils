@@ -40,7 +40,7 @@ public class WeatherEffectRendererMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void alumite$beginWeatherFrame(ClientLevel level, float partialTicks, Vec3 cameraPosition, WeatherRenderState renderState, CallbackInfo callbackInfo) {
-        TurboWeather.INSTANCE.beginFrame(level);
+        TurboWeather.INSTANCE.beginFrame(level.getGameTime(), level);
     }
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I"))

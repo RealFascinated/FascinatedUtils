@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.turboweather;
 
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
-import net.minecraft.world.level.Level;
 
 import lombok.Getter;
 
@@ -20,33 +19,27 @@ public class TurboWeather {
     private final ColumnTable precipitations = new ColumnTable();
     private final ColumnTable lights = new ColumnTable();
 
-    private WeakReference<Level> cachedLevel = new WeakReference<>(null);
-    private long gameTime;
     @Getter
     private boolean enabled;
 
     /**
-     * Prepares the cache for one weather extraction pass.
+     * Prepares the caches for one weather extraction pass.
      *
-     * @param level the level the weather is extracted for
+     * @param gameTime      the level's game time, which picks each column's refresh bucket
+     * @param levelIdentity the level the weather is extracted for; a different identity empties the caches
      */
-    public void beginFrame(Level level) {
+    public void beginFrame(long gameTime, Object levelIdentity) {
         enabled = Settings.INSTANCE.getTurboWeather().isEnabled();
         if (!enabled) {
             // Forget the level so re-enabling starts from an empty cache.
-            cachedLevel = new WeakReference<>(null);
+            heights.forget();
+            precipitations.forget();
+            lights.forget();
             return;
         }
-        heights.snapshotAndReset();
-        precipitations.snapshotAndReset();
-        lights.snapshotAndReset();
-        gameTime = level.getGameTime();
-        if (cachedLevel.get() != level) {
-            cachedLevel = new WeakReference<>(level);
-            heights.clear();
-            precipitations.clear();
-            lights.clear();
-        }
+        heights.begin(gameTime, levelIdentity);
+        precipitations.begin(gameTime, levelIdentity);
+        lights.begin(gameTime, levelIdentity);
     }
 
     public ColumnTable heights() {
@@ -68,6 +61,8 @@ public class TurboWeather {
         private final long[] keys = new long[TABLE_SIZE];
         private final int[] buckets = new int[TABLE_SIZE];
         private final int[] values = new int[TABLE_SIZE];
+        private WeakReference<Object> cachedLevel = new WeakReference<>(null);
+        private long gameTime;
         private int slot;
         private int bucket;
         private long key;
@@ -81,6 +76,28 @@ public class TurboWeather {
 
         private ColumnTable() {
             clear();
+        }
+
+        /**
+         * Starts a frame: keeps the stats, adopts the game time and empties the table when the level changed.
+         *
+         * @param gameTime      the level's game time for this frame
+         * @param levelIdentity the level the values belong to
+         */
+        private void begin(long gameTime, Object levelIdentity) {
+            snapshotAndReset();
+            this.gameTime = gameTime;
+            if (cachedLevel.get() != levelIdentity) {
+                cachedLevel = new WeakReference<>(levelIdentity);
+                clear();
+            }
+        }
+
+        /**
+         * Forgets the level so the next {@link #begin(long, Object)} starts from an empty table.
+         */
+        private void forget() {
+            cachedLevel = new WeakReference<>(null);
         }
 
         private void snapshotAndReset() {

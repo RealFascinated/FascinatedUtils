@@ -414,6 +414,7 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 - **Changes:** inject `BooleanSupplier` for "in world" and pause; `FrustumView` implemented by the frustum accessor; `CulledParticleIterator` generic over `Cullable`; `ColumnTable` takes `long gameTime` and a level identity; block model cache stays wholly platform; decode stays in mc and `TextureSink` receives ready images.
 - **Constraints:** cull thread only reads snapshots and writes `volatile` flags and restores visibility on exit; never two threads of a kind; async particle tick awaited before extraction, `setLevel`, `clearParticles`, `countParticles`; off-thread sounds reposted; local player never replaced; both `Level.random` and `ParticleEngine.random` thread safe.
 - **Guidance:** add core stress tests for `CullSnapshotBuffers` and `AsyncParticleTicker.await`.
+- **As built:** both classes stay in `versions/26.3` until P4, so their stress tests are in `versions/26.3/src/test` and move to `core` with them.
 - **Result:** turbo policy is portable.
 - **Verify:** full gates with `--turbo-check`; `scripts/perf-deep.sh --target 26.3 5 10`.
 - **Accept:** Turbo on beats off by at least 2% as before; soak clean.

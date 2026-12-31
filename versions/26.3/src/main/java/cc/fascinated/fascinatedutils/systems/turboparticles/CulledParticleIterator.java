@@ -2,18 +2,20 @@ package cc.fascinated.fascinatedutils.systems.turboparticles;
 
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.client.particle.SingleQuadParticle;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 /**
- * Skips particles the cull worker has hidden, so the render loop never frustum-tests or extracts them.
+ * Skips elements the cull worker has hidden, so the render loop never frustum-tests or extracts them. Elements that are
+ * not {@link Cullable} are never skipped.
+ *
+ * @param <T> the element type of the wrapped iterator
  */
 @RequiredArgsConstructor
-public class CulledParticleIterator implements Iterator<SingleQuadParticle> {
-    private final Iterator<SingleQuadParticle> delegate;
-    private SingleQuadParticle nextParticle;
+public class CulledParticleIterator<T> implements Iterator<T> {
+    private final Iterator<T> delegate;
+    private T nextElement;
     private boolean nextReady;
     private boolean canRemove;
 
@@ -21,9 +23,9 @@ public class CulledParticleIterator implements Iterator<SingleQuadParticle> {
     public boolean hasNext() {
         while (!nextReady && delegate.hasNext()) {
             canRemove = false;
-            SingleQuadParticle particle = delegate.next();
-            if (!(particle instanceof Cullable cullable) || !cullable.alumite$isCulled()) {
-                nextParticle = particle;
+            T element = delegate.next();
+            if (!(element instanceof Cullable cullable) || !cullable.alumite$isCulled()) {
+                nextElement = element;
                 nextReady = true;
             }
         }
@@ -31,15 +33,15 @@ public class CulledParticleIterator implements Iterator<SingleQuadParticle> {
     }
 
     @Override
-    public SingleQuadParticle next() {
+    public T next() {
         if (!hasNext()) {
             throw new NoSuchElementException();
         }
-        SingleQuadParticle particle = nextParticle;
-        nextParticle = null;
+        T element = nextElement;
+        nextElement = null;
         nextReady = false;
         canRemove = true;
-        return particle;
+        return element;
     }
 
     @Override

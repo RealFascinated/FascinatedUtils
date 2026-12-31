@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
+import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.common.culling.CullThreadLifecycle;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -26,7 +27,8 @@ public class TurboParticles {
     private int captureTickCounter;
     @Getter
     private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
-    private final CullThreadLifecycle<ParticleCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboParticles().isEnabled(), () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling()), "FascinatedUtils-ParticleCulling", () -> {
+    private final CullGameState gameState = new CullGameState();
+    private final CullThreadLifecycle<ParticleCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboParticles().isEnabled(), gameState::inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-ParticleCulling", () -> {
         snapshotTick = -1;
         captureTickCounter = 0;
     });

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.turboentities;
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullCounters;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
+import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.common.culling.CullThreadLifecycle;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -73,7 +74,8 @@ public class TurboEntities {
     private Frustum viewFrustum;
 
     private int cullSnapshotTickCounter;
-    private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboEntities().isEnabled(), () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling()), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
+    private final CullGameState gameState = new CullGameState();
+    private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle = new CullThreadLifecycle<>(() -> Settings.INSTANCE.getTurboEntities().isEnabled(), gameState::inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
 
     /**
      * Duration of the most recent cull snapshot capture on the client thread.

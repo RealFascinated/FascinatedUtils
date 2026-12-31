@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.texture;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import cc.fascinated.fascinatedutils.platform.gui.TextureSink;
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.gui.core.PixelSize;
@@ -10,8 +11,6 @@ import cc.fascinated.fascinatedutils.gui.core.PixelSize;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -36,11 +35,13 @@ import com.google.common.hash.Hashing;
 @Slf4j
 public class TextureManager {
 
-    public static final TextureManager INSTANCE = new TextureManager();
+    public static final TextureManager INSTANCE = new TextureManager(new MinecraftTextureSink());
 
     // Decoded images take width * height * 4 bytes of native memory plus VRAM; 64M pixels is about 256 MB.
     private static final long MAX_IMAGE_PIXELS = 64L * 1024 * 1024;
     private static final long FAILURE_RETRY_MILLIS = TimeUnit.MINUTES.toMillis(1);
+
+    private final TextureSink textureSink;
 
     // Resolved once per (path, height) so the per-frame lookup does not rebuild the cache id string.
     private final Map<LocalRequest, LocalKey> localKeys = new ConcurrentHashMap<>();
@@ -48,21 +49,31 @@ public class TextureManager {
     // Failed id -> time of failure; a failed texture is retried after FAILURE_RETRY_MILLIS.
     private final Map<String, Long> failedAtMillis = new ConcurrentHashMap<>();
 
-    private final Cache<String, RegisteredTexture> textures = CacheBuilder.newBuilder()
-            .expireAfterAccess(30, TimeUnit.MINUTES)
-            .maximumWeight(512 * 1024 * 1024L) // 512 MB cap
-            .weigher((String textureKey, RegisteredTexture texture) -> (int) Math.min(texture.loaded().size(), Integer.MAX_VALUE))
-            .removalListener(notification -> {
-                // Skip release for REPLACED: the new texture's registerTexture() already called
-                // mc.getTextureManager().register(), which closes the old DynamicTexture. Calling
-                // release() here would destroy the newly registered texture, permanently breaking it.
-                if (notification.getValue() != null && notification.getCause() != RemovalCause.REPLACED) {
-                    Minecraft.getInstance().getTextureManager().release(notification.getValue().assetId());
-                    inFlight.remove(notification.getKey());
-                    failedAtMillis.remove(notification.getKey());
-                }
-            })
-            .build();
+    private final Cache<String, RegisteredTexture> textures;
+
+    /**
+     * Creates a texture manager that hands decoded images to the given sink.
+     *
+     * @param textureSink registers and releases the textures on the client thread
+     */
+    private TextureManager(TextureSink textureSink) {
+        this.textureSink = textureSink;
+        this.textures = CacheBuilder.newBuilder()
+                .expireAfterAccess(30, TimeUnit.MINUTES)
+                .maximumWeight(512 * 1024 * 1024L) // 512 MB cap
+                .weigher((String textureKey, RegisteredTexture texture) -> (int) Math.min(texture.loaded().size(), Integer.MAX_VALUE))
+                .removalListener(notification -> {
+                    // Skip release for REPLACED: the new texture's registerTexture() already called
+                    // mc.getTextureManager().register(), which closes the old DynamicTexture. Calling
+                    // release() here would destroy the newly registered texture, permanently breaking it.
+                    if (notification.getValue() != null && notification.getCause() != RemovalCause.REPLACED) {
+                        textureSink.release(notification.getValue().assetId());
+                        inFlight.remove(notification.getKey());
+                        failedAtMillis.remove(notification.getKey());
+                    }
+                })
+                .build();
+    }
 
     /**
      * Returns the loaded texture for the given local file path, or {@code null} if not yet loaded.
@@ -152,7 +163,7 @@ public class TextureManager {
     }
 
     /**
-     * Registers a decoded {@link NativeImage} as a {@link DynamicTexture} on the main thread's texture manager.
+     * Registers a decoded {@link NativeImage} through the texture sink on the main thread.
      * Closes the image after upload and stores the size.
      *
      * <p>Must be called on the main thread.
@@ -160,16 +171,8 @@ public class TextureManager {
     private void registerTexture(String id, AssetId asset, NativeImage image, long byteSize) {
         int width = image.getWidth();
         int height = image.getHeight();
-        Identifier identifier = MinecraftAsset.identifier(asset);
-        DynamicTexture texture;
-        try {
-            texture = new DynamicTexture(identifier::toString, image);
-            texture.upload();
-        } finally {
-            image.close();
-        }
-        Minecraft.getInstance().getTextureManager().register(identifier, texture);
-        textures.put(id, new RegisteredTexture(identifier, new LoadedTexture(new MinecraftAsset(asset, texture), byteSize, new PixelSize(width, height))));
+        textureSink.upload(asset, new NativeDecodedImage(image));
+        textures.put(id, new RegisteredTexture(asset, new LoadedTexture(new MinecraftAsset(asset), byteSize, new PixelSize(width, height))));
     }
 
     private NativeImage downscaleIfNeeded(NativeImage image, int maxHeight) {
@@ -240,7 +243,7 @@ public class TextureManager {
         }
     }
 
-    private record RegisteredTexture(Identifier assetId, LoadedTexture loaded) {}
+    private record RegisteredTexture(AssetId assetId, LoadedTexture loaded) {}
 
     public record LoadedTexture(TextureRef id, long size, PixelSize pixelSize) {}
 }

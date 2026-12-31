@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.common.culling;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.client.Minecraft;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -16,6 +15,7 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class CullThreadLifecycle<T extends AbstractCullTask> {
     private final BooleanSupplier settingEnabled;
+    private final BooleanSupplier inWorld;
     private final Supplier<T> taskFactory;
     private final String threadName;
     private final Runnable onThreadStarted;
@@ -44,7 +44,7 @@ public class CullThreadLifecycle<T extends AbstractCullTask> {
     }
 
     private boolean shouldRun() {
-        return settingEnabled.getAsBoolean() && Minecraft.getInstance().level != null;
+        return settingEnabled.getAsBoolean() && inWorld.getAsBoolean();
     }
 
     public void onClientStarted() {

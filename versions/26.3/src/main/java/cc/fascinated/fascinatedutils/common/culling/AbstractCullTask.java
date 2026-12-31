@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
 
 /**
  * Background worker that culls a published snapshot against the latest camera and frustum handed over by the render thread.
@@ -30,6 +31,8 @@ public abstract class AbstractCullTask implements Runnable {
     private static final int OCCLUSION_RANGE = 128;
 
     private final OcclusionCullingInstance culling;
+    private final BooleanSupplier inWorld;
+    private final BooleanSupplier paused;
     private final Vec3d aabbMin = new Vec3d(0, 0, 0);
     private final Vec3d aabbMax = new Vec3d(0, 0, 0);
     private final Vec3d cameraVec3d = new Vec3d(0, 0, 0);
@@ -44,15 +47,27 @@ public abstract class AbstractCullTask implements Runnable {
     private volatile Thread cullThread = null;
     private volatile boolean inGame = false;
     private volatile CullFrame frame = new CullFrame(Vec3.ZERO, null);
-    private Frustum passFrustum = null;
+    private FrustumView passFrustum = null;
     @Getter
     private volatile long lastPassNanos = 0L;
     @Getter(AccessLevel.PROTECTED)
     private Vec3 lastCameraPos = Vec3.ZERO;
     private long lastFrustumCopyNanos = 0L;
 
-    protected AbstractCullTask(OcclusionCullingInstance culling, int sleepMillis, long frustumCopyIntervalNanos, PerfProbe.Section cullPassSection) {
+    /**
+     * Creates a cull task.
+     *
+     * @param culling                 the occlusion culler, from {@link #createOcclusionCulling()}
+     * @param inWorld                 whether a level and player are loaded; the worker idles and hands off nothing otherwise
+     * @param paused                  whether the game is paused; the worker keeps its last culled flags while paused
+     * @param sleepMillis             how long the worker sleeps between camera checks
+     * @param frustumCopyIntervalNanos minimum time between frustum copies taken from the render thread
+     * @param cullPassSection         the perf section that times one pass
+     */
+    protected AbstractCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused, int sleepMillis, long frustumCopyIntervalNanos, PerfProbe.Section cullPassSection) {
         this.culling = culling;
+        this.inWorld = inWorld;
+        this.paused = paused;
         this.sleepMillis = sleepMillis;
         this.frustumCopyIntervalNanos = frustumCopyIntervalNanos;
         this.cullPassSection = cullPassSection;
@@ -92,7 +107,7 @@ public abstract class AbstractCullTask implements Runnable {
                     break;
                 }
                 // While the game is paused nothing moves, so keep the last culled flags instead of re-running passes.
-                if (!inGame || Minecraft.getInstance().isPaused()) {
+                if (!inGame || paused.getAsBoolean()) {
                     continue;
                 }
 
@@ -124,7 +139,8 @@ public abstract class AbstractCullTask implements Runnable {
      * @param frustum        the frustum matching the camera position, or null when the task does not frustum-test
      */
     public void cullPass(Vec3 cameraPosition, Frustum frustum) {
-        passFrustum = frustum;
+        // One view per pass keeps the per-subject box test on the interface instead of a cast to the accessor.
+        passFrustum = frustum == null ? null : (minX, minY, minZ, maxX, maxY, maxZ) -> ((FrustumAccess) frustum).alumite$cubeInFrustum(minX, minY, minZ, maxX, maxY, maxZ);
         lastCameraPos = cameraPosition;
         cameraVec3d.set(cameraPosition.x, cameraPosition.y, cameraPosition.z);
         boolean recording = PerfProbe.INSTANCE.isRecording();
@@ -191,8 +207,7 @@ public abstract class AbstractCullTask implements Runnable {
      * @return true when the frame was handed over, false when not in a level
      */
     public boolean handOffFrame(Camera renderCamera, Frustum liveFrustum) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null) {
+        if (!inWorld.getAsBoolean()) {
             inGame = false;
             return false;
         }
@@ -276,7 +291,7 @@ public abstract class AbstractCullTask implements Runnable {
         }
 
         if (usesFrustum() && passFrustum != null) {
-            int intersection = ((FrustumAccess) passFrustum).alumite$cubeInFrustum(minX, minY, minZ, maxX, maxY, maxZ);
+            int intersection = passFrustum.cubeInFrustum(minX, minY, minZ, maxX, maxY, maxZ);
             if (intersection != -2 && intersection != -1) {
                 return false;
             }

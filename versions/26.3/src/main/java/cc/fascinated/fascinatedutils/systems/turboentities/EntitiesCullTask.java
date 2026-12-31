@@ -22,6 +22,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 public class EntitiesCullTask extends AbstractCullTask {
     private static final int SLEEP_DELAY = 10;
@@ -39,8 +40,15 @@ public class EntitiesCullTask extends AbstractCullTask {
     @Getter
     private volatile int culledBlockEntityCount = 0;
 
-    public EntitiesCullTask(OcclusionCullingInstance culling) {
-        super(culling, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS, CULL_PASS_SECTION);
+    /**
+     * Creates the entity cull task.
+     *
+     * @param culling the occlusion culler
+     * @param inWorld whether a level and player are loaded
+     * @param paused  whether the game is paused
+     */
+    public EntitiesCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused) {
+        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS, CULL_PASS_SECTION);
     }
 
     @Override

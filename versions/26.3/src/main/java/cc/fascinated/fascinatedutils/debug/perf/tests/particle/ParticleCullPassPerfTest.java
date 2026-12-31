@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.particle;
 
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
+import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.ParticlesPerfScene;
@@ -16,6 +17,7 @@ import java.util.List;
  * {@link ParticleCullTask} so the live cull thread's state is not shared.
  */
 public class ParticleCullPassPerfTest extends PerfTest {
+    private final CullGameState gameState = new CullGameState();
     private ParticleCullTask cullTask;
     private ParticleEngineAccess particleEngine;
     private Vec3 cameraPosition;
@@ -27,7 +29,7 @@ public class ParticleCullPassPerfTest extends PerfTest {
     @Override
     public void setup() {
         Minecraft minecraft = Minecraft.getInstance();
-        cullTask = new ParticleCullTask(AbstractCullTask.createOcclusionCulling());
+        cullTask = new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused);
         particleEngine = (ParticleEngineAccess) minecraft.particleEngine;
         cameraPosition = minecraft.gameRenderer.mainCamera().position();
     }

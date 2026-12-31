@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.entity;
 
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
+import cc.fascinated.fascinatedutils.common.culling.CullGameState;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.impl.EntitiesPerfScene;
@@ -15,6 +16,7 @@ import java.util.List;
  * private {@link EntitiesCullTask} so the live cull thread is not shared.
  */
 public class EntitySnapshotPublishPerfTest extends PerfTest {
+    private final CullGameState gameState = new CullGameState();
     private EntitiesCullTask cullTask;
 
     public EntitySnapshotPublishPerfTest() {
@@ -23,7 +25,7 @@ public class EntitySnapshotPublishPerfTest extends PerfTest {
 
     @Override
     public void setup() {
-        cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling());
+        cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), gameState::inWorld, gameState::paused);
     }
 
     @Override
