@@ -18,7 +18,10 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | P3-T08 | pass | pass | pass | click and Esc routes for viewer, mod settings and waypoint edit | `7abc40c3` |
 | Gallery crash fix | tests pass | - | gallery viewed with 1 and 6 images | tests failed before the fix | `543b8450` |
 | P3-T09 | pass | pass | pass | scoreboard and boss bar update live | `7953173f`, `e482606e`, `61e4d569` |
-| P3-T10 | pass | pass | not run on the final tree | culling and particle stress tests | this commit |
+| P3-T10 | pass | pass | not run on the final tree | culling and particle stress tests | `a438cb7b` |
+| P3-T11 | pass | pass | not run | capability test; no `INSTANCE` cycle outside the perf harness | `c60e4e5b`, `77dce0c8` |
+| P9-T02 | pass | pass | not run | U4, U5 deletion, U6 trust and size limits | `31267b2d` |
+| P3-T13 | pass | pass | not run | D4 to D17 data tests (D7 at overlay level only) | `22257996` |
 
 ## Not verified
 
@@ -33,3 +36,5 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | Forgejo release step against the real server | Only runs on `main` |
 | Gallery thumbnail click through to the viewer | Not run |
 | IntelliJ sync after the verification metadata fix | Needs the owner |
+| U5 "a stale staged file is not applied at shutdown", updater redirect loop over real HTTP | No test drives shutdown or a live redirect |
+| D7 through the real HUD host module | Covered only at the generic overlay level |
