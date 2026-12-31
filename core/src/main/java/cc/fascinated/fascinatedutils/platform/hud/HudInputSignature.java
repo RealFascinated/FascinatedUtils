@@ -1,9 +1,7 @@
-package cc.fascinated.fascinatedutils.systems.hud.panel;
-
-import org.jspecify.annotations.Nullable;
+package cc.fascinated.fascinatedutils.platform.hud;
 
 /**
- * A running 64-bit fingerprint of everything a {@link HudPanel} reads while composing. The framework compares the
+ * A running 64-bit fingerprint of everything a HUD panel reads while composing. The framework compares the
  * fingerprint of this frame with the one the panel's node tree was built from and only composes again when it
  * differs. Each panel owns one instance that is reset and refilled every frame, so hashing never allocates.
  */
@@ -13,7 +11,10 @@ public class HudInputSignature {
 
     private long value = SEED;
 
-    void reset() {
+    /**
+     * Restarts the fingerprint so the next frame's inputs are hashed from scratch.
+     */
+    public void reset() {
         value = SEED;
     }
 
@@ -76,7 +77,7 @@ public class HudInputSignature {
      * @param input the value to mix in, or {@code null}
      * @return this signature
      */
-    public HudInputSignature add(@Nullable Object input) {
+    public HudInputSignature add(Object input) {
         return add(input == null ? 0 : input.hashCode());
     }
 

@@ -1,8 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.wawla;
 
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.platform.gui.ItemIcons;
-import cc.fascinated.fascinatedutils.mixininterface.MultiPlayerGameModeAccess;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
@@ -20,22 +18,9 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.Sculk
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.SweetBerryExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.TargetExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.hud.WawlaHudPanel;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.*;
 
@@ -43,7 +28,6 @@ public class WawlaWidget extends HudHostModule {
 
     private static final Map<Block, WawlaBlockExtension<?>> BLOCK_EXTENSIONS = new HashMap<>();
     private static final List<WawlaEntityExtension<?>> ENTITY_EXTENSIONS = new ArrayList<>();
-    private static CrosshairTarget editorCrosshairPreview;
 
 
     public WawlaWidget(Translator translator) {
@@ -86,75 +70,24 @@ public class WawlaWidget extends HudHostModule {
         ENTITY_EXTENSIONS.add(extension);
     }
 
-    private static String formatSourceName(String namespace) {
-        if (namespace == null || namespace.isBlank() || namespace.equals("minecraft")) {
-            return "Minecraft";
-        }
-        return FabricLoader.getInstance().getModContainer(namespace)
-                .map(modContainer -> modContainer.getMetadata().getName())
-                .orElse(namespace);
+    /**
+     * The extra lines a registered block extension adds for a block state.
+     *
+     * @param blockState the block state under the crosshair
+     * @return the subtitle lines, empty when no extension is registered for the block
+     */
+    public static List<String> blockSubtitles(BlockState blockState) {
+        WawlaBlockExtension<?> blockExtension = BLOCK_EXTENSIONS.get(blockState.getBlock());
+        return blockExtension != null ? blockExtension.getExtension(blockState) : List.of();
     }
 
-    private static float resolveBreakProgress(Minecraft mc, BlockPos blockPos) {
-        if (mc.gameMode == null || !mc.gameMode.isDestroying()) {
-            return 0f;
-        }
-        MultiPlayerGameModeAccess accessor = (MultiPlayerGameModeAccess) mc.gameMode;
-        BlockPos currentBreakingPos = accessor.alumite$getCurrentBreakingPos();
-        if (currentBreakingPos == null || !currentBreakingPos.equals(blockPos)) {
-            return 0f;
-        }
-        return Math.clamp(mc.gameMode.getDestroyStage() / 10f, 0f, 1f);
+    /**
+     * The extra lines every registered entity extension adds for an entity.
+     *
+     * @param entity the entity under the crosshair
+     * @return the subtitle lines in registration order
+     */
+    public static List<String> entitySubtitles(Entity entity) {
+        return ENTITY_EXTENSIONS.stream().filter(extension -> extension.matches(entity)).flatMap(extension -> extension.apply(entity).stream()).toList();
     }
-
-    public @Nullable CrosshairTarget resolveCrosshairTarget(boolean editorMode) {
-        if (editorMode) {
-            if (editorCrosshairPreview == null) {
-                editorCrosshairPreview = new CrosshairTarget("Sandstone", null, "Minecraft", new ItemStack(Items.SANDSTONE), 0.65f, true, List.of());
-            }
-            return editorCrosshairPreview;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) {
-            return null;
-        }
-        HitResult crosshairTarget = mc.hitResult;
-        if (crosshairTarget == null || crosshairTarget.getType() == HitResult.Type.MISS) {
-            return null;
-        }
-
-        if (crosshairTarget.getType() == HitResult.Type.BLOCK && crosshairTarget instanceof BlockHitResult blockHit) {
-            BlockPos blockPos = blockHit.getBlockPos();
-            var blockState = mc.level.getBlockState(blockPos);
-            var block = blockState.getBlock();
-            String displayName = block.getName().getString();
-            String sourceName = formatSourceName(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
-            Item iconItem = block.asItem();
-            ItemStack iconStack = ItemIcons.iconStack(iconItem == Items.AIR ? Items.SANDSTONE : iconItem);
-            float breakProgress = resolveBreakProgress(mc, blockPos);
-            WawlaBlockExtension<?> blockExtension = BLOCK_EXTENSIONS.get(block);
-            List<String> subtitleLines = blockExtension != null ? blockExtension.getExtension(blockState) : List.of();
-            return new CrosshairTarget(displayName, null, sourceName, iconStack, breakProgress, breakProgress > 0f, subtitleLines);
-        }
-        if (crosshairTarget.getType() == HitResult.Type.ENTITY && crosshairTarget instanceof EntityHitResult entityHit) {
-            Entity entity = entityHit.getEntity();
-            String displayName = entity.getName().getString();
-            String entityName = entity.getType().getDescription().getString();
-            String sourceName = formatSourceName(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
-            ItemStack iconStack;
-            if (entity instanceof Player player) {
-                iconStack = new ItemStack(Items.PLAYER_HEAD);
-                iconStack.set(DataComponents.PROFILE, player.getProfile());
-            }
-            else {
-                iconStack = SpawnEggItem.byId(entity.getType()).map(spawnEgg -> ItemIcons.iconStack(spawnEgg.value())).orElse(ItemStack.EMPTY);
-            }
-            List<String> entitySubtitleLines = ENTITY_EXTENSIONS.stream().filter(ext -> ext.matches(entity)).flatMap(ext -> ext.apply(entity).stream()).toList();
-            return new CrosshairTarget(displayName, entityName, sourceName, iconStack, 0f, false, entitySubtitleLines);
-        }
-        return null;
-    }
-
-    public record CrosshairTarget(String displayName, String entityName, String sourceName, ItemStack iconStack,
-                                  float breakProgress, boolean showBreakBar, List<String> subtitleLines) {}
 }

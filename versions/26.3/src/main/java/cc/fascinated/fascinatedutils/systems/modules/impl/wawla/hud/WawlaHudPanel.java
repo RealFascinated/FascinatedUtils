@@ -8,17 +8,17 @@ import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.PadNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.ItemStackNode;
-import cc.fascinated.fascinatedutils.platform.gui.ItemIcons;
 import cc.fascinated.fascinatedutils.gui.node.layout.OverlayNode;
 import cc.fascinated.fascinatedutils.gui.node.display.ProgressBarNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiColor;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
-import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
+import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftTargetProbe;
+import cc.fascinated.fascinatedutils.platform.hud.TargetProbe;
+import cc.fascinated.fascinatedutils.platform.hud.TargetProbe.Target;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget;
-import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaWidget.CrosshairTarget;
-import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -40,22 +40,21 @@ public class WawlaHudPanel extends HudPanel {
     private static final String SUBTITLE_OPEN = "<color:" + Colors.rgbHex(SUBTITLE_COLOR) + ">";
     private static final String SOURCE_OPEN = "<i><color:" + Colors.rgbHex(SOURCE_COLOR) + ">";
 
-    private final WawlaWidget wawlaWidget;
+    private static final TargetProbe TARGET_PROBE = new MinecraftTargetProbe();
+
     private final FadeInAnim fadeAnim = new FadeInAnim(100f);
     private final FadeInAnim breakBarAnim = new FadeInAnim(150f);
-    @Nullable
-    private CrosshairTarget lastCrosshairTarget;
+    private @Nullable Target lastCrosshairTarget;
     private float smoothedBreakProgress;
     private float secondsWithoutTarget;
 
     public WawlaHudPanel(WawlaWidget wawlaWidget) {
         super(wawlaWidget, "wawla", 0f);
-        this.wawlaWidget = wawlaWidget;
     }
 
     @Override
     protected void tick(float deltaSeconds, boolean editorMode) {
-        CrosshairTarget displayTarget = wawlaWidget.resolveCrosshairTarget(editorMode);
+        Target displayTarget = editorMode ? TARGET_PROBE.readPreview() : TARGET_PROBE.read();
 
         fadeAnim.tick(deltaSeconds);
         breakBarAnim.tick(deltaSeconds);
@@ -91,20 +90,19 @@ public class WawlaHudPanel extends HudPanel {
 
     @Override
     protected void hashInputs(HudInputSignature signature) {
-        CrosshairTarget target = lastCrosshairTarget;
+        Target target = lastCrosshairTarget;
         if (!fadeAnim.isVisible() || target == null) {
             signature.add(false);
             return;
         }
         // The break bar's fill and both fades are read live while drawing, so only its presence and the target's content count.
-        ItemStack iconStack = target.iconStack();
-        signature.add(true).add(breakBarAnim.isVisible()).add(target.displayName()).add(target.entityName()).add(target.sourceName()).add(target.subtitleLines())
-                .add(iconStack.getCount()).add(ItemStack.hashItemAndComponents(iconStack));
+        signature.add(true).add(breakBarAnim.isVisible());
+        TARGET_PROBE.hashInto(signature);
     }
 
     @Override
     protected @Nullable UiNode compose(HudComposeContext context) {
-        CrosshairTarget target = lastCrosshairTarget;
+        Target target = lastCrosshairTarget;
         if (!fadeAnim.isVisible() || target == null) {
             return null;
         }
@@ -131,7 +129,7 @@ public class WawlaHudPanel extends HudPanel {
      * The icon beside the title, subtitle and source lines, centered on each other. Names come from the server
      * (entity names, custom block names), so they are escaped and cannot inject MiniMessage tags.
      */
-    private RowNode targetRow(HudComposeContext context, CrosshairTarget target) {
+    private RowNode targetRow(HudComposeContext context, Target target) {
         String rawDisplayName = target.displayName();
         String strippedDisplayName = rawDisplayName == null ? "" : StringUtils.stripColors(rawDisplayName).trim();
         String titleName = strippedDisplayName.isEmpty() ? Objects.toString(target.entityName(), "") : rawDisplayName;
@@ -145,7 +143,7 @@ public class WawlaHudPanel extends HudPanel {
         }
         textColumn.addChild(context.text(SOURCE_OPEN + escapeMiniMessage(Objects.toString(target.sourceName(), "")) + "</color></i>").alignX(lineAlignment));
 
-        ItemStackNode icon = new ItemStackNode(ItemIcons.icon(target.iconStack())).alignY(0.5f);
+        ItemStackNode icon = new ItemStackNode(target.icon()).alignY(0.5f);
         RowNode row = new RowNode(0);
         if (rightAligned) {
             row.addChild(textColumn);

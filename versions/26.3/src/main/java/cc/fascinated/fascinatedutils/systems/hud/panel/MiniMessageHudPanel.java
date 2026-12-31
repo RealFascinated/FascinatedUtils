@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud.panel;
 
+import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;

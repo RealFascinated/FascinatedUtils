@@ -1,13 +1,13 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.hud;
 
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
-import java.util.IdentityHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.platform.gui.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
+import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
+import cc.fascinated.fascinatedutils.platform.hud.MinecraftStatusEffectView;
+import cc.fascinated.fascinatedutils.platform.hud.StatusEffectView;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
@@ -16,35 +16,30 @@ import cc.fascinated.fascinatedutils.gui.node.display.SpriteNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
-import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule.DisplayMode;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule.SortMode;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Hud;
-import net.minecraft.util.StringUtil;
-import net.minecraft.world.effect.MobEffectInstance;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Collection;
 import java.util.List;
 
 public class StatusEffectsHudPanel extends HudPanel {
 
+    private static final StatusEffectView STATUS_EFFECT_VIEW = new MinecraftStatusEffectView();
     private static final int ICON_SIZE = 18;
     private static final int ICON_TEXT_GAP = 5;
     private static final int TEXT_LINE_GAP = 1;
     private static final int ROW_GAP = 2;
+    private static final float TICKS_PER_SECOND = 20f;
     private final GuiAssets assets;
     private final SpriteRef previewSpeedIcon;
     private final SpriteRef previewPoisonIcon;
 
-    private final Map<Holder<MobEffect>, SpriteRef> effectSprites = new IdentityHashMap<>();
+    private final Map<AssetId, SpriteRef> effectSprites = new HashMap<>();
     private final StatusEffectsModule statusEffectsModule;
-    private final Minecraft minecraft = Minecraft.getInstance();
 
     public StatusEffectsHudPanel(StatusEffectsModule statusEffectsModule, GuiAssets assets) {
         super(statusEffectsModule, "status_effects", 56f);
@@ -54,16 +49,12 @@ public class StatusEffectsHudPanel extends HudPanel {
         previewPoisonIcon = assets.sprite(new AssetId("minecraft", "mob_effect/poison"));
     }
 
-    private SpriteRef resolveEffectSprite(Holder<MobEffect> effect) {
-        return assets.sprite(MinecraftAsset.id(Hud.getMobEffectSprite(effect)));
-    }
-
-    private String formatEffectNameWithAmplifier(MobEffectInstance effectInstance, boolean includeAmplifier) {
-        String effectName = effectInstance.getEffect().value().getDisplayName().getString();
+    private String formatEffectNameWithAmplifier(StatusEffectView.Effect effect, boolean includeAmplifier) {
+        String effectName = effect.name();
         if (!includeAmplifier) {
             return effectName;
         }
-        int amplifier = effectInstance.getAmplifier();
+        int amplifier = effect.amplifier();
         if (amplifier <= 0) {
             return effectName;
         }
@@ -85,34 +76,9 @@ public class StatusEffectsHudPanel extends HudPanel {
     @Override
     protected void hashInputs(HudInputSignature signature) {
         signature.add(statusEffectsModule.effectsShowDurationSetting()).add(statusEffectsModule.effectsDisplayMode())
-                .add(statusEffectsModule.effectsShowAmplifier()).add(statusEffectsModule.effectsSortMode());
-        if (minecraft.player == null) {
-            return;
-        }
-        boolean sortByDuration = statusEffectsModule.effectsSortMode() != SortMode.ALPHABETICAL;
-        Collection<MobEffectInstance> activeEffects = minecraft.player.getActiveEffects();
-        // Effects are combined without regard to order, except that duration sorting contributes each effect's rank.
-        long effectsHash = 0L;
-        for (MobEffectInstance effectInstance : activeEffects) {
-            if (!effectInstance.showIcon()) {
-                continue;
-            }
-            long effectHash = effectInstance.getEffect().hashCode();
-            effectHash = effectHash * 31L + effectInstance.getAmplifier();
-            effectHash = effectHash * 31L + (effectInstance.isInfiniteDuration() ? -1 : effectInstance.getDuration() / 20);
-            effectHash = effectHash * 31L + Float.floatToIntBits(durationFlashAlpha(effectInstance));
-            if (sortByDuration) {
-                int rank = 0;
-                for (MobEffectInstance other : activeEffects) {
-                    if (other.showIcon() && other.getDuration() > effectInstance.getDuration()) {
-                        rank++;
-                    }
-                }
-                effectHash = effectHash * 31L + rank;
-            }
-            effectsHash += effectHash * 0x9E3779B97F4A7C15L;
-        }
-        signature.add(effectsHash);
+                .add(statusEffectsModule.effectsShowAmplifier()).add(statusEffectsModule.effectsSortMode())
+                .add(statusEffectsModule.effectsFlashEndingSeconds());
+        STATUS_EFFECT_VIEW.hashInto(signature);
     }
 
     @Override
@@ -165,42 +131,46 @@ public class StatusEffectsHudPanel extends HudPanel {
         return new AlphaNode(() -> alpha).columnGap(0).addChild(text);
     }
 
-    private float durationFlashAlpha(MobEffectInstance effectInstance) {
-        if (effectInstance.isAmbient()) {
+    /**
+     * The flash alpha of an effect that is about to end: it blinks once per second inside the flash window. Ambient and
+     * infinite effects never blink.
+     *
+     * @param effect the effect as read from the game
+     * @return 1 when drawn, 0 when blinked off
+     */
+    private float durationFlashAlpha(StatusEffectView.Effect effect) {
+        if (effect.ambient()) {
             return 1f;
         }
-        int flashWindowTicks = Math.round(statusEffectsModule.effectsFlashEndingSeconds() * 20f);
+        int flashWindowTicks = Math.round(statusEffectsModule.effectsFlashEndingSeconds() * TICKS_PER_SECOND);
         if (flashWindowTicks <= 0) {
             return 1f;
         }
-        if (!effectInstance.endsWithin(flashWindowTicks)) {
+        if (effect.durationTicks() < 0 || effect.durationTicks() > flashWindowTicks) {
             return 1f;
         }
-        int remainingSeconds = effectInstance.getDuration() / 20;
+        int remainingSeconds = effect.durationTicks() / (int) TICKS_PER_SECOND;
         return (remainingSeconds % 2 == 0) ? 1f : 0f;
     }
 
     private List<EffectRow> resolveEffectRows(boolean editorMode) {
         boolean includeAmplifier = statusEffectsModule.effectsShowAmplifier();
 
-        if (minecraft.player != null) {
-            List<MobEffectInstance> activeEffects = new ArrayList<>(minecraft.player.getActiveEffects());
-            activeEffects.removeIf(effectInstance -> !effectInstance.showIcon());
+        List<StatusEffectView.Effect> activeEffects = new ArrayList<>(STATUS_EFFECT_VIEW.read());
+        if (!activeEffects.isEmpty()) {
             if (statusEffectsModule.effectsSortMode() == SortMode.ALPHABETICAL) {
-                activeEffects.sort(Comparator.comparing(effectInstance -> effectInstance.getEffect().value().getDisplayName().getString(), String.CASE_INSENSITIVE_ORDER));
+                activeEffects.sort(Comparator.comparing(StatusEffectView.Effect::name, String.CASE_INSENSITIVE_ORDER));
             }
             else {
-                activeEffects.sort(Comparator.comparingInt(MobEffectInstance::getDuration).reversed());
+                activeEffects.sort(Comparator.comparingInt(StatusEffectView.Effect::durationTicks).reversed());
             }
             List<EffectRow> newRows = new ArrayList<>(activeEffects.size());
-            for (MobEffectInstance effectInstance : activeEffects) {
-                String effectName = formatEffectNameWithAmplifier(effectInstance, includeAmplifier);
-                String durationText = effectInstance.isInfiniteDuration() ? statusEffectsModule.getTranslator().translate("effect.duration.infinite") : StringUtil.formatTickDuration(effectInstance.getDuration(), 20f);
-                newRows.add(new EffectRow(effectSprites.computeIfAbsent(effectInstance.getEffect(), this::resolveEffectSprite), effectName, durationText, durationFlashAlpha(effectInstance)));
+            for (StatusEffectView.Effect effect : activeEffects) {
+                String effectName = formatEffectNameWithAmplifier(effect, includeAmplifier);
+                String durationText = effect.durationTicks() < 0 ? statusEffectsModule.getTranslator().translate("effect.duration.infinite") : effect.durationText();
+                newRows.add(new EffectRow(effectSprites.computeIfAbsent(effect.sprite(), assets::sprite), effectName, durationText, durationFlashAlpha(effect)));
             }
-            if (!newRows.isEmpty()) {
-                return newRows;
-            }
+            return newRows;
         }
 
         if (editorMode) {

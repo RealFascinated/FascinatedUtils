@@ -13,7 +13,7 @@ import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.RowNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.WidestNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
-import cc.fascinated.fascinatedutils.systems.hud.panel.HudInputSignature;
+import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
