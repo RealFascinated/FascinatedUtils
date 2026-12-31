@@ -22,6 +22,15 @@ class AlumiteAuthManager {
 
     record SessionState(String accountKey, String accessToken, String refreshToken) {}
 
+    /**
+     * How a refresh attempt ended. Only {@link #REJECTED} may discard the stored refresh token.
+     */
+    enum RefreshOutcome {
+        REFRESHED,
+        REJECTED,
+        TRANSIENT_FAILURE
+    }
+
     private final AtomicReference<SessionState> session = new AtomicReference<>();
     private final Object refreshLock = new Object();
     private final AlumiteTokenStore tokenStore;
@@ -56,7 +65,13 @@ class AlumiteAuthManager {
         });
     }
 
-    private void authenticateBlocking(String accountKey, String minecraftAccessToken) {
+    /**
+     * Restores the stored session or logs in again, on the calling thread.
+     *
+     * @param accountKey the account being authenticated
+     * @param minecraftAccessToken the Minecraft access token used for a full login
+     */
+    void authenticateBlocking(String accountKey, String minecraftAccessToken) {
         session.set(new SessionState(accountKey, null, null));
 
         AlumiteTokenStore.StoredSession stored = tokenStore.load(accountKey);
@@ -67,7 +82,14 @@ class AlumiteAuthManager {
                 log.info("[Alumite] Resumed session from stored access token.");
                 return;
             }
-            if (tryRefresh(accountKey, stored.refreshToken())) {
+            RefreshOutcome outcome = tryRefresh(accountKey, stored.refreshToken());
+            if (outcome == RefreshOutcome.REFRESHED) {
+                return;
+            }
+            if (outcome == RefreshOutcome.TRANSIENT_FAILURE) {
+                // The refresh token is still unproven, so keep it in memory for a later retry and on disk for the next start.
+                session.set(new SessionState(accountKey, null, stored.refreshToken()));
+                performFullLogin(accountKey, minecraftAccessToken);
                 return;
             }
         }
@@ -77,23 +99,24 @@ class AlumiteAuthManager {
 
     boolean tryRefreshActive() {
         SessionState state = session.get();
-        return state != null && state.refreshToken() != null && tryRefresh(state.accountKey(), state.refreshToken());
+        return state != null && state.refreshToken() != null && tryRefresh(state.accountKey(), state.refreshToken()) == RefreshOutcome.REFRESHED;
     }
 
     /**
      * Refreshes the session using the given refresh token. Refreshes are serialized; if the active session has
      * already rotated past the given token the refresh is treated as done, and the session is only cleared when the
-     * failing token is still the active one.
+     * failing token is still the active one. Only a definitive rejection by the server clears the session; a network
+     * or server failure leaves the session untouched so the refresh token can be retried.
      *
      * @param accountKey the account the session belongs to
      * @param refreshToken the refresh token to redeem
-     * @return true if the session holds a usable access token afterwards
+     * @return how the refresh ended
      */
-    private boolean tryRefresh(String accountKey, String refreshToken) {
+    private RefreshOutcome tryRefresh(String accountKey, String refreshToken) {
         synchronized (refreshLock) {
             SessionState active = session.get();
             if (active != null && active.refreshToken() != null && !active.refreshToken().equals(refreshToken)) {
-                return active.accessToken() != null;
+                return active.accessToken() != null ? RefreshOutcome.REFRESHED : RefreshOutcome.TRANSIENT_FAILURE;
             }
             try {
                 RefreshResponseDTO refreshResponse = withNetworkRetry(() -> alumite.refreshTokens(refreshToken));
@@ -101,8 +124,12 @@ class AlumiteAuthManager {
                 tokenStore.save(accountKey, refreshResponse.refreshToken(), refreshResponse.accessToken(), refreshResponse.accessExpiresAt());
                 scheduleTokenRefresh(refreshResponse.accessExpiresAt());
                 log.info("[Alumite] Session refreshed.");
-                return true;
+                return RefreshOutcome.REFRESHED;
             } catch (Exception exception) {
+                if (!isDefinitiveRejection(exception)) {
+                    log.warn("[Alumite] Refresh failed, keeping the stored session: {}", exception.getMessage());
+                    return RefreshOutcome.TRANSIENT_FAILURE;
+                }
                 session.updateAndGet(state -> {
                     if (state == null) {
                         return null;
@@ -110,10 +137,26 @@ class AlumiteAuthManager {
                     boolean failingTokenIsActive = state.refreshToken() == null || state.refreshToken().equals(refreshToken);
                     return failingTokenIsActive ? new SessionState(state.accountKey(), null, null) : state;
                 });
-                log.warn("[Alumite] Refresh failed: {}", exception.getMessage());
-                return false;
+                log.warn("[Alumite] Refresh rejected: {}", exception.getMessage());
+                return RefreshOutcome.REJECTED;
             }
         }
+    }
+
+    /**
+     * Tells whether a refresh failure means the server rejected the refresh token itself. Network failures, timeouts,
+     * rate limits and server errors say nothing about the token.
+     *
+     * @param exception the failure thrown by the refresh call
+     * @return true if the stored refresh token can never succeed again
+     */
+    private static boolean isDefinitiveRejection(Exception exception) {
+        if (!(exception instanceof AlumiteApiException apiException)) {
+            return false;
+        }
+        int statusCode = apiException.getStatusCode();
+        boolean clientError = statusCode >= 400 && statusCode < 500;
+        return clientError && statusCode != 408 && statusCode != 429;
     }
 
     private void performFullLogin(String accountKey, String minecraftAccessToken) {
