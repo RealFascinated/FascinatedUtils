@@ -50,10 +50,6 @@ public class TextureNode extends PositionedNode<TextureNode> {
         return this;
     }
 
-    public TextureNode setTexture(TextureManager.LoadedTexture texture) {
-        return setLoadedTextureSupplier(() -> texture);
-    }
-
     /**
      * Shows a texture that may still be loading. The supplier is read once per frame; it supplies the texture id and
      * the pixel size used for {@link FitMode#CONTAIN} and {@link FitMode#COVER}.

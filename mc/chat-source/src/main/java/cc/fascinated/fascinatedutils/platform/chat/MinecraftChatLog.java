@@ -10,7 +10,6 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -25,11 +24,6 @@ public class MinecraftChatLog implements ChatLog {
 
     private static ChatComponentAccess chat() {
         return (ChatComponentAccess) HudAccess.chat();
-    }
-
-    @Override
-    public void refresh() {
-        chat().alumite$refreshTrimmedMessages();
     }
 
     @Override

@@ -46,7 +46,6 @@
   "alumite.setting.shell.profile_name_error_duplicate_create": "A profile with that name already exists.",
   "alumite.setting.shell.profile_name_error_duplicate_rename": "Another profile already uses that name.",
   "alumite.setting.shell.settings_empty": "Nothing to configure here.",
-  "alumite.setting.shell.global_hud_apply_all.description": "Applies this setting to every widget at once.",
   "alumite.setting.category.fog_density": "Fog Density",
   "alumite.setting.category.particle_filter": "Particles",
   "alumite.setting.category.sound_filter": "Sounds",

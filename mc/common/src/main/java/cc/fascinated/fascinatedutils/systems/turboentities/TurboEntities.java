@@ -84,7 +84,6 @@ public class TurboEntities {
     private Frustum viewFrustum;
 
     private int cullSnapshotTickCounter;
-    private final Settings settings;
     private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle;
 
     /**
@@ -95,7 +94,6 @@ public class TurboEntities {
      * @param playerView supplies whether a local player exists, since a level alone is not enough to cull
      */
     public TurboEntities(Settings settings, ClientView clientView, PlayerView playerView) {
-        this.settings = settings;
         BooleanSupplier inWorld = () -> clientView.inWorld() && playerView.present();
         cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboEntities().isEnabled() && !settings.getTurboEntities().isLocked(), inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), inWorld, clientView::isPaused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
     }

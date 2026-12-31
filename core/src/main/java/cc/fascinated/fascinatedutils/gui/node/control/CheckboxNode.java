@@ -22,11 +22,6 @@ public class CheckboxNode extends ToggleNode<CheckboxNode> {
 
     private Supplier<String> labelSupplier = () -> "";
 
-    public CheckboxNode setLabel(String label) {
-        this.labelSupplier = label == null ? () -> "" : () -> label;
-        return this;
-    }
-
     public CheckboxNode setLabel(Supplier<String> labelSupplier) {
         this.labelSupplier = labelSupplier == null ? () -> "" : labelSupplier;
         return this;

@@ -39,11 +39,6 @@ public class RectNode extends PositionedNode<RectNode> {
         return this;
     }
 
-    public RectNode setBorderThickness(int borderThickness) {
-        this.borderThickness = Math.max(1, borderThickness);
-        return this;
-    }
-
     public RectNode setCornerRadius(int cornerRadius) {
         this.cornerRadius = Math.max(0, cornerRadius);
         return this;

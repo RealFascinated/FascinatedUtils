@@ -19,16 +19,6 @@ public class VanillaTextRenderer {
     private static final int LINE_TOP_TO_VANILLA_ORIGIN = 1;
 
     /**
-     * Rich-text width.
-     *
-     * @param text rich text to measure
-     * @return width in local units, at least one
-     */
-    public int width(Component text) {
-        return Math.max(1, font().width(text));
-    }
-
-    /**
      * Precomposed glyph run width.
      *
      * @param text visual-order character sequence

@@ -32,12 +32,6 @@ public class TextNode extends PositionedNode<TextNode> {
         return this;
     }
 
-    public TextNode setScale(float scale) {
-        this.scale = scale;
-        markLayoutDirty();
-        return this;
-    }
-
     public TextNode setBold(boolean bold) {
         this.bold = bold;
         markLayoutDirty();

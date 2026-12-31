@@ -205,15 +205,6 @@ public abstract class UiNode {
     }
 
     /**
-     * Whether this node or something below it still has to be arranged.
-     *
-     * @return true when the next layout pass will visit this node
-     */
-    public final boolean layoutDirty() {
-        return layoutDirty;
-    }
-
-    /**
      * Measure pass: the size this node wants when at most the given size is available. The result is cached per node
      * and keyed on the constraints until {@link #markLayoutDirty()} is called, so repeated calls are free.
      *

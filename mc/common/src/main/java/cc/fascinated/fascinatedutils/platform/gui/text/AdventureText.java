@@ -17,13 +17,4 @@ public class AdventureText {
         return new MinecraftTextLine(MinecraftClientAudiences.of().asNative(component));
     }
 
-    /**
-     * Resolves an authored component to plain text for controls that display strings.
-     *
-     * @param component the mod-authored text
-     * @return the translated text without styling
-     */
-    public static String plain(Component component) {
-        return MinecraftClientAudiences.of().asNative(component).getString();
-    }
 }

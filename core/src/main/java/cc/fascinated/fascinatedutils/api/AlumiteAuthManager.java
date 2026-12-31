@@ -5,8 +5,6 @@ import cc.fascinated.fascinatedutils.api.auth.json.ChallengeResponseDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.RefreshResponseDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.VerifyRequestDTO;
 import cc.fascinated.fascinatedutils.api.auth.json.VerifyResponseDTO;
-import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
-import cc.fascinated.fascinatedutils.event.impl.lifecycle.AlumiteAuthenticatedEvent;
 import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -67,19 +65,14 @@ class AlumiteAuthManager {
                 session.set(new SessionState(accountKey, stored.accessToken(), stored.refreshToken()));
                 scheduleTokenRefresh(stored.accessExpiresAt());
                 log.info("[Alumite] Resumed session from stored access token.");
-                FascinatedEventBus.INSTANCE.post(new AlumiteAuthenticatedEvent());
                 return;
             }
             if (tryRefresh(accountKey, stored.refreshToken())) {
-                FascinatedEventBus.INSTANCE.post(new AlumiteAuthenticatedEvent());
                 return;
             }
         }
         tokenStore.clear(accountKey);
         performFullLogin(accountKey, minecraftAccessToken);
-        if (accessToken() != null) {
-            FascinatedEventBus.INSTANCE.post(new AlumiteAuthenticatedEvent());
-        }
     }
 
     boolean tryRefreshActive() {

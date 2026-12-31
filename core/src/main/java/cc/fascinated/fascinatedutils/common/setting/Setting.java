@@ -149,10 +149,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         return locked != null && Boolean.TRUE.equals(locked.get());
     }
 
-    public boolean isAtDefault() {
-        return Objects.equals(getValue(), defaultValue);
-    }
-
     public void resetToDefault() {
         setValue(defaultValue);
     }
@@ -249,11 +245,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
             return self();
         }
 
-        public B value(T value) {
-            this.value = value;
-            return self();
-        }
-
         /**
          * Backs the setting with an external value (such as a vanilla option). The source is the single
          * source of truth, so the setting is not persisted in Alumite's config.
@@ -295,11 +286,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
 
         public B tooltip(Supplier<@Nullable String> tooltipProvider) {
             this.tooltipProvider = tooltipProvider;
-            return self();
-        }
-
-        public B tooltip(String tooltip) {
-            this.tooltipProvider = () -> tooltip;
             return self();
         }
 

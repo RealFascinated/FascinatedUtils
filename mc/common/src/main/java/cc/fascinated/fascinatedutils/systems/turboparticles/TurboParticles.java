@@ -29,7 +29,6 @@ public class TurboParticles {
     private int captureTickCounter;
     @Getter
     private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
-    private final Settings settings;
     private final CullThreadLifecycle<ParticleCullTask> cullLifecycle;
 
     /**
@@ -40,7 +39,6 @@ public class TurboParticles {
      * @param playerView supplies whether a local player exists, since a level alone is not enough to cull
      */
     public TurboParticles(Settings settings, ClientView clientView, PlayerView playerView) {
-        this.settings = settings;
         BooleanSupplier inWorld = () -> clientView.inWorld() && playerView.present();
         cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboParticles().isEnabled() && !settings.getTurboParticles().isLocked(), inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), inWorld, clientView::isPaused), "FascinatedUtils-ParticleCulling", () -> {
             snapshotTick = -1;

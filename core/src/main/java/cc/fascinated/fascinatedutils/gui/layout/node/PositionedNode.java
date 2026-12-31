@@ -96,10 +96,6 @@ public class PositionedNode<T extends PositionedNode<T>> extends UiNode {
         return widthRel(relativeWidth).heightRel(relativeHeight);
     }
 
-    public T sizeRel(float relativeSize) {
-        return sizeRel(relativeSize, relativeSize);
-    }
-
     public T fullWidth() {
         boxLayout().horizontal().startPx(0).endPx(0);
         markLayoutDirty();
@@ -122,12 +118,6 @@ public class PositionedNode<T extends PositionedNode<T>> extends UiNode {
         return self();
     }
 
-    public T leftRel(float relativeLeft) {
-        boxLayout().horizontal().startRel(relativeLeft);
-        markLayoutDirty();
-        return self();
-    }
-
     public T leftRel(float relativeLeft, int offsetPixels, float anchor) {
         boxLayout().horizontal().startRel(relativeLeft, offsetPixels, anchor);
         markLayoutDirty();
@@ -140,26 +130,8 @@ public class PositionedNode<T extends PositionedNode<T>> extends UiNode {
         return self();
     }
 
-    public T rightRel(float relativeRight) {
-        boxLayout().horizontal().endRel(relativeRight);
-        markLayoutDirty();
-        return self();
-    }
-
-    public T rightRel(float relativeRight, int offsetPixels, float anchor) {
-        boxLayout().horizontal().endRel(relativeRight, offsetPixels, anchor);
-        markLayoutDirty();
-        return self();
-    }
-
     public T top(int topPixels) {
         boxLayout().vertical().startPx(topPixels);
-        markLayoutDirty();
-        return self();
-    }
-
-    public T topRel(float relativeTop) {
-        boxLayout().vertical().startRel(relativeTop);
         markLayoutDirty();
         return self();
     }
@@ -172,18 +144,6 @@ public class PositionedNode<T extends PositionedNode<T>> extends UiNode {
 
     public T bottom(int bottomPixels) {
         boxLayout().vertical().endPx(bottomPixels);
-        markLayoutDirty();
-        return self();
-    }
-
-    public T bottomRel(float relativeBottom) {
-        boxLayout().vertical().endRel(relativeBottom);
-        markLayoutDirty();
-        return self();
-    }
-
-    public T bottomRel(float relativeBottom, int offsetPixels, float anchor) {
-        boxLayout().vertical().endRel(relativeBottom, offsetPixels, anchor);
         markLayoutDirty();
         return self();
     }

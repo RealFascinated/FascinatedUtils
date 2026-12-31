@@ -23,8 +23,7 @@ public class Toast {
      * Starts building a toast.
      *
      * @param translator the active translations for the UI
-     * @return a new builder; finish it with {@link Builder#success()}, {@link Builder#error()},
-     * {@link Builder#warning()} or {@link Builder#info()}
+     * @return a new builder; finish it with {@link Builder#info()}
      */
     public static Builder show(ToastManager toastManager, Translator translator) {
         return new Builder(toastManager, translator);
@@ -46,9 +45,7 @@ public class Toast {
 
         private final ToastManager toastManager;
         private final Translator translator;
-        private String title;
         private String message = "";
-        private float durationSeconds = DEFAULT_DURATION_SECONDS;
 
         private Builder(ToastManager toastManager, Translator translator) {
             this.toastManager = toastManager;
@@ -76,51 +73,6 @@ public class Toast {
         }
 
         /**
-         * Overrides the default title for the toast's type.
-         *
-         * @param title the title; {@code null} or blank keeps the default
-         * @return this builder
-         */
-        public Builder title(String title) {
-            this.title = title;
-            return this;
-        }
-
-        /**
-         * Sets how long the toast stays before fading out.
-         *
-         * @param durationSeconds seconds on screen; values at or below zero keep the default
-         * @return this builder
-         */
-        public Builder duration(float durationSeconds) {
-            if (durationSeconds > 0f) {
-                this.durationSeconds = durationSeconds;
-            }
-            return this;
-        }
-
-        /**
-         * Enqueues the toast as a success.
-         */
-        public void success() {
-            commit(Type.SUCCESS);
-        }
-
-        /**
-         * Enqueues the toast as an error.
-         */
-        public void error() {
-            commit(Type.ERROR);
-        }
-
-        /**
-         * Enqueues the toast as a warning.
-         */
-        public void warning() {
-            commit(Type.WARNING);
-        }
-
-        /**
          * Enqueues the toast as an informational message.
          */
         public void info() {
@@ -128,8 +80,7 @@ public class Toast {
         }
 
         private void commit(Type type) {
-            String resolvedTitle = title == null || title.isBlank() ? defaultTitle(type) : title;
-            toastManager.add(new Toast(resolvedTitle, message, type, durationSeconds));
+            toastManager.add(new Toast(defaultTitle(type), message, type, DEFAULT_DURATION_SECONDS));
         }
     }
 }

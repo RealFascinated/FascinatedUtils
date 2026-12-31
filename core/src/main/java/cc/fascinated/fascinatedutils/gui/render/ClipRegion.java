@@ -32,14 +32,4 @@ public record ClipRegion(int positionX, int positionY, int width, int height) {
         return positionY + height;
     }
 
-    /**
-     * Tests whether a point lies inside the clip.
-     *
-     * @param pointerX x of the point
-     * @param pointerY y of the point
-     * @return true when the point is inside
-     */
-    public boolean contains(float pointerX, float pointerY) {
-        return pointerX >= positionX && pointerY >= positionY && pointerX < right() && pointerY < bottom();
-    }
 }
