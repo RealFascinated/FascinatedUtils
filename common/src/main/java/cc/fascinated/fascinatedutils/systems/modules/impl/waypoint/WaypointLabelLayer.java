@@ -69,6 +69,10 @@ public class WaypointLabelLayer {
 
     @EventHandler
     private void onClientFov(ClientFovEvent event) {
+        // 1.21.11 also computes the hand FOV (changingFov false) after the world's, and the labels must use the world's.
+        if (!event.changingFov()) {
+            return;
+        }
         lastFovDegrees = event.fovDegrees();
     }
 
