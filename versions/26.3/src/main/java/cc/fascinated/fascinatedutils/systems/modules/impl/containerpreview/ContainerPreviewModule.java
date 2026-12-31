@@ -1,5 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.mixin.inventorytweaks.GuiGraphicsExtractorTooltipInvoker;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
@@ -13,7 +16,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,8 +28,8 @@ import java.util.List;
 @Getter
 public class ContainerPreviewModule extends Module {
 
-    public ContainerPreviewModule() {
-        super(ModuleId.CONTAINER_PREVIEW, "Container Preview", ModuleCategory.GENERAL);
+    public ContainerPreviewModule(Translator translator) {
+        super(translator, ModuleId.CONTAINER_PREVIEW, "Container Preview", ModuleCategory.GENERAL);
     }
 
     /**
@@ -57,8 +59,8 @@ public class ContainerPreviewModule extends Module {
         lines.add(new ClientContainerPreviewTooltip(contents));
         ItemTooltipModule itemTooltipModule = ModuleRegistry.INSTANCE.getModule(ItemTooltipModule.class).orElse(null);
         if (itemTooltipModule != null && itemTooltipModule.isEnabled()) {
-            for (Component sizeLine : itemTooltipModule.itemSizeLines(stack)) {
-                lines.add(ClientTooltipComponent.create(sizeLine.getVisualOrderText()));
+            for (TextLine sizeLine : itemTooltipModule.itemSizeLines(stack)) {
+                lines.add(ClientTooltipComponent.create(((MinecraftTextLine) sizeLine).getContents().getVisualOrderText()));
             }
         }
         ((GuiGraphicsExtractorTooltipInvoker) graphics).alumite$setTooltipForNextFrame(minecraft.font, lines, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, stack.get(DataComponents.TOOLTIP_STYLE), true);

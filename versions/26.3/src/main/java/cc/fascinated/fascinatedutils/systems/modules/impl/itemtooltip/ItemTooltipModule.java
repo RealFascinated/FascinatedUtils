@@ -1,5 +1,10 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip;
 
+import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
@@ -7,8 +12,6 @@ import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.item.ItemStackSizeCalculator;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -20,8 +23,13 @@ public class ItemTooltipModule extends Module {
 
     private final BooleanSetting showItemSize = BooleanSetting.builder().id("show_item_size").defaultValue(true).build();
 
-    public ItemTooltipModule() {
-        super(ModuleId.ITEM_TOOLTIP, "Item Tooltip", ModuleCategory.GENERAL);
+    private long cachedByteSize;
+    private int cachedLanguageGeneration;
+    private boolean cachedGap;
+    private List<TextLine> cachedLines = List.of();
+
+    public ItemTooltipModule(Translator translator) {
+        super(translator, ModuleId.ITEM_TOOLTIP, "Item Tooltip", ModuleCategory.GENERAL);
         addSetting(gapAboveInfo);
         addSetting(showItemSize);
     }
@@ -32,7 +40,7 @@ public class ItemTooltipModule extends Module {
      * @param stack the stack being described
      * @return the lines to append, empty when item size is disabled or the stack has no measurable size
      */
-    public List<Component> itemSizeLines(ItemStack stack) {
+    public List<TextLine> itemSizeLines(ItemStack stack) {
         if (!showItemSize.isEnabled()) {
             return List.of();
         }
@@ -40,10 +48,17 @@ public class ItemTooltipModule extends Module {
         if (byteSize <= 0) {
             return List.of();
         }
-        Component sizeLine = Component.literal(I18n.get("alumite.module.itemtooltip.item_size", ByteUtils.formatBytes(byteSize, 2))).withStyle(style -> style.withColor(0xAAAAAA));
-        if (gapAboveInfo.isEnabled()) {
-            return List.of(Component.empty(), sizeLine);
+        int languageGeneration = getTranslator().generation();
+        boolean includeGap = gapAboveInfo.isEnabled();
+        if (cachedByteSize != byteSize || cachedLanguageGeneration != languageGeneration || cachedGap != includeGap) {
+            TextLine sizeLine = AdventureText.line(Component.text(
+                    getTranslator().translate("alumite.module.itemtooltip.item_size", ByteUtils.formatBytes(byteSize, 2)),
+                    TextColor.color(0xAAAAAA)));
+            cachedLines = includeGap ? List.of(AdventureText.line(Component.empty()), sizeLine) : List.of(sizeLine);
+            cachedByteSize = byteSize;
+            cachedLanguageGeneration = languageGeneration;
+            cachedGap = includeGap;
         }
-        return List.of(sizeLine);
+        return cachedLines;
     }
 }

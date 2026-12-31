@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 
@@ -9,7 +10,6 @@ import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -31,8 +31,8 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
     private Supplier<ButtonVariant> variantSupplier = () -> ButtonVariant.DEFAULT;
     private boolean leftAlignLabel;
     private ToIntFunction<UiTheme> labelColorResolver;
-    private Identifier leftIcon;
-    private Identifier centerIcon;
+    private TextureRef leftIcon;
+    private TextureRef centerIcon;
     private int iconSize = ICON_SIZE;
 
     public ButtonNode() {
@@ -63,7 +63,7 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         return this;
     }
 
-    public ButtonNode setLeftIcon(Identifier leftIcon) {
+    public ButtonNode setLeftIcon(TextureRef leftIcon) {
         this.leftIcon = leftIcon;
         return this;
     }
@@ -105,7 +105,7 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         return this;
     }
 
-    public ButtonNode setIconCenter(Identifier centerIcon) {
+    public ButtonNode setIconCenter(TextureRef centerIcon) {
         this.centerIcon = centerIcon;
         return this;
     }

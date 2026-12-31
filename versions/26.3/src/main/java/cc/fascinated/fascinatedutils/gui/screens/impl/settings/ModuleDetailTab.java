@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
 import cc.fascinated.fascinatedutils.gui.components.BackButton;
@@ -21,8 +22,6 @@ import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +38,7 @@ public class ModuleDetailTab implements SettingsTab {
     private static final int SEARCH_WIDTH = 150;
 
     private final SettingsTabContext context;
+    private final Translator translator;
     private final Module module;
 
     @Override
@@ -46,11 +46,11 @@ public class ModuleDetailTab implements SettingsTab {
         SettingsState state = context.getState();
         UiState<String> search = state.detailSearch();
         TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
-                .setPlaceholder(I18n.get("alumite.setting.shell.search_settings"))
+                .setPlaceholder(translator.translate("alumite.setting.shell.search_settings"))
                 .setOnChange(search::set)
                 .setValue(search.get());
         searchInput.setNodeId(SEARCH_NODE_ID);
-        header.addChild(new BackButton(() -> state.openModule().set(null))
+        header.addChild(new BackButton(translator, () -> state.openModule().set(null))
                 .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT));
         header.addChild(new TextNode(module::getDisplayName).setBold(true).alignY(0.5f));
         SwitchNode enabledSwitch = new SwitchNode().setChecked(module.isEnabled());
@@ -65,11 +65,11 @@ public class ModuleDetailTab implements SettingsTab {
         header.addChild(new SpacerNode());
         header.addChild(new InputHost(searchInput, SEARCH_WIDTH));
         header.addChild(new ButtonNode()
-                .setIconCenter(ModUiTextures.RESET.getId())
+                .setIconCenter(ModUiTextures.RESET.texture())
                 .setVariant(ButtonNode.ButtonVariant.GHOST)
                 .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
                 .setOnPress(() -> state.moduleReset().set(true))
-                .setTooltip(() -> I18n.get("alumite.setting.ui.reset.tooltip")));
+                .setTooltip(() -> translator.translate("alumite.setting.ui.reset.tooltip")));
     }
 
     @Override
@@ -77,19 +77,19 @@ public class ModuleDetailTab implements SettingsTab {
         String searchLower = context.getState().detailSearch().get().toLowerCase(Locale.ROOT);
         boolean filtering = !searchLower.isBlank() && !module.getDisplayName().toLowerCase(Locale.ROOT).contains(searchLower);
         List<Setting<?>> topLevel = module.getSettings().stream()
-                .filter(setting -> !filtering || setting.matchesSearch(searchLower))
+                .filter(setting -> !filtering || setting.matchesSearch(translator, searchLower))
                 .toList();
         List<SettingCategory> categories = new ArrayList<>();
         for (SettingCategory category : module.getSettingCategories()) {
-            boolean categoryMatches = filtering && category.nameMatchesSearch(searchLower);
+            boolean categoryMatches = filtering && category.nameMatchesSearch(translator, searchLower);
             List<Setting<?>> matching = category.settings().stream()
-                    .filter(setting -> !filtering || categoryMatches || setting.matchesSearch(searchLower))
+                    .filter(setting -> !filtering || categoryMatches || setting.matchesSearch(translator, searchLower))
                     .toList();
             categories.add(new SettingCategory(category.displayNameKey(), matching));
         }
 
         Runnable save = () -> ModConfig.profiles().saveModule(module);
-        SettingSectionsBuilder sections = new SettingSectionsBuilder(save, context.getRefresh(),
+        SettingSectionsBuilder sections = new SettingSectionsBuilder(translator, save, context.getRefresh(),
                 setting -> context.getColorPicker().open(setting.getValue(), newColor -> {
                     setting.setValue(newColor);
                     save.run();
@@ -97,7 +97,7 @@ public class ModuleDetailTab implements SettingsTab {
         PositionedNode<?> sectionsNode = sections.build(topLevel, categories);
 
         ScrollColumnNode list = new ScrollColumnNode().setGap(SettingsLayout.GAP).persistScroll("module.detail." + module.getModuleKey());
-        list.addChild(sectionsNode != null ? sectionsNode : new TextNode(() -> I18n.get(module.getAllSettings().isEmpty()
+        list.addChild(sectionsNode != null ? sectionsNode : new TextNode(() -> translator.translate(module.getAllSettings().isEmpty()
                 ? "alumite.setting.shell.no_settings" : "alumite.setting.shell.no_matching_settings")).setColorResolver(UiTheme::textMuted));
         contents.addChild(new ScrollHost(list, context.getLayout().getContentHeight()));
     }
@@ -108,10 +108,10 @@ public class ModuleDetailTab implements SettingsTab {
         if (!resetOpen.get()) {
             return;
         }
-        root.addChild(new ConfirmPopupNode()
-                .setTitle(I18n.get("alumite.setting.shell.module_reset_popup_title"))
-                .setDescription(Component.translatable("alumite.setting.shell.module_reset_popup_message", module.getDisplayName()).getString())
-                .setConfirmLabel(I18n.get("alumite.setting.shell.module_reset_popup_confirm"))
+        root.addChild(new ConfirmPopupNode(translator)
+                .setTitle(translator.translate("alumite.setting.shell.module_reset_popup_title"))
+                .setDescription(translator.translate("alumite.setting.shell.module_reset_popup_message", module.getDisplayName()))
+                .setConfirmLabel(translator.translate("alumite.setting.shell.module_reset_popup_confirm"))
                 .setConfirmLabelColorResolver(UiTheme::danger)
                 .setOnCancel(() -> resetOpen.set(false))
                 .setOnConfirm(() -> {

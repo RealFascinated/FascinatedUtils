@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
@@ -16,8 +18,6 @@ import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -33,44 +33,48 @@ public class ActionsOverlay {
     private static final int BUTTON_GAP = 2;
     private static final int RIGHT_MARGIN = 6;
 
-    private static final List<Action> ACTIONS = List.of(
-            new Action(
-                    "hud-editor",
-                    "alumite.actions.hud_editor",
-                    ModUiTextures.SETTINGS.getId(),
-                    () -> Minecraft.getInstance().gui.setScreen(HudManager.INSTANCE.createEditorScreen())
-            ),
-            new Action(
-                    "screenshots",
-                    "alumite.actions.screenshots",
-                    ModUiTextures.IMAGE.getId(),
-                    () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen())
-            )
-    );
+    private final List<Action> actions;
+    private final Translator translator;
 
-    public static final ActionsOverlay INSTANCE = new ActionsOverlay();
+    public ActionsOverlay(Translator translator) {
+        this.translator = translator;
+        this.actions = List.of(
+                new Action(
+                        "hud-editor",
+                        "alumite.actions.hud_editor",
+                        ModUiTextures.SETTINGS.texture(),
+                        () -> Minecraft.getInstance().gui.setScreen(HudManager.INSTANCE.createEditorScreen())
+                ),
+                new Action(
+                        "screenshots",
+                        "alumite.actions.screenshots",
+                        ModUiTextures.IMAGE.texture(),
+                        () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen(translator))
+                )
+        );
+        host.setComposer(overlayHost -> composeRoot());
+        INSTANCE = this;
+    }
+
+    public static ActionsOverlay INSTANCE;
 
     private final UiHost host = new UiHost();
     private AlumiteGuiRenderer renderer;
     private long lastRenderNanos;
 
-    private ActionsOverlay() {
-        host.setComposer(overlayHost -> composeRoot());
-    }
-
     private UiNode composeRoot() {
         PositionedNode<?> rootNode = new PositionedNode<>().full();
         rootNode.setNodeId("title-root");
 
-        int groupHeight = BUTTON_HEIGHT * ACTIONS.size() + BUTTON_GAP * (ACTIONS.size() - 1) + 2 * PANEL_PADDING;
+        int groupHeight = BUTTON_HEIGHT * actions.size() + BUTTON_GAP * (actions.size() - 1) + 2 * PANEL_PADDING;
         CardNode panel = new PanelCard()
                 .size(BUTTON_WIDTH + 2 * PANEL_PADDING, groupHeight)
                 .right(RIGHT_MARGIN).alignY(0.5f);
         panel.setContents(group -> {
             group.margin(PANEL_PADDING);
             group.columnGap(BUTTON_GAP);
-            for (Action action : ACTIONS) {
-                ButtonNode node = new ButtonNode(() -> I18n.get(action.translationKey()));
+            for (Action action : actions) {
+                ButtonNode node = new ButtonNode(() -> translator.translate(action.translationKey()));
                 node.setNodeId(action.id());
                 node.size(BUTTON_WIDTH, BUTTON_HEIGHT);
                 node.setLeftIcon(action.icon());
@@ -135,5 +139,5 @@ public class ActionsOverlay {
         return host.dispatch(new UiEvent.PointerRelease(pointerX, pointerY, event.button()));
     }
 
-    private record Action(String id, String translationKey, Identifier icon, Runnable onClick) {}
+    private record Action(String id, String translationKey, TextureRef icon, Runnable onClick) {}
 }

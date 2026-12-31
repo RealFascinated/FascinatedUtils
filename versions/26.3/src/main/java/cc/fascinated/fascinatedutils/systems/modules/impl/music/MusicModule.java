@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.music;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
@@ -20,8 +21,8 @@ public class MusicModule extends Module {
 
     private volatile boolean disconnectMusicRetainActive;
 
-    public MusicModule() {
-        super(ModuleId.MUSIC, "Music", ModuleCategory.GENERAL);
+    public MusicModule(Translator translator) {
+        super(translator, ModuleId.MUSIC, "Music", ModuleCategory.GENERAL);
         legacyMusicFeature = new LegacyMusicFeature(this);
         addSetting(continueMusicAfterLeaving);
     }

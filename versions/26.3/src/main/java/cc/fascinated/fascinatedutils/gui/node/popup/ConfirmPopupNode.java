@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.node.display.ParagraphNode;
 
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
@@ -13,7 +14,8 @@ public class ConfirmPopupNode extends DialogPopupNode<ConfirmPopupNode> {
 
     private final ParagraphNode descriptionNode;
 
-    public ConfirmPopupNode() {
+    public ConfirmPopupNode(Translator translator) {
+        super(translator);
         descriptionNode = new ParagraphNode(() -> description);
         descriptionNode.setColorResolver(UiTheme::textMuted).alignX(0.5f);
         descriptionNode.setVisible(false);

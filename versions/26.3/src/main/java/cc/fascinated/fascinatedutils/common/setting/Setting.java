@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.common.setting;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -7,8 +8,6 @@ import com.google.gson.JsonNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.locale.Language;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -29,8 +28,8 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
     private final @Nullable Supplier<String> lockedReason;
     private final @Nullable Supplier<T> boundGetter;
     private final @Nullable Consumer<T> boundSetter;
-    private final Supplier<String> nameProvider;
-    private final Supplier<@Nullable String> tooltipProvider;
+    private final @Nullable Supplier<String> nameProvider;
+    private final @Nullable Supplier<@Nullable String> tooltipProvider;
     private final List<Setting<?>> subSettings = new ArrayList<>();
     private String translationKeyPrefix = "alumite.setting";
     @Getter(AccessLevel.NONE)
@@ -47,21 +46,21 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         this.categoryDisplayKey = builder.categoryDisplayKey;
         this.locked = builder.locked;
         this.lockedReason = builder.lockedReason;
-        this.nameProvider = builder.nameProvider != null ? builder.nameProvider : this::resolveTranslatedDisplayName;
-        this.tooltipProvider = builder.tooltipProvider != null ? builder.tooltipProvider : this::resolveTranslatedTooltip;
+        this.nameProvider = builder.nameProvider;
+        this.tooltipProvider = builder.tooltipProvider;
     }
 
-    private String resolveTranslatedDisplayName() {
+    private String resolveTranslatedDisplayName(Translator translator) {
         String keyBase = translationKeyPrefix + "." + settingKey;
-        return I18n.get(keyBase + ".display_name");
+        return translator.translate(keyBase + ".display_name");
     }
 
-    private @Nullable String resolveTranslatedTooltip() {
+    private @Nullable String resolveTranslatedTooltip(Translator translator) {
         String key = translationKeyPrefix + "." + settingKey + ".description";
-        if (!Language.getInstance().has(key)) {
+        if (!translator.has(key)) {
             return null;
         }
-        String translated = I18n.get(key);
+        String translated = translator.translate(key);
         return translated.isBlank() ? null : translated;
     }
 
@@ -92,29 +91,47 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         this.value = value;
     }
 
-    public String getName() {
-        return nameProvider.get();
+    /**
+     * Resolves the visible label for this setting.
+     *
+     * @param translator the active translations for the UI
+     * @return the custom label or the translated default
+     */
+    public String getName(Translator translator) {
+        return nameProvider == null ? resolveTranslatedDisplayName(translator) : nameProvider.get();
+    }
+
+    /**
+     * Resolves the description for this setting when one is available.
+     *
+     * @param translator the active translations for the UI
+     * @return the custom or translated description, or null when absent
+     */
+    public @Nullable String getTooltip(Translator translator) {
+        return tooltipProvider == null ? resolveTranslatedTooltip(translator) : tooltipProvider.get();
     }
 
     /**
      * Text a settings search matches against: the display name and the tooltip, lowercased.
      *
+     * @param translator the active translations for the UI
      * @return the lowercased searchable text of this setting
      */
-    public String searchableText() {
-        String tooltip = tooltipProvider.get();
-        String name = getName();
+    public String searchableText(Translator translator) {
+        String tooltip = getTooltip(translator);
+        String name = getName(translator);
         return (tooltip == null ? name : name + "\n" + tooltip).toLowerCase(Locale.ROOT);
     }
 
     /**
      * Whether this setting matches a search query.
      *
+     * @param translator the active translations for the UI
      * @param queryLower the lowercased query
      * @return true when the name or tooltip contains the query
      */
-    public boolean matchesSearch(String queryLower) {
-        return searchableText().contains(queryLower);
+    public boolean matchesSearch(Translator translator, String queryLower) {
+        return searchableText(translator).contains(queryLower);
     }
 
     public void setTranslationKeyPrefix(String translationKeyPrefix) {

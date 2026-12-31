@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.tab;
 
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tab.TabModule;
@@ -62,7 +63,7 @@ public class PlayerTabOverlayMixin {
                 callbackInfo.cancel();
                 Font textRenderer = Minecraft.getInstance().font;
                 int latency = info.getLatency();
-                Component pingLabel = tabModuleOptional.get().millisecondsPingComponent(latency);
+                Component pingLabel = ((MinecraftTextLine) tabModuleOptional.get().millisecondsPingLine(latency)).getContents();
                 int textX = slotWidth + xo - textRenderer.width(pingLabel) - 1;
                 graphics.text(textRenderer, pingLabel, textX, yo, tabModuleOptional.get().pingColor(latency), true);
             }

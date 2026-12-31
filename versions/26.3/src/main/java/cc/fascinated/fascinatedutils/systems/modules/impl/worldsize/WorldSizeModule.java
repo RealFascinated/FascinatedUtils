@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.worldsize;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
@@ -20,8 +21,8 @@ public class WorldSizeModule extends Module {
 
     private volatile Map<String, String> worldSizes = Map.of();
 
-    public WorldSizeModule() {
-        super(ModuleId.WORLD_SIZE, "World Size", ModuleCategory.GENERAL, true);
+    public WorldSizeModule(Translator translator) {
+        super(translator, ModuleId.WORLD_SIZE, "World Size", ModuleCategory.GENERAL, true);
         addRestriction(ModuleRestriction.singleplayerOnly());
     }
 

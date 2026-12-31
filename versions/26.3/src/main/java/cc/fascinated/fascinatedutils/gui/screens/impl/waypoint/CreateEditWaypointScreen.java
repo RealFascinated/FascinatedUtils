@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
@@ -27,8 +28,7 @@ import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
+import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,6 +36,7 @@ import org.jspecify.annotations.Nullable;
  * to the screen that opened the form.
  */
 public class CreateEditWaypointScreen extends RootScreen {
+    private final Translator translator;
 
     private static final int WIDTH = 500;
     private static final int CONTENT_PADDING = UiMetrics.SPACE_MD;
@@ -56,27 +57,31 @@ public class CreateEditWaypointScreen extends RootScreen {
     private final double initialY;
     private final double initialZ;
     private final SettingColor initialColor;
-    private final ColorPickerController colorPicker = new ColorPickerController(stateStore, "waypoint.colorpicker.open");
+    private final ColorPickerController colorPicker;
 
     /**
      * Creates the form with no screen to return to; escape closes it.
      *
+     * @param translator the active translations for the UI
      * @param type     whether a waypoint is created or edited
      * @param waypoint the waypoint to edit, ignored when creating
      */
-    public CreateEditWaypointScreen(Type type, @Nullable Waypoint waypoint) {
-        this(type, waypoint, null);
+    public CreateEditWaypointScreen(Translator translator, Type type, @Nullable Waypoint waypoint) {
+        this(translator, type, waypoint, null);
     }
 
     /**
      * Creates the form.
      *
+     * @param translator the active translations for the UI
      * @param type     whether a waypoint is created or edited
      * @param waypoint the waypoint to edit, ignored when creating
      * @param parent   the screen to return to, or null to close the screen
      */
-    public CreateEditWaypointScreen(Type type, @Nullable Waypoint waypoint, @Nullable Screen parent) {
+    public CreateEditWaypointScreen(Translator translator, Type type, @Nullable Waypoint waypoint, @Nullable Screen parent) {
         super(Component.translatable(type.getTitleKey()), parent);
+        this.translator = translator;
+        this.colorPicker = new ColorPickerController(translator, stateStore, "waypoint.colorpicker.open");
         this.type = type;
         this.editWaypoint = waypoint;
         LocalPlayer player = Minecraft.getInstance().player;
@@ -149,8 +154,8 @@ public class CreateEditWaypointScreen extends RootScreen {
                 .setOnPress(() -> colorPicker.open(colorState.get(), colorState::set)));
 
         CardNode card = new PanelCard()
-                .setTitleHeader(() -> I18n.get(type.getTitleKey()),
-                        header -> header.addChild(new BackButton(this::returnToParent)))
+                .setTitleHeader(() -> translator.translate(type.getTitleKey()),
+                        header -> header.addChild(new BackButton(translator, this::returnToParent)))
                 .width(WIDTH)
                 .height(HEIGHT)
                 .setContents(content -> {
@@ -172,8 +177,8 @@ public class CreateEditWaypointScreen extends RootScreen {
                             .alignY(0.5f));
                     footer.addChild(new SpacerNode());
                     footer.addChild(new ButtonNode()
-                            .setLeftIcon(ModUiTextures.SAVE.getId())
-                            .setLabel(I18n.get("alumite.waypoints.save"))
+                            .setLeftIcon(ModUiTextures.SAVE.texture())
+                            .setLabel(translator.translate("alumite.waypoints.save"))
                             .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                             .setDisabled(() -> !isSavable(nameState.get(), xState.get(), zState.get()))
                             .setOnPress(() -> save(player, nameState.get().trim(), xState.get(), Math.clamp(yState.get(), minY, maxY), zState.get(), colorState.get())));
@@ -212,22 +217,22 @@ public class CreateEditWaypointScreen extends RootScreen {
         return !name.isBlank() && Double.isFinite(x) && Double.isFinite(z);
     }
 
-    private static String validationMessage(String name, double x, double y, double z, int minY, int maxY) {
+    private String validationMessage(String name, double x, double y, double z, int minY, int maxY) {
         if (name.isBlank()) {
-            return I18n.get("alumite.waypoints.error.name_required");
+            return translator.translate("alumite.waypoints.error.name_required");
         }
         if (!Double.isFinite(x) || !Double.isFinite(z)) {
-            return I18n.get("alumite.waypoints.error.coordinates");
+            return translator.translate("alumite.waypoints.error.coordinates");
         }
         if (y < minY || y > maxY) {
-            return Component.translatable("alumite.waypoints.error.y_range", minY, maxY).getString();
+            return translator.translate("alumite.waypoints.error.y_range", minY, maxY);
         }
         return "";
     }
 
     private PositionedNode<?> field(String labelKey, PositionedNode<?> control, int width) {
         PositionedNode<?> column = new PositionedNode<>().width(width).height(FIELD_HEIGHT).columnGap(UiMetrics.SPACE_XS);
-        column.addChild(new TextNode(() -> I18n.get(labelKey))
+        column.addChild(new TextNode(() -> translator.translate(labelKey))
                 .setColorResolver(UiTheme::textMuted)
                 .setTextAlign(0f, 0.5f)
                 .fullWidth().height(LABEL_HEIGHT));

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.freelook;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
@@ -25,8 +26,8 @@ public class FreelookModule extends Module {
     private boolean wasActive = false;
     private CameraType savedCameraType = null;
 
-    public FreelookModule() {
-        super(ModuleId.FREELOOK, "Freelook", ModuleCategory.GENERAL, true);
+    public FreelookModule(Translator translator) {
+        super(translator, ModuleId.FREELOOK, "Freelook", ModuleCategory.GENERAL, true);
         addSetting(freelookKeySetting);
     }
 

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategoryGrouper;
@@ -13,8 +14,6 @@ import com.google.gson.JsonObject;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.locale.Language;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -28,13 +27,14 @@ import java.util.Optional;
 public abstract class Module implements GsonSerializable<Module> {
     public static final String APPEARANCE_CATEGORY_DISPLAY_KEY = "alumite.setting.category.appearance";
 
+    private final Translator translator;
     private final ModuleId moduleId;
     private final String displayName;
 
     @Getter(AccessLevel.NONE)
     private String searchableText;
     @Getter(AccessLevel.NONE)
-    private Language searchableLanguage;
+    private int searchableGeneration;
 
     /**
      * Whether this module, one of its settings or one of its setting sections matches a search query. The searchable
@@ -44,19 +44,19 @@ public abstract class Module implements GsonSerializable<Module> {
      * @return true when the query is empty or found in the module's searchable text
      */
     public boolean matchesSearch(String queryLower) {
-        Language language = Language.getInstance();
-        if (searchableText == null || searchableLanguage != language) {
+        int generation = translator.generation();
+        if (searchableText == null || searchableGeneration != generation) {
             StringBuilder text = new StringBuilder(getDisplayName().toLowerCase(Locale.ROOT));
             for (Setting<?> setting : settings) {
-                text.append('\n').append(setting.searchableText());
+                text.append('\n').append(setting.searchableText(translator));
             }
             for (SettingCategory settingCategory : getSettingCategories()) {
                 if (settingCategory.displayNameKey() != null && !settingCategory.displayNameKey().isBlank()) {
-                    text.append('\n').append(I18n.get(settingCategory.displayNameKey()).toLowerCase(Locale.ROOT));
+                    text.append('\n').append(translator.translate(settingCategory.displayNameKey()).toLowerCase(Locale.ROOT));
                 }
             }
             searchableText = text.toString();
-            searchableLanguage = language;
+            searchableGeneration = generation;
         }
         return searchableText.contains(queryLower);
     }
@@ -72,7 +72,7 @@ public abstract class Module implements GsonSerializable<Module> {
 
     public String getDisplayName() {
         String key = "alumite.module." + getModuleKey() + ".name";
-        String translated = I18n.get(key);
+        String translated = translator.translate(key);
         return translated.equals(key) ? displayName : translated;
     }
     private final List<Setting<?>> settings = new ArrayList<>();
@@ -89,12 +89,14 @@ public abstract class Module implements GsonSerializable<Module> {
     /**
      * Creates a module with an explicit persisted id.
      *
+     * @param translator the active translations for the UI
      * @param moduleId the module's id; its key is what settings are stored under, so it must stay stable across releases
      * @param displayName the fallback name shown when no translation exists
      * @param category the category the module is listed under
      * @param defaultEnabled whether the module is enabled before any saved state is loaded
      */
-    public Module(ModuleId moduleId, String displayName, ModuleCategory category, boolean defaultEnabled) {
+    public Module(Translator translator, ModuleId moduleId, String displayName, ModuleCategory category, boolean defaultEnabled) {
+        this.translator = translator;
         this.moduleId = moduleId;
         this.displayName = displayName;
         this.category = category;
@@ -105,12 +107,13 @@ public abstract class Module implements GsonSerializable<Module> {
     /**
      * Creates a disabled-by-default module with an explicit persisted id.
      *
+     * @param translator the active translations for the UI
      * @param moduleId the module's id; its key must stay stable across releases
      * @param displayName the fallback name shown when no translation exists
      * @param category the category the module is listed under
      */
-    public Module(ModuleId moduleId, String displayName, ModuleCategory category) {
-        this(moduleId, displayName, category, false);
+    public Module(Translator translator, ModuleId moduleId, String displayName, ModuleCategory category) {
+        this(translator, moduleId, displayName, category, false);
     }
 
     /**

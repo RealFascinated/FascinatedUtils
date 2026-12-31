@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.client;
 
 import lombok.experimental.UtilityClass;
-import net.minecraft.network.chat.Component;
+import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 
 @UtilityClass
@@ -13,6 +13,6 @@ public class ModBranding {
      * @return the translatable title component for the shell title bar
      */
     public Component modSettingsScreenTitle(BuildInfo buildInfo) {
-        return Component.translatable("alumite.setting.shell.title", buildInfo.modVersion());
+        return Component.translatable("alumite.setting.shell.title", Component.text(buildInfo.modVersion()));
     }
 }

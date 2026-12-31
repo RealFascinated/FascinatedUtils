@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.screenshot;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.toast.Toast;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.Constants;
-import net.minecraft.network.chat.Component;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -54,7 +54,7 @@ public class Screenshot {
     /**
      * Copies this screenshot image to the system clipboard.
      */
-    public void copyToClipboard() {
+    public void copyToClipboard(Translator translator) {
         Constants.EXECUTORS.execute(() -> {
             try {
                 BufferedImage img = ImageIO.read(path.toFile());
@@ -80,7 +80,7 @@ public class Screenshot {
                     }
                 };
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(transferable, null);
-                Toast.show().message(Component.translatable("alumite.screenshot.copied").getString()).info();
+                Toast.show(translator).message(translator.translate("alumite.screenshot.copied")).info();
             } catch (Exception exception) {
                 log.warn("Failed to copy screenshot {} to clipboard", path, exception);
             }

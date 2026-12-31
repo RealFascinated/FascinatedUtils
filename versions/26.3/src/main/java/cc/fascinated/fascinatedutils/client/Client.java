@@ -1,5 +1,12 @@
 package cc.fascinated.fascinatedutils.client;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatDecorator;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTranslator;
+import cc.fascinated.fascinatedutils.gui.screens.impl.ActionsOverlay;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModOrigin;
 import net.fabricmc.loader.api.FabricLoader;
@@ -78,7 +85,9 @@ public class Client implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipFlag, lines) -> {
             ModuleRegistry.INSTANCE.getModule(ItemTooltipModule.class).ifPresent(module -> {
                 if (module.isEnabled()) {
-                    lines.addAll(module.itemSizeLines(stack));
+                    for (TextLine line : module.itemSizeLines(stack)) {
+                        lines.add(((MinecraftTextLine) line).getContents());
+                    }
                 }
             });
         });
@@ -113,6 +122,9 @@ public class Client implements ClientModInitializer {
                 modContainer.map(ModContainer::getOrigin)
                         .filter(origin -> origin.getKind() == ModOrigin.Kind.PATH)
                         .flatMap(origin -> origin.getPaths().stream().findFirst()));
+        Translator translator = new MinecraftTranslator();
+        new Settings(translator);
+        new ActionsOverlay(translator);
         Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
         Alumite alumite = new Alumite(buildInfo, install.dataDirectory());
 
@@ -122,8 +134,8 @@ public class Client implements ClientModInitializer {
         eventBus.subscribe(TurboParticles.INSTANCE);
         eventBus.subscribe(TurboEntities.INSTANCE);
         new PerfReportStore(install.dataDirectory());
-        new PerfTestRegistry(buildInfo);
-        new PerfSceneRegistry(buildInfo);
+        new PerfTestRegistry(buildInfo, translator);
+        new PerfSceneRegistry(buildInfo, translator);
         new PerfSuite(buildInfo);
         new PerfWorldScenario(buildInfo);
         PerfAutoRun.INSTANCE.register();
@@ -151,8 +163,8 @@ public class Client implements ClientModInitializer {
         });
 
         registerItemTooltipCallback();
-        ModuleRegistry.INSTANCE.initialize(install.dataDirectory());
-        new HudManager(buildInfo, updater::isHasUpdate).init();
+        ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), translator, new MinecraftChatDecorator());
+        new HudManager(translator, buildInfo, updater::isHasUpdate).init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(BlockOutlineModule::onBeforeBlockOutline);

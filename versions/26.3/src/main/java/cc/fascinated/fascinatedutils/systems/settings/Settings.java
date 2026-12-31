@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -12,7 +13,6 @@ import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.Util;
 
 import java.util.ArrayList;
@@ -20,7 +20,9 @@ import java.util.List;
 
 @Getter
 public class Settings {
-    public static final Settings INSTANCE = new Settings();
+    public static Settings INSTANCE;
+
+    private final Translator translator;
 
     private static final String CATEGORY_GENERAL = "alumite.setting.category.general";
     private static final String CATEGORY_PERFORMANCE = "alumite.setting.category.performance";
@@ -40,7 +42,7 @@ public class Settings {
             InputConstants.Type.KEYBOARD,
             InputConstants.KEY_U,
             KeybindsWrapper.CATEGORY,
-            () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen())
+            () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen(getTranslator()))
     ));
 
     private final BooleanSetting showSelfNameplate = BooleanSetting.builder().id("show_self_nameplate")
@@ -73,14 +75,14 @@ public class Settings {
 
     private final EnumSetting<TimeFormat> timeFormat = EnumSetting.<TimeFormat>builder().id("time_format")
             .defaultValue(TimeFormat.TWENTY_FOUR_HOUR)
-            .valueFormatter(TimeFormat::displayName)
+            .valueFormatter(format -> format.displayName(getTranslator()))
             .categoryDisplayKey(CATEGORY_GENERAL)
             .build();
 
     private final BooleanSetting reduceMacOSResolution = BooleanSetting.builder().id("reduce_mac_os_resolution")
             .defaultValue(false)
             .locked(() -> Util.getPlatform() != Util.OS.OSX)
-            .lockedReason(() -> I18n.get("alumite.setting.lock_reason.requires_mac_os"))
+            .lockedReason(() -> getTranslator().translate("alumite.setting.lock_reason.requires_mac_os"))
             .categoryDisplayKey(CATEGORY_PERFORMANCE)
             .build();
 
@@ -101,10 +103,11 @@ public class Settings {
 
     private final EnumSetting<ModuleSort> moduleSort = EnumSetting.<ModuleSort>builder().id("module_sort")
             .defaultValue(ModuleSort.DEFAULT)
-            .valueFormatter(ModuleSort::displayName)
+            .valueFormatter(sort -> sort.displayName(getTranslator()))
             .build();
 
-    public Settings() {
+    public Settings(Translator translator) {
+        this.translator = translator;
         addSetting(shellOpenKeybind);
         addSetting(screenshotsKeybind);
         addSetting(showSelfNameplate);
@@ -122,6 +125,7 @@ public class Settings {
         if (Util.getPlatform() != Util.OS.OSX && reduceMacOSResolution.isEnabled()) {
             reduceMacOSResolution.setValue(false);
         }
+        INSTANCE = this;
     }
 
     private void addSetting(Setting<?> setting) {

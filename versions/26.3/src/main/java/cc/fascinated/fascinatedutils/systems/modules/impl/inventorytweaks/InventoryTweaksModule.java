@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
@@ -17,8 +18,8 @@ public class InventoryTweaksModule extends Module {
     private final QuickMove quickMoveFeature;
     private final ScrollMove scrollMoveFeature;
 
-    public InventoryTweaksModule() {
-        super(ModuleId.INVENTORY_TWEAKS, "Inventory Tweaks", ModuleCategory.GENERAL);
+    public InventoryTweaksModule(Translator translator) {
+        super(translator, ModuleId.INVENTORY_TWEAKS, "Inventory Tweaks", ModuleCategory.GENERAL);
 
         addSetting(quickMove);
         addSetting(scrollMove);

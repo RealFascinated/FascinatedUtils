@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -13,7 +14,6 @@ import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
 
 import java.util.function.Supplier;
 
@@ -23,7 +23,6 @@ import java.util.function.Supplier;
  * and handle follow whatever position and size the panel ended up with.
  */
 public class HudEditorPanelNode extends UiNode {
-
     private static final int ACTION_ICON_SIZE = 10;
 
     /**
@@ -41,6 +40,8 @@ public class HudEditorPanelNode extends UiNode {
     /**
      * Creates the node for one panel.
      *
+     * @param translator the active translations for the UI
+     * @param buildInfo the running mod build
      * @param panel           panel being edited
      * @param panelNode       the panel's node, composed for this frame exactly as the game composes it
      * @param session         shared editor state
@@ -48,23 +49,23 @@ public class HudEditorPanelNode extends UiNode {
      * @param actionOwner     supplies the panel that currently shows the settings and close buttons
      * @param showScaleHandle whether the scale handle is shown
      */
-    public HudEditorPanelNode(BuildInfo buildInfo, HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Screen returnScreen, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
+    public HudEditorPanelNode(Translator translator, BuildInfo buildInfo, HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Screen returnScreen, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
         this.panel = panel;
         this.panelNode = panelNode;
         this.session = session;
         this.actionOwner = actionOwner;
         settingsButton = new ButtonNode()
-                .setIconCenter(ModUiTextures.SETTINGS.getId())
+                .setIconCenter(ModUiTextures.SETTINGS.texture())
                 .setIconSize(ACTION_ICON_SIZE)
-                .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(buildInfo, panel.hudSettingsNavigationTarget(), returnScreen)))
-                .setTooltip(() -> I18n.get("alumite.hud_editor.panel_settings"));
+                .setOnPress(() -> Minecraft.getInstance().gui.setScreen(new ModSettingsScreen(translator, buildInfo, panel.hudSettingsNavigationTarget(), returnScreen)))
+                .setTooltip(() -> translator.translate("alumite.hud_editor.panel_settings"));
         settingsButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         closeButton = new ButtonNode()
-                .setIconCenter(ModUiTextures.CLOSE.getId())
+                .setIconCenter(ModUiTextures.CLOSE.texture())
                 .setIconSize(ACTION_ICON_SIZE)
                 .setVariant(ButtonNode.ButtonVariant.DANGER)
                 .setOnPress(() -> session.disable(panel))
-                .setTooltip(() -> I18n.get("alumite.hud_editor.panel_disable"));
+                .setTooltip(() -> translator.translate("alumite.hud_editor.panel_disable"));
         closeButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         addChild(panelNode);
         addChild(settingsButton);

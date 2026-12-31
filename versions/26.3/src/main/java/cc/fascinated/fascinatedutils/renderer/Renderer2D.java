@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.renderer;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.renderer.text.GlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.text.TextCaches;
 import cc.fascinated.fascinatedutils.renderer.text.TextVariant;
@@ -287,6 +289,10 @@ public class Renderer2D {
      * @param color     packed ARGB before alpha
      * @param shadow    whether to draw vanilla text shadow
      */
+    public void drawTextLine(TextLine text, float positionX, float positionY, int color, boolean shadow) {
+        drawText(((MinecraftTextLine) text).getContents(), positionX, positionY, color, shadow);
+    }
+
     public void drawText(Component text, float positionX, float positionY, int color, boolean shadow) {
         int argb = withAlpha(color);
         if (isTextInvisible(argb)) {
@@ -408,6 +414,18 @@ public class Renderer2D {
      */
     public int measureTextWidth(Component text) {
         return TEXT_RENDERER.width(text);
+    }
+
+    public int measureTextLineWidth(TextLine text) {
+        return measureTextWidth(((MinecraftTextLine) text).getContents());
+    }
+
+    public int measureRichLiteralWidth(String text) {
+        return TEXT_RENDERER.width(TEXT_CACHES.literal(TextVariant.of(false, false), text));
+    }
+
+    public void drawRichLiteral(String text, float positionX, float positionY, int color, boolean shadow) {
+        drawText(TEXT_CACHES.literal(TextVariant.of(false, false), text), positionX, positionY, color, shadow);
     }
 
     /**

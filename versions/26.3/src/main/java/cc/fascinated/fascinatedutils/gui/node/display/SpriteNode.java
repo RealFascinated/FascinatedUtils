@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.node.display;
 
+import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import net.minecraft.resources.Identifier;
 
 import java.util.function.Function;
 
@@ -11,10 +11,10 @@ import java.util.function.Function;
  * Draws a GUI atlas sprite stretched over the node's box, tinted with a fixed or theme-resolved color.
  */
 public class SpriteNode extends PositionedNode<SpriteNode> {
-    private final Identifier sprite;
+    private final SpriteRef sprite;
     private Function<UiTheme, Integer> tintResolver = theme -> 0xFFFFFFFF;
 
-    public SpriteNode(Identifier sprite) {
+    public SpriteNode(SpriteRef sprite) {
         this.sprite = sprite;
     }
 

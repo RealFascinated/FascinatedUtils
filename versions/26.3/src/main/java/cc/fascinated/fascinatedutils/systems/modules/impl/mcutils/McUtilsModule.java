@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.mcutils;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
@@ -53,8 +54,8 @@ public class McUtilsModule extends HudHostModule {
     private volatile long submittedCount = -1;
 
 
-    public McUtilsModule() {
-        super(ModuleId.MCUTILS, "mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
+    public McUtilsModule(Translator translator) {
+        super(translator, ModuleId.MCUTILS, "mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
         addSetting(submitPlayers);
         addSetting(showHud);
         addAppearanceSettings(true);

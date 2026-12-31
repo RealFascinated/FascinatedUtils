@@ -62,7 +62,7 @@ public class CheckboxNode extends ToggleNode<CheckboxNode> {
             float checkSize = (BOX_SIZE - 2) * Ease.outBack(check);
             float checkOffset = (BOX_SIZE - checkSize) / 2f;
             int checkColor = Argb.srgbLerp(check, theme.onAccent() & 0x00FFFFFF, theme.onAccent());
-            renderFrame.drawTexture(ModUiTextures.CHECK.getId(), boxX + checkOffset, boxY + checkOffset, checkSize, checkSize, checkColor);
+            renderFrame.drawTexture(ModUiTextures.CHECK.texture(), boxX + checkOffset, boxY + checkOffset, checkSize, checkSize, checkColor);
         }
         drawFocusRing(renderFrame, boxX, boxY, BOX_SIZE, BOX_SIZE, UiMetrics.CHECKBOX_RADIUS);
 

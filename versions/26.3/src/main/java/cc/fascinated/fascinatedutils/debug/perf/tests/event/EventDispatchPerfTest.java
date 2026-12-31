@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.event;
 
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -32,7 +33,7 @@ public class EventDispatchPerfTest extends PerfTest {
     public void runOnce() {
         PacketReceiveEvent packetEvent = new PacketReceiveEvent(packet);
         FascinatedEventBus.INSTANCE.postCancellable(packetEvent);
-        ChatMessageEvent chatEvent = new ChatMessageEvent(chatLine, GuiMessageSource.SYSTEM_SERVER);
+        ChatMessageEvent chatEvent = new ChatMessageEvent(new MinecraftTextLine(chatLine), GuiMessageSource.SYSTEM_SERVER);
         FascinatedEventBus.INSTANCE.postCancellable(chatEvent);
         lastCancelled = packetEvent.isCancelled() | chatEvent.isCancelled();
     }

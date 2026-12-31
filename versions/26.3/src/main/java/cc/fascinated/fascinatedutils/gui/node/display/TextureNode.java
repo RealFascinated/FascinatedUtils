@@ -1,12 +1,12 @@
 package cc.fascinated.fascinatedutils.gui.node.display;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.gui.core.PixelSize;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.ClipRegion;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
-import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -36,14 +36,14 @@ public class TextureNode extends PositionedNode<TextureNode> {
 
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
 
-    private Supplier<Identifier> textureSupplier;
+    private Supplier<TextureRef> textureSupplier;
     private Supplier<TextureManager.LoadedTexture> loadedSupplier;
     private ToIntFunction<UiTheme> tintResolver = theme -> OPAQUE_WHITE;
     private int cornerRadius = 0;
     private FitMode fitMode = FitMode.STRETCH;
     private LoadingSpinnerNode spinnerNode;
 
-    public TextureNode setTexture(Identifier texture) {
+    public TextureNode setTexture(TextureRef texture) {
         textureSupplier = () -> texture;
         loadedSupplier = null;
         return this;
@@ -102,7 +102,7 @@ public class TextureNode extends PositionedNode<TextureNode> {
     @Override
     protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
         TextureManager.LoadedTexture loaded = loadedSupplier != null ? loadedSupplier.get() : null;
-        Identifier textureId = loaded != null ? loaded.id() : textureSupplier != null ? textureSupplier.get() : null;
+        TextureRef textureId = loaded != null ? loaded.id() : textureSupplier != null ? textureSupplier.get() : null;
         if (spinnerNode != null) {
             spinnerNode.setVisible(textureId == null);
         }
@@ -142,7 +142,7 @@ public class TextureNode extends PositionedNode<TextureNode> {
         }
     }
 
-    private void drawTexture(AlumiteGuiRenderer renderFrame, Identifier textureId, int positionX, int positionY, int width, int height, int tintArgb) {
+    private void drawTexture(AlumiteGuiRenderer renderFrame, TextureRef textureId, int positionX, int positionY, int width, int height, int tintArgb) {
         if (cornerRadius > 0) {
             renderFrame.drawRoundedTexture(textureId, positionX, positionY, width, height, cornerRadius, tintArgb, 0f, 0f, 1f, 1f);
         } else {

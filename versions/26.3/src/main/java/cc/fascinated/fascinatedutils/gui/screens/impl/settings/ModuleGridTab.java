@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
 import cc.fascinated.fascinatedutils.gui.components.SurfaceCard;
@@ -24,8 +25,6 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleIcons;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -53,6 +52,7 @@ public class ModuleGridTab implements SettingsTab {
     private static final int EMPTY_STATE_TOP = 64;
 
     private final SettingsTabContext context;
+    private final Translator translator;
 
     @Override
     public void buildHeader(PositionedNode<?> header) {
@@ -60,20 +60,20 @@ public class ModuleGridTab implements SettingsTab {
         UiState<String> search = state.moduleSearch();
         UiState<ModuleCategory> filter = state.moduleFilter();
         TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
-                .setPlaceholder(I18n.get("alumite.setting.shell.search_modules"))
+                .setPlaceholder(translator.translate("alumite.setting.shell.search_modules"))
                 .setOnChange(search::set)
                 .setValue(search.get());
         searchInput.setNodeId(SEARCH_NODE_ID);
         header.addChild(new InputHost(searchInput, SEARCH_WIDTH));
         PositionedNode<?> chips = new PositionedNode<>().height(SettingsLayout.CONTROL_HEIGHT).rowGap(UiMetrics.SPACE_XS);
-        chips.addChild(filterButton(() -> I18n.get("alumite.setting.shell.filter_all"), null, filter));
+        chips.addChild(filterButton(() -> translator.translate("alumite.setting.shell.filter_all"), null, filter));
         for (ModuleCategory category : ModuleCategory.values()) {
-            chips.addChild(filterButton(category::getDisplayName, category, filter));
+            chips.addChild(filterButton(() -> category.getDisplayName(translator), category, filter));
         }
         header.addChild(chips);
         header.addChild(new SpacerNode());
         EnumSetting<ModuleSort> sort = Settings.INSTANCE.getModuleSort();
-        header.addChild(new ButtonNode(() -> Component.translatable("alumite.setting.shell.sort", sort.getValue().displayName()).getString())
+        header.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.sort", sort.getValue().displayName(translator)))
                 .setVariant(ButtonNode.ButtonVariant.DEFAULT)
                 .setOnPress(() -> {
                     sort.cycleNextConstant();
@@ -83,8 +83,8 @@ public class ModuleGridTab implements SettingsTab {
             return;
         }
         List<Module> allModules = ModuleRegistry.INSTANCE.getModules().stream().filter(module -> !module.isHidden()).toList();
-        header.addChild(new TextNode(() -> Component.translatable("alumite.setting.shell.enabled_count",
-                allModules.stream().filter(Module::isEnabled).count(), allModules.size()).getString())
+        header.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.enabled_count",
+                allModules.stream().filter(Module::isEnabled).count(), allModules.size()))
                 .setColorResolver(UiTheme::textSubtle)
                 .alignY(0.5f));
     }
@@ -127,13 +127,13 @@ public class ModuleGridTab implements SettingsTab {
     private PositionedNode<?> noResultsState(UiState<String> search, UiState<ModuleCategory> filter) {
         PositionedNode<?> state = new PositionedNode<>().fullWidth().columnGap(UiMetrics.SPACE_SM);
         state.addChild(new PositionedNode<>().fullWidth().height(EMPTY_STATE_TOP));
-        state.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.no_results_title"))
+        state.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.no_results_title"))
                 .setBold(true)
                 .alignX(0.5f));
-        state.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.no_results_hint"))
+        state.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.no_results_hint"))
                 .setColorResolver(UiTheme::textMuted)
                 .alignX(0.5f));
-        state.addChild(new ButtonNode(() -> I18n.get("alumite.setting.shell.clear_filters"))
+        state.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.clear_filters"))
                 .alignX(0.5f)
                 .setOnPress(() -> {
                     search.set("");
@@ -164,14 +164,14 @@ public class ModuleGridTab implements SettingsTab {
                     .fullWidth().height(TILE_NAME_HEIGHT)
                     .top(TILE_ICON_TOP + TILE_ICON_SIZE + TILE_NAME_GAP));
 
-            ButtonNode options = new ButtonNode(() -> I18n.get("alumite.setting.shell.module_options").toUpperCase(Locale.ROOT))
+            ButtonNode options = new ButtonNode(() -> translator.translate("alumite.setting.shell.module_options").toUpperCase(Locale.ROOT))
                     .setCornerMask(RectCornerRoundMask.TOP)
                     .setOnPress(() -> openModuleDetail(module));
             options.size(tileWidth, SettingsLayout.CONTROL_HEIGHT).left(0).bottom(SettingsLayout.CONTROL_HEIGHT);
             content.addChild(options);
 
             // Enabled is a solid green bar, disabled a solid red one.
-            ButtonNode status = new ButtonNode(() -> I18n.get(module.isEnabled()
+            ButtonNode status = new ButtonNode(() -> translator.translate(module.isEnabled()
                     ? "alumite.setting.shell.widget_state.enabled" : "alumite.setting.shell.widget_state.disabled").toUpperCase(Locale.ROOT))
                     .setCornerMask(RectCornerRoundMask.BOTTOM)
                     .setVariant(() -> module.isEnabled() ? ButtonNode.ButtonVariant.SUCCESS : ButtonNode.ButtonVariant.DANGER)

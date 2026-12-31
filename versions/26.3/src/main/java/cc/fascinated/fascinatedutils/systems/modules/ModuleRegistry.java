@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -75,51 +77,53 @@ public class ModuleRegistry {
      * Registers built-in modules, loads persisted config, and registers the end-of-tick hook.
      *
      * @param dataDirectory the directory for persisted mod data
+     * @param translator the active translations for all modules
+     * @param chatDecorator applies native styling to chat messages
      */
-    public void initialize(Path dataDirectory) {
+    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator) {
         if (initialized) {
             return;
         }
 
-        modules.add(new ScoreboardModule());
-        modules.add(new StatusEffectsModule());
-        modules.add(new MovementModule());
-        modules.add(new TitlesModule());
-        modules.add(new ChatModule(dataDirectory));
-        modules.add(new ZoomModule());
-        modules.add(new FreelookModule());
-        modules.add(new TabModule());
-        modules.add(new VibrancyModule());
-        modules.add(new BlurModule());
-        modules.add(new HurtcamModule());
-        modules.add(new BossbarModule());
-        modules.add(new InventoryTweaksModule());
-        modules.add(new HypixelModule());
-        modules.add(new FogCustomizerModule());
-        modules.add(new FpsWidget());
-        modules.add(new CpsWidget());
-        modules.add(new TpsWidget());
-        modules.add(new SystemCpuUsageWidget());
-        modules.add(new ClockWidget());
-        modules.add(new DaysCounterWidget());
-        modules.add(new MemoryWidget());
-        modules.add(new CoordinatesWidget());
-        modules.add(new PingWidget());
-        modules.add(new ArmorModule());
-        modules.add(new WawlaWidget());
-        modules.add(new TimeChangerModule());
-        modules.add(new BlockOutlineModule());
-        modules.add(new SoundFilterModule());
-        modules.add(new ParticleFilterModule());
-        modules.add(new SpeedWidget());
-        modules.add(new ReachWidget());
-        modules.add(new FullbrightModule());
-        modules.add(new ItemTooltipModule());
-        modules.add(new ContainerPreviewModule());
-        modules.add(new WaypointsModule());
-        modules.add(new WorldSizeModule());
-        modules.add(new MusicModule());
-        modules.add(new McUtilsModule());
+        modules.add(new ScoreboardModule(translator));
+        modules.add(new StatusEffectsModule(translator));
+        modules.add(new MovementModule(translator));
+        modules.add(new TitlesModule(translator));
+        modules.add(new ChatModule(translator, dataDirectory, chatDecorator));
+        modules.add(new ZoomModule(translator));
+        modules.add(new FreelookModule(translator));
+        modules.add(new TabModule(translator));
+        modules.add(new VibrancyModule(translator));
+        modules.add(new BlurModule(translator));
+        modules.add(new HurtcamModule(translator));
+        modules.add(new BossbarModule(translator));
+        modules.add(new InventoryTweaksModule(translator));
+        modules.add(new HypixelModule(translator));
+        modules.add(new FogCustomizerModule(translator));
+        modules.add(new FpsWidget(translator));
+        modules.add(new CpsWidget(translator));
+        modules.add(new TpsWidget(translator));
+        modules.add(new SystemCpuUsageWidget(translator));
+        modules.add(new ClockWidget(translator));
+        modules.add(new DaysCounterWidget(translator));
+        modules.add(new MemoryWidget(translator));
+        modules.add(new CoordinatesWidget(translator));
+        modules.add(new PingWidget(translator));
+        modules.add(new ArmorModule(translator));
+        modules.add(new WawlaWidget(translator));
+        modules.add(new TimeChangerModule(translator));
+        modules.add(new BlockOutlineModule(translator));
+        modules.add(new SoundFilterModule(translator));
+        modules.add(new ParticleFilterModule(translator));
+        modules.add(new SpeedWidget(translator));
+        modules.add(new ReachWidget(translator));
+        modules.add(new FullbrightModule(translator));
+        modules.add(new ItemTooltipModule(translator));
+        modules.add(new ContainerPreviewModule(translator));
+        modules.add(new WaypointsModule(translator));
+        modules.add(new WorldSizeModule(translator));
+        modules.add(new MusicModule(translator));
+        modules.add(new McUtilsModule(translator));
 
         Set<String> registeredModuleKeys = new HashSet<>();
         for (Module module : modules) {

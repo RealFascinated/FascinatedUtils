@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.client.resources.language.I18n;
 
 @Getter
 @RequiredArgsConstructor
@@ -18,7 +18,7 @@ public enum ModuleSort {
      *
      * @return the translated display name
      */
-    public String displayName() {
-        return I18n.get(translationKey);
+    public String displayName(Translator translator) {
+        return translator.translate(translationKey);
     }
 }

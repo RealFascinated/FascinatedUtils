@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy;
 
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.gui.toast.Toast;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -10,15 +12,14 @@ import meteordevelopment.orbit.EventHandler;
 import net.fabricmc.loader.api.FabricLoader;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 public class VibrancyModule extends Module {
     /**
      * Post effect id the module appends to the game renderer's requested post effects while enabled.
      */
-    public static final Identifier POST_EFFECT_ID = Identifier.fromNamespaceAndPath("alumite", "vibrancy");
+    public static final AssetId POST_EFFECT_ID = new AssetId("alumite", "vibrancy");
 
     /**
      * Last-observed Iris shader-pack-in-use state. Null until first observed. Used to detect a
@@ -27,8 +28,8 @@ public class VibrancyModule extends Module {
     @Nullable
     private Boolean lastIrisPackInUse;
 
-    public VibrancyModule() {
-        super(ModuleId.VIBRANCY, "Vibrancy", ModuleCategory.GENERAL);
+    public VibrancyModule(Translator translator) {
+        super(translator, ModuleId.VIBRANCY, "Vibrancy", ModuleCategory.GENERAL);
         addRestriction(ModuleRestriction.when(this::isIrisShaderPackInUse, Component.translatable("alumite.module.vibrancy.restriction.shaders")));
     }
 
@@ -37,7 +38,7 @@ public class VibrancyModule extends Module {
         Minecraft minecraftClient = event.minecraftClient();
         if (isUserEnabled() && isIrisShaderPackStateChange()) {
             boolean shadersOn = isIrisShaderPackInUse();
-            Toast.show().message(Component.translatable(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders").getString()).info();
+            Toast.show(getTranslator()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).info();
             minecraftClient.reloadResourcePacks();
         }
     }

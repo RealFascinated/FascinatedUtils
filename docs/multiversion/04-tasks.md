@@ -327,8 +327,8 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 - **Constraints:** translation keys unchanged; game-authored text (scoreboard, boss bar, tooltip, chat) stays native behind `TextLine`, converted on change only.
 - **Guidance:** adapters live in `versions/26.3` under `platform`.
 - **Result:** those imports gone from core-bound files.
-- **Verify:** full gates.
-- **Accept:** `dependency-cycle.py` shows none of these imports in core-bound files; shots match.
+- **Verify:** full gates. Report `dependency-cycle.py` and separately scan the core-bound classes in [the inventory](02-class-inventory.md) for these imports. The cycle meter reports any game-package reference by source file and does not identify individual imports or distinguish the platform portions of split classes.
+- **Accept:** no imports of these types in core-bound code; shots match.
 - **Depends:** T03. Before T05.
 - **Failure modes:** MiniMessage/Adventure conversion losing font, shadow or colour; per-frame conversion adding allocation.
 

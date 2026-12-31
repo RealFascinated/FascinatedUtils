@@ -1,5 +1,10 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tab;
 
+import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
 import cc.fascinated.fascinatedutils.common.color.PingColors;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -9,22 +14,20 @@ import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.Getter;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
 
 @Getter
 public class TabModule extends Module {
     private static final int PING_CACHE_SIZE = 1024;
 
-    private final Component[] pingComponentCache = new Component[PING_CACHE_SIZE];
+    private final TextLine[] pingComponentCache = new TextLine[PING_CACHE_SIZE];
     private final int[] pingComponentColors = new int[PING_CACHE_SIZE];
 
     private final EnumSetting<PingMode> pingMode = EnumSetting.<PingMode>builder().id("ping_mode").defaultValue(PingMode.BARS).build();
     private final BooleanSetting coloredPing = BooleanSetting.builder().id("colored_ping").defaultValue(true).build();
     private final SliderSetting maxPlayerSlots = SliderSetting.builder().id("max_player_slots").defaultValue(80f).minValue(20f).maxValue(180f).step(20f).valueFormatter((slots) -> NumberUtils.formatNumber(slots, 0) + " slots").build();
 
-    public TabModule() {
-        super(ModuleId.TAB, "Tab", ModuleCategory.GENERAL);
+    public TabModule(Translator translator) {
+        super(translator, ModuleId.TAB, "Tab", ModuleCategory.GENERAL);
         addSetting(pingMode);
         addSetting(coloredPing);
         addSetting(maxPlayerSlots);
@@ -44,23 +47,23 @@ public class TabModule extends Module {
      * Builds the coloured "NNms" label drawn in the tab list in millisecond ping mode.
      *
      * @param latency the player latency in milliseconds
-     * @return the label as a native component
+     * @return the label prepared for drawing
      */
-    public Component millisecondsPingComponent(int latency) {
+    public TextLine millisecondsPingLine(int latency) {
         int color = pingColor(latency) & 0xFFFFFF;
         boolean cacheable = latency >= 0 && latency < PING_CACHE_SIZE;
         if (cacheable) {
-            Component cached = pingComponentCache[latency];
+            TextLine cached = pingComponentCache[latency];
             if (cached != null && pingComponentColors[latency] == color) {
                 return cached;
             }
         }
-        Component component = Component.literal(latency + "ms").withStyle(style -> style.withColor(TextColor.fromRgb(color)));
+        TextLine line = AdventureText.line(Component.text(latency + "ms", TextColor.color(color)));
         if (cacheable) {
-            pingComponentCache[latency] = component;
+            pingComponentCache[latency] = line;
             pingComponentColors[latency] = color;
         }
-        return component;
+        return line;
     }
 
     public enum PingMode {

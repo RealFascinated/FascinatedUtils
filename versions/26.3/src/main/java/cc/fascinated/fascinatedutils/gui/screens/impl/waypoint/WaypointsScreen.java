@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.PlayerUtils;
 import cc.fascinated.fascinatedutils.gui.components.CloseButton;
@@ -26,8 +27,7 @@ import cc.fascinated.fascinatedutils.systems.waypoint.Waypoint;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
+import net.kyori.adventure.text.Component;
 
 import java.util.Comparator;
 import java.util.List;
@@ -37,6 +37,7 @@ import java.util.Locale;
  * Lists the waypoints of the current world and dimension with search, sorting and per-waypoint actions.
  */
 public class WaypointsScreen extends RootScreen {
+    private final Translator translator;
 
     private static final int WIDTH = 500;
     private static final int HEIGHT = 320;
@@ -48,8 +49,9 @@ public class WaypointsScreen extends RootScreen {
     private static final int LIST_HEIGHT = HEIGHT - 2 * UiMetrics.HEADER_HEIGHT - 3 * UiMetrics.SPACE_SM - UiMetrics.CONTROL_HEIGHT;
     private static final String SEARCH_NODE_ID = "waypoints.search";
 
-    public WaypointsScreen() {
+    public WaypointsScreen(Translator translator) {
         super(Component.translatable("alumite.waypoints.title"));
+        this.translator = translator;
     }
 
     @Override
@@ -85,7 +87,7 @@ public class WaypointsScreen extends RootScreen {
         UiState<String> search = stateStore.state("waypoints.search", "");
         UiState<Boolean> sortByDistance = stateStore.state("waypoints.sortByDistance", false);
         TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
-                .setPlaceholder(I18n.get("alumite.waypoints.search"))
+                .setPlaceholder(translator.translate("alumite.waypoints.search"))
                 .setOnChange(search::set)
                 .setValue(search.get());
         searchInput.setNodeId(SEARCH_NODE_ID);
@@ -103,18 +105,18 @@ public class WaypointsScreen extends RootScreen {
                 .toList();
 
         CardNode card = new PanelCard()
-                .setTitleHeader(() -> Component.translatable("alumite.waypoints.count", allWaypoints.size()).getString(),
-                        header -> header.addChild(new CloseButton(() -> minecraft.gui.setScreen(null))))
+                .setTitleHeader(() -> translator.translate("alumite.waypoints.count", allWaypoints.size()),
+                        header -> header.addChild(new CloseButton(translator, () -> minecraft.gui.setScreen(null))))
                 .width(WIDTH)
                 .height(HEIGHT)
                 .setFooter(footer -> {
                     footer.right(UiMetrics.SPACE_XS);
                     footer.addChild(new SpacerNode());
                     footer.addChild(new ButtonNode()
-                            .setLabel(I18n.get("alumite.waypoints.new_waypoint"))
-                            .setLeftIcon(ModUiTextures.ADD.getId())
+                            .setLabel(translator.translate("alumite.waypoints.new_waypoint"))
+                            .setLeftIcon(ModUiTextures.ADD.texture())
                             .setVariant(ButtonNode.ButtonVariant.PRIMARY)
-                            .setOnPress(() -> minecraft.gui.setScreen(new CreateEditWaypointScreen(CreateEditWaypointScreen.Type.CREATE, null, this))));
+                            .setOnPress(() -> minecraft.gui.setScreen(new CreateEditWaypointScreen(translator, CreateEditWaypointScreen.Type.CREATE, null, this))));
                 })
                 .setContents(contents -> {
                     contents.margin(UiMetrics.SPACE_SM);
@@ -122,7 +124,7 @@ public class WaypointsScreen extends RootScreen {
                     PositionedNode<?> toolbar = new PositionedNode<>().fullWidth().height(UiMetrics.CONTROL_HEIGHT).rowGap(UiMetrics.SPACE_SM);
                     toolbar.addChild(new InputHost(searchInput, SEARCH_WIDTH));
                     toolbar.addChild(new SpacerNode());
-                    toolbar.addChild(new ButtonNode(() -> I18n.get(sortByDistance.get()
+                    toolbar.addChild(new ButtonNode(() -> translator.translate(sortByDistance.get()
                             ? "alumite.waypoints.sort.distance" : "alumite.waypoints.sort.name"))
                             .width(SORT_BUTTON_WIDTH)
                             .height(UiMetrics.CONTROL_HEIGHT)
@@ -133,7 +135,7 @@ public class WaypointsScreen extends RootScreen {
                             .persistScroll("waypoints.list");
                     if (waypoints.isEmpty() && !allWaypoints.isEmpty()) {
                         list.addChild(new PositionedNode<>().fullWidth().height(EMPTY_STATE_TOP / 2));
-                        list.addChild(new TextNode(() -> I18n.get("alumite.waypoints.no_results"))
+                        list.addChild(new TextNode(() -> translator.translate("alumite.waypoints.no_results"))
                                 .setColorResolver(UiTheme::textMuted).setTextAlign(0.5f, 0.5f).fullWidth().height(24));
                     }
                     else if (!waypoints.isEmpty()) {
@@ -143,9 +145,9 @@ public class WaypointsScreen extends RootScreen {
                     }
                     else {
                         list.addChild(new PositionedNode<>().fullWidth().height(EMPTY_STATE_TOP));
-                        list.addChild(new TextNode(() -> I18n.get("alumite.waypoints.empty"))
+                        list.addChild(new TextNode(() -> translator.translate("alumite.waypoints.empty"))
                                 .setBold(true).setTextAlign(0.5f, 0.5f).fullWidth().height(24));
-                        list.addChild(new TextNode(() -> I18n.get("alumite.waypoints.empty_hint"))
+                        list.addChild(new TextNode(() -> translator.translate("alumite.waypoints.empty_hint"))
                                 .setColorResolver(UiTheme::textMuted).setTextAlign(0.5f, 0.5f).fullWidth().height(16));
                     }
                     contents.addChild(new ScrollHost(list, LIST_HEIGHT));
@@ -157,10 +159,10 @@ public class WaypointsScreen extends RootScreen {
 
         Waypoint pendingTeleport = confirmTeleport.get();
         if (pendingTeleport != null) {
-            root.addChild(new ConfirmPopupNode()
-                    .setTitle(I18n.get("alumite.waypoints.teleport_popup.title"))
-                    .setDescription(Component.translatable("alumite.waypoints.teleport_popup.message", pendingTeleport.getName()).getString())
-                    .setConfirmLabel(I18n.get("alumite.waypoints.teleport"))
+            root.addChild(new ConfirmPopupNode(translator)
+                    .setTitle(translator.translate("alumite.waypoints.teleport_popup.title"))
+                    .setDescription(translator.translate("alumite.waypoints.teleport_popup.message", pendingTeleport.getName()))
+                    .setConfirmLabel(translator.translate("alumite.waypoints.teleport"))
                     .setOnCancel(() -> confirmTeleport.set(null))
                     .setOnConfirm(() -> {
                         confirmTeleport.set(null);
@@ -171,10 +173,10 @@ public class WaypointsScreen extends RootScreen {
 
         Waypoint pendingDelete = confirmDelete.get();
         if (pendingDelete != null) {
-            root.addChild(new ConfirmPopupNode()
-                    .setTitle(I18n.get("alumite.waypoints.remove_popup.title"))
-                    .setDescription(Component.translatable("alumite.waypoints.delete_popup.message", pendingDelete.getName()).getString())
-                    .setConfirmLabel(I18n.get("alumite.waypoints.remove"))
+            root.addChild(new ConfirmPopupNode(translator)
+                    .setTitle(translator.translate("alumite.waypoints.remove_popup.title"))
+                    .setDescription(translator.translate("alumite.waypoints.delete_popup.message", pendingDelete.getName()))
+                    .setConfirmLabel(translator.translate("alumite.waypoints.remove"))
                     .setConfirmLabelColorResolver(UiTheme::danger)
                     .setOnCancel(() -> confirmDelete.set(null))
                     .setOnConfirm(() -> {
@@ -198,7 +200,7 @@ public class WaypointsScreen extends RootScreen {
                     .setCornerRadius(5)
                     .setFillSupplier(() -> waypoint.getColor().getResolvedArgb())
                     .alignY(0.5f));
-            row.addChild(new TextNode(() -> Component.translatable("alumite.waypoints.distance_fmt", (int) Math.round(waypoint.distanceTo())).getString()).width(40).alignY(0.5f));
+            row.addChild(new TextNode(() -> translator.translate("alumite.waypoints.distance_fmt", (int) Math.round(waypoint.distanceTo()))).width(40).alignY(0.5f));
             row.addChild(new TextNode(waypoint::getName).setColorResolver(theme -> waypoint.isVisible() ? theme.textPrimary() : theme.textMuted()).alignY(0.5f));
             row.addChild(new SpacerNode());
 
@@ -207,18 +209,18 @@ public class WaypointsScreen extends RootScreen {
                     .alignY(0.5f)
                     .height(ROW_BUTTON_HEIGHT)
                     .width(28)
-                    .setLabel(() -> I18n.get(waypoint.isVisible() ? "alumite.waypoints.toggle.on" : "alumite.waypoints.toggle.off"))
+                    .setLabel(() -> translator.translate(waypoint.isVisible() ? "alumite.waypoints.toggle.on" : "alumite.waypoints.toggle.off"))
                     .setOnPress(() -> {
                         waypoint.setVisible(!waypoint.isVisible());
                         WaypointRepository.save();
                     }));
             row.addChild(rowButton("alumite.waypoints.teleport", () -> confirmTeleport.set(waypoint)));
             row.addChild(rowButton("alumite.waypoints.chat", () -> {
-                PlayerUtils.sendMessage(Component.translatable("alumite.waypoints.chat_message", waypoint.getName(), waypoint.blockX(), waypoint.blockY(), waypoint.blockZ()).getString());
+                PlayerUtils.sendMessage(translator.translate("alumite.waypoints.chat_message", waypoint.getName(), waypoint.blockX(), waypoint.blockY(), waypoint.blockZ()));
                 minecraft.gui.setScreen(null);
             }));
             row.addChild(rowButton("alumite.waypoints.edit_action",
-                    () -> minecraft.gui.setScreen(new CreateEditWaypointScreen(CreateEditWaypointScreen.Type.EDIT, waypoint, this))));
+                    () -> minecraft.gui.setScreen(new CreateEditWaypointScreen(translator, CreateEditWaypointScreen.Type.EDIT, waypoint, this))));
             row.addChild(rowButton("alumite.waypoints.remove", () -> confirmDelete.set(waypoint)));
         });
         return waypointCard;
@@ -229,7 +231,7 @@ public class WaypointsScreen extends RootScreen {
                 .setVariant(ButtonNode.ButtonVariant.GHOST)
                 .alignY(0.5f)
                 .height(ROW_BUTTON_HEIGHT)
-                .setLabel(I18n.get(labelKey))
+                .setLabel(translator.translate(labelKey))
                 .setOnPress(onPress);
     }
 }

@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.chat;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.chat.ChatMessageEvent;
@@ -61,7 +63,8 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
 
             ChatHistory.INSTANCE.replayIfNewConnection(Minecraft.getInstance());
 
-            ChatMessageEvent event = new ChatMessageEvent(contents, source);
+            TextLine original = new MinecraftTextLine(contents);
+            ChatMessageEvent event = new ChatMessageEvent(original, source);
             FascinatedEventBus.INSTANCE.postCancellable(event);
             if (event.isCancelled()) {
                 ci.cancel();
@@ -70,11 +73,11 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
 
             Optional<ChatModule> moduleOptional = ModuleRegistry.INSTANCE.getModule(ChatModule.class);
             if (moduleOptional.isPresent() && moduleOptional.get().isEnabled()) {
-                Component transformed = moduleOptional.get().transform(contents, this);
-                if (transformed != contents) {
+                TextLine transformed = moduleOptional.get().transform(original, this);
+                if (transformed != original) {
                     alumite$reentry = true;
                     try {
-                        addMessage(transformed, signature, source, tag);
+                        addMessage(((MinecraftTextLine) transformed).getContents(), signature, source, tag);
                     } finally {
                         alumite$reentry = false;
                     }

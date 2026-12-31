@@ -1,5 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.texture;
 
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.gui.core.PixelSize;
@@ -8,7 +11,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -54,7 +56,7 @@ public class TextureManager {
                 // mc.getTextureManager().register(), which closes the old DynamicTexture. Calling
                 // release() here would destroy the newly registered texture, permanently breaking it.
                 if (notification.getValue() != null && notification.getCause() != RemovalCause.REPLACED) {
-                    Minecraft.getInstance().getTextureManager().release(notification.getValue().id());
+                    Minecraft.getInstance().getTextureManager().release(((MinecraftAsset) notification.getValue().id()).identifier());
                     inFlight.remove(notification.getKey());
                     failedAtMillis.remove(notification.getKey());
                 }
@@ -154,18 +156,18 @@ public class TextureManager {
      *
      * <p>Must be called on the main thread.
      */
-    private void registerTexture(String id, Identifier identifier, NativeImage image, long byteSize) {
+    private void registerTexture(String id, MinecraftAsset asset, NativeImage image, long byteSize) {
         int width = image.getWidth();
         int height = image.getHeight();
         DynamicTexture texture;
         try {
-            texture = new DynamicTexture(identifier::toString, image);
+            texture = new DynamicTexture(asset.identifier()::toString, image);
             texture.upload();
         } finally {
             image.close();
         }
-        Minecraft.getInstance().getTextureManager().register(identifier, texture);
-        textures.put(id, new LoadedTexture(identifier, byteSize, new PixelSize(width, height)));
+        Minecraft.getInstance().getTextureManager().register(asset.identifier(), texture);
+        textures.put(id, new LoadedTexture(asset, byteSize, new PixelSize(width, height)));
     }
 
     private NativeImage downscaleIfNeeded(NativeImage image, int maxHeight) {
@@ -195,8 +197,8 @@ public class TextureManager {
             final NativeImage finalImage = image;
             Minecraft.getInstance().execute(() -> {
                 try {
-                    Identifier identifier = Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, key.texturePath());
-                    registerTexture(id, identifier, finalImage, (long) finalImage.getWidth() * finalImage.getHeight() * finalImage.format().components());
+                    MinecraftAsset asset = new MinecraftAsset(new AssetId(AlumiteMod.MOD_ID, key.texturePath()));
+                    registerTexture(id, asset, finalImage, (long) finalImage.getWidth() * finalImage.getHeight() * finalImage.format().components());
                 } catch (RuntimeException exception) {
                     finalImage.close();
                     markFailed(id);
@@ -236,5 +238,5 @@ public class TextureManager {
         }
     }
 
-    public record LoadedTexture(Identifier id, long size, PixelSize pixelSize) {}
+    public record LoadedTexture(TextureRef id, long size, PixelSize pixelSize) {}
 }

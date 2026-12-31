@@ -1,12 +1,14 @@
 package cc.fascinated.fascinatedutils.gui.render;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.gui.core.TextLineLayout;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -286,7 +288,7 @@ public class AlumiteGuiRenderer {
     }
 
     /**
-     * Draws a vanilla {@link Component} with the current text alpha applied.
+     * Draws a prepared {@link TextLine} with the current text alpha applied.
      *
      * @param text      rich text to draw
      * @param positionX left origin in logical pixels
@@ -294,8 +296,8 @@ public class AlumiteGuiRenderer {
      * @param color     packed ARGB text color
      * @param shadow    whether to draw vanilla text shadow
      */
-    public void drawComponentText(Component text, float positionX, float positionY, int color, boolean shadow) {
-        backend.drawText(text, positionX, positionY, color, shadow);
+    public void drawTextLine(TextLine text, float positionX, float positionY, int color, boolean shadow) {
+        backend.drawTextLine(text, positionX, positionY, color, shadow);
     }
 
     /**
@@ -310,8 +312,16 @@ public class AlumiteGuiRenderer {
         return backend.measureTextWidth(text, bold);
     }
 
-    public int measureTextWidth(Component text) {
-        return backend.measureTextWidth(text);
+    public int measureTextWidth(TextLine text) {
+        return backend.measureTextLineWidth(text);
+    }
+
+    public int measureRichLiteralWidth(String text) {
+        return backend.measureRichLiteralWidth(text);
+    }
+
+    public void drawRichLiteral(String text, float positionX, float positionY, int color, boolean shadow) {
+        backend.drawRichLiteral(text, positionX, positionY, color, shadow);
     }
 
     /**
@@ -333,20 +343,20 @@ public class AlumiteGuiRenderer {
         return backend.getFontHeight();
     }
 
-    public void drawTexture(Identifier textureId, float positionX, float positionY, float width, float height, int tintArgb) {
-        backend.drawTexture(textureId, positionX, positionY, width, height, tintArgb);
+    public void drawTexture(TextureRef textureId, float positionX, float positionY, float width, float height, int tintArgb) {
+        backend.drawTexture(((MinecraftAsset) textureId).identifier(), positionX, positionY, width, height, tintArgb);
     }
 
-    public void drawRoundedTexture(Identifier textureId, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
-        backend.drawRoundedTexture(textureId, positionX, positionY, width, height, cornerRadius, tintArgb, textureU0, textureV0, textureU1, textureV1);
+    public void drawRoundedTexture(TextureRef textureId, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {
+        backend.drawRoundedTexture(((MinecraftAsset) textureId).identifier(), positionX, positionY, width, height, cornerRadius, tintArgb, textureU0, textureV0, textureU1, textureV1);
     }
 
-    public void drawSprite(Identifier spriteId, float positionX, float positionY, float width, float height, int tintArgb) {
-        backend.drawSprite(spriteId, positionX, positionY, width, height, tintArgb);
+    public void drawSprite(SpriteRef spriteId, float positionX, float positionY, float width, float height, int tintArgb) {
+        backend.drawSprite(((MinecraftAsset) spriteId).identifier(), positionX, positionY, width, height, tintArgb);
     }
 
-    public void drawSprite(Identifier spriteId, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
-        backend.drawSprite(spriteId, textureWidth, textureHeight, sourceX, sourceY, positionX, positionY, width, height);
+    public void drawSprite(SpriteRef spriteId, int textureWidth, int textureHeight, int sourceX, int sourceY, float positionX, float positionY, float width, float height) {
+        backend.drawSprite(((MinecraftAsset) spriteId).identifier(), textureWidth, textureHeight, sourceX, sourceY, positionX, positionY, width, height);
     }
 
     /**

@@ -1,5 +1,12 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.hud;
 
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
@@ -15,8 +22,6 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEf
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule.SortMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.jspecify.annotations.Nullable;
@@ -32,9 +37,10 @@ public class StatusEffectsHudPanel extends HudPanel {
     private static final int ICON_TEXT_GAP = 5;
     private static final int TEXT_LINE_GAP = 1;
     private static final int ROW_GAP = 2;
-    private static final Identifier PREVIEW_SPEED_ICON = Identifier.withDefaultNamespace("mob_effect/speed");
-    private static final Identifier PREVIEW_POISON_ICON = Identifier.withDefaultNamespace("mob_effect/poison");
+    private static final SpriteRef PREVIEW_SPEED_ICON = new MinecraftAsset(new AssetId("minecraft", "mob_effect/speed"));
+    private static final SpriteRef PREVIEW_POISON_ICON = new MinecraftAsset(new AssetId("minecraft", "mob_effect/poison"));
 
+    private final Map<Holder<MobEffect>, SpriteRef> effectSprites = new IdentityHashMap<>();
     private final StatusEffectsModule statusEffectsModule;
     private final Minecraft minecraft = Minecraft.getInstance();
 
@@ -44,7 +50,7 @@ public class StatusEffectsHudPanel extends HudPanel {
         this.statusEffectsModule = statusEffectsModule;
     }
 
-    private static String formatEffectNameWithAmplifier(MobEffectInstance effectInstance, boolean includeAmplifier) {
+    private String formatEffectNameWithAmplifier(MobEffectInstance effectInstance, boolean includeAmplifier) {
         String effectName = effectInstance.getEffect().value().getDisplayName().getString();
         if (!includeAmplifier) {
             return effectName;
@@ -56,7 +62,7 @@ public class StatusEffectsHudPanel extends HudPanel {
 
         int level = amplifier + 1;
         String levelKey = "enchantment.level." + level;
-        String translatedLevel = Component.translatable(levelKey).getString();
+        String translatedLevel = statusEffectsModule.getTranslator().translate(levelKey);
         String levelText = translatedLevel.equals(levelKey) ? Integer.toString(level) : translatedLevel;
         return effectName + " " + levelText;
     }
@@ -181,8 +187,8 @@ public class StatusEffectsHudPanel extends HudPanel {
             List<EffectRow> newRows = new ArrayList<>(activeEffects.size());
             for (MobEffectInstance effectInstance : activeEffects) {
                 String effectName = formatEffectNameWithAmplifier(effectInstance, includeAmplifier);
-                String durationText = effectInstance.isInfiniteDuration() ? Component.translatable("effect.duration.infinite").getString() : StringUtil.formatTickDuration(effectInstance.getDuration(), 20f);
-                newRows.add(new EffectRow(Hud.getMobEffectSprite(effectInstance.getEffect()), effectName, durationText, durationFlashAlpha(effectInstance)));
+                String durationText = effectInstance.isInfiniteDuration() ? statusEffectsModule.getTranslator().translate("effect.duration.infinite") : StringUtil.formatTickDuration(effectInstance.getDuration(), 20f);
+                newRows.add(new EffectRow(effectSprites.computeIfAbsent(effectInstance.getEffect(), effect -> new MinecraftAsset(Hud.getMobEffectSprite(effect))), effectName, durationText, durationFlashAlpha(effectInstance)));
             }
             if (!newRows.isEmpty()) {
                 return newRows;
@@ -201,5 +207,5 @@ public class StatusEffectsHudPanel extends HudPanel {
                 new EffectRow(PREVIEW_POISON_ICON, hudText(includeAmplifier ? "preview_poison_amplified" : "preview_poison"), "00:37", 0.9f));
     }
 
-    private record EffectRow(Identifier sprite, String name, String duration, float flashAlpha) {}
+    private record EffectRow(SpriteRef sprite, String name, String duration, float flashAlpha) {}
 }

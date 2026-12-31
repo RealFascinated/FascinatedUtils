@@ -1,5 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.chat;
 
+import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
@@ -11,18 +15,11 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.AccessLevel;
 import lombok.Getter;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
 import java.nio.file.Path;
 
 @Getter
@@ -37,14 +34,17 @@ public class ChatModule extends Module {
     @Getter(AccessLevel.NONE)
     private final ChatHistory history;
     @Getter(AccessLevel.NONE)
+    private final ChatDecorator decorator;
+    @Getter(AccessLevel.NONE)
     private String lastPlainText = "";
     @Getter(AccessLevel.NONE)
-    private Component lastShownMessage;
+    private TextLine lastShownMessage;
     @Getter(AccessLevel.NONE)
     private int duplicateCount = 1;
 
-    public ChatModule(Path dataDirectory) {
-        super(ModuleId.CHAT, "Chat", ModuleCategory.GENERAL);
+    public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator) {
+        super(translator, ModuleId.CHAT, "Chat", ModuleCategory.GENERAL);
+        this.decorator = decorator;
         history = new ChatHistory(dataDirectory);
         addSetting(timestamps);
         addSetting(stackDuplicates);
@@ -62,21 +62,13 @@ public class ChatModule extends Module {
      * @param chat     the chat component the message is being added to
      * @return the message to show, the same instance when nothing changed
      */
-    public Component transform(Component contents, ChatComponentAccess chat) {
-        String plainText = contents.getString();
+    public TextLine transform(TextLine contents, ChatComponentAccess chat) {
+        String plainText = contents.plain();
         boolean stacked = stackIfDuplicate(plainText, chat);
 
-        Component result = contents;
-        if (highlightMentions.isEnabled()) {
-            result = highlightMentions(result, plainText);
-        }
-        if (stacked) {
-            result = Component.empty().append(result).append(Component.literal(" [x" + duplicateCount + "]").withStyle(ChatFormatting.GRAY));
-        }
-        if (timestamps.isEnabled()) {
-            String time = Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.now());
-            result = Component.empty().append(Component.literal("[" + time + "] ").withStyle(ChatFormatting.GRAY)).append(result);
-        }
+        String mention = highlightMentions.isEnabled() ? Minecraft.getInstance().getUser().getName() : "";
+        String timestamp = timestamps.isEnabled() ? Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.now()) : "";
+        TextLine result = decorator.decorate(contents, timestamp, duplicateCount, mention, mentionColor.getResolvedArgb());
 
         if (saveHistory.isEnabled()) {
             if (stacked) {
@@ -93,7 +85,7 @@ public class ChatModule extends Module {
         boolean sameAsLast = stackDuplicates.isEnabled() && !plainText.isBlank() && plainText.equals(lastPlainText);
         List<GuiMessage> allMessages = chat.alumite$getAllMessages();
         lastPlainText = plainText;
-        if (sameAsLast && !allMessages.isEmpty() && allMessages.getFirst().content() == lastShownMessage) {
+        if (sameAsLast && lastShownMessage != null && !allMessages.isEmpty() && allMessages.getFirst().content() == ((MinecraftTextLine) lastShownMessage).getContents()) {
             chat.alumite$removeNewestMessage();
             duplicateCount++;
             return true;
@@ -102,54 +94,4 @@ public class ChatModule extends Module {
         return false;
     }
 
-    private Component highlightMentions(Component contents, String plainText) {
-        String username = Minecraft.getInstance().getUser().getName();
-        if (username == null || username.isBlank()) {
-            return contents;
-        }
-        String lowerText = plainText.toLowerCase(Locale.ROOT);
-        String lowerName = username.toLowerCase(Locale.ROOT);
-        int senderEnd = senderPrefixEnd(plainText);
-        if (lowerText.indexOf(lowerName, senderEnd) < 0) {
-            return contents;
-        }
-
-        TextColor color = TextColor.fromRgb(mentionColor.getResolvedArgb() & 0xFFFFFF);
-        MutableComponent rebuilt = Component.empty();
-        int[] consumed = {0};
-        contents.visit((style, text) -> {
-            int segmentStart = consumed[0];
-            consumed[0] += text.length();
-            int cursor = 0;
-            while (cursor < text.length()) {
-                int match = lowerText.indexOf(lowerName, Math.max(segmentStart + cursor, senderEnd)) - segmentStart;
-                if (match < cursor || match >= text.length() || match + lowerName.length() > text.length()) {
-                    break;
-                }
-                if (match > cursor) {
-                    rebuilt.append(Component.literal(text.substring(cursor, match)).setStyle(style));
-                }
-                rebuilt.append(Component.literal(text.substring(match, match + lowerName.length())).setStyle(style.withColor(color).withBold(true)));
-                cursor = match + lowerName.length();
-            }
-            if (cursor < text.length()) {
-                rebuilt.append(Component.literal(text.substring(cursor)).setStyle(style));
-            }
-            return Optional.empty();
-        }, Style.EMPTY);
-        return rebuilt;
-    }
-
-    /**
-     * Finds where a "Name: message" or "&lt;Name&gt; message" sender prefix ends, so the sender's own name is not highlighted.
-     */
-    private static int senderPrefixEnd(String plainText) {
-        int colon = plainText.indexOf(": ");
-        int bracket = plainText.indexOf("> ");
-        if (colon < 0 && bracket < 0) {
-            return 0;
-        }
-        int end = colon < 0 ? bracket : bracket < 0 ? colon : Math.min(colon, bracket);
-        return end + 2;
-    }
 }

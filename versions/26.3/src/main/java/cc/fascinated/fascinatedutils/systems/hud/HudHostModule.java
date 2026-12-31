@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
 import cc.fascinated.fascinatedutils.common.setting.Setting;
@@ -46,8 +47,8 @@ public abstract class HudHostModule extends Module {
     private BooleanSetting textShadow;
     private BooleanSetting removeMinimumWidth;
 
-    protected HudHostModule(ModuleId moduleId, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
-        super(moduleId, displayName, ModuleCategory.HUD, defaults.defaultState());
+    protected HudHostModule(Translator translator, ModuleId moduleId, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
+        super(translator, moduleId, displayName, ModuleCategory.HUD, defaults.defaultState());
         this.settingsTranslationSuffix = settingsTranslationSuffix;
         this.hudDefaults = defaults;
         setEnabled(defaults.defaultState());
@@ -77,15 +78,16 @@ public abstract class HudHostModule extends Module {
      * @param includeRemoveMinimumWidth whether this host exposes the remove-minimum-width toggle
      */
     protected final void addAppearanceSettings(boolean includeRemoveMinimumWidth) {
-        showBackground = HudWidgetAppearanceBuilders.showBackground().defaultValue(appearanceDefaultShowBackground()).build();
-        roundedCorners = HudWidgetAppearanceBuilders.roundedCorners().build();
-        roundingRadius = HudWidgetAppearanceBuilders.roundingRadius().build();
-        showBorder = HudWidgetAppearanceBuilders.showBorder().build();
-        borderThickness = HudWidgetAppearanceBuilders.borderThickness().build();
-        backgroundColor = HudWidgetAppearanceBuilders.backgroundColor().build();
-        borderColor = HudWidgetAppearanceBuilders.borderColor().build();
-        padding = HudWidgetAppearanceBuilders.padding().defaultValue(appearanceDefaultPadding()).build();
-        textShadow = HudWidgetAppearanceBuilders.textShadow().build();
+        HudWidgetAppearanceBuilders builders = new HudWidgetAppearanceBuilders(getTranslator());
+        showBackground = builders.showBackground().defaultValue(appearanceDefaultShowBackground()).build();
+        roundedCorners = builders.roundedCorners().build();
+        roundingRadius = builders.roundingRadius().build();
+        showBorder = builders.showBorder().build();
+        borderThickness = builders.borderThickness().build();
+        backgroundColor = builders.backgroundColor().build();
+        borderColor = builders.borderColor().build();
+        padding = builders.padding().defaultValue(appearanceDefaultPadding()).build();
+        textShadow = builders.textShadow().build();
         addSetting(showBackground);
         addSetting(roundedCorners);
         addSetting(showBorder);
@@ -98,7 +100,7 @@ public abstract class HudHostModule extends Module {
         showBorder.addSubSetting(borderThickness);
         showBorder.addSubSetting(borderColor);
         if (includeRemoveMinimumWidth) {
-            removeMinimumWidth = HudWidgetAppearanceBuilders.removeMinimumWidth().build();
+            removeMinimumWidth = builders.removeMinimumWidth().build();
             addSetting(removeMinimumWidth);
         }
         addSetting(padding);

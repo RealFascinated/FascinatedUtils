@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.chat;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatHistoryText;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
@@ -9,15 +11,11 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import com.mojang.serialization.JsonOps;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -36,7 +34,7 @@ public class ChatHistory {
     private static final int MAX_ENTRIES = 100;
     private static final int FLUSH_INTERVAL_TICKS = 200;
 
-    private final List<Component> entries = new ArrayList<>();
+    private final List<TextLine> entries = new ArrayList<>();
     private final List<String> unparsedLines = new ArrayList<>();
     private ClientPacketListener lastConnection;
     private boolean dirty;
@@ -60,7 +58,7 @@ public class ChatHistory {
      *
      * @param message the message exactly as it was shown in chat
      */
-    public void record(Component message) {
+    public void record(TextLine message) {
         entries.add(message);
         trim();
         dirty = true;
@@ -71,7 +69,7 @@ public class ChatHistory {
      *
      * @param message the updated message
      */
-    public void replaceLast(Component message) {
+    public void replaceLast(TextLine message) {
         if (entries.isEmpty()) {
             record(message);
             return;
@@ -114,13 +112,13 @@ public class ChatHistory {
             return;
         }
         ChatComponentAccess chat = (ChatComponentAccess) minecraft.gui.hud.getChat();
-        List<Component> snapshot = List.copyOf(entries);
+        List<TextLine> snapshot = List.copyOf(entries);
         replaying = true;
         try {
-            for (Component entry : snapshot) {
-                chat.alumite$addDirect(entry);
+            for (TextLine entry : snapshot) {
+                MinecraftChatHistoryText.replay(chat, entry);
             }
-            chat.alumite$addDirect(Component.translatable("alumite.module.chat.previous_session").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+            MinecraftChatHistoryText.addSessionMarker(chat);
         } finally {
             replaying = false;
         }
@@ -136,8 +134,8 @@ public class ChatHistory {
         dirty = false;
         ticksSinceFlush = 0;
         StringBuilder content = new StringBuilder();
-        for (Component entry : entries) {
-            ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, entry).result().ifPresent(json -> content.append(json).append(System.lineSeparator()));
+        for (TextLine entry : entries) {
+            MinecraftChatHistoryText.encode(entry).ifPresent(json -> content.append(json).append(System.lineSeparator()));
         }
         for (String unparsedLine : unparsedLines) {
             content.append(unparsedLine).append(System.lineSeparator());
@@ -161,7 +159,7 @@ public class ChatHistory {
                 }
                 try {
                     JsonElement json = JsonParser.parseString(line);
-                    ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, json).result().ifPresentOrElse(entries::add, () -> unparsedLines.add(line));
+                    MinecraftChatHistoryText.decode(json).ifPresentOrElse(entries::add, () -> unparsedLines.add(line));
                 } catch (RuntimeException exception) {
                     // Kept and written back on save so one bad line neither aborts the load nor erases the rest of the history.
                     unparsedLines.add(line);

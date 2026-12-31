@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.memory;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -13,8 +14,8 @@ public class MemoryWidget extends HudHostModule {
     private final EnumSetting<Format> memoryFormat = EnumSetting.<Format>builder().id("memory_format").defaultValue(Format.FULL).valueFormatter(Format::getName).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
-    public MemoryWidget() {
-        super(ModuleId.MEMORY_WIDGET, "process_memory", "Process Memory", HudDefaults.builder().build());
+    public MemoryWidget(Translator translator) {
+        super(translator, ModuleId.MEMORY_WIDGET, "process_memory", "Process Memory", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(memoryFormat);
         registerHudPanel(new MemoryHudPanel(this));

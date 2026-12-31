@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.clock;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -8,15 +9,14 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.modules.impl.clock.hud.ClockHudPanel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.minecraft.client.resources.language.I18n;
 
 public class ClockWidget extends HudHostModule {
 
-    private final EnumSetting<ClockFormat> clockFormat = EnumSetting.<ClockFormat>builder().id("clock_format").defaultValue(ClockFormat.DMY).valueFormatter(ClockFormat::displayName).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
+    private final EnumSetting<ClockFormat> clockFormat = EnumSetting.<ClockFormat>builder().id("clock_format").defaultValue(ClockFormat.DMY).valueFormatter(format -> format.displayName(getTranslator())).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
     private final BooleanSetting showSeconds = BooleanSetting.builder().id("show_seconds").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
-    public ClockWidget() {
-        super(ModuleId.CLOCK_WIDGET, "clock", "Clock", HudDefaults.builder().build());
+    public ClockWidget(Translator translator) {
+        super(translator, ModuleId.CLOCK_WIDGET, "clock", "Clock", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(clockFormat);
         addSetting(showSeconds);
@@ -57,11 +57,12 @@ public class ClockWidget extends HudHostModule {
         /**
          * Resolves the label for this format.
          *
+         * @param translator the active translations for the UI
          * @return the date pattern, or the translated "time only" label
          */
-        public String displayName() {
+        public String displayName(Translator translator) {
             if (datePattern.isEmpty()) {
-                return I18n.get("alumite.module.clock.clock_format.time_only");
+                return translator.translate("alumite.module.clock.clock_format.time_only");
             }
             return datePattern;
         }

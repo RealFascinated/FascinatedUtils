@@ -1,9 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.node.display;
 
+import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.common.math.Interpolation;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +18,8 @@ public class SpriteProgressBarNode extends PositionedNode<SpriteProgressBarNode>
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
 
     private final DoubleSupplier progress;
-    private final List<Identifier> trackSprites = new ArrayList<>(2);
-    private final List<Identifier> fillSprites = new ArrayList<>(2);
+    private final List<SpriteRef> trackSprites = new ArrayList<>(2);
+    private final List<SpriteRef> fillSprites = new ArrayList<>(2);
 
     /**
      * Creates a sprite bar.
@@ -36,7 +36,7 @@ public class SpriteProgressBarNode extends PositionedNode<SpriteProgressBarNode>
      * @param sprite GUI atlas sprite id
      * @return this node
      */
-    public SpriteProgressBarNode addTrackSprite(Identifier sprite) {
+    public SpriteProgressBarNode addTrackSprite(SpriteRef sprite) {
         trackSprites.add(sprite);
         return this;
     }
@@ -47,7 +47,7 @@ public class SpriteProgressBarNode extends PositionedNode<SpriteProgressBarNode>
      * @param sprite GUI atlas sprite id
      * @return this node
      */
-    public SpriteProgressBarNode addFillSprite(Identifier sprite) {
+    public SpriteProgressBarNode addFillSprite(SpriteRef sprite) {
         fillSprites.add(sprite);
         return this;
     }
@@ -58,14 +58,14 @@ public class SpriteProgressBarNode extends PositionedNode<SpriteProgressBarNode>
         float barY = bounds().positionY();
         int barWidth = bounds().width();
         int barHeight = bounds().height();
-        for (Identifier sprite : trackSprites) {
+        for (SpriteRef sprite : trackSprites) {
             renderFrame.drawSprite(sprite, barX, barY, barWidth, barHeight, OPAQUE_WHITE);
         }
         int fillWidth = Interpolation.lerpDiscrete((float) Math.clamp(progress.getAsDouble(), 0d, 1d), 0, barWidth);
         if (fillWidth <= 0) {
             return;
         }
-        for (Identifier sprite : fillSprites) {
+        for (SpriteRef sprite : fillSprites) {
             renderFrame.drawSprite(sprite, barWidth, barHeight, 0, 0, barX, barY, fillWidth, barHeight);
         }
     }

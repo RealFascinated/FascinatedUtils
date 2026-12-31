@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
-import net.minecraft.client.resources.language.I18n;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -38,8 +38,8 @@ public enum TimeFormat {
      *
      * @return the translated display name
      */
-    public String displayName() {
-        return I18n.get(translationKey);
+    public String displayName(Translator translator) {
+        return translator.translate(translationKey);
     }
 
     /**

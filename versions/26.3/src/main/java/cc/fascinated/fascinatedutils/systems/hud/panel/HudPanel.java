@@ -14,8 +14,6 @@ import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
@@ -53,8 +51,8 @@ public abstract class HudPanel {
     private @Nullable HudPanelNode composedNode;
     private boolean composedValid;
     private long composedSignature;
-    private Map<String, String> translations = new HashMap<>();
-    private String translationsLanguage = "";
+    private final Map<String, String> translations = new HashMap<>();
+    private int translationsGeneration;
 
     protected HudPanel(HudHostModule hostModule, String panelId, float minWidth) {
         this.host = hostModule;
@@ -195,7 +193,7 @@ public abstract class HudPanel {
                 .add(host.isTextShadowEnabled()).add(host.getPaddingValue())
                 .add(host.backgroundArgb()).add(host.borderArgb()).add(host.getBorderThicknessValue()).add(host.getCornerRadius())
                 .add(hudContentHorizontalAlignment()).add(hudTextLineHorizontalAlignment())
-                .add(Minecraft.getInstance().getLanguageManager().getSelected());
+                .add(host.getTranslator().generation());
         hashInputs(inputSignature);
         return inputSignature.value();
     }
@@ -233,21 +231,21 @@ public abstract class HudPanel {
     }
 
     /**
-     * Resolves a translation for this panel's host, cached until the selected language changes so it can be
+     * Resolves a translation for this panel's host, cached until the active translations reload so it can be
      * called every frame.
      *
      * @param name key below {@code alumite.module.<host>.hud.}
      * @return the translated text
      */
     protected final String hudText(String name) {
-        String language = Minecraft.getInstance().getLanguageManager().getSelected();
-        if (!language.equals(translationsLanguage)) {
-            translations = new HashMap<>();
-            translationsLanguage = language;
+        int generation = host.getTranslator().generation();
+        if (translationsGeneration != generation) {
+            translations.clear();
+            translationsGeneration = generation;
         }
         String cached = translations.get(name);
         if (cached == null) {
-            cached = I18n.get(host.translationKey("hud." + name));
+            cached = host.getTranslator().translate(host.translationKey("hud." + name));
             translations.put(name, cached);
         }
         return cached;

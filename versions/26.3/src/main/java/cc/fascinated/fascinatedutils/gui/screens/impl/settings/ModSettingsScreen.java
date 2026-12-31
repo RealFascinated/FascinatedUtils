@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModBranding;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
@@ -22,8 +24,6 @@ import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  * header chrome.
  */
 public class ModSettingsScreen extends RootScreen {
+    private final Translator translator;
 
     public static final String TAB_MODULES = "modules";
     public static final String TAB_PROFILES = "profiles";
@@ -57,17 +58,20 @@ public class ModSettingsScreen extends RootScreen {
 
     private final @Nullable Screen returnToScreen;
     private final SettingsState settingsState;
-    private final ColorPickerController colorPicker = new ColorPickerController(stateStore, "color.picker.open");
+    private final ColorPickerController colorPicker;
 
     /**
      * Creates the settings screen.
      *
+     * @param translator the active translations for the UI
      * @param buildInfo the running mod build
      * @param navigateToModule module whose detail page should open first, or {@code null} for the module grid
      * @param returnToScreen   screen to restore when closing (the HUD editor), or {@code null} to return to the game
      */
-    public ModSettingsScreen(BuildInfo buildInfo, @Nullable Module navigateToModule, @Nullable Screen returnToScreen) {
+    public ModSettingsScreen(Translator translator, BuildInfo buildInfo, @Nullable Module navigateToModule, @Nullable Screen returnToScreen) {
         super(ModBranding.modSettingsScreenTitle(buildInfo));
+        this.translator = translator;
+        this.colorPicker = new ColorPickerController(translator, stateStore, "color.picker.open");
         this.returnToScreen = returnToScreen;
         this.settingsState = new SettingsState(stateStore, navigateToModule, navigateToModule != null ? TAB_MODULES : lastTabKey);
     }
@@ -77,7 +81,7 @@ public class ModSettingsScreen extends RootScreen {
         UiState<Integer> revision = settingsState.revision();
         Runnable refresh = () -> revision.set(revision.get() + 1);
         SettingsLayout layout = new SettingsLayout();
-        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker);
+        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator);
         SettingsTab tab = currentTab(context);
 
         PositionedNode<?> root = new PositionedNode<>().full();
@@ -92,7 +96,7 @@ public class ModSettingsScreen extends RootScreen {
             main.columnGap(SettingsLayout.GAP);
             PositionedNode<?> header = new PositionedNode<>().fullWidth().height(SettingsLayout.CONTROL_HEIGHT).rowGap(SettingsLayout.GAP);
             tab.buildHeader(header);
-            header.addChild(new CloseButton(this::closeShell).size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT));
+            header.addChild(new CloseButton(translator, this::closeShell).size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT));
             main.addChild(header);
             PositionedNode<?> contents = new PositionedNode<>().fullWidth().height(layout.getContentHeight());
             contents.columnGap(SettingsLayout.GAP);
@@ -112,11 +116,11 @@ public class ModSettingsScreen extends RootScreen {
 
     private SettingsTab currentTab(SettingsTabContext context) {
         return switch (settingsState.tab().get()) {
-            case TAB_PROFILES -> new ProfilesTab(context);
-            case TAB_SETTINGS -> new GlobalSettingsTab(context);
+            case TAB_PROFILES -> new ProfilesTab(context, translator);
+            case TAB_SETTINGS -> new GlobalSettingsTab(context, translator);
             default -> {
                 Module module = settingsState.openModule().get();
-                yield module != null ? new ModuleDetailTab(context, module) : new ModuleGridTab(context);
+                yield module != null ? new ModuleDetailTab(context, translator, module) : new ModuleGridTab(context, translator);
             }
         };
     }
@@ -163,11 +167,11 @@ public class ModSettingsScreen extends RootScreen {
                     .height(SettingsLayout.CONTROL_HEIGHT));
             // Zero-height row adds one more gap so the first nav item lines up with the content below the header.
             rail.addChild(new PositionedNode<>().fullWidth().height(0));
-            rail.addChild(navButton("alumite.setting.shell.tab_modules", TAB_MODULES, ModUiTextures.SUNNY.getId()));
-            rail.addChild(navButton("alumite.setting.shell.tab_profiles", TAB_PROFILES, ModUiTextures.EDIT.getId()));
-            rail.addChild(navButton("alumite.setting.shell.tab_settings", TAB_SETTINGS, ModUiTextures.SETTINGS.getId()));
+            rail.addChild(navButton("alumite.setting.shell.tab_modules", TAB_MODULES, ModUiTextures.SUNNY.texture()));
+            rail.addChild(navButton("alumite.setting.shell.tab_profiles", TAB_PROFILES, ModUiTextures.EDIT.texture()));
+            rail.addChild(navButton("alumite.setting.shell.tab_settings", TAB_SETTINGS, ModUiTextures.SETTINGS.texture()));
         });
-        ButtonNode hudEditor = new ButtonNode(() -> I18n.get("alumite.setting.shell.edit_hud_layout"))
+        ButtonNode hudEditor = new ButtonNode(() -> translator.translate("alumite.setting.shell.edit_hud_layout"))
                 .setVariant(ButtonNode.ButtonVariant.DEFAULT)
                 .setOnPress(() -> leaveShell(() -> HudManager.INSTANCE.setEditMode(true)));
         hudEditor.left(SIDEBAR_PADDING).right(SIDEBAR_PADDING).bottom(SIDEBAR_PADDING).height(SettingsLayout.CONTROL_HEIGHT);
@@ -175,8 +179,8 @@ public class ModSettingsScreen extends RootScreen {
         return sidebar;
     }
 
-    private ButtonNode navButton(String translationKey, String tabKey, Identifier icon) {
-        ButtonNode button = new ButtonNode(() -> I18n.get(translationKey))
+    private ButtonNode navButton(String translationKey, String tabKey, TextureRef icon) {
+        ButtonNode button = new ButtonNode(() -> translator.translate(translationKey))
                 .setLeftIcon(icon)
                 .setVariant(() -> settingsState.tab().get().equals(tabKey) ? ButtonNode.ButtonVariant.PRIMARY : ButtonNode.ButtonVariant.GHOST)
                 .setOnPress(() -> {

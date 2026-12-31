@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudPanelMerger;
 
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
@@ -55,7 +56,10 @@ public class HudManager {
     // Layout fingerprint taken when the editor opens, so closing it only writes the profile if something changed.
     private long editSessionSignature;
 
-    public HudManager(BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+    private final Translator translator;
+
+    public HudManager(Translator translator, BuildInfo buildInfo, BooleanSupplier updateAvailable) {
+        this.translator = translator;
         this.buildInfo = buildInfo;
         this.updateAvailable = updateAvailable;
         FascinatedEventBus.INSTANCE.subscribe(this);
@@ -63,7 +67,7 @@ public class HudManager {
     }
 
     public HudEditorScreen createEditorScreen() {
-        return new HudEditorScreen(buildInfo, updateAvailable);
+        return new HudEditorScreen(translator, buildInfo, updateAvailable);
     }
 
     public void init() {

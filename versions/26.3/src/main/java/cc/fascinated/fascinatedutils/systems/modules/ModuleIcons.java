@@ -1,9 +1,11 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import java.util.HashMap;
+import java.util.function.Consumer;
 import cc.fascinated.fascinatedutils.AlumiteMod;
-import cc.fascinated.fascinatedutils.client.ModUiTextures;
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Map;
@@ -12,8 +14,6 @@ import java.util.Map;
  * Resolves the white glyph sprite for each module so the module menu has crisp, tintable icons at any size.
  */
 public class ModuleIcons {
-    public static final ModuleIcons INSTANCE = new ModuleIcons();
-
     private static final List<String> SLUGS = List.of(
             "armor_hud", "block_outline", "blur", "bossbar", "clock", "coordinates", "cps", "days_counter", "debug",
             "fog_customizer", "fps", "freelook", "fullbright", "hurtcam", "hypixel", "inventory_tweaks", "item_tooltip",
@@ -59,14 +59,24 @@ public class ModuleIcons {
             Map.entry(ModuleId.SCOREBOARD, "scoreboard"),
             Map.entry(ModuleId.WAYPOINTS, "waypoints"));
 
+    public static final ModuleIcons INSTANCE = new ModuleIcons();
+
+    private final Map<String, TextureRef> icons = new HashMap<>();
+
+    private ModuleIcons() {
+        for (String slug : SLUGS) {
+            icons.put(slug, new MinecraftAsset(new AssetId(AlumiteMod.MOD_ID, "ui/module/" + slug)));
+        }
+    }
+
     /**
      * Registers every module icon sprite as a standalone texture.
      *
-     * @param minecraft the active Minecraft instance
+     * @param register registers the resolved icon texture
      */
-    public void loadTextures(Minecraft minecraft) {
+    public void loadTextures(Consumer<TextureRef> register) {
         for (String slug : SLUGS) {
-            ModUiTextures.registerSprite(minecraft, spriteId(slug));
+            register.accept(icons.get(slug));
         }
     }
 
@@ -76,15 +86,12 @@ public class ModuleIcons {
      * @param module the module to represent
      * @return the sprite identifier, never null
      */
-    public Identifier iconFor(Module module) {
+    public TextureRef iconFor(Module module) {
         String slug = SLUGS_BY_MODULE_ID.get(module.getModuleId());
         if (slug == null) {
             slug = module.getCategory() == ModuleCategory.HUD ? "hud" : "general";
         }
-        return spriteId(slug);
+        return icons.get(slug);
     }
 
-    private Identifier spriteId(String slug) {
-        return Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, "ui/module/" + slug);
-    }
 }

@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
 import cc.fascinated.fascinatedutils.common.culling.BiomeColors;
@@ -17,9 +19,6 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.Coordinate
 import cc.fascinated.fascinatedutils.systems.modules.impl.coordinates.CoordinatesWidget.CoordinatesLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -38,18 +37,27 @@ public class CoordinatesHudPanel extends HudPanel {
     private static final String PREVIEW_BIOME_ID = "minecraft:river";
 
     private final CoordinatesWidget coordinatesWidget;
+    private String lastBiomeId;
+    private String biomeMarkup;
+    private String[] compassLabels;
+    private int compassLanguageGeneration;
 
     public CoordinatesHudPanel(CoordinatesWidget coordinatesWidget) {
         super(coordinatesWidget, "coordinates", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
         this.coordinatesWidget = coordinatesWidget;
     }
 
-    private static String buildBiomeColoredMiniMessage(String biomeIdRaw) {
-        Identifier biomeId = Identifier.tryParse(biomeIdRaw);
-        String path = biomeId == null ? biomeIdRaw : biomeId.getPath();
+    private String biomeColoredMiniMessage(String biomeIdRaw) {
+        if (biomeIdRaw.equals(lastBiomeId)) {
+            return biomeMarkup;
+        }
+        AssetId biomeId = MinecraftAsset.parse(biomeIdRaw);
+        String path = biomeId == null ? biomeIdRaw : biomeId.path();
         String label = Arrays.stream(path.replace("_", " ").split(" ")).map(StringUtils::capitalize).collect(Collectors.joining(" "));
         int biomeColorArgb = BiomeColors.colorForBiomeId(biomeId);
-        return "<color:" + Colors.rgbHex(biomeColorArgb) + ">" + escapeMiniMessage(label) + "</color>";
+        biomeMarkup = "<color:" + Colors.rgbHex(biomeColorArgb) + ">" + escapeMiniMessage(label) + "</color>";
+        lastBiomeId = biomeIdRaw;
+        return biomeMarkup;
     }
 
     private static int compassIndexFromYaw(float yawDegrees) {
@@ -61,12 +69,17 @@ public class CoordinatesHudPanel extends HudPanel {
         return (int) Math.floor((heading + 22.5d) / 45d) & 7;
     }
 
-    private static String[] translatedCompassLabels() {
-        String[] labels = new String[COMPASS_DIRECTIONS.length];
-        for (int index = 0; index < COMPASS_DIRECTIONS.length; index++) {
-            labels[index] = I18n.get(COMPASS_TRANSLATION_PREFIX + COMPASS_DIRECTIONS[index].toLowerCase(Locale.ROOT));
+    private String[] translatedCompassLabels() {
+        int generation = coordinatesWidget.getTranslator().generation();
+        if (compassLabels == null || compassLanguageGeneration != generation) {
+            compassLabels = new String[COMPASS_DIRECTIONS.length];
+            for (int index = 0; index < COMPASS_DIRECTIONS.length; index++) {
+                compassLabels[index] = coordinatesWidget.getTranslator().translate(
+                        COMPASS_TRANSLATION_PREFIX + COMPASS_DIRECTIONS[index].toLowerCase(Locale.ROOT));
+            }
+            compassLanguageGeneration = generation;
         }
-        return labels;
+        return compassLabels;
     }
 
     @Override
@@ -110,9 +123,9 @@ public class CoordinatesHudPanel extends HudPanel {
             return null;
         }
         int decimals = Math.round(coordinatesWidget.coordinatesHudBlockDecimals());
-        RichTextNode xLine = plainLine(context, I18n.get("alumite.module.coordinates.label.x") + NumberUtils.formatNumber(coordX, decimals));
-        RichTextNode yLine = plainLine(context, I18n.get("alumite.module.coordinates.label.y") + NumberUtils.formatNumber(coordY, decimals));
-        RichTextNode zLine = plainLine(context, I18n.get("alumite.module.coordinates.label.z") + NumberUtils.formatNumber(coordZ, decimals));
+        RichTextNode xLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.x") + NumberUtils.formatNumber(coordX, decimals));
+        RichTextNode yLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.y") + NumberUtils.formatNumber(coordY, decimals));
+        RichTextNode zLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.z") + NumberUtils.formatNumber(coordZ, decimals));
         String[] compassLabels = translatedCompassLabels();
         // The compass column is as wide as the widest direction so the panel does not resize while turning.
         List<RichTextNode> compassCandidates = new ArrayList<>(compassLabels.length);
@@ -133,7 +146,7 @@ public class CoordinatesHudPanel extends HudPanel {
             lines.addChild(xLine);
             lines.addChild(yLine);
             lines.addChild(zLine);
-            lines.addChild(context.text(I18n.get("alumite.module.coordinates.label.biome") + buildBiomeColoredMiniMessage(biomeId)));
+            lines.addChild(context.text(coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.biome") + biomeColoredMiniMessage(biomeId)));
             row.addChild(lines);
         }
         row.addChild(compassColumn);
@@ -141,6 +154,6 @@ public class CoordinatesHudPanel extends HudPanel {
     }
 
     private static RichTextNode plainLine(HudComposeContext context, String text) {
-        return RichTextNode.component(Component.literal(text), context.textShadow());
+        return RichTextNode.literal(text, context.textShadow());
     }
 }

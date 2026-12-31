@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.timechanger;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
@@ -19,8 +20,8 @@ public class TimeChangerModule extends Module {
         return Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.of(totalMinutes / 60, totalMinutes % 60));
     }).build();
 
-    public TimeChangerModule() {
-        super(ModuleId.TIME_CHANGER, "Time Changer", ModuleCategory.GENERAL);
+    public TimeChangerModule(Translator translator) {
+        super(translator, ModuleId.TIME_CHANGER, "Time Changer", ModuleCategory.GENERAL);
         addSetting(worldTime);
     }
 }

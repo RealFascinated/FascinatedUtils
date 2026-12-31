@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.zoom;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
@@ -36,8 +37,8 @@ public class ZoomModule extends Module {
     private float appliedZoomScale = 1f;
     private float appliedZoomScaleTickStart = 1f;
 
-    public ZoomModule() {
-        super(ModuleId.ZOOM, "Zoom", ModuleCategory.GENERAL, true);
+    public ZoomModule(Translator translator) {
+        super(translator, ModuleId.ZOOM, "Zoom", ModuleCategory.GENERAL, true);
         addSetting(zoomKeySetting);
         addSetting(zoomLevel);
         addSetting(scrollToZoom);

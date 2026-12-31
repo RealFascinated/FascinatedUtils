@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.fps;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
@@ -15,8 +16,8 @@ public class FpsWidget extends HudHostModule {
     private final BooleanSetting showPointOnePercentLows = BooleanSetting.builder().id("show_point_one_percent_lows").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
-    public FpsWidget() {
-        super(ModuleId.FPS_WIDGET, "fps", "FPS", defaults());
+    public FpsWidget(Translator translator) {
+        super(translator, ModuleId.FPS_WIDGET, "fps", "FPS", defaults());
         addAppearanceSettings(true);
         addSetting(showOnePercentLows);
         addSetting(showPointOnePercentLows);

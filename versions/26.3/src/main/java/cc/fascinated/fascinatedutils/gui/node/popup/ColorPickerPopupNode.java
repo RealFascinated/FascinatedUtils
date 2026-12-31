@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.math.Argb;
 import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.control.CheckboxNode;
@@ -17,7 +18,6 @@ import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
-import net.minecraft.client.resources.language.I18n;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -75,13 +75,13 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
      * @param onApply      receives a copy of the edited colour when the user applies it
      * @param onCancel     runs when the user cancels or dismisses the popup
      */
-    public ColorPickerPopupNode(SettingColor currentColor, Consumer<SettingColor> onApply, Runnable onCancel) {
+    public ColorPickerPopupNode(Translator translator, SettingColor currentColor, Consumer<SettingColor> onApply, Runnable onCancel) {
         setPopupWidth(POPUP_WIDTH);
         setOnDismiss(onCancel);
         this.editingColor = currentColor.copy();
         this.onApply = onApply;
 
-        titleNode = new TextNode(() -> I18n.get("alumite.color_picker.title"));
+        titleNode = new TextNode(() -> translator.translate("alumite.color_picker.title"));
         svArea = new SvAreaNode();
         hueBar = new HueBarNode();
         hashNode = new TextNode(() -> "#");
@@ -97,10 +97,10 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
                 .setFillSupplier(editingColor::getResolvedArgb)
                 .setBorderResolver(theme -> theme.inputBorder());
         rainbowCheckbox = new CheckboxNode()
-                .setLabel(() -> I18n.get("alumite.color_picker.rainbow"))
+                .setLabel(() -> translator.translate("alumite.color_picker.rainbow"))
                 .setOnChange(editingColor::setRainbow);
-        applyButton = new ButtonNode(() -> I18n.get("alumite.color_picker.apply")).setOnPress(this::applyAndClose);
-        cancelButton = new ButtonNode(() -> I18n.get("alumite.common.cancel")).setOnPress(onCancel);
+        applyButton = new ButtonNode(() -> translator.translate("alumite.color_picker.apply")).setOnPress(this::applyAndClose);
+        cancelButton = new ButtonNode(() -> translator.translate("alumite.common.cancel")).setOnPress(onCancel);
 
         for (UiNode childNode : new UiNode[]{titleNode, svArea, hueBar, hashNode, hexWrapper, previewRect, rainbowCheckbox, cancelButton, applyButton}) {
             addChild(childNode);

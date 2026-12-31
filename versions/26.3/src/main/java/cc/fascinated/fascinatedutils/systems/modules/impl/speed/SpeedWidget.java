@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.speed;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -32,8 +33,8 @@ public class SpeedWidget extends HudHostModule {
     private float currentSpeed = Float.NaN;
 
 
-    public SpeedWidget() {
-        super(ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
+    public SpeedWidget(Translator translator) {
+        super(translator, ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(includeVertical);
         addSetting(showPeak);

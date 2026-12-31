@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.wawla;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.node.display.ItemStackNode;
 import cc.fascinated.fascinatedutils.mixininterface.MultiPlayerGameModeAccess;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -45,8 +46,8 @@ public class WawlaWidget extends HudHostModule {
     private static CrosshairTarget editorCrosshairPreview;
 
 
-    public WawlaWidget() {
-        super(ModuleId.WAWLA_WIDGET, "wawla", "WAWLA", HudDefaults.builder().build());
+    public WawlaWidget(Translator translator) {
+        super(translator, ModuleId.WAWLA_WIDGET, "wawla", "WAWLA", HudDefaults.builder().build());
         addAppearanceSettings(false);
 
         registerBlockExtension(new CropGrowthExtension((CropBlock) Blocks.WHEAT));

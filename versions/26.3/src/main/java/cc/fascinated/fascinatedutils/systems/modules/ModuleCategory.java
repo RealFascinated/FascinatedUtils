@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.AllArgsConstructor;
-import net.minecraft.client.resources.language.I18n;
 
 @AllArgsConstructor
 public enum ModuleCategory {
@@ -10,7 +10,7 @@ public enum ModuleCategory {
 
     private final String translationKey;
 
-    public String getDisplayName() {
-        return I18n.get(translationKey);
+    public String getDisplayName(Translator translator) {
+        return translator.translate(translationKey);
     }
 }

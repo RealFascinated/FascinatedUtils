@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.common.setting;
 
-import net.minecraft.client.resources.language.I18n;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -19,11 +19,12 @@ public record SettingCategory(String displayNameKey, List<Setting<?>> settings) 
     /**
      * Whether the translated section header matches a search query.
      *
+     * @param translator the active translations for the UI
      * @param queryLower the lowercased query
      * @return true when the header exists and contains the query
      */
-    public boolean nameMatchesSearch(String queryLower) {
-        return displayNameKey != null && !displayNameKey.isBlank() && I18n.get(displayNameKey).toLowerCase(Locale.ROOT).contains(queryLower);
+    public boolean nameMatchesSearch(Translator translator, String queryLower) {
+        return displayNameKey != null && !displayNameKey.isBlank() && translator.translate(displayNameKey).toLowerCase(Locale.ROOT).contains(queryLower);
     }
 
 }

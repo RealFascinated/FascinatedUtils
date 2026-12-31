@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.core;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.debug.perf.tests.hud.HudPanelPerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.ui.ScreenFramePerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.ui.ContainerPreviewPerfTest;
@@ -55,7 +56,10 @@ public class PerfTestRegistry {
 
     private final BuildInfo buildInfo;
 
-    public PerfTestRegistry(BuildInfo buildInfo) {
+    private final Translator translator;
+
+    public PerfTestRegistry(BuildInfo buildInfo, Translator translator) {
+        this.translator = translator;
         this.buildInfo = buildInfo;
         INSTANCE = this;
     }
@@ -77,22 +81,22 @@ public class PerfTestRegistry {
             register(new HudPanelPerfTest(panel.getId()));
         }
         register(new ScreenFramePerfTest(List.of("screen.settings", "screen.settings_detail", "screen.settings_profiles", "screen.settings_global", "screen.hud_editor", "screen.screenshots", "screen.waypoints", "screen.waypoint_edit")));
-        register(new ScreenOpenPerfTest("settings", () -> new ModSettingsScreen(buildInfo, null, null)));
+        register(new ScreenOpenPerfTest("settings", () -> new ModSettingsScreen(translator, buildInfo, null, null)));
         register(new ScreenOpenPerfTest("settings_detail", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_MODULES);
-            return new ModSettingsScreen(buildInfo, ModuleRegistry.INSTANCE.getModules().stream().filter(module -> module.getDisplayName().equals("Armor HUD")).findFirst().orElse(null), null);
+            return new ModSettingsScreen(translator, buildInfo, ModuleRegistry.INSTANCE.getModules().stream().filter(module -> module.getDisplayName().equals("Armor HUD")).findFirst().orElse(null), null);
         }));
         register(new ScreenOpenPerfTest("settings_profiles", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_PROFILES);
-            return new ModSettingsScreen(buildInfo, null, null);
+            return new ModSettingsScreen(translator, buildInfo, null, null);
         }));
         register(new ScreenOpenPerfTest("settings_global", () -> {
             ModSettingsScreen.rememberTab(ModSettingsScreen.TAB_SETTINGS);
-            return new ModSettingsScreen(buildInfo, null, null);
+            return new ModSettingsScreen(translator, buildInfo, null, null);
         }));
-        register(new ScreenOpenPerfTest("screenshots", ScreenshotScreen::new));
-        register(new ScreenOpenPerfTest("waypoints", WaypointsScreen::new));
-        register(new ScreenOpenPerfTest("waypoint_edit", () -> new CreateEditWaypointScreen(CreateEditWaypointScreen.Type.CREATE, null)));
+        register(new ScreenOpenPerfTest("screenshots", () -> new ScreenshotScreen(translator)));
+        register(new ScreenOpenPerfTest("waypoints", () -> new WaypointsScreen(translator)));
+        register(new ScreenOpenPerfTest("waypoint_edit", () -> new CreateEditWaypointScreen(translator, CreateEditWaypointScreen.Type.CREATE, null)));
         register(new ParticleFilterPerfTest());
         register(new SoundFilterPlayPerfTest());
         register(new BlockOutlineRenderPerfTest());

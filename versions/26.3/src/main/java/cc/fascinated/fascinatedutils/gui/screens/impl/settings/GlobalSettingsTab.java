@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategoryGrouper;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
@@ -13,7 +14,6 @@ import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
-import net.minecraft.client.resources.language.I18n;
 
 /**
  * The global settings page: every registered setting outside of modules.
@@ -22,10 +22,11 @@ import net.minecraft.client.resources.language.I18n;
 public class GlobalSettingsTab implements SettingsTab {
 
     private final SettingsTabContext context;
+    private final Translator translator;
 
     @Override
     public void buildHeader(PositionedNode<?> header) {
-        header.addChild(new TextNode(() -> I18n.get("alumite.setting.shell.tab_settings")).setBold(true).alignY(0.5f));
+        header.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.tab_settings")).setBold(true).alignY(0.5f));
         header.addChild(new SpacerNode());
     }
 
@@ -35,7 +36,7 @@ public class GlobalSettingsTab implements SettingsTab {
                 .filter(setting -> setting != Settings.INSTANCE.getModuleSort())
                 .toList();
         Runnable save = () -> ModConfig.config().save();
-        SettingSectionsBuilder sections = new SettingSectionsBuilder(save, context.getRefresh(),
+        SettingSectionsBuilder sections = new SettingSectionsBuilder(translator, save, context.getRefresh(),
                 setting -> context.getColorPicker().open(setting.getValue(), newColor -> {
                     setting.setValue(newColor);
                     save.run();
@@ -45,7 +46,7 @@ public class GlobalSettingsTab implements SettingsTab {
                 SettingCategoryGrouper.categoriesInRegistrationOrder(allSettings));
 
         ScrollColumnNode list = new ScrollColumnNode().setGap(SettingsLayout.GAP).persistScroll("settings.registry");
-        list.addChild(sectionsNode != null ? sectionsNode : new TextNode(() -> I18n.get("alumite.setting.shell.settings_empty")).setColorResolver(UiTheme::textMuted));
+        list.addChild(sectionsNode != null ? sectionsNode : new TextNode(() -> translator.translate("alumite.setting.shell.settings_empty")).setColorResolver(UiTheme::textMuted));
         contents.addChild(new ScrollHost(list, context.getLayout().getContentHeight()));
     }
 }

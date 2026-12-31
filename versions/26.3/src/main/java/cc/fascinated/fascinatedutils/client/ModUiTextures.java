@@ -1,5 +1,9 @@
 package cc.fascinated.fascinatedutils.client;
 
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
+import cc.fascinated.fascinatedutils.platform.gui.SpriteRef;
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.Getter;
@@ -32,10 +36,18 @@ public enum ModUiTextures {
     SAVE("ui/save"),
     ;
 
-    private final Identifier id;
+    private final MinecraftAsset asset;
 
     ModUiTextures(String spritePath) {
-        this.id = Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, spritePath);
+        this.asset = new MinecraftAsset(new AssetId(AlumiteMod.MOD_ID, spritePath));
+    }
+
+    public TextureRef texture() {
+        return asset;
+    }
+
+    public SpriteRef sprite() {
+        return asset;
     }
 
     /**
@@ -51,9 +63,9 @@ public enum ModUiTextures {
      */
     public static void loadTextures(Minecraft mc) {
         for (ModUiTextures sprite : values()) {
-            registerSprite(mc, sprite.id);
+            registerSprite(mc, sprite.asset.identifier());
         }
-        ModuleIcons.INSTANCE.loadTextures(mc);
+        ModuleIcons.INSTANCE.loadTextures(asset -> registerSprite(mc, ((MinecraftAsset) asset).identifier()));
     }
 
     /**

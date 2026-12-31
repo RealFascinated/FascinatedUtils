@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
@@ -30,7 +31,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.resources.language.I18n;
 
 /**
  * Builds the scrollable list of setting rows (top-level settings followed by category sections) used by the
@@ -56,6 +56,7 @@ public class SettingSectionsBuilder {
     private static final Logger LOGGER = LoggerFactory.getLogger(SettingSectionsBuilder.class);
     private static final Set<Class<?>> WARNED_UNSUPPORTED = new HashSet<>();
 
+    private final Translator translator;
     private final Runnable save;
     private final Runnable refresh;
     private final Consumer<ColorSetting> openColorPicker;
@@ -67,7 +68,8 @@ public class SettingSectionsBuilder {
      * @param refresh         rebuilds the screen when a change alters which rows are visible
      * @param openColorPicker opens the shared color picker for a color setting
      */
-    public SettingSectionsBuilder(Runnable save, Runnable refresh, Consumer<ColorSetting> openColorPicker) {
+    public SettingSectionsBuilder(Translator translator, Runnable save, Runnable refresh, Consumer<ColorSetting> openColorPicker) {
+        this.translator = translator;
         this.save = save;
         this.refresh = refresh;
         this.openColorPicker = openColorPicker;
@@ -104,7 +106,7 @@ public class SettingSectionsBuilder {
             if (renderable.isEmpty()) {
                 continue;
             }
-            String headerText = category.displayNameKey() == null || category.displayNameKey().isBlank() ? "" : I18n.get(category.displayNameKey());
+            String headerText = category.displayNameKey() == null || category.displayNameKey().isBlank() ? "" : translator.translate(category.displayNameKey());
             column.addChild(section(headerText, renderable));
             any = true;
         }
@@ -185,7 +187,7 @@ public class SettingSectionsBuilder {
     private PositionedNode<?> buildRow(Setting<?> setting, int depth) {
         PositionedNode<?> row = new PositionedNode<>().fullWidth().height(ROW_HEIGHT).rowGap(ROW_GAP);
         row.left(ROW_PADDING + depth * SUB_SETTING_INDENT).right(ROW_PADDING);
-        row.addChild(new TextNode(setting::getName)
+        row.addChild(new TextNode(() -> setting.getName(translator))
                 .setColorResolver(theme -> setting.isLocked() ? theme.textSubtle() : depth > 0 ? theme.textMuted() : theme.textPrimary())
                 .alignY(0.5f));
         row.addChild(new SpacerNode());
@@ -214,9 +216,9 @@ public class SettingSectionsBuilder {
         if (setting.isLocked()) {
             Supplier<String> lockedReason = setting.getLockedReason();
             String reason = lockedReason != null ? lockedReason.get() : null;
-            return reason != null && !reason.isBlank() ? reason : I18n.get("alumite.setting.ui.lock_reason.default");
+            return reason != null && !reason.isBlank() ? reason : translator.translate("alumite.setting.ui.lock_reason.default");
         }
-        return setting.getTooltipProvider().get();
+        return setting.getTooltip(translator);
     }
 
     private SwitchNode booleanControl(BooleanSetting setting) {

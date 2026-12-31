@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.gui.toast;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.minecraft.network.chat.Component;
 
 /**
  * An immutable notification shown in the corner of the screen by {@link ToastManager}.
@@ -22,11 +22,12 @@ public class Toast {
     /**
      * Starts building a toast.
      *
+     * @param translator the active translations for the UI
      * @return a new builder; finish it with {@link Builder#success()}, {@link Builder#error()},
      * {@link Builder#warning()} or {@link Builder#info()}
      */
-    public static Builder show() {
-        return new Builder();
+    public static Builder show(Translator translator) {
+        return new Builder(translator);
     }
 
     /**
@@ -43,16 +44,21 @@ public class Toast {
 
         private static final float DEFAULT_DURATION_SECONDS = 6f;
 
+        private final Translator translator;
         private String title;
         private String message = "";
         private float durationSeconds = DEFAULT_DURATION_SECONDS;
 
-        private static String defaultTitle(Type type) {
+        private Builder(Translator translator) {
+            this.translator = translator;
+        }
+
+        private String defaultTitle(Type type) {
             return switch (type) {
-                case SUCCESS -> Component.translatable("alumite.toast.title.success").getString();
-                case ERROR -> Component.translatable("alumite.toast.title.error").getString();
-                case WARNING -> Component.translatable("alumite.toast.title.warning").getString();
-                case INFO -> Component.translatable("alumite.toast.title.info").getString();
+                case SUCCESS -> translator.translate("alumite.toast.title.success");
+                case ERROR -> translator.translate("alumite.toast.title.error");
+                case WARNING -> translator.translate("alumite.toast.title.warning");
+                case INFO -> translator.translate("alumite.toast.title.info");
             };
         }
 

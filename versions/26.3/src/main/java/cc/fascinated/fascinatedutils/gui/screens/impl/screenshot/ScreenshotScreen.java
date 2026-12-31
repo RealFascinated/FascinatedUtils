@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.screenshot;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
 import cc.fascinated.fascinatedutils.gui.components.CloseButton;
@@ -22,14 +23,14 @@ import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
+import net.kyori.adventure.text.Component;
 import com.mojang.blaze3d.Blaze3D;
 
 import java.nio.file.Paths;
 import java.util.List;
 
 public class ScreenshotScreen extends RootScreen {
+    private final Translator translator;
 
     private static final int LABEL_HEIGHT = 18;
     private static final int BUTTON_SIZE = 18;
@@ -40,8 +41,9 @@ public class ScreenshotScreen extends RootScreen {
     private static final int CELL_BTN_HEIGHT = 18;
     private static final int CELL_FOOTER_HEIGHT = LABEL_HEIGHT + 4;
 
-    public ScreenshotScreen() {
+    public ScreenshotScreen(Translator translator) {
         super(Component.translatable("alumite.screenshot.screen.title"));
+        this.translator = translator;
     }
 
     @Override
@@ -51,20 +53,20 @@ public class ScreenshotScreen extends RootScreen {
         UiState<Integer> confirmDeleteIndex = stateStore.state("confirmDeleteIndex", -1);
 
         CardNode card = new PanelCard()
-                .setTitleHeader(() -> Component.translatable("alumite.screenshot.screen.title_fmt", NumberUtils.formatWithCommas(screenshots.size())).getString(),
+                .setTitleHeader(() -> translator.translate("alumite.screenshot.screen.title_fmt", NumberUtils.formatWithCommas(screenshots.size())),
                         header -> {
                             header.addChild(new ButtonNode()
-                                    .setLabel(I18n.get("alumite.screenshot.screen.open_folder"))
-                                    .setLeftIcon(ModUiTextures.IMAGE.getId())
+                                    .setLabel(translator.translate("alumite.screenshot.screen.open_folder"))
+                                    .setLeftIcon(ModUiTextures.IMAGE.texture())
                                     .setOnPress(() -> Blaze3D.openPath(Paths.get(mc.gameDirectory.getAbsolutePath(), "screenshots"))));
-                            header.addChild(new CloseButton(() -> mc.gui.setScreen(null)));
+                            header.addChild(new CloseButton(translator, () -> mc.gui.setScreen(null)));
                         })
                 .full()
                 .setContents(contents -> {
                     contents.margin(GRID_PADDING);
                     ScrollColumnNode scrollColumn = new ScrollColumnNode().persistScroll("screenshot.list");
                     if (screenshots.isEmpty()) {
-                        scrollColumn.addChild(new TextNode(() -> I18n.get("alumite.screenshot.screen.empty")).full());
+                        scrollColumn.addChild(new TextNode(() -> translator.translate("alumite.screenshot.screen.empty")).full());
                     } else {
                         GridNode grid = new GridNode()
                                 .setMinCellWidth(MIN_CELL_WIDTH)
@@ -80,21 +82,21 @@ public class ScreenshotScreen extends RootScreen {
                                     .fullWidth().height(CELL_BTN_HEIGHT).bottom(4).left(4)
                                     .rowGap(4);
                             buttonRow.setVisible(false);
-                            Runnable openViewer = () -> Minecraft.getInstance().gui.setScreen(new ScreenshotViewerScreen(viewerIndex, this));
+                            Runnable openViewer = () -> Minecraft.getInstance().gui.setScreen(new ScreenshotViewerScreen(translator, viewerIndex, this));
 
                             buttonRow.addChild(new ButtonNode()
                                     .size(BUTTON_SIZE, CELL_BTN_HEIGHT)
-                                    .setIconCenter(ModUiTextures.COPY.getId())
-                                    .setOnPress(screenshot::copyToClipboard)
-                                    .setTooltip(() -> I18n.get("alumite.screenshot.viewer.copy"))
+                                    .setIconCenter(ModUiTextures.COPY.texture())
+                                    .setOnPress(() -> screenshot.copyToClipboard(translator))
+                                    .setTooltip(() -> translator.translate("alumite.screenshot.viewer.copy"))
                                     );
 
                             buttonRow.addChild(new ButtonNode()
                                     .size(BUTTON_SIZE, CELL_BTN_HEIGHT)
-                                    .setIconCenter(ModUiTextures.TRASH.getId())
+                                    .setIconCenter(ModUiTextures.TRASH.texture())
                                     .setVariant(ButtonNode.ButtonVariant.DANGER)
                                     .setOnPress(() -> confirmDeleteIndex.set(viewerIndex))
-                                    .setTooltip(() -> I18n.get("alumite.screenshot.viewer.delete"))
+                                    .setTooltip(() -> translator.translate("alumite.screenshot.viewer.delete"))
                                     );
 
                             TextureNode texture = new TextureNode()
@@ -140,10 +142,10 @@ public class ScreenshotScreen extends RootScreen {
         int deleteIdx = confirmDeleteIndex.get();
         if (deleteIdx >= 0 && deleteIdx < screenshots.size()) {
             Screenshot toDelete = screenshots.get(deleteIdx);
-            root.addChild(new ConfirmPopupNode()
-                    .setTitle(I18n.get("alumite.screenshot.delete_popup.title"))
-                    .setDescription(Component.translatable("alumite.screenshot.delete_popup.message_fmt", toDelete.getName()).getString())
-                    .setConfirmLabel(I18n.get("alumite.screenshot.delete_popup.confirm"))
+            root.addChild(new ConfirmPopupNode(translator)
+                    .setTitle(translator.translate("alumite.screenshot.delete_popup.title"))
+                    .setDescription(translator.translate("alumite.screenshot.delete_popup.message_fmt", toDelete.getName()))
+                    .setConfirmLabel(translator.translate("alumite.screenshot.delete_popup.confirm"))
                     .setOnCancel(() -> confirmDeleteIndex.set(-1))
                     .setOnConfirm(() -> {
                         confirmDeleteIndex.set(-1);

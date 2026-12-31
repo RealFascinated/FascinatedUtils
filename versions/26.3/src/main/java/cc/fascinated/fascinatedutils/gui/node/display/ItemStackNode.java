@@ -8,7 +8,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -67,9 +66,8 @@ public class ItemStackNode extends PositionedNode<ItemStackNode> {
         if (key == null) {
             return ItemStack.EMPTY;
         }
-        Identifier modelId = key.identifier();
         DataComponentMap baseComponents = DataComponentMap.builder()
-                .set(DataComponents.ITEM_MODEL, modelId)
+                .set(DataComponents.ITEM_MODEL, key.identifier())
                 .set(DataComponents.MAX_DAMAGE, 100)
                 .build();
         return new ItemStack(Holder.direct(item, baseComponents), 1, DataComponentPatch.EMPTY);

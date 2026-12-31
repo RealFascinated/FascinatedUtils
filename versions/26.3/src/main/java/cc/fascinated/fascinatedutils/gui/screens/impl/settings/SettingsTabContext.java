@@ -1,8 +1,10 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleRestriction;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -19,6 +21,7 @@ public class SettingsTabContext {
     private final SettingsLayout layout;
     private final Runnable refresh;
     private final ColorPickerController colorPicker;
+    private final Translator translator;
 
     /**
      * Explains why a module cannot be switched on.
@@ -27,6 +30,7 @@ public class SettingsTabContext {
      * @return the restriction reason, or null when the module is not restricted
      */
     public @Nullable String restrictionReason(Module module) {
-        return module.getActiveRestriction().map(restriction -> restriction.getReason().getString()).orElse(null);
+        ModuleRestriction restriction = module.findActiveRestriction();
+        return restriction == null ? null : restriction.translatedReason(translator);
     }
 }

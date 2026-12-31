@@ -1,8 +1,10 @@
 package cc.fascinated.fascinatedutils.gui.screens;
 
+import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
+import net.kyori.adventure.text.Component;
 
 /**
  * Widget screen: primary paint is {@link #renderCustom}, invoked by the game renderer mixin after the vanilla GUI
@@ -11,7 +13,7 @@ import net.minecraft.network.chat.Component;
 public abstract class WidgetScreen extends Screen {
 
     protected WidgetScreen(Component title) {
-        super(title);
+        super(((MinecraftTextLine) AdventureText.line(title)).getContents());
     }
 
     @Override

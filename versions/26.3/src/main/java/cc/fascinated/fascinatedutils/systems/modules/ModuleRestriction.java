@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
-import lombok.AccessLevel;
+import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
+import net.kyori.adventure.text.Component;
 
 import java.util.function.BooleanSupplier;
 
@@ -12,13 +12,35 @@ import java.util.function.BooleanSupplier;
  * A condition that keeps a module switched off while it holds, together with the reason shown to the player.
  * Register one with {@link Module#addRestriction(ModuleRestriction)}; the module resumes once it stops holding.
  */
-@Getter
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class ModuleRestriction {
 
     private final BooleanSupplier violated;
     private final Component reason;
+    @Getter
     private final boolean hidesModule;
+    private int reasonGeneration;
+    private String translatedReason;
+
+    private ModuleRestriction(BooleanSupplier violated, Component reason, boolean hidesModule) {
+        this.violated = violated;
+        this.reason = reason;
+        this.hidesModule = hidesModule;
+    }
+
+    /**
+     * Resolves the text explaining the restriction for a plain-text UI control.
+     *
+     * @param translator the active translations for the UI
+     * @return the reason in the active language
+     */
+    public String translatedReason(Translator translator) {
+        int generation = translator.generation();
+        if (translatedReason == null || generation != reasonGeneration) {
+            translatedReason = AdventureText.plain(reason);
+            reasonGeneration = generation;
+        }
+        return translatedReason;
+    }
 
     /**
      * Creates a restriction that keeps the module off while the condition holds.
@@ -60,7 +82,7 @@ public class ModuleRestriction {
      */
     public static ModuleRestriction serverOnly(String serverName, BooleanSupplier onServer) {
         return new ModuleRestriction(() -> !onServer.getAsBoolean(),
-                Component.translatable("alumite.module.restriction.server_only", serverName), true);
+                Component.translatable("alumite.module.restriction.server_only", Component.text(serverName)), true);
     }
 
     /**

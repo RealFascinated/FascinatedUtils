@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.node.display.ParagraphNode;
 
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
@@ -33,7 +34,8 @@ public class TextPromptPopupNode extends DialogPopupNode<TextPromptPopupNode> {
      * @param confirmLabel    supplies the confirm button label
      * @param confirmDisabled supplies whether the confirm button is currently disabled
      */
-    public TextPromptPopupNode(Supplier<String> title, TextInputNode<String> input, Supplier<String> confirmLabel, BooleanSupplier confirmDisabled) {
+    public TextPromptPopupNode(Translator translator, Supplier<String> title, TextInputNode<String> input, Supplier<String> confirmLabel, BooleanSupplier confirmDisabled) {
+        super(translator);
         this.input = input;
         setTitle(title);
         setConfirmLabel(confirmLabel);

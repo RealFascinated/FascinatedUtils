@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin;
 
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.gui.core.UiScale;
@@ -119,10 +120,13 @@ public abstract class GameRendererMixin {
         ALUMITE$LEVEL_RENDER.end(alumite$levelStart);
     }
 
+    @Unique
+    private static final MinecraftAsset ALUMITE$VIBRANCY_EFFECT = new MinecraftAsset(VibrancyModule.POST_EFFECT_ID);
+
     @Inject(method = "update", at = @At("RETURN"))
     private void alumite$requestVibrancy(CallbackInfo callbackInfo) {
         if (ModuleRegistry.INSTANCE.getModule(VibrancyModule.class).filter(Module::isEnabled).isPresent()) {
-            ((GameRenderer) (Object) this).getRequestedPostEffects().add(VibrancyModule.POST_EFFECT_ID);
+            ((GameRenderer) (Object) this).getRequestedPostEffects().add(ALUMITE$VIBRANCY_EFFECT.identifier());
         }
     }
 

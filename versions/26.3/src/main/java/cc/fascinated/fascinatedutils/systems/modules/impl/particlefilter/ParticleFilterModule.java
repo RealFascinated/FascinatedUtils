@@ -1,16 +1,17 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter;
 
+import cc.fascinated.fascinatedutils.platform.gui.AssetId;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import lombok.AccessLevel;
 import lombok.Getter;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -24,8 +25,8 @@ public class ParticleFilterModule extends Module {
     @Getter(AccessLevel.NONE)
     private final Map<ParticleType<?>, BooleanSetting> togglesByType = new IdentityHashMap<>();
 
-    public ParticleFilterModule() {
-        super(ModuleId.PARTICLE_FILTER, "Particle Filter", ModuleCategory.GENERAL);
+    public ParticleFilterModule(Translator translator) {
+        super(translator, ModuleId.PARTICLE_FILTER, "Particle Filter", ModuleCategory.GENERAL);
         initParticleToggles();
     }
 
@@ -52,9 +53,10 @@ public class ParticleFilterModule extends Module {
     }
 
     private void initParticleToggles() {
-        for (Identifier identifier : BuiltInRegistries.PARTICLE_TYPE.keySet()) {
-            String id = identifier.getNamespace() + ":" + identifier.getPath();
-            BooleanSetting particleToggle = BooleanSetting.builder().categoryDisplayKey(identifier.getNamespace()).id(id).displayName(() -> id).tooltip(() -> I18n.get("alumite.module.particlefilter.toggle.description")).defaultValue(true).build();
+        for (var identifier : BuiltInRegistries.PARTICLE_TYPE.keySet()) {
+            AssetId assetId = MinecraftAsset.id(identifier);
+            String settingId = assetId.namespace() + ":" + assetId.path();
+            BooleanSetting particleToggle = BooleanSetting.builder().categoryDisplayKey(assetId.namespace()).id(settingId).displayName(settingId).tooltip(() -> getTranslator().translate("alumite.module.particlefilter.toggle.description")).defaultValue(true).build();
             particleToggles.add(particleToggle);
             togglesByType.put(BuiltInRegistries.PARTICLE_TYPE.getValue(identifier), particleToggle);
             addSetting(particleToggle);

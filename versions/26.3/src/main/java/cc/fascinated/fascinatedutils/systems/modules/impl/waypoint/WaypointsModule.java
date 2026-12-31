@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -28,7 +29,7 @@ public class WaypointsModule extends Module {
             KeybindsWrapper.CATEGORY,
             () -> {
                 if (isEnabled()) {
-                    Minecraft.getInstance().gui.setScreen(new WaypointsScreen());
+                    Minecraft.getInstance().gui.setScreen(new WaypointsScreen(getTranslator()));
                 }
             }
     ));
@@ -40,8 +41,8 @@ public class WaypointsModule extends Module {
     private final BooleanSetting deathPoints = BooleanSetting.builder().id("death_points").defaultValue(true).build();
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
-    public WaypointsModule() {
-        super(ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
+    public WaypointsModule(Translator translator) {
+        super(translator, ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
         addSetting(waypointsKeybind);
         addSetting(showBeam);
         addSetting(labelOnLook);

@@ -1,5 +1,9 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
+import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.gui.AdventureText;
+import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RichTextNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.ColumnNode;
@@ -11,7 +15,6 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.ScoreboardModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.StyledFormat;
 import net.minecraft.world.scores.DisplaySlot;
@@ -26,7 +29,7 @@ import java.util.List;
 
 public class ScoreboardHudPanel extends HudPanel {
 
-    private static final Component VALUE_SEPARATOR = Component.literal(": ");
+    private static final TextLine VALUE_SEPARATOR = AdventureText.line(Component.text(": "));
     private static final int MAX_ROWS = 15;
     private static final int PREVIEW_PLAYER_COUNT = 4;
 
@@ -94,18 +97,18 @@ public class ScoreboardHudPanel extends HudPanel {
         }
         entries.sort(GuiScoreDisplayOrderAccessor.scoreDisplayOrder());
 
-        ColumnNode column = titledColumn(context, objective.getDisplayName());
-        int separatorWidth = Minecraft.getInstance().font.width(VALUE_SEPARATOR);
+        ColumnNode column = titledColumn(context, new MinecraftTextLine(objective.getDisplayName()));
+        int separatorWidth = VALUE_SEPARATOR.width();
         int count = Math.min(entries.size(), MAX_ROWS);
         for (int index = 0; index < count; index++) {
             PlayerScoreEntry entry = entries.get(index);
-            RichTextNode name = RichTextNode.component(PlayerTeam.formatNameForTeam(board.getPlayersTeam(entry.owner()), entry.ownerName()), context.textShadow());
+            RichTextNode name = RichTextNode.line(new MinecraftTextLine(PlayerTeam.formatNameForTeam(board.getPlayersTeam(entry.owner()), entry.ownerName())), context.textShadow());
             RichTextNode score = null;
             if (!hideScores) {
                 NumberFormat format = entry.numberFormatOverride() == null ? objectiveScoreFormat : entry.numberFormatOverride();
-                Component scoreText = format.format(entry.value());
-                if (Minecraft.getInstance().font.width(scoreText) > 0) {
-                    score = RichTextNode.component(scoreText, context.textShadow());
+                TextLine scoreText = new MinecraftTextLine(format.format(entry.value()));
+                if (scoreText.width() > 0) {
+                    score = RichTextNode.line(scoreText, context.textShadow());
                 }
             }
             column.addChild(new SplitRowNode(name, score, separatorWidth));
@@ -114,16 +117,16 @@ public class ScoreboardHudPanel extends HudPanel {
     }
 
     private ColumnNode previewColumn(HudComposeContext context) {
-        ColumnNode column = titledColumn(context, Component.literal(hudText("preview_title")));
+        ColumnNode column = titledColumn(context, AdventureText.line(Component.text(hudText("preview_title"))));
         for (int playerNumber = 1; playerNumber <= PREVIEW_PLAYER_COUNT; playerNumber++) {
-            column.addChild(RichTextNode.component(Component.literal(hudText("preview_player_" + playerNumber)), context.textShadow()));
+            column.addChild(RichTextNode.component(Component.text(hudText("preview_player_" + playerNumber)), context.textShadow()));
         }
         return column;
     }
 
-    private static ColumnNode titledColumn(HudComposeContext context, Component title) {
+    private static ColumnNode titledColumn(HudComposeContext context, TextLine title) {
         ColumnNode column = new ColumnNode(0);
-        column.addChild(RichTextNode.component(title, context.textShadow()).alignX(0.5f));
+        column.addChild(RichTextNode.line(title, context.textShadow()).alignX(0.5f));
         return column;
     }
 }

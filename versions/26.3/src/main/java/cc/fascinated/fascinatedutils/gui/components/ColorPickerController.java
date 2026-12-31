@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
@@ -28,7 +29,10 @@ public class ColorPickerController {
      * @param stateStore the screen's state store
      * @param stateKey   key of the open flag, unique within the store
      */
-    public ColorPickerController(UiStateStore stateStore, String stateKey) {
+    private final Translator translator;
+
+    public ColorPickerController(Translator translator, UiStateStore stateStore, String stateKey) {
+        this.translator = translator;
         this.stateStore = stateStore;
         this.stateKey = stateKey;
     }
@@ -77,7 +81,7 @@ public class ColorPickerController {
             return null;
         }
         Consumer<SettingColor> applyAction = onApply;
-        return new ColorPickerPopupNode(startColor, chosen -> {
+        return new ColorPickerPopupNode(translator, startColor, chosen -> {
             applyAction.accept(chosen);
             close();
         }, this::close).setNodeId(POPUP_NODE_ID);

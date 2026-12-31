@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.blur;
 
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -26,8 +27,8 @@ public class BlurModule extends Module {
     // tracks whether blurBeforeThisStratum() was already invoked this frame
     private boolean blurApplied = false;
 
-    public BlurModule() {
-        super(ModuleId.BLUR, "Blur", ModuleCategory.GENERAL);
+    public BlurModule(Translator translator) {
+        super(translator, ModuleId.BLUR, "Blur", ModuleCategory.GENERAL);
         addSetting(blurStrength);
         addSetting(animationEnabled);
         addSetting(animationSpeed);
