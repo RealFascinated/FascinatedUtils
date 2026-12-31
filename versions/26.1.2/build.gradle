@@ -1,0 +1,4 @@
+plugins {
+    id 'alumite.mc'
+    id 'alumite.mc-common'
+}

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.levelextractor.turboentities;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.culling.Cullable;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
@@ -46,7 +47,7 @@ public class LevelRendererMixin {
         if (maxDistSq != null) {
             Vec3 cameraPos = alumite$frameCameraPos;
             if (cameraPos == null) {
-                cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().position();
+                cameraPos = ClientAccess.mainCamera().position();
             }
             if (entity.distanceToSqr(cameraPos.x, cameraPos.y, cameraPos.z) > maxDistSq) {
                 info.setReturnValue(ALUMITE$INVISIBLE_STATE);

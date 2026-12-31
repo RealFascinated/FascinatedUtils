@@ -46,6 +46,6 @@ public class MinecraftBossBarView implements BossBarView {
      * @return the live bar map, empty when none are shown
      */
     private static Map<UUID, LerpingBossEvent> events() {
-        return ((BossHealthOverlayEventsAccessor) Minecraft.getInstance().gui.hud.getBossOverlay()).getEvents();
+        return ((BossHealthOverlayEventsAccessor) HudAccess.bossOverlay()).getEvents();
     }
 }

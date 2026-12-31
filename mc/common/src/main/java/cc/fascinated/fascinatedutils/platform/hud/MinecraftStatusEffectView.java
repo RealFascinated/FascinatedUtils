@@ -3,8 +3,12 @@ package cc.fascinated.fascinatedutils.platform.hud;
 import cc.fascinated.fascinatedutils.platform.gui.AssetId;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftAsset;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringUtil;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
 import java.util.ArrayList;
@@ -47,6 +51,17 @@ public class MinecraftStatusEffectView implements StatusEffectView {
         signature.add(effectsHash);
     }
 
+    /**
+     * Resolves the atlas sprite of an effect's icon. Vanilla moved this lookup between the HUD classes across versions,
+     * so the same lookup lives here instead of in a per-version class.
+     *
+     * @param effect the effect whose icon is drawn
+     * @return the sprite location of the effect's icon, or the missing texture when the effect is unregistered
+     */
+    private static Identifier mobEffectSprite(Holder<MobEffect> effect) {
+        return effect.unwrapKey().map(ResourceKey::identifier).map(identifier -> identifier.withPrefix("mob_effect/")).orElseGet(MissingTextureAtlasSprite::getLocation);
+    }
+
     @Override
     public List<Effect> read() {
         Collection<MobEffectInstance> activeEffects = activeEffects();
@@ -58,7 +73,7 @@ public class MinecraftStatusEffectView implements StatusEffectView {
             if (!effectInstance.showIcon()) {
                 continue;
             }
-            AssetId sprite = MinecraftAsset.id(Hud.getMobEffectSprite(effectInstance.getEffect()));
+            AssetId sprite = MinecraftAsset.id(mobEffectSprite(effectInstance.getEffect()));
             String name = effectInstance.getEffect().value().getDisplayName().getString();
             int durationTicks = effectInstance.isInfiniteDuration() ? -1 : effectInstance.getDuration();
             String durationText = durationTicks < 0 ? "" : StringUtil.formatTickDuration(durationTicks, TICKS_PER_SECOND);

@@ -42,7 +42,7 @@ public class HostScreen extends Screen {
     }
 
     static void setCurrent(Minecraft minecraft, @Nullable Screen screen) {
-        minecraft.gui.setScreen(screen);
+        minecraft.setScreen(screen);
     }
 
     @Override

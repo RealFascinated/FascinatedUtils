@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -77,7 +78,7 @@ public class PerfSceneContext {
      */
     public void keepScreenOpen(Supplier<Screen> factory) {
         this.screenFactory = factory;
-        minecraft.gui.setScreen(factory.get());
+        GuiScreens.setCurrentScreen(factory.get());
     }
 
     /**
@@ -120,8 +121,8 @@ public class PerfSceneContext {
      * Reopens the scene's screen if something closed it. Called by the runner each tick.
      */
     public void reopenScreenIfClosed() {
-        if (screenFactory != null && minecraft.gui.screen() == null) {
-            minecraft.gui.setScreen(screenFactory.get());
+        if (screenFactory != null && GuiScreens.currentScreen() == null) {
+            GuiScreens.setCurrentScreen(screenFactory.get());
         }
     }
 
@@ -135,7 +136,7 @@ public class PerfSceneContext {
         heldKeys.clear();
         if (screenFactory != null) {
             screenFactory = null;
-            minecraft.gui.setScreen(null);
+            GuiScreens.setCurrentScreen(null);
         }
     }
 }

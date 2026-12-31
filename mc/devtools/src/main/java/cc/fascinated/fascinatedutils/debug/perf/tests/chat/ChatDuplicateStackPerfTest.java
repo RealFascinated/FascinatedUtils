@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.chat;
 
+import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
@@ -43,7 +44,7 @@ public class ChatDuplicateStackPerfTest extends PerfTest {
         chatModule.getStackDuplicates().setValue(true);
         chatModule.getSaveHistory().setValue(false);
 
-        chat = Minecraft.getInstance().gui.hud.getChat();
+        chat = HudAccess.chat();
         ChatComponentAccess access = (ChatComponentAccess) chat;
         List<GuiMessage> messages = access.alumite$getAllMessages();
         originalMessages = List.copyOf(messages);

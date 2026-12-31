@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.particle;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
@@ -29,7 +30,7 @@ public class ParticleCullPassPerfTest extends PerfTest {
         Minecraft minecraft = Minecraft.getInstance();
         cullTask = new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), () -> Minecraft.getInstance().level != null && Minecraft.getInstance().player != null, () -> Minecraft.getInstance().isPaused());
         particleEngine = (ParticleEngineAccess) minecraft.particleEngine;
-        cameraPosition = minecraft.gameRenderer.mainCamera().position();
+        cameraPosition = ClientAccess.mainCamera().position();
     }
 
     @Override

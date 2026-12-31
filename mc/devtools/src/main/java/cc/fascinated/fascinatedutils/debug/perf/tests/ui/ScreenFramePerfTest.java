@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.ui;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import net.minecraft.client.Minecraft;
@@ -24,7 +25,7 @@ public class ScreenFramePerfTest extends PerfTest {
 
     @Override
     public void setup() {
-        screen = Minecraft.getInstance().gui.screen() instanceof HostScreen hostScreen ? hostScreen : null;
+        screen = GuiScreens.currentScreen() instanceof HostScreen hostScreen ? hostScreen : null;
     }
 
     @Override

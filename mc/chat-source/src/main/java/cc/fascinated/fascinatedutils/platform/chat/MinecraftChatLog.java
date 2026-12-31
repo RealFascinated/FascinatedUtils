@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.platform.chat;
 
+import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
 import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.platform.client.ChatLog;
 import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
@@ -23,7 +24,7 @@ import java.util.Optional;
 public class MinecraftChatLog implements ChatLog {
 
     private static ChatComponentAccess chat() {
-        return (ChatComponentAccess) Minecraft.getInstance().gui.hud.getChat();
+        return (ChatComponentAccess) HudAccess.chat();
     }
 
     @Override

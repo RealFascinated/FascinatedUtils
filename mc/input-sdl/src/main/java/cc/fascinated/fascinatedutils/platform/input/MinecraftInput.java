@@ -131,4 +131,14 @@ public class MinecraftInput {
     static InputBinding binding(InputConstants.Key key) {
         return new InputBinding(key.getName());
     }
+
+    /**
+     * Checks the physical state of a key for shortcuts that vanilla does not expose as key mappings.
+     *
+     * @param keyCode the key code in this platform's input layer
+     * @return whether the key is held
+     */
+    public static boolean isKeyPhysicallyHeld(int keyCode) {
+        return InputConstants.isKeyDown(keyCode);
+    }
 }

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.rendersubmit.turboentities;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
@@ -36,7 +37,7 @@ public class SignBackCullingMixin {
         Vector4f normal = NORMAL_SCRATCH.set(0f, 0f, 1f, 0f);
         faceTransform.getMatrix().transform(normal);
 
-        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        Vec3 cameraPos = ClientAccess.mainCamera().position();
         double toCameraX = cameraPos.x - state.blockPos.getX() - 0.5;
         double toCameraY = cameraPos.y - state.blockPos.getY() - 0.5;
         double toCameraZ = cameraPos.z - state.blockPos.getZ() - 0.5;

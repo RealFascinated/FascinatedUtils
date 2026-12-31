@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
- * Implements mod and native screen navigation for versions that own the current screen in Gui.
+ * Implements mod and native screen navigation for versions that own the current screen in Minecraft.
  */
 public class GuiScreens implements Screens, TextInput {
     private final UiScale scale;
@@ -30,7 +30,7 @@ public class GuiScreens implements Screens, TextInput {
     public void open(UiScreen screen) {
         Minecraft minecraft = Minecraft.getInstance();
         if (screen.retainsPreviousScreen()) {
-            openNative(new HostScreen(screen, minecraft.gui.screen(), scale, input, textService));
+            openNative(new HostScreen(screen, currentScreen(), scale, input, textService));
         } else {
             openNative(hostStandalone(screen));
         }
@@ -38,7 +38,7 @@ public class GuiScreens implements Screens, TextInput {
 
     @Override
     public void close(UiScreen screen) {
-        if (Minecraft.getInstance().gui.screen() instanceof HostScreen host && host.getUiScreen() == screen) {
+        if (currentScreen() instanceof HostScreen host && host.getUiScreen() == screen) {
             if (screen.retainsPreviousScreen() && host.getPreviousScreen() != null) {
                 openNative(host.getPreviousScreen());
             } else {
@@ -49,7 +49,7 @@ public class GuiScreens implements Screens, TextInput {
 
     @Override
     public boolean isOpen(Class<? extends UiScreen> type) {
-        return Minecraft.getInstance().gui.screen() instanceof HostScreen host && type.isInstance(host.getUiScreen());
+        return currentScreen() instanceof HostScreen host && type.isInstance(host.getUiScreen());
     }
 
     @Override
@@ -83,5 +83,23 @@ public class GuiScreens implements Screens, TextInput {
 
     public void closeNative() {
         HostScreen.setCurrent(Minecraft.getInstance(), null);
+    }
+
+    /**
+     * Returns the screen the game currently shows, whether it is a mod screen or a vanilla one.
+     *
+     * @return the current screen, or null when the game shows none
+     */
+    public static Screen currentScreen() {
+        return Minecraft.getInstance().screen;
+    }
+
+    /**
+     * Shows a vanilla screen, or closes the current one when given null.
+     *
+     * @param screen the screen to show, or null to close the current screen
+     */
+    public static void setCurrentScreen(Screen screen) {
+        Minecraft.getInstance().setScreen(screen);
     }
 }

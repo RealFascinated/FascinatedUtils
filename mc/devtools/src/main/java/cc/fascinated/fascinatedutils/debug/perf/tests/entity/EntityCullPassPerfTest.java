@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.tests.entity;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.common.culling.AbstractCullTask;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
@@ -29,7 +30,7 @@ public class EntityCullPassPerfTest extends PerfTest {
         cullTask = new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), () -> Minecraft.getInstance().level != null && Minecraft.getInstance().player != null, () -> Minecraft.getInstance().isPaused());
         cullTask.publishEntityCullSnapshotFromWorld(minecraft);
         cullTask.publishBlockEntityCullSnapshotFromWorld(minecraft, TurboEntities.BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP);
-        cameraPosition = minecraft.gameRenderer.mainCamera().position();
+        cameraPosition = ClientAccess.mainCamera().position();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
@@ -48,7 +49,7 @@ public class InventoryPerfScene extends PerfScene {
         Minecraft minecraft = context.getMinecraft();
         ItemStack heldStack = minecraft.player.getInventory().getItem(0);
         lastTooltip = heldStack.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL);
-        Screen screen = minecraft.gui.screen();
+        Screen screen = GuiScreens.currentScreen();
         if (screen != null && tick % INPUT_EVERY_TICKS == 0) {
             double centerX = screen.width / 2.0;
             double centerY = screen.height / 2.0;

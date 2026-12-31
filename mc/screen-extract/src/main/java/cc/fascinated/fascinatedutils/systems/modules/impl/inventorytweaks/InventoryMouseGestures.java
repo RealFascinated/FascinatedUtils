@@ -87,7 +87,7 @@ public class InventoryMouseGestures {
         if (!shiftDragging || !quickMove.isEnabled()) {
             return true;
         }
-        boolean shiftHeld = event.hasShiftDown() || InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+        boolean shiftHeld = event.hasShiftDown() || MinecraftInput.isKeyPhysicallyHeld(InputConstants.KEY_LSHIFT) || MinecraftInput.isKeyPhysicallyHeld(InputConstants.KEY_RSHIFT);
         if (!isLeftButton(event) || !shiftHeld) {
             abortDragSession();
             return true;

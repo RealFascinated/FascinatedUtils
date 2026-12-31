@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.scene.impl;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.perf.coverage.PerfCoverage;
 import cc.fascinated.fascinatedutils.debug.perf.scene.PerfScene;
@@ -43,7 +44,7 @@ public class KeybindsPerfScene extends PerfScene {
         if (AlumiteRuntime.INSTANCE.getHudManager().isEditMode()) {
             AlumiteRuntime.INSTANCE.getHudManager().setEditMode(false);
         }
-        minecraft.gui.setScreen(null);
+        GuiScreens.setCurrentScreen(null);
     }
 
     @Override

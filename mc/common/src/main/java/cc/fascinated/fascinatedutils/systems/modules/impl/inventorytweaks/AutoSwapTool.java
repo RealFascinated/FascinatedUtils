@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.systems.modules.Feature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -45,7 +46,7 @@ public class AutoSwapTool extends Feature<InventoryTweaksModule> {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.screen() != null) {
+        if (GuiScreens.currentScreen() != null) {
             return;
         }
 

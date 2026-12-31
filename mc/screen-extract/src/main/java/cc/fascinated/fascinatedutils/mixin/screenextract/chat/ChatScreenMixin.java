@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract.chat;
 
+import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
 import cc.fascinated.fascinatedutils.platform.input.Key;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
@@ -53,7 +54,7 @@ public abstract class ChatScreenMixin extends Screen {
         searchBox.setHint(Component.translatable("alumite.module.chat.search_hint").withStyle(ChatFormatting.DARK_GRAY));
         searchBox.setMaxLength(64);
         searchBox.setValue(ChatSearch.INSTANCE.getQuery());
-        searchBox.setResponder(query -> ChatSearch.INSTANCE.apply(minecraft.gui.hud.getChat(), query));
+        searchBox.setResponder(query -> ChatSearch.INSTANCE.apply(HudAccess.chat(), query));
         addRenderableWidget(searchBox);
         alumite$searchBox = searchBox;
     }
@@ -108,7 +109,7 @@ public abstract class ChatScreenMixin extends Screen {
     @Inject(method = "removed", at = @At("HEAD"))
     private void alumite$clearSearch(CallbackInfo ci) {
         if (ChatSearch.INSTANCE.isActive()) {
-            ChatSearch.INSTANCE.apply(minecraft.gui.hud.getChat(), "");
+            ChatSearch.INSTANCE.apply(HudAccess.chat(), "");
         }
     }
 }

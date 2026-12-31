@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.renderer.text.MinecraftTextService;
@@ -40,7 +41,7 @@ public class HudModuleWidgetsElement implements HudElement {
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, @NonNull DeltaTracker tickCounter) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.gui.screen() instanceof DebugOptionsScreen) {
+        if (GuiScreens.currentScreen() instanceof DebugOptionsScreen) {
             return;
         }
         if (hudManager.isEditMode() || minecraft.debugEntries.isOverlayVisible()) {

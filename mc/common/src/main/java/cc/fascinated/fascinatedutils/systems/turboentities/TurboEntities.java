@@ -16,16 +16,28 @@ import lombok.Setter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public class TurboEntities {
-    public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(EntityTypes.ITEM, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.EXPERIENCE_ORB, CullDistances.ITEM_RENDER_DISTANCE_SQ, EntityTypes.ARMOR_STAND, CullDistances.DECORATION_RENDER_DISTANCE_SQ, EntityTypes.ITEM_DISPLAY, CullDistances.DECORATION_RENDER_DISTANCE_SQ);
+    public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(vanillaEntityType("item"), CullDistances.ITEM_RENDER_DISTANCE_SQ, vanillaEntityType("experience_orb"), CullDistances.ITEM_RENDER_DISTANCE_SQ, vanillaEntityType("armor_stand"), CullDistances.DECORATION_RENDER_DISTANCE_SQ, vanillaEntityType("item_display"), CullDistances.DECORATION_RENDER_DISTANCE_SQ);
+
+    /**
+     * Looks up a vanilla entity type by its registry path. Vanilla moved the type constants between classes across
+     * versions, but the registry path is the same on every target.
+     *
+     * @param path the registry path, such as {@code armor_stand}
+     * @return the registered entity type
+     */
+    public static EntityType<?> vanillaEntityType(String path) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(path));
+    }
 
     /**
      * Returns the render distance cap for an entity, or null when it is uncapped.

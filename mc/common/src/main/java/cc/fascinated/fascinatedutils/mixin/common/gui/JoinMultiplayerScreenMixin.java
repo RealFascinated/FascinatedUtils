@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.common.gui;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +14,7 @@ public class JoinMultiplayerScreenMixin {
     private void alumite$redirectToTitleOnDisconnect(CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
-            minecraft.gui.setScreen(null);
+            GuiScreens.setCurrentScreen(null);
             ci.cancel();
         }
     }

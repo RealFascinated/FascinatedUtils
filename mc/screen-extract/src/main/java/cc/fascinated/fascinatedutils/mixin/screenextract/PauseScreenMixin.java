@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.client.AlumiteRuntime;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,7 @@ public abstract class PauseScreenMixin {
         if (AlumiteRuntime.INSTANCE.getSettings().getShowServerListInPauseMenu().isEnabled()) {
             PauseScreen self = (PauseScreen) (Object) this;
             Minecraft client = Minecraft.getInstance();
-            helper.addChild(Button.builder(Component.translatable("alumite.setting.pause_menu.server_list"), button -> client.gui.setScreen(new JoinMultiplayerScreen(self))).width(204).build(), 2);
+            helper.addChild(Button.builder(Component.translatable("alumite.setting.pause_menu.server_list"), button -> GuiScreens.setCurrentScreen(new JoinMultiplayerScreen(self))).width(204).build(), 2);
         }
     }
 

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.platform.client;
 
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -32,7 +33,7 @@ public class MinecraftClientView implements ClientView {
 
     @Override
     public boolean screenOpen() {
-        return Minecraft.getInstance().gui.screen() != null;
+        return GuiScreens.currentScreen() != null;
     }
 
     @Override

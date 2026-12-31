@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.ChunkPos;
@@ -195,9 +195,11 @@ public class EntitiesCullTask extends AbstractCullTask {
         return Math.max(CullDistances.ENTITY_FORCE_CULL_DISTANCE_SQ, scaledDistance * scaledDistance);
     }
 
+    private static final EntityType<?> ARMOR_STAND_TYPE = TurboEntities.vanillaEntityType("armor_stand");
+
     private AABB getCullingBox(Entity entity, EntityRendererAccess rendererAccess) {
         if (entity instanceof ArmorStand armorStand && armorStand.isMarker()) {
-            return EntityTypes.ARMOR_STAND.getDimensions().makeBoundingBox(entity.position());
+            return ARMOR_STAND_TYPE.getDimensions().makeBoundingBox(entity.position());
         }
         return rendererAccess.alumite$getCullingBox(entity);
     }

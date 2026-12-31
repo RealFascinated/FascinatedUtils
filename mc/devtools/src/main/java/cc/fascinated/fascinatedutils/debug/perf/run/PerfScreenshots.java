@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
+import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
 import cc.fascinated.fascinatedutils.debug.perf.PerfProperties;
@@ -105,7 +106,7 @@ public class PerfScreenshots {
      */
     public void prepareOverlays(Minecraft minecraft) {
         minecraft.gui.toastManager().clear();
-        ChatComponent chat = minecraft.gui.hud.getChat();
+        ChatComponent chat = HudAccess.chat();
         chat.clearMessages(true);
         // Chat timestamps show the wall clock, so they are switched off only while the fixed lines are added.
         BooleanSetting timestamps = ModuleRegistry.INSTANCE.getModule(ChatModule.class).orElseThrow().getSetting(BooleanSetting.class, "timestamps").orElseThrow();

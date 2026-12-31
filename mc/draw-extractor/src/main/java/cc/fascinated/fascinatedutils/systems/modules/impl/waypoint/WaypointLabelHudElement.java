@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.render.ClientFovEvent;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
@@ -109,7 +110,7 @@ public class WaypointLabelHudElement implements HudElement {
     private void projectLabels(Minecraft minecraft, WaypointsModule module, List<Waypoint> waypoints) {
         labels.clear();
         String dimension = minecraft.level.dimension().identifier().toString();
-        Camera camera = minecraft.gameRenderer.mainCamera();
+        Camera camera = ClientAccess.mainCamera();
         Vec3 cameraPosition = camera.position();
         double playerX = minecraft.player.getX();
         double playerY = minecraft.player.getY();

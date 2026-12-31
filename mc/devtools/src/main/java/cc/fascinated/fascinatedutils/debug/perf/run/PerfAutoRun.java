@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
+import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
 import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
@@ -123,7 +125,7 @@ public class PerfAutoRun {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        boolean ready = minecraft.gui.overlay() == null && minecraft.gui.screen() instanceof TitleScreen;
+        boolean ready = !ClientAccess.hasOverlay() && GuiScreens.currentScreen() instanceof TitleScreen;
         readyTicks = ready ? readyTicks + 1 : 0;
         if (readyTicks < READY_SETTLE_TICKS) {
             return;
