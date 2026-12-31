@@ -398,6 +398,14 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 - **Accept:** HUD shots equal; scoreboard and boss bar update live.
 - **Depends:** T08.
 - **Failure modes:** missing an input in `hashInto` gives a stale panel.
+- **Outcome (26.3):** `ChatLog` (`refresh`, `removeNewest`, `newestIs`, `addDirect`, `addSessionMarker`) reaches the chat component through `MinecraftChatLog`, the only cast to `ChatComponentAccess`. `ChatModule`, `ChatHistory` and `HypixelModule` and `ModuleRestriction` read game state through `ClientView`/`SessionService`. `ChatModule` mention names come from `SessionService.username()`.
+- **Stays platform (26.3), with why:**
+  - `ChatSearch`, `ChatScreenMixin`: install a vanilla `ChatComponent` visible-message filter over `GuiMessage`; they move when chat search gets a filter port on `ChatLog`.
+  - `MinecraftChatHistoryText`: `ComponentSerialization` codec for saved history.
+  - `ContainerPreviewModule`: builds tooltips from `ItemStack` components, including the ender-chest read; research/01 §7 "mostly platform".
+  - `InventoryTweaks` (`AutoSwapTool`, `QuickMove`, `ScrollMove`, `SlotClickAction`): `ContainerInput`, `Slot`, `ItemStack` and `gameMode.handleContainerInput`; research/01 §7 "mostly platform".
+  - `ChatComponentAccess` and its mixins: used only by `MinecraftChatLog`, the chat perf tests and `ChatComponentMixin`.
+- **Wawla probe:** `MinecraftTargetProbe` compares the entity name and extension lines each frame, as the panel did before the probe cached them, so renames and new extension state still change the panel.
 
 ### P3-T10 Turbo and texture seams
 - **Objective:** culling, particle, weather and texture policy compile without game types.

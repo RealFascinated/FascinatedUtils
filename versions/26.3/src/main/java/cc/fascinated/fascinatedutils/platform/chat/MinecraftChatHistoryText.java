@@ -23,10 +23,6 @@ public class MinecraftChatHistoryText {
         return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, json).result().map(MinecraftTextLine::new);
     }
 
-    public static void replay(ChatComponentAccess chat, TextLine line) {
-        chat.alumite$addDirect(((MinecraftTextLine) line).getContents());
-    }
-
     public static void addSessionMarker(ChatComponentAccess chat) {
         chat.alumite$addDirect(Component.translatable("alumite.module.chat.previous_session")
                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));

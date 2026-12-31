@@ -1,11 +1,14 @@
 package cc.fascinated.fascinatedutils.systems.chat;
 
-import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatHistoryText;
+import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatLog;
+import cc.fascinated.fascinatedutils.platform.client.ChatLog;
+import cc.fascinated.fascinatedutils.platform.client.ClientView;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftClientView;
+import cc.fascinated.fascinatedutils.platform.gui.TextLine;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
-import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.config.io.AtomicFiles;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
@@ -14,8 +17,6 @@ import com.google.gson.JsonParser;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +30,9 @@ import java.util.Optional;
 public class ChatHistory {
     public static ChatHistory INSTANCE;
 
+    private static final ClientView CLIENT_VIEW = new MinecraftClientView();
+    private static final ChatLog CHAT_LOG = new MinecraftChatLog();
+
     private final Path historyPath;
 
     private static final int MAX_ENTRIES = 100;
@@ -36,7 +40,7 @@ public class ChatHistory {
 
     private final List<TextLine> entries = new ArrayList<>();
     private final List<String> unparsedLines = new ArrayList<>();
-    private ClientPacketListener lastConnection;
+    private int lastConnectionGeneration;
     private boolean dirty;
     private int ticksSinceFlush;
 
@@ -80,7 +84,7 @@ public class ChatHistory {
 
     @EventHandler
     private void onClientTick(ClientTickEvent event) {
-        replayIfNewConnection(event.minecraftClient());
+        replayIfNewConnection();
         if (dirty && ++ticksSinceFlush >= FLUSH_INTERVAL_TICKS) {
             save();
         }
@@ -88,16 +92,15 @@ public class ChatHistory {
 
     /**
      * Restores saved messages the first time it is called for a new server connection, so they appear before any message the server sends.
-     *
-     * @param minecraft the Minecraft client
      */
-    public void replayIfNewConnection(Minecraft minecraft) {
-        ClientPacketListener connection = minecraft.getConnection();
-        if (connection == null) {
-            lastConnection = null;
-        } else if (connection != lastConnection) {
-            lastConnection = connection;
-            replay(minecraft);
+    public void replayIfNewConnection() {
+        int connectionGeneration = CLIENT_VIEW.connectionGeneration();
+        if (connectionGeneration == lastConnectionGeneration) {
+            return;
+        }
+        lastConnectionGeneration = connectionGeneration;
+        if (connectionGeneration != 0) {
+            replay();
         }
     }
 
@@ -106,19 +109,18 @@ public class ChatHistory {
         save();
     }
 
-    private void replay(Minecraft minecraft) {
+    private void replay() {
         Optional<ChatModule> moduleOptional = ModuleRegistry.INSTANCE.getModule(ChatModule.class);
         if (moduleOptional.isEmpty() || !moduleOptional.get().isEnabled() || !moduleOptional.get().getSaveHistory().isEnabled() || entries.isEmpty()) {
             return;
         }
-        ChatComponentAccess chat = (ChatComponentAccess) minecraft.gui.hud.getChat();
         List<TextLine> snapshot = List.copyOf(entries);
         replaying = true;
         try {
             for (TextLine entry : snapshot) {
-                MinecraftChatHistoryText.replay(chat, entry);
+                CHAT_LOG.addDirect(entry);
             }
-            MinecraftChatHistoryText.addSessionMarker(chat);
+            CHAT_LOG.addSessionMarker();
         } finally {
             replaying = false;
         }

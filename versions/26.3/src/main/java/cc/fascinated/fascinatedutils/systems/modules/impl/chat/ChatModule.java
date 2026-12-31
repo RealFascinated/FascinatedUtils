@@ -1,13 +1,15 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.chat;
 
+import cc.fascinated.fascinatedutils.platform.chat.MinecraftChatLog;
 import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
+import cc.fascinated.fascinatedutils.platform.client.ChatLog;
+import cc.fascinated.fascinatedutils.platform.client.MinecraftSessionService;
+import cc.fascinated.fascinatedutils.platform.client.SessionService;
 import cc.fascinated.fascinatedutils.platform.gui.TextLine;
-import cc.fascinated.fascinatedutils.platform.gui.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
-import cc.fascinated.fascinatedutils.mixininterface.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
@@ -15,15 +17,15 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.AccessLevel;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.chat.GuiMessage;
 
 import java.time.LocalTime;
-import java.util.List;
 import java.nio.file.Path;
 
 @Getter
 public class ChatModule extends Module {
+    private static final ChatLog CHAT_LOG = new MinecraftChatLog();
+    private static final SessionService SESSION_SERVICE = new MinecraftSessionService();
+
     private final BooleanSetting timestamps = BooleanSetting.builder().id("timestamps").defaultValue(true).build();
     private final BooleanSetting stackDuplicates = BooleanSetting.builder().id("stack_duplicates").defaultValue(true).build();
     private final BooleanSetting highlightMentions = BooleanSetting.builder().id("highlight_mentions").defaultValue(true).build();
@@ -59,14 +61,13 @@ public class ChatModule extends Module {
      * Applies stacking, mention highlights and timestamps to an incoming chat message, and records it for the saved history.
      *
      * @param contents the original message
-     * @param chat     the chat component the message is being added to
      * @return the message to show, the same instance when nothing changed
      */
-    public TextLine transform(TextLine contents, ChatComponentAccess chat) {
+    public TextLine transform(TextLine contents) {
         String plainText = contents.plain();
-        boolean stacked = stackIfDuplicate(plainText, chat);
+        boolean stacked = stackIfDuplicate(plainText);
 
-        String mention = highlightMentions.isEnabled() ? Minecraft.getInstance().getUser().getName() : "";
+        String mention = highlightMentions.isEnabled() ? SESSION_SERVICE.username() : "";
         String timestamp = timestamps.isEnabled() ? Settings.INSTANCE.getTimeFormat().getValue().format(LocalTime.now()) : "";
         TextLine result = decorator.decorate(contents, timestamp, duplicateCount, mention, mentionColor.getResolvedArgb());
 
@@ -81,12 +82,17 @@ public class ChatModule extends Module {
         return result;
     }
 
-    private boolean stackIfDuplicate(String plainText, ChatComponentAccess chat) {
+    /**
+     * Removes the previously shown copy when this message repeats it, so the repeat is counted instead of listed again.
+     *
+     * @param plainText the message's text without styling
+     * @return whether the message was stacked onto the previous one
+     */
+    private boolean stackIfDuplicate(String plainText) {
         boolean sameAsLast = stackDuplicates.isEnabled() && !plainText.isBlank() && plainText.equals(lastPlainText);
-        List<GuiMessage> allMessages = chat.alumite$getAllMessages();
         lastPlainText = plainText;
-        if (sameAsLast && lastShownMessage != null && !allMessages.isEmpty() && allMessages.getFirst().content() == ((MinecraftTextLine) lastShownMessage).getContents()) {
-            chat.alumite$removeNewestMessage();
+        if (sameAsLast && lastShownMessage != null && CHAT_LOG.newestIs(lastShownMessage)) {
+            CHAT_LOG.removeNewest();
             duplicateCount++;
             return true;
         }

@@ -38,4 +38,19 @@ public interface ClientView {
      * @return the latest latency in milliseconds, or zero when unavailable
      */
     int pingMillis();
+
+    /**
+     * Reads the server brand the connection reported when it joined, such as {@code Hypixel BungeeCord}.
+     *
+     * @return the brand, or an empty string when there is no player or the server sent none
+     */
+    String serverBrand();
+
+    /**
+     * Reads a counter that changes whenever the client joins a different connection. It is zero while disconnected.
+     * Callers compare it for equality only, to act once per connection.
+     *
+     * @return the current connection generation
+     */
+    int connectionGeneration();
 }

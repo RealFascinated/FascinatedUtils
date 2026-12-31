@@ -11,6 +11,10 @@ import net.minecraft.client.player.LocalPlayer;
  */
 public class MinecraftClientView implements ClientView {
 
+    /** The connection most recently seen by {@link #connectionGeneration()}, shared by every view so each join counts once. */
+    private static ClientPacketListener connectionSeen;
+    private static int connectionCount;
+
     @Override
     public boolean inWorld() {
         return Minecraft.getInstance().level != null;
@@ -42,5 +46,29 @@ public class MinecraftClientView implements ClientView {
         }
         PlayerInfo playerInfo = connection.getPlayerInfo(player.getUUID());
         return playerInfo != null ? playerInfo.getLatency() : 0;
+    }
+
+    @Override
+    public String serverBrand() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return "";
+        }
+        String serverBrand = player.connection.serverBrand();
+        return serverBrand != null ? serverBrand : "";
+    }
+
+    @Override
+    public int connectionGeneration() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (connection == null) {
+            connectionSeen = null;
+            return 0;
+        }
+        if (connection != connectionSeen) {
+            connectionSeen = connection;
+            connectionCount++;
+        }
+        return connectionCount;
     }
 }

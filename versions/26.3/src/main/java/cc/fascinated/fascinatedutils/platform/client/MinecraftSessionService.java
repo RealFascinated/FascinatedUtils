@@ -13,6 +13,11 @@ public class MinecraftSessionService implements SessionService {
     }
 
     @Override
+    public String username() {
+        return Minecraft.getInstance().getUser().getName();
+    }
+
+    @Override
     public String minecraftAccessToken() {
         return Minecraft.getInstance().getUser().getAccessToken();
     }

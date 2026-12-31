@@ -12,6 +12,13 @@ public interface SessionService {
     String accountId();
 
     /**
+     * Reads the signed-in account's name, as other players and chat mentions show it.
+     *
+     * @return the current account name
+     */
+    String username();
+
+    /**
      * Reads the access token for immediate use in the handshake.
      *
      * @return the current access token

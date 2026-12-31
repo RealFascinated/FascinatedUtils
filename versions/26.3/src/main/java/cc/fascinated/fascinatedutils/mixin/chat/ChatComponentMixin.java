@@ -10,7 +10,6 @@ import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
 import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
@@ -61,7 +60,7 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
                 return;
             }
 
-            ChatHistory.INSTANCE.replayIfNewConnection(Minecraft.getInstance());
+            ChatHistory.INSTANCE.replayIfNewConnection();
 
             TextLine original = new MinecraftTextLine(contents);
             ChatMessageEvent event = new ChatMessageEvent(original, source);
@@ -73,7 +72,7 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
 
             Optional<ChatModule> moduleOptional = ModuleRegistry.INSTANCE.getModule(ChatModule.class);
             if (moduleOptional.isPresent() && moduleOptional.get().isEnabled()) {
-                TextLine transformed = moduleOptional.get().transform(original, this);
+                TextLine transformed = moduleOptional.get().transform(original);
                 if (transformed != original) {
                     alumite$reentry = true;
                     try {
