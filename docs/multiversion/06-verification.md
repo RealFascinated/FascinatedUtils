@@ -29,6 +29,8 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | Seam fixes U0 to U4 (extra to the plan) | pass | pass | U3 captured 15 scenes, 3 viewed; top-left HUD overlap is also in the baseline | parity tests for easing and asset id parsing | `62dbc8e7`, `2d4ac118`, `b9ae6dd3`, `19974176`, `ace11e56` |
 | P4-T01 to T03 | pass | pass | captured; the worker reported no new defect | 339 Java files in core; four fixture tests stay in 26.3 because they need Minecraft `Bootstrap` | `2d39883a`, `6a431210` |
 | P4-T04 | pass (also `:core:build`) | pass | not run | `mc/` capability directories; largest dependency cycle 7 | `9a7ace3c` |
+| P5-T01, T02 | pass (26.3); 26.4.1 compiles | pass (26.3) | not run | 26.4.1 not yet booted | `a0e751f6` |
+| P6-T01, T02 | pass (26.3); 26.2 and 26.4.1 compile with devtools | pass (26.3) | not run | 26.2 mixins not yet verified, 26.2 not yet booted | `f737a340` |
 
 ## Not verified
 
