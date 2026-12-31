@@ -14,9 +14,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 /**
- * Exposes the container screen state that inventory mouse gestures use. The preview tooltip hook lives on
- * {@link SlotWidgetMixin} because 26.4.1 draws slot tooltips from the slot widget. Mouse handling is wired through
- * Fabric screen events in {@code ScreenEventRegistrar}.
+ * Exposes the container screen state that inventory actions use. The preview tooltip hook lives on another mixin, and
+ * mouse handling is wired through Fabric screen events in {@code ScreenEventRegistrar}.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin implements AbstractContainerScreenAccess {
@@ -45,34 +44,13 @@ public abstract class AbstractContainerScreenMixin implements AbstractContainerS
         return menu;
     }
 
-    /**
-     * Clicks the slot widget that wraps the given slot, so the click runs through the same path as a mouse click.
-     * The slot is not in a widget when it belongs to no slot group, in which case the screen still sends the click to the server.
-     *
-     * @param slot the slot to click
-     * @param slotId the index of the slot in the menu
-     * @param buttonNum the mouse button number
-     * @param containerInput the kind of click
-     */
     @Override
-    public void alumite$clickSlot(Slot slot, int slotId, int buttonNum, ContainerInput containerInput) {
-        slotClicked(alumite$findSlotWidget(slot), slotId, buttonNum, containerInput);
+    public List<SlotGroup> alumite$getSlotGroups() {
+        return slotGroups;
     }
 
-    /**
-     * Finds the slot widget that displays the given slot.
-     *
-     * @param slot the slot to look up
-     * @return the widget that displays the slot, or null when no slot group shows it
-     */
-    private @Nullable SlotWidget alumite$findSlotWidget(Slot slot) {
-        for (SlotGroup slotGroup : slotGroups) {
-            for (SlotWidget slotWidget : slotGroup.children()) {
-                if (slotWidget.slot() == slot) {
-                    return slotWidget;
-                }
-            }
-        }
-        return null;
+    @Override
+    public void alumite$clickSlotWidget(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput) {
+        slotClicked(slotWidget, slotId, buttonNum, containerInput);
     }
 }

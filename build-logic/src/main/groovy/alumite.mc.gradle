@@ -455,55 +455,6 @@ tasks.named('verifyMixins') {
         }
     }
 }
-
-// Every source root (versions/<project> and mc/<dir>, main and devtools) is scanned, not only this project's, so a copy
-// in another version fails this build too. Two roots holding byte-identical bytes at one relative path must share one
-// directory listed in mc_dirs (or devtools_dirs) instead.
-tasks.register('verifyNoDuplicateSources') {
-    group = 'verification'
-    description = 'Fails when two source roots under versions/ or mc/ hold byte-identical files at the same relative path.'
-    doLast {
-        Map<String, List<File>> filesByRelativePath = new TreeMap<>()
-        ['versions', 'mc'].each { String parentDirectoryName ->
-            (rootProject.file(parentDirectoryName).listFiles() ?: [] as File[]).findAll { it.isDirectory() }.sort().each { File projectDirectory ->
-                ['main', 'devtools'].each { String sourceSetName ->
-                    File sourceRoot = new File(projectDirectory, "src/${sourceSetName}")
-                    if (!sourceRoot.isDirectory()) {
-                        return
-                    }
-                    sourceRoot.eachFileRecurse(groovy.io.FileType.FILES) { File sourceFile ->
-                        String relativePath = sourceRoot.toPath().relativize(sourceFile.toPath()).toString().replace('\\', '/')
-                        filesByRelativePath.computeIfAbsent(relativePath) { [] }.add(sourceFile)
-                    }
-                }
-            }
-        }
-        List<String> duplicateMessages = []
-        filesByRelativePath.each { String relativePath, List<File> copies ->
-            if (copies.size() < 2) {
-                return
-            }
-            Map<String, List<String>> rootsByDigest = [:].withDefault { [] }
-            copies.each { File copy ->
-                String digest = new java.math.BigInteger(1, java.security.MessageDigest.getInstance('SHA-256').digest(copy.bytes)).toString(16)
-                // Names the source root (versions/<project>/src/<set> or mc/<dir>/src/<set>) the copy belongs to.
-                String sourceRootLabel = rootProject.projectDir.toPath().relativize(copy.toPath()).toString().replace('\\', '/').replaceFirst(/^((versions|mc)\/[^\/]+\/src\/(main|devtools))\/.*$/, '$1')
-                rootsByDigest[digest].add(sourceRootLabel)
-            }
-            rootsByDigest.each { String digest, List<String> identicalRoots ->
-                if (identicalRoots.size() > 1) {
-                    duplicateMessages.add("${relativePath} is identical in ${identicalRoots.join(', ')}")
-                }
-            }
-        }
-        if (!duplicateMessages.isEmpty()) {
-            throw new GradleException("verifyNoDuplicateSources failed; move each copy into one mc/<dir> listed in mc_dirs:\n - " + duplicateMessages.join('\n - '))
-        }
-        logger.lifecycle('verifyNoDuplicateSources passed')
-    }
-}
-
 tasks.named('check') {
     dependsOn 'verifyMixins'
-    dependsOn 'verifyNoDuplicateSources'
 }

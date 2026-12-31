@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin.screenextract",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"inventorytweaks.SlotWidgetMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

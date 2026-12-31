@@ -7,7 +7,6 @@
 		"chat.ChatScreenMixin",
 		"PauseScreenMixin",
 		"inventorytweaks.AbstractContainerScreenMixin",
-		"inventorytweaks.SlotWidgetMixin",
 		"tab.PlayerTabOverlayMixin"
 	],
 	"injectors": {

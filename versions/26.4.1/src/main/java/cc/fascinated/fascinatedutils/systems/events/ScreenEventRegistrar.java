@@ -2,20 +2,18 @@ package cc.fascinated.fascinatedutils.systems.events;
 
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
-import cc.fascinated.fascinatedutils.mixininterface.gui.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.gesture.InventoryMouseGestures;
-import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.click.VanillaInventoryActions;
+import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.gesture.InventoryScreenListeners;
 import cc.fascinated.fascinatedutils.systems.modules.impl.worldsize.WorldSizeModule;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
 import java.util.Collections;
@@ -33,6 +31,7 @@ public class ScreenEventRegistrar {
     private final UiScale uiScale;
     // Draws the pause menu's button panel; the registrar owns it because only it binds the pause screen's canvas.
     private final Renderer2D actionsCanvas;
+    private final InventoryScreenListeners inventoryScreenListeners = new InventoryScreenListeners(new VanillaInventoryActions());
 
     /**
      * Creates the registrar that wires the pause menu, container and world list listeners.
@@ -77,16 +76,8 @@ public class ScreenEventRegistrar {
             ScreenMouseEvents.allowMouseRelease(screen).register((releasedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay()
                     .mouseReleased(input.pointerRelease(uiScale.screenPointerX(), uiScale.screenPointerY(), event.button())));
         }
-        if (screen instanceof AbstractContainerScreen<?> && screen instanceof AbstractContainerScreenAccess access) {
-            InventoryTweaksModule inventoryTweaksModule = ModuleRegistry.INSTANCE.getModule(InventoryTweaksModule.class).orElseThrow();
-            InventoryMouseGestures gestures = new InventoryMouseGestures(access, screen instanceof CreativeModeInventoryScreen, inventoryTweaksModule);
-            ScreenMouseEvents.afterMouseClick(screen).register((clickedScreen, event, consumed) -> {
-                gestures.afterMouseClick(event, consumed);
-                return false;
-            });
-            ScreenMouseEvents.allowMouseDrag(screen).register((draggedScreen, event, horizontalAmount, verticalAmount) -> gestures.allowMouseDrag(event));
-            ScreenMouseEvents.allowMouseRelease(screen).register((releasedScreen, event) -> gestures.allowMouseRelease(event));
-            ScreenMouseEvents.allowMouseScroll(screen).register((scrolledScreen, mouseX, mouseY, horizontalAmount, verticalAmount) -> gestures.allowMouseScroll(verticalAmount));
+        if (screen instanceof AbstractContainerScreen<?>) {
+            inventoryScreenListeners.wire(screen);
         }
     }
 }
