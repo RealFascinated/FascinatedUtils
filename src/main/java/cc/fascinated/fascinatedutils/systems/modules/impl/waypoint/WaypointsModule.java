@@ -48,6 +48,7 @@ public class WaypointsModule extends Module {
         addSetting(labelPadding);
         addSetting(deathPoints);
         deathPoints.addSubSetting(deathColor);
+        addSetting(deathColor);
     }
 
     @EventHandler

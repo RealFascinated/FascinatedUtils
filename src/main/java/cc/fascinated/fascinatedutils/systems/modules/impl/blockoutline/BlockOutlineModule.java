@@ -37,6 +37,8 @@ public class BlockOutlineModule extends Module {
         showBlockColor.addSubSetting(blockColor);
         addSetting(showOutline);
         addSetting(showBlockColor);
+        addSetting(outlineColor);
+        addSetting(blockColor);
     }
 
     /**
