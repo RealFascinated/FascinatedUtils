@@ -3,6 +3,7 @@
    <configuration>
       <verify-metadata>true</verify-metadata>
       <verify-signatures>false</verify-signatures>
+      <!-- Loom builds the Minecraft jar locally from Mojang's files, so no published checksum exists to pin. -->
       <trusted-artifacts>
          <trust group="net.minecraft" name="minecraft-merged-.*" regex="true"/>
       </trusted-artifacts>
