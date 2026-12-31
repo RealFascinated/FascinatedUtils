@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
+import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
 import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
 import cc.fascinated.fascinatedutils.debug.perf.PerfProperties;
@@ -61,7 +62,7 @@ public class PerfAutoRun {
      * Subscribes the requested automatic runs.
      */
     public void register() {
-        PerfProbe.INSTANCE.register();
+        PerfRecorder.INSTANCE.register();
         boolean titleScreenMode = System.getProperty(PerfProperties.RUN) != null || Boolean.getBoolean(PerfProperties.COVERAGE) || System.getProperty(PerfProperties.COMPARE_REPORTS) != null;
         if (titleScreenMode && !PerfMode.isWorldScenario()) {
             FascinatedEventBus.INSTANCE.subscribe(this);

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cc.fascinated.fascinatedutils.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [
+    "perf.MouseHandlerPerfInvoker",
+    "perf.MouseHandlerScreenshotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

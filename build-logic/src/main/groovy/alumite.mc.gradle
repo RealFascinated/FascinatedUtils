@@ -74,6 +74,36 @@ dependencies {
 
 configurations.implementation.extendsFrom(configurations.bundled)
 
+// The devtools source set holds the perf harness, coverage and smoke tooling. It compiles against the release code and
+// loads only in dev runs as the alumite-devtools mod (loom.mods below), so its classes never enter the release jar.
+sourceSets {
+    devtools {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+configurations {
+    devtoolsCompileOnly.extendsFrom compileOnly
+    devtoolsAnnotationProcessor.extendsFrom annotationProcessor
+    devtoolsImplementation.extendsFrom implementation
+}
+
+loom {
+    mods {
+        "alumite-devtools" {
+            sourceSet sourceSets.devtools
+        }
+    }
+    // Loom puts only the run's own source set on the run classpath, so the client run uses devtools (which inherits
+    // main's runtime classpath). Without this the devtools classes and fabric.mod.json never reach the dev client.
+    runs {
+        client {
+            sourceSet.set('devtools')
+        }
+    }
+}
+
 // Tests run in their own directory so they never touch run/, the dev client's working directory.
 def testWorkingDirectory = layout.buildDirectory.dir("test-run").get().asFile
 test {
@@ -84,6 +114,13 @@ test {
     }
 }
 
+def templateProperties = [
+        "version"                  : project.version,
+        "minecraft_version"        : project.minecraft_version,
+        "loader_version"           : project.loader_version,
+        "java_version"             : targetJavaVersion,
+]
+
 processResources {
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version
@@ -91,12 +128,21 @@ processResources {
     inputs.property "target_java_version", targetJavaVersion
     filteringCharset = "UTF-8"
 
-    def templateProperties = [
-            "version"                  : project.version,
-            "minecraft_version"        : project.minecraft_version,
-            "loader_version"           : project.loader_version,
-            "java_version"             : targetJavaVersion,
-    ]
+    filesMatching("fabric.mod.json") {
+        expand templateProperties
+    }
+    filesMatching("*.mixins.json") {
+        expand templateProperties
+    }
+}
+
+processDevtoolsResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+    inputs.property "target_java_version", targetJavaVersion
+    filteringCharset = "UTF-8"
+
     filesMatching("fabric.mod.json") {
         expand templateProperties
     }
@@ -195,16 +241,22 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
 
 // Every mixin listed in the config is checked against this target's named classes before the build passes.
 // The fingerprint file holds the reviewed bytecode of the methods that replacement hooks inject into.
-def mixinConfig = new JsonSlurper().parse(file('src/main/resources/alumite.mixins.json'))
+def mixinConfigs = [file('src/main/resources/alumite.mixins.json'), file('src/devtools/resources/alumite.devtools.mixins.json')].collect { mixinConfigFile ->
+    new JsonSlurper().parse(mixinConfigFile)
+}
 tasks.register('verifyMixins', VerifyMixinsTask) {
     group = 'verification'
     description = 'Checks every compiled mixin against this target\'s named Minecraft classes and stored fingerprints.'
     // The compile classpath can hold project class directories (core), so their producing tasks must run first.
     dependsOn sourceSets.main.compileClasspath
+    dependsOn sourceSets.devtools.output
     // A project with no sources (core) lists a class directory Gradle never creates; it holds no classes to resolve.
     targetClasspath.from(sourceSets.main.compileClasspath.filter { it.exists() })
     mixinClassDirectories.from(sourceSets.main.output.classesDirs)
-    mixinClassNames = ['mixins', 'client', 'server'].collectMany { configKey -> mixinConfig[configKey] ?: [] }.collect { mixinName -> "${mixinConfig.package}.${mixinName}" }
+    mixinClassDirectories.from(sourceSets.devtools.output.classesDirs)
+    mixinClassNames = mixinConfigs.collectMany { mixinConfig ->
+        ['mixins', 'client', 'server'].collectMany { configKey -> (mixinConfig[configKey] ?: []).collect { mixinName -> "${mixinConfig.package}.${mixinName}" } }
+    }
     // Replacement hooks whose injection targets are fingerprinted; each simple name must match exactly one config mixin.
     fingerprintedMixinClassNames = ['ModelPartChildrenMixin', 'GlyphRenderStateMixin', 'GlobalSettingsUniformMixin', 'BlockModelRenderStateMixin'].collect { simpleName ->
         def matches = mixinClassNames.get().findAll { mixinName -> mixinName.endsWith(".${simpleName}") }

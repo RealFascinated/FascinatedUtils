@@ -5,8 +5,6 @@ import cc.fascinated.fascinatedutils.platform.input.InputBinding;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
-import cc.fascinated.fascinatedutils.debug.perf.run.PerfScreenshots;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseClickEvent;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseScrollEvent;
@@ -24,20 +22,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
-
-    @Inject(method = {
-        "getScaledXPos(Lcom/mojang/blaze3d/platform/Window;)D",
-        "getScaledYPos(Lcom/mojang/blaze3d/platform/Window;)D"
-    }, at = @At("HEAD"), cancellable = true)
-    private void alumite$useOffScreenShotPointer(Window window, CallbackInfoReturnable<Double> callbackInfo) {
-        if (PerfScreenshots.INSTANCE.isEnabled()) {
-            callbackInfo.setReturnValue(-1.0);
-        }
-    }
 
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void alumite$onButton(long handle, MouseButtonInfo rawButtonInfo, int action, CallbackInfo callbackInfo) {

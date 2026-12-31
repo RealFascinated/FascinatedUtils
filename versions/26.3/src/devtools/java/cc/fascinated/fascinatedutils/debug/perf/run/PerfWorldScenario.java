@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf.run;
 
+import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
 import cc.fascinated.fascinatedutils.debug.perf.PerfIds;
 import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
@@ -372,7 +373,7 @@ public class PerfWorldScenario {
             enter(Phase.SCENE_SHOT);
             return;
         }
-        boolean started = PerfProbe.INSTANCE.start(scene.measureTicks(scenario), results -> sceneMeasured(scene, results));
+        boolean started = PerfRecorder.INSTANCE.start(scene.measureTicks(scenario), results -> sceneMeasured(scene, results));
         if (!started) {
             fail(minecraft, "a live perf session was already running");
             return;
@@ -424,7 +425,7 @@ public class PerfWorldScenario {
         PerfOut.INSTANCE.printAndLog(sceneJvmStart.recordSince(PerfIds.SCENE_RESULT_PREFIX + scene.getId(), extraMeta));
         Path timelineFile = PerfReportStore.INSTANCE.directory().resolve("timeline").resolve(PerfReportStore.sanitizeLabel(label)).resolve(scene.getId() + ".csv");
         try {
-            PerfProbe.INSTANCE.writeTimeline(timelineFile);
+            PerfRecorder.INSTANCE.writeTimeline(timelineFile);
             PerfOut.INSTANCE.printAndLog("timeline " + timelineFile);
         } catch (IOException exception) {
             PerfOut.INSTANCE.printAndLog("FAILED timeline: " + exception);

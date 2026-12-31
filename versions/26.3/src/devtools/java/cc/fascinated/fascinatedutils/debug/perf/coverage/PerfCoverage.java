@@ -5,7 +5,7 @@ import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.debug.perf.PerfIds;
 import cc.fascinated.fascinatedutils.debug.perf.PerfOut;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
+import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
 import cc.fascinated.fascinatedutils.debug.perf.report.PerfResult;
@@ -59,7 +59,7 @@ public class PerfCoverage {
 
     private static final String ROOT_PACKAGE = "cc.fascinated.fascinatedutils";
     private static final String MIXIN_PACKAGE = ROOT_PACKAGE + ".mixin";
-    private static final String MIXIN_CONFIG = "/alumite.mixins.json";
+    private static final List<String> MIXIN_CONFIGS = List.of("/alumite.mixins.json", "/alumite.devtools.mixins.json");
     private static final String CLASS_SUFFIX = ".class";
     private static final Set<String> COMMAND_ROOTS = Set.of("perf");
 
@@ -357,20 +357,22 @@ public class PerfCoverage {
 
     private List<String> mixinEntries() {
         List<String> entries = new ArrayList<>();
-        try (InputStream stream = PerfCoverage.class.getResourceAsStream(MIXIN_CONFIG)) {
-            if (stream == null) {
-                return entries;
-            }
-            JsonObject config = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (String section : List.of("client", "mixins", "server")) {
-                if (config.has(section)) {
-                    for (JsonElement element : config.getAsJsonArray(section)) {
-                        entries.add(mixin(element.getAsString()));
+        for (String mixinConfig : MIXIN_CONFIGS) {
+            try (InputStream stream = PerfCoverage.class.getResourceAsStream(mixinConfig)) {
+                if (stream == null) {
+                    continue;
+                }
+                JsonObject config = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+                for (String section : List.of("client", "mixins", "server")) {
+                    if (config.has(section)) {
+                        for (JsonElement element : config.getAsJsonArray(section)) {
+                            entries.add(mixin(element.getAsString()));
+                        }
                     }
                 }
+            } catch (IOException exception) {
+                PerfOut.INSTANCE.print("coverage could not read " + mixinConfig + ": " + exception);
             }
-        } catch (IOException exception) {
-            PerfOut.INSTANCE.print("coverage could not read " + MIXIN_CONFIG + ": " + exception);
         }
         return entries;
     }
@@ -448,6 +450,6 @@ public class PerfCoverage {
     }
 
     private boolean isHeadline(String resultId) {
-        return resultId.endsWith("/" + PerfProbe.FRAME_CPU_SECTION);
+        return resultId.endsWith("/" + PerfRecorder.FRAME_CPU_SECTION);
     }
 }

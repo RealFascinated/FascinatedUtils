@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "alumite-devtools",
+  "version": "${version}",
+  "name": "Alumite Devtools",
+  "description": "Dev-only perf harness, coverage and smoke tooling. Never part of a release jar.",
+  "environment": "client",
+  "entrypoints": {
+    "alumite-devtools": [
+      "cc.fascinated.fascinatedutils.debug.perf.PerfDevtools"
+    ]
+  },
+  "mixins": [
+    "alumite.devtools.mixins.json"
+  ],
+  "depends": {
+    "alumite": "*",
+    "minecraft": "${minecraft_version}",
+    "fabricloader": ">=${loader_version}"
+  }
+}

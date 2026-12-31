@@ -111,6 +111,23 @@ tasks.register('verifyArtifact') {
                 }
             }
 
+            // Dev harness classes never ship: the perf package keeps only the release hooks, and no devtools mixin config or
+            // mixin package is present (D20).
+            String perfPackagePath = 'cc/fascinated/fascinatedutils/debug/perf/'
+            Set<String> releasePerfClasses = ['PerfMode', 'core/NanoSamples', 'core/PerfAllocation', 'core/PerfProbe', 'core/PerfStartup'] as Set
+            entryNames.findAll { it.startsWith(perfPackagePath) && it.endsWith('.class') }.each { String perfEntryName ->
+                String perfClassName = perfEntryName.substring(perfPackagePath.length(), perfEntryName.length() - '.class'.length()).replaceAll('\\$.*$', '')
+                if (!releasePerfClasses.contains(perfClassName)) {
+                    problems << "release jar ships dev harness class ${perfEntryName}"
+                }
+            }
+            entryNames.findAll { it.startsWith('cc/fascinated/fascinatedutils/mixin/perf/') }.each { String harnessMixinEntry ->
+                problems << "release jar ships dev harness mixin ${harnessMixinEntry}"
+            }
+            if (entryNames.contains('alumite.devtools.mixins.json')) {
+                problems << 'release jar ships alumite.devtools.mixins.json'
+            }
+
             // The licence is renamed on copy to LICENSE.txt_<archives_base_name> (see alumite.mc.gradle).
             String licenseEntryName = "LICENSE.txt_${project.archives_base_name}"
             if (!entryNames.contains(licenseEntryName)) {

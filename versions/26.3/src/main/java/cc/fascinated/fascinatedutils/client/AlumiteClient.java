@@ -52,12 +52,8 @@ import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
-import cc.fascinated.fascinatedutils.debug.perf.command.PerfCommand;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfStartup;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
-import cc.fascinated.fascinatedutils.debug.perf.run.PerfAutoRun;
-import cc.fascinated.fascinatedutils.debug.perf.run.PerfWorldScenario;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
@@ -81,11 +77,7 @@ import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import cc.fascinated.fascinatedutils.updater.Updater;
-import cc.fascinated.fascinatedutils.debug.perf.scene.PerfSceneRegistry;
-import cc.fascinated.fascinatedutils.debug.perf.report.PerfReportStore;
-import cc.fascinated.fascinatedutils.debug.perf.PerfSuite;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -214,12 +206,8 @@ public class AlumiteClient implements ClientModInitializer {
         eventBus.subscribe(alumite);
         eventBus.subscribe(turboParticles);
         eventBus.subscribe(turboEntities);
-        new PerfReportStore(install.dataDirectory());
-        new PerfTestRegistry(buildInfo, translator, screenContext, screens);
-        new PerfSceneRegistry(buildInfo, translator, screenContext, screens);
-        new PerfSuite(buildInfo);
-        new PerfWorldScenario(buildInfo);
-        PerfAutoRun.INSTANCE.register();
+        FabricLoader.getInstance().getEntrypoints(DevtoolsEntrypoint.ENTRYPOINT_KEY, DevtoolsEntrypoint.class)
+                .forEach(devtools -> devtools.attach(buildInfo, translator, screenContext, screens, install.dataDirectory()));
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             eventBus.post(new ClientStartedEvent());
@@ -234,9 +222,6 @@ public class AlumiteClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(minecraftClient -> dispatchEndClientTick());
         registerGuiResourceReloadListener(assets, textService);
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            PerfCommand.register(dispatcher);
-        });
 
         registerItemTooltipCallback();
         ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), platform, gameViews,

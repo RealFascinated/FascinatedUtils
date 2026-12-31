@@ -10,8 +10,8 @@ public class PerfProperties {
     public static final String PREFIX = "alumite.perf.";
 
     public static final String RUN = PREFIX + "run";
-    public static final String WORLD = PREFIX + "world";
-    public static final String SCENARIO = PREFIX + "scenario";
+    public static final String WORLD = PerfMode.WORLD_PROPERTY;
+    public static final String SCENARIO = PerfMode.SCENARIO_PROPERTY;
     public static final String FILTER = PREFIX + "filter";
     public static final String EXIT = PREFIX + "exit";
     public static final String COMPARE = PREFIX + "compare";

@@ -74,7 +74,7 @@ cleanup() {
 trap cleanup EXIT
 
 git -C "$repo" worktree add --detach "$worktree" "$commit" >/dev/null
-if [[ ! -d "$worktree/versions/$target/src/main/java/cc/fascinated/fascinatedutils/debug/perf" ]]; then
+if [[ ! -d "$worktree/versions/$target/src/devtools/java/cc/fascinated/fascinatedutils/debug/perf" ]]; then
     echo "HEAD ($commit) has no perf suite for $target" >&2
     exit 1
 fi

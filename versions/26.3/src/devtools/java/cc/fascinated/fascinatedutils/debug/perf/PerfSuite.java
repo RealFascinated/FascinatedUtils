@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.perf;
 
+import cc.fascinated.fascinatedutils.debug.perf.core.PerfRecorder;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfRunner;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfTestRegistry;
@@ -79,7 +80,7 @@ public class PerfSuite {
      * @return false when a live session is already running
      */
     public boolean startLive(String label, int durationTicks, Consumer<RunOutcome> onFinished) {
-        return PerfProbe.INSTANCE.start(durationTicks, results -> {
+        return PerfRecorder.INSTANCE.start(durationTicks, results -> {
             PerfReport report = PerfReport.create(buildInfo, label, "live", results);
             List<String> failures = new ArrayList<>();
             Path file = null;
