@@ -22,6 +22,9 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | P3-T11 | pass | pass | not run | capability test; no `INSTANCE` cycle outside the perf harness | `c60e4e5b`, `77dce0c8` |
 | P9-T02 | pass | pass | not run | U4, U5 deletion, U6 trust and size limits | `31267b2d` |
 | P3-T13 | pass | pass | not run | D4 to D17 data tests (D7 at overlay level only) | `22257996` |
+| P3-T12 | pass | pass | not run | dependency cycle meter runs; entry point and perf classes left for T15 | `a8bfa8ff` |
+| P3-T14 | pass | pass | viewed before merge: boss bar, sidebar, pause overlay, waypoint beam | reach and world size checked live on the worker tree | `d454bffc` |
+| P3-T15 | pass | pass | not run | devtools mod loads in the dev client; largest dependency cycle 10 | `06da273c` |
 
 ## Not verified
 
@@ -38,3 +41,7 @@ On 2026-12-31 the owner asked for lighter per-task testing and plans to add inte
 | IntelliJ sync after the verification metadata fix | Needs the owner |
 | U5 "a stale staged file is not applied at shutdown", updater redirect loop over real HTTP | No test drives shutdown or a live redirect |
 | D7 through the real HUD host module | Covered only at the generic overlay level |
+| Status effect hiding, pause disconnect confirm on a multiplayer server, waypoint beam against block outline order | T14 live checks were inconclusive or not driven |
+| Perf coverage (`uncovered=0 unknown=0`) after the devtools split | Needs a separate run with `-Dalumite.perf.coverage=true` |
+| Production jar boot without devtools | Only jar contents checked so far; run at each target's final gate |
+| `alumite-dev-sources.jar` contains devtools sources | Only the binary jar is checked; the release workflow excludes sources jars |
