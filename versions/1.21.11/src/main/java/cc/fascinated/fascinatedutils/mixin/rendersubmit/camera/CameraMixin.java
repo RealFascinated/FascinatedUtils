@@ -1,11 +1,10 @@
 package cc.fascinated.fascinatedutils.mixin.rendersubmit.camera;
 
-import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.freelook.FreelookModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.freelook.FreelookCamera;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -15,6 +14,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(Camera.class)
 public class CameraMixin {
+    @Unique
+    private static final FreelookCamera ALUMITE$FREELOOK = new FreelookCamera();
 
     /**
      * Adds the freelook yaw offset to the entity's view yaw while freelook is active.
@@ -25,11 +26,7 @@ public class CameraMixin {
      */
     @Redirect(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
     private float alumite$redirectViewYRot(Entity entity, float partialTick) {
-        FreelookModule module = ModuleRegistry.INSTANCE.getModule(FreelookModule.class).filter(Module::isEnabled).filter(FreelookModule::isFreelookActive).orElse(null);
-        if (module == null) {
-            return entity.getViewYRot(partialTick);
-        }
-        return entity.getViewYRot(partialTick) + module.getFreelookYaw();
+        return ALUMITE$FREELOOK.viewYaw(entity, partialTick);
     }
 
     /**
@@ -41,10 +38,6 @@ public class CameraMixin {
      */
     @Redirect(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
     private float alumite$redirectViewXRot(Entity entity, float partialTick) {
-        FreelookModule module = ModuleRegistry.INSTANCE.getModule(FreelookModule.class).filter(Module::isEnabled).filter(FreelookModule::isFreelookActive).orElse(null);
-        if (module == null) {
-            return entity.getViewXRot(partialTick);
-        }
-        return Math.clamp(entity.getViewXRot(partialTick) + module.getFreelookPitch(), -90f, 90f);
+        return ALUMITE$FREELOOK.viewPitch(entity, partialTick);
     }
 }

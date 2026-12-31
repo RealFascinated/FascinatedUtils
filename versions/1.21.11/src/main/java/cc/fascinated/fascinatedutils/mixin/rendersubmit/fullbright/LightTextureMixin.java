@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.rendersubmit.fullbright;
 
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.fullbright.FullbrightModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.fullbright.FullbrightLighting;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.LightTexture;
@@ -21,6 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LightTexture.class)
 public class LightTextureMixin {
+    @Unique
+    private static final FullbrightLighting ALUMITE$FULLBRIGHT = new FullbrightLighting();
 
     @Shadow
     private boolean updateLightTexture;
@@ -36,7 +37,7 @@ public class LightTextureMixin {
      */
     @Inject(method = "updateLightTexture(F)V", at = @At("HEAD"))
     private void alumite$forceUpdateForFullbright(float partialTicks, CallbackInfo callbackInfo) {
-        boolean enabled = ModuleRegistry.INSTANCE.isEnabled(FullbrightModule.class);
+        boolean enabled = ALUMITE$FULLBRIGHT.isEnabled();
         if (enabled || previousFullbright) {
             this.updateLightTexture = true;
         }
@@ -45,7 +46,7 @@ public class LightTextureMixin {
 
     @ModifyArg(method = "updateLightTexture(F)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;", ordinal = 4), index = 0)
     private float alumite$noDarknessWhenFullbright(float darknessScale) {
-        return ModuleRegistry.INSTANCE.isEnabled(FullbrightModule.class) ? 0.0F : darknessScale;
+        return ALUMITE$FULLBRIGHT.isEnabled() ? 0.0F : darknessScale;
     }
 
     /**
@@ -57,10 +58,10 @@ public class LightTextureMixin {
      */
     @WrapOperation(method = "updateLightTexture(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;vector3fFromRGB24(I)Lorg/joml/Vector3f;"))
     private Vector3f alumite$fullbrightAmbientColor(int skyLightRgb, Operation<Vector3f> original) {
-        if (!ModuleRegistry.INSTANCE.isEnabled(FullbrightModule.class)) {
+        if (!ALUMITE$FULLBRIGHT.isEnabled()) {
             return original.call(skyLightRgb);
         }
-        float brightness = ModuleRegistry.INSTANCE.getModule(FullbrightModule.class).map(module -> module.getBrightness().getValue().floatValue()).orElse(1.0F);
+        float brightness = ALUMITE$FULLBRIGHT.brightness();
         return new Vector3f(brightness, brightness, brightness);
     }
 }

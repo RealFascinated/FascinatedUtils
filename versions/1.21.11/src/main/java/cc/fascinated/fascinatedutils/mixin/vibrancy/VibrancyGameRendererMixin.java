@@ -1,9 +1,8 @@
 package cc.fascinated.fascinatedutils.mixin.vibrancy;
 
 import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
-import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy.VibrancyModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy.VibrancyPostEffectSlot;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,13 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Holds the renderer's single post-effect slot for vibrancy on 1.21.11, where only one post effect is active at a time.
- * Each client tick the slot is taken while the module is enabled, re-enabled after vanilla's F4 toggle switches it
- * off, and cleared only while it still holds vibrancy.
+ * The slot decision is shared with the other versions that use the same slot; this hook only applies it to the renderer.
  */
 @Mixin(GameRenderer.class)
 public abstract class VibrancyGameRendererMixin {
     @Unique
-    private static final MinecraftAsset ALUMITE$VIBRANCY_EFFECT = new MinecraftAsset(VibrancyModule.POST_EFFECT_ID);
+    private static final VibrancyPostEffectSlot ALUMITE$VIBRANCY_SLOT = new VibrancyPostEffectSlot(new MinecraftAsset(VibrancyModule.POST_EFFECT_ID).identifier());
 
     @Shadow
     private boolean effectActive;
@@ -34,20 +32,14 @@ public abstract class VibrancyGameRendererMixin {
     @Inject(method = "tick", at = @At("RETURN"))
     private void alumite$holdVibrancySlot(CallbackInfo callbackInfo) {
         GameRenderer gameRenderer = (GameRenderer) (Object) this;
-        Identifier vibrancyId = ALUMITE$VIBRANCY_EFFECT.identifier();
-        boolean slotIsVibrancy = vibrancyId.equals(gameRenderer.currentPostEffect());
-        boolean vibrancyEnabled = ModuleRegistry.INSTANCE.getModule(VibrancyModule.class).filter(Module::isEnabled).isPresent();
-        if (!vibrancyEnabled) {
-            if (slotIsVibrancy) {
-                gameRenderer.clearPostEffect();
-            }
-            return;
-        }
-        if (slotIsVibrancy) {
+        VibrancyPostEffectSlot.Action action = ALUMITE$VIBRANCY_SLOT.nextAction(gameRenderer.currentPostEffect());
+        if (action == VibrancyPostEffectSlot.Action.CLEAR) {
+            gameRenderer.clearPostEffect();
+        } else if (action == VibrancyPostEffectSlot.Action.KEEP_ACTIVE) {
             // Vanilla F4 toggles effectActive, which would switch vibrancy off.
             this.effectActive = true;
-            return;
+        } else if (action == VibrancyPostEffectSlot.Action.TAKE) {
+            this.setPostEffect(ALUMITE$VIBRANCY_SLOT.identifier());
         }
-        this.setPostEffect(vibrancyId);
     }
 }

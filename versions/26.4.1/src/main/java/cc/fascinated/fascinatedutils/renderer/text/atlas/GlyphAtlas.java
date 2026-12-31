@@ -2,7 +2,7 @@ package cc.fascinated.fascinatedutils.renderer.text.atlas;
 
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.renderer.state.GlyphRunRenderState;
-import cc.fascinated.fascinatedutils.renderer.MeshRenderer;
+import cc.fascinated.fascinatedutils.renderer.AbstractMeshRenderer;
 import cc.fascinated.fascinatedutils.renderer.texture.LinearTextureSetup;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.AccessLevel;
@@ -100,7 +100,7 @@ public class GlyphAtlas {
      * @param lineTopY  layout line top in logical pixels
      * @param colorArgb final packed ARGB color
      */
-    public void draw(MeshRenderer mesh, String text, float originX, float lineTopY, int colorArgb) {
+    public void draw(AbstractMeshRenderer mesh, String text, float originX, float lineTopY, int colorArgb) {
         float[] quads = new float[text.length() * GlyphRunRenderState.FLOATS_PER_GLYPH];
         int glyphCount = 0;
         float penX = Math.round(originX);
