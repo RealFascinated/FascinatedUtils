@@ -1,6 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.node.display.CardNode;
 
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
@@ -80,17 +82,17 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
     }
 
     @Override
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        if (event.button() != PointerButton.LEFT) {
             return false;
         }
-        pressStartedOutside = !isInPopup(pointerX, pointerY);
+        pressStartedOutside = !isInPopup(event.pointerX(), event.pointerY());
         return true;
     }
 
     @Override
-    public boolean onClick(float pointerX, float pointerY, int button) {
-        boolean dismissed = button == InputConstants.MOUSE_BUTTON_LEFT && pressStartedOutside && !isInPopup(pointerX, pointerY);
+    public boolean onClick(float pointerX, float pointerY, PointerButton button) {
+        boolean dismissed = button == PointerButton.LEFT && pressStartedOutside && !isInPopup(pointerX, pointerY);
         pressStartedOutside = false;
         if (dismissed) {
             onDismiss.run();
@@ -99,8 +101,8 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
-        if (keyCode == InputConstants.KEY_ESCAPE) {
+    public boolean onKeyPress(UiEvent.KeyPress event) {
+        if (event.key() == Key.ESCAPE) {
             onDismiss.run();
             return true;
         }

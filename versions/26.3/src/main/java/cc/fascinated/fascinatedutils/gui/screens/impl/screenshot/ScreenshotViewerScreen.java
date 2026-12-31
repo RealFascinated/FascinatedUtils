@@ -1,7 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.screenshot;
 
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
@@ -204,11 +205,12 @@ public class ScreenshotViewerScreen extends RootScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_LEFT) {
+        Key key = MinecraftInput.physicalKey(event.key());
+        if (key == Key.LEFT) {
             navigate(-1);
             return true;
         }
-        if (event.key() == InputConstants.KEY_RIGHT) {
+        if (key == Key.RIGHT) {
             navigate(1);
             return true;
         }

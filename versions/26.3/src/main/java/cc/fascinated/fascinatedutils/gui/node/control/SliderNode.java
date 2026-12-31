@@ -1,7 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
+import cc.fascinated.fascinatedutils.platform.input.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.common.math.Argb;
-import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
@@ -73,17 +75,17 @@ public class SliderNode extends InteractiveNode<SliderNode> {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
+    public boolean onKeyPress(UiEvent.KeyPress event) {
         if (isDisabled()) {
             return false;
         }
-        double multiplier = (modifiers & InputConstants.MOD_SHIFT) != 0 ? SHIFT_STEP_MULTIPLIER : 1.0;
+        double multiplier = (event.modifiers() & Modifiers.SHIFT) != 0 ? SHIFT_STEP_MULTIPLIER : 1.0;
         double nextValue;
-        switch (keyCode) {
-            case InputConstants.KEY_LEFT, InputConstants.KEY_DOWN -> nextValue = valueSupplier.getAsDouble() - step * multiplier;
-            case InputConstants.KEY_RIGHT, InputConstants.KEY_UP -> nextValue = valueSupplier.getAsDouble() + step * multiplier;
-            case InputConstants.KEY_HOME -> nextValue = min;
-            case InputConstants.KEY_END -> nextValue = max;
+        switch (event.key()) {
+            case LEFT, DOWN -> nextValue = valueSupplier.getAsDouble() - step * multiplier;
+            case RIGHT, UP -> nextValue = valueSupplier.getAsDouble() + step * multiplier;
+            case HOME -> nextValue = min;
+            case END -> nextValue = max;
             default -> {
                 return false;
             }
@@ -94,11 +96,11 @@ public class SliderNode extends InteractiveNode<SliderNode> {
     }
 
     @Override
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || isDisabled()) {
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        if (event.button() != PointerButton.LEFT || isDisabled()) {
             return false;
         }
-        applyPointer(pointerX);
+        applyPointer(event.pointerX());
         return true;
     }
 
@@ -112,8 +114,8 @@ public class SliderNode extends InteractiveNode<SliderNode> {
     }
 
     @Override
-    public boolean onPointerRelease(float pointerX, float pointerY, int button) {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT && isPressed()) {
+    public boolean onPointerRelease(float pointerX, float pointerY, PointerButton button) {
+        if (button == PointerButton.LEFT && isPressed()) {
             onCommit.run();
         }
         return false;

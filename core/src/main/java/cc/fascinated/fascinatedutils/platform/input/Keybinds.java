@@ -12,4 +12,13 @@ public interface Keybinds {
      * @return the registered binding handle
      */
     BindingHandle register(String translationKey, String defaultName);
+    /**
+     * Registers a keybind and runs its callback when the client consumes a press.
+     *
+     * @param translationKey the keybind label translation key
+     * @param defaultName the stable name of the default input
+     * @param callback the action to run on press
+     * @return the registered binding handle
+     */
+    BindingHandle register(String translationKey, String defaultName, Runnable callback);
 }

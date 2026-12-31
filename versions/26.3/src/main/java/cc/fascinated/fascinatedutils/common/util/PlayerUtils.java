@@ -1,16 +1,12 @@
 package cc.fascinated.fascinatedutils.common.util;
 
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.movement.MovementModule;
-import com.mojang.blaze3d.platform.InputConstants;
 import lombok.experimental.UtilityClass;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
-import java.nio.FloatBuffer;
-import org.lwjgl.sdl.SDLMouse;
 
 import java.util.Optional;
 
@@ -29,7 +25,7 @@ public class PlayerUtils {
         if (!player.getAbilities().flying || player.isPassenger()) {
             return vanillaSpeed;
         }
-        if ((!player.isCreative() && !player.isSpectator()) || !isSprintBindingPhysicallyHeld(minecraftClient)) {
+        if ((!player.isCreative() && !player.isSpectator()) || !MinecraftInput.isSprintPhysicallyHeld(minecraftClient)) {
             return vanillaSpeed;
         }
         Optional<MovementModule> movementOptional = ModuleRegistry.INSTANCE.getModule(MovementModule.class);
@@ -44,31 +40,6 @@ public class PlayerUtils {
             return vanillaSpeed;
         }
         return vanillaSpeed * module.getFlightSpeedModifier().getValue().floatValue();
-    }
-
-    /**
-     * Return whether sprint is toggled on via sticky sprint, not by physically holding the key.
-     */
-    public static boolean isSprintBindingToggledOn(Minecraft minecraftClient) {
-        if (minecraftClient.options == null) {
-            return false;
-        }
-        return minecraftClient.options.keySprint.isDown() && !isSprintBindingPhysicallyHeld(minecraftClient);
-    }
-
-    /**
-     * Return whether the sprint key binding is physically held, ignoring toggle-sprint sticky state.
-     */
-    public static boolean isSprintBindingPhysicallyHeld(Minecraft minecraftClient) {
-        if (minecraftClient.options == null) {
-            return false;
-        }
-        KeyMapping sprintBinding = minecraftClient.options.keySprint;
-        InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(sprintBinding);
-        return switch (boundKey.getType()) {
-            case KEYBOARD -> InputConstants.isKeyDown(boundKey.getValue());
-            case MOUSE -> (SDLMouse.SDL_GetMouseState((FloatBuffer) null, null) & (1 << (boundKey.getValue() - 1))) != 0;
-        };
     }
 
     public static void runCommand(String command) {

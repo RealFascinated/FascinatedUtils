@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.core.overlay;
 
+import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
@@ -18,6 +20,9 @@ import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Hosts a node tree that is drawn outside any screen, on top of the game or of an open screen. The overlay owns a
  * {@link UiHost} and one reusable renderer. The owner calls {@link #render} every frame the overlay should be
@@ -31,16 +36,15 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public class UiOverlay {
     private static final long NEVER_RENDERED = Long.MIN_VALUE / 2;
     private static final float OFFSCREEN_POINTER = -1_000_000f;
-    private static final int MAX_BUTTONS = 32;
 
     private final UiHost host = new UiHost();
+    private final Set<InputBinding> capturedButtons = new HashSet<>();
     private PositionedNode<?> contentRoot;
     private UiNode composedContent;
     private AlumiteGuiRenderer renderer;
     private float canvasWidth = 1f;
     private float canvasHeight = 1f;
     private long lastRenderedFrame = NEVER_RENDERED;
-    private int capturedButtons;
     /**
      * Whether literal text uses the mod's GUI font.
      */
@@ -130,31 +134,30 @@ public class UiOverlay {
      * Offers a mouse button press or release to the overlay. A press landing on any of its pointer targets is consumed,
      * and so is the matching release.
      *
-     * @param button  the GLFW mouse button
+     * @param button  the pointer button category
+     * @param binding the stable identity of the pointer button
      * @param pressed true for a press, false for a release
      * @return true when the overlay consumed the event and it must not reach the game or a screen
      */
-    boolean handleMouseButton(int button, boolean pressed) {
-        if (!acceptsInput || !isLive() || button < 0 || button >= MAX_BUTTONS) {
+    boolean handleMouseButton(PointerButton button, InputBinding binding, boolean pressed) {
+        if (!acceptsInput || !isLive()) {
             return false;
         }
-        int buttonBit = 1 << button;
         float pointerX = canvasPointerX();
         float pointerY = canvasPointerY();
         if (pressed) {
             if (Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
                 return false;
             }
-            boolean routed = host.dispatch(new UiEvent.PointerPress(pointerX, pointerY, button));
+            boolean routed = host.dispatch(new UiEvent.PointerPress(pointerX, pointerY, button, binding));
             boolean consumed = routed || host.isOverHitTarget(pointerX, pointerY);
             if (consumed) {
-                capturedButtons |= buttonBit;
+                capturedButtons.add(binding);
             }
             return consumed;
         }
-        boolean routed = host.dispatch(new UiEvent.PointerRelease(pointerX, pointerY, button));
-        boolean captured = (capturedButtons & buttonBit) != 0;
-        capturedButtons &= ~buttonBit;
+        boolean routed = host.dispatch(new UiEvent.PointerRelease(pointerX, pointerY, button, binding));
+        boolean captured = capturedButtons.remove(binding);
         return routed || captured;
     }
 

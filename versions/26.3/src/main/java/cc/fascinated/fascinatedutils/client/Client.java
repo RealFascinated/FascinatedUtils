@@ -16,6 +16,7 @@ import cc.fascinated.fascinatedutils.AlumiteMod;
 import cc.fascinated.fascinatedutils.api.Alumite;
 import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
 import cc.fascinated.fascinatedutils.debug.perf.command.PerfCommand;
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
@@ -123,7 +124,7 @@ public class Client implements ClientModInitializer {
                         .filter(origin -> origin.getKind() == ModOrigin.Kind.PATH)
                         .flatMap(origin -> origin.getPaths().stream().findFirst()));
         Translator translator = new MinecraftTranslator();
-        new Settings(translator);
+        new Settings(translator, KeybindsWrapper.INSTANCE);
         new ActionsOverlay(translator);
         Updater updater = new Updater(buildInfo, install, modContainer.isPresent());
         Alumite alumite = new Alumite(buildInfo, install.dataDirectory());
@@ -163,7 +164,8 @@ public class Client implements ClientModInitializer {
         });
 
         registerItemTooltipCallback();
-        ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), translator, new MinecraftChatDecorator());
+        ModuleRegistry.INSTANCE.initialize(install.dataDirectory(), translator, new MinecraftChatDecorator(), KeybindsWrapper.INSTANCE,
+                () -> MinecraftInput.isSprintPhysicallyHeld(Minecraft.getInstance()));
         new HudManager(translator, buildInfo, updater::isHasUpdate).init();
         RainbowColors.init();
         FascinatedWorldRenderTypes.registerWithIris();

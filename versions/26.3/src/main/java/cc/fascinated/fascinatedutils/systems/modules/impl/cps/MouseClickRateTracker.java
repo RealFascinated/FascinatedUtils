@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.cps;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.mouse.MouseClickEvent;
 import meteordevelopment.orbit.EventHandler;
@@ -27,15 +27,15 @@ public class MouseClickRateTracker {
         FascinatedEventBus.INSTANCE.subscribe(this);
     }
 
-    private void recordButtonAction(int button, int action) {
-        if (action != InputConstants.PRESS) {
+    private void recordButtonAction(PointerButton button, boolean pressed) {
+        if (!pressed) {
             return;
         }
         long nowMillis = System.currentTimeMillis();
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (button == PointerButton.LEFT) {
             leftClicks.add(nowMillis);
         }
-        else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+        else if (button == PointerButton.RIGHT) {
             rightClicks.add(nowMillis);
         }
     }
@@ -44,7 +44,7 @@ public class MouseClickRateTracker {
     private void onMouseClick(MouseClickEvent event) {
         // only track when no screen is showing (in-game)
         if (Minecraft.getInstance().gui.screen() == null) {
-            recordButtonAction(event.mouseInput().button(), event.action());
+            recordButtonAction(event.button(), event.pressed());
         }
     }
 

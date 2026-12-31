@@ -1,6 +1,8 @@
 package cc.fascinated.fascinatedutils.gui.core.input;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.InputBinding;
 import cc.fascinated.fascinatedutils.gui.core.UiTooltips;
 
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -18,7 +20,6 @@ import java.util.Map;
  */
 @RequiredArgsConstructor
 public class UiInputRouter {
-    private static final int NO_BUTTON = -1;
     private static final int MAX_HOVER_PASSES = 3;
 
     @Getter
@@ -29,7 +30,7 @@ public class UiInputRouter {
     private UiNode hoverLeaf;
     private UiNode pressedLeaf;
     private UiNode pressConsumer;
-    private int pressedButton = NO_BUTTON;
+    private InputBinding pressedBinding;
     private UiNode boundary;
     private boolean hasPointer;
     private float lastPointerX;
@@ -41,7 +42,7 @@ public class UiInputRouter {
      * @return true between a press and its release
      */
     public boolean hasPressed() {
-        return pressedButton != NO_BUTTON;
+        return pressedBinding != null;
     }
 
     /**
@@ -111,7 +112,7 @@ public class UiInputRouter {
         hoverLeaf = null;
         pressedLeaf = null;
         pressConsumer = null;
-        pressedButton = NO_BUTTON;
+        pressedBinding = null;
         boundary = null;
         hasPointer = false;
         focusTraps = List.of();
@@ -133,7 +134,7 @@ public class UiInputRouter {
         if (trap != null && keyboardEvent && !focusManager.isWithin(trap)) {
             focusManager.focusFirst(trap);
             boolean typingEvent = event instanceof UiEvent.CharType
-                    || event instanceof UiEvent.KeyPress keyPress && keyPress.keyCode() != InputConstants.KEY_ESCAPE;
+                    || event instanceof UiEvent.KeyPress keyPress && keyPress.key() != Key.ESCAPE;
             if (typingEvent) {
                 return true;
             }
@@ -178,9 +179,9 @@ public class UiInputRouter {
             return false;
         }
         pressedLeaf = hitLeaf;
-        pressedButton = pointerPress.button();
+        pressedBinding = pointerPress.binding();
         for (UiNode node = hitLeaf; node != null; node = parentWithinBoundary(node)) {
-            if (node.onPointerPress(pointerPress.pointerX(), pointerPress.pointerY(), pointerPress.button())) {
+            if (node.onPointerPress(pointerPress)) {
                 pressConsumer = node;
                 node.markPressed(true);
                 return true;
@@ -191,7 +192,7 @@ public class UiInputRouter {
 
     private boolean handlePointerRelease(UiEvent.PointerRelease pointerRelease) {
         rememberPointer(pointerRelease.pointerX(), pointerRelease.pointerY());
-        if (!hasPressed() || pointerRelease.button() != pressedButton) {
+        if (!hasPressed() || !pressedBinding.equals(pointerRelease.binding())) {
             return false;
         }
         UiNode releasedLeaf = pressedLeaf;
@@ -219,7 +220,7 @@ public class UiInputRouter {
         }
         pressedLeaf = null;
         pressConsumer = null;
-        pressedButton = NO_BUTTON;
+        pressedBinding = null;
         return consumed;
     }
 
@@ -237,16 +238,16 @@ public class UiInputRouter {
     private boolean handleKeyPress(UiNode scopeRoot, UiEvent.KeyPress keyPress) {
         UiNode focusedNode = focusManager.focusedNode();
         focusManager.showFocusVisible();
-        if (keyPress.keyCode() == InputConstants.KEY_TAB) {
+        if (keyPress.key() == Key.TAB) {
             // The focused node may use Tab itself (for example to insert indentation) before navigation takes over.
-            if (focusedNode != null && focusedNode.onKeyPress(keyPress.keyCode(), keyPress.shortcutKey(), keyPress.modifiers())) {
+            if (focusedNode != null && focusedNode.onKeyPress(keyPress)) {
                 return true;
             }
-            boolean backwards = (keyPress.modifiers() & InputConstants.MOD_SHIFT) != 0;
+            boolean backwards = (keyPress.modifiers() & Modifiers.SHIFT) != 0;
             return backwards ? focusManager.focusPrevious(scopeRoot) : focusManager.focusNext(scopeRoot);
         }
         for (UiNode node = focusedNode; node != null; node = parentWithinBoundary(node)) {
-            if (node.onKeyPress(keyPress.keyCode(), keyPress.shortcutKey(), keyPress.modifiers())) {
+            if (node.onKeyPress(keyPress)) {
                 return true;
             }
         }

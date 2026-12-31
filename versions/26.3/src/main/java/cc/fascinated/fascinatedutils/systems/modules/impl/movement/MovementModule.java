@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.movement;
 
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.common.util.PlayerUtils;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudDefaults;
@@ -17,10 +16,13 @@ import net.minecraft.client.player.LocalPlayer;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
 @Getter
 public class MovementModule extends HudHostModule {
+
+    private final BooleanSupplier sprintHeld;
 
     private final BooleanSetting toggleSprint = toggleSetting("toggle_sprint", Options::toggleSprint);
 
@@ -31,8 +33,9 @@ public class MovementModule extends HudHostModule {
     private final SliderSetting flightSpeedModifier = SliderSetting.builder().id("flight_speed_modifier").defaultValue(2f).minValue(1f).maxValue(10f).step(1f).categoryDisplayKey("alumite.setting.category.flight_speed").build();
 
 
-    public MovementModule(Translator translator) {
+    public MovementModule(Translator translator, BooleanSupplier sprintHeld) {
         super(translator, ModuleId.MOVEMENT, "movement", "Movement", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
+        this.sprintHeld = sprintHeld;
         addAppearanceSettings(true);
         addSetting(toggleSprint);
         addSetting(toggleSneak);
@@ -67,8 +70,8 @@ public class MovementModule extends HudHostModule {
             return editorMode ? List.of("<grey>Movement</grey>") : null;
         }
 
-        boolean sprintPhysicallyHeld = PlayerUtils.isSprintBindingPhysicallyHeld(minecraftClient);
-        boolean sprintToggledOn = PlayerUtils.isSprintBindingToggledOn(minecraftClient);
+        boolean sprintPhysicallyHeld = sprintHeld.getAsBoolean();
+        boolean sprintToggledOn = minecraftClient.options != null && minecraftClient.options.keySprint.isDown() && !sprintPhysicallyHeld;
         boolean flying = player.getAbilities().flying && !player.isPassenger();
 
         String line;

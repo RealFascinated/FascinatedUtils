@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.toast;
 
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -78,7 +79,7 @@ public class ToastNode extends RectNode {
     }
 
     @Override
-    public boolean onClick(float pointerX, float pointerY, int button) {
+    public boolean onClick(float pointerX, float pointerY, PointerButton button) {
         dismissAction.run();
         return true;
     }

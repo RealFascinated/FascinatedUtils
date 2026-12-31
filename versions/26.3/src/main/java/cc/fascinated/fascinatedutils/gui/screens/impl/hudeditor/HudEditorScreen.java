@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.anim.FadeInAnim;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
@@ -223,7 +223,7 @@ public class HudEditorScreen extends RootScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() != InputConstants.KEY_ESCAPE && pointerSession.nudgeSelected(event.key(), event.modifiers())) {
+        if (pointerSession.nudgeSelected(MinecraftInput.physicalKey(event.key()), MinecraftInput.modifiers(event.modifiers()))) {
             return true;
         }
         return super.keyPressed(event);

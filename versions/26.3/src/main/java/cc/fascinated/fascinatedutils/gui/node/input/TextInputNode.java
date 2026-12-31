@@ -1,13 +1,15 @@
 package cc.fascinated.fascinatedutils.gui.node.input;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.ClipRegion;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
-import net.minecraft.client.Minecraft;
-import net.minecraft.util.Util;
+import cc.fascinated.fascinatedutils.platform.input.TextInput;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -21,7 +23,8 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     private final TextParser<V> parser;
     private Consumer<V> typedSubmit = ignored -> {};
     private Consumer<V> typedChange = ignored -> {};
-    private final TextInputHandler handler = new TextInputHandler();
+    private final TextInputHandler handler;
+    private final TextInput textInput;
     private String placeholder = "";
     private V composedValue;
     private int scrollOffsetX;
@@ -37,7 +40,9 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     private int arrangedCaretIndex = -1;
     private int arrangedTextLength = -1;
 
-    public TextInputNode(TextParser<V> parser) {
+    public TextInputNode(TextParser<V> parser, TextInput textInput) {
+        this.textInput = textInput;
+        this.handler = new TextInputHandler(textInput.clipboard());
         this.parser = parser;
         fullWidth();
         handler.setMaxLength(DEFAULT_MAX_LENGTH);
@@ -162,7 +167,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         lastInteractionMillis = previousInput.lastInteractionMillis;
         // Focus moves to the replacement without focus callbacks, so this node takes over text input ownership here.
         if (handler.focused()) {
-            Minecraft.getInstance().textInputManager().startTextInput(this);
+            textInput.setTextInputActive(this, true);
         }
     }
 
@@ -179,7 +184,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     @Override
     public void onFocusGained() {
         handler.setFocused(true);
-        Minecraft.getInstance().textInputManager().startTextInput(this);
+        textInput.setTextInputActive(this, true);
         touch();
     }
 
@@ -190,7 +195,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     @Override
     public void onFocusLost() {
         handler.setFocused(false);
-        Minecraft.getInstance().textInputManager().stopTextInput(this);
+        textInput.setTextInputActive(this, false);
     }
 
     private void touch() {
@@ -198,12 +203,12 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     }
 
     @Override
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || !contains(pointerX, pointerY)) {
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        if (event.button() != PointerButton.LEFT || !contains(event.pointerX(), event.pointerY())) {
             return false;
         }
         touch();
-        handler.beginDrag(charIndexAtPosition(pointerX));
+        handler.beginDrag(charIndexAtPosition(event.pointerX()));
         return true;
     }
 
@@ -218,45 +223,38 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     }
 
     @Override
-    public boolean onPointerRelease(float pointerX, float pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || !handler.mouseSelecting()) {
+    public boolean onPointerRelease(float pointerX, float pointerY, PointerButton button) {
+        if (button != PointerButton.LEFT || !handler.mouseSelecting()) {
             return false;
         }
         handler.endDrag();
         return false;
     }
 
-    /**
-     * Whether the platform's shortcut modifier is held: Control, or Command on macOS.
-     */
-    private static boolean isShortcutDown(int modifiers) {
-        return (modifiers & InputConstants.MOD_CONTROL) != 0 || Util.getPlatform() == Util.OS.OSX && (modifiers & InputConstants.MOD_SUPER) != 0;
-    }
-
     @Override
-    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
+    public boolean onKeyPress(UiEvent.KeyPress event) {
         if (!handler.focused()) {
             return false;
         }
         touch();
-        boolean shift = (modifiers & InputConstants.MOD_SHIFT) != 0;
+        boolean shift = (event.modifiers() & Modifiers.SHIFT) != 0;
 
-        if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
+        if (event.key() == Key.ENTER || event.key() == Key.NUMPAD_ENTER) {
             handler.submit();
             return true;
         }
-        if (keyCode == InputConstants.KEY_HOME) {
+        if (event.key() == Key.HOME) {
             handler.moveCaret(0, shift);
             return true;
         }
-        if (keyCode == InputConstants.KEY_END) {
+        if (event.key() == Key.END) {
             handler.moveCaret(handler.length(), shift);
             return true;
         }
-        if (isShortcutDown(modifiers)) {
-            return handler.handleShortcutKeyPress(shortcutKey, modifiers);
+        if (textInput.isShortcutDown(event.modifiers())) {
+            return handler.handleShortcutKeyPress(event.key(), event.shortcut(), event.modifiers());
         }
-        return handler.handleBasicKeyPress(keyCode, modifiers);
+        return handler.handleBasicKeyPress(event.key(), event.modifiers());
     }
 
     @Override

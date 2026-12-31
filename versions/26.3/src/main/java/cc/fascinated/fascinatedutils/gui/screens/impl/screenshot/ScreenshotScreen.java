@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.screenshot;
 
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
@@ -111,8 +112,8 @@ public class ScreenshotScreen extends RootScreen {
                                 }
 
                                 @Override
-                                public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
-                                    if (UiKeys.isActivationKey(keyCode)) {
+                                public boolean onKeyPress(UiEvent.KeyPress event) {
+                                    if (UiKeys.isActivationKey(event.key())) {
                                         openViewer.run();
                                         return true;
                                     }

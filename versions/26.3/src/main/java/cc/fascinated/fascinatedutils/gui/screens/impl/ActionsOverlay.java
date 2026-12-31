@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl;
 
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
@@ -124,7 +125,7 @@ public class ActionsOverlay {
     public boolean mouseClicked(MouseButtonEvent event) {
         float pointerX = UiScale.screenPointerX();
         float pointerY = UiScale.screenPointerY();
-        return host.dispatch(new UiEvent.PointerPress(pointerX, pointerY, event.button()));
+        return host.dispatch(MinecraftInput.pointerPress(pointerX, pointerY, event.button()));
     }
 
     /**
@@ -136,7 +137,7 @@ public class ActionsOverlay {
     public boolean mouseReleased(MouseButtonEvent event) {
         float pointerX = UiScale.screenPointerX();
         float pointerY = UiScale.screenPointerY();
-        return host.dispatch(new UiEvent.PointerRelease(pointerX, pointerY, event.button()));
+        return host.dispatch(MinecraftInput.pointerRelease(pointerX, pointerY, event.button()));
     }
 
     private record Action(String id, String translationKey, TextureRef icon, Runnable onClick) {}

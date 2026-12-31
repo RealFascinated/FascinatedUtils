@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.inventorytweaks;
 
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.ContainerPreviewModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
@@ -188,6 +190,6 @@ public abstract class AbstractContainerScreenMixin {
 
     @Unique
     private static boolean alumite$isLeftButton(MouseButtonEvent event) {
-        return event.button() == InputConstants.MOUSE_BUTTON_LEFT;
+        return MinecraftInput.pointerButton(event.button()) == PointerButton.LEFT;
     }
 }

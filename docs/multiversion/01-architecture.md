@@ -473,11 +473,12 @@ Input (D12, R03 §6):
 ```java
 public enum Key { UNKNOWN, ESCAPE, ENTER, NUMPAD_ENTER, SPACE, TAB, BACKSPACE, DELETE, LEFT, RIGHT, UP, DOWN, HOME, END, PAGE_UP, PAGE_DOWN, A, C, F, V, X, Y, Z }
 public enum PointerButton { LEFT, RIGHT, MIDDLE, OTHER }
-/** Minecraft's stable input name, for example "key.keyboard.rshift". Never a numeric code. */
+/** Minecraft's stable input name, for example "key.keyboard.right.shift". Never a numeric code. */
 public record InputBinding(String name) {}
 
 public interface Keybinds {
 	BindingHandle register(String translationKey, String defaultName);
+	BindingHandle register(String translationKey, String defaultName, Runnable callback);
 }
 
 public interface BindingHandle {
@@ -489,7 +490,8 @@ public interface BindingHandle {
 }
 
 record KeyPress(Key key, Key shortcut, int modifiers, InputBinding binding) implements UiEvent {}
-record PointerPress(float pointerX, float pointerY, PointerButton button) implements UiEvent {}
+record PointerPress(float pointerX, float pointerY, PointerButton button, InputBinding binding) implements UiEvent {}
+record PointerRelease(float pointerX, float pointerY, PointerButton button, InputBinding binding) implements UiEvent {}
 ```
 
 `key` is the physical key, `shortcut` is layout-aware. `modifiers` is an int of core-defined bits.

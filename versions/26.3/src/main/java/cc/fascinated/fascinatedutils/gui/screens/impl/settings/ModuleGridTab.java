@@ -59,7 +59,7 @@ public class ModuleGridTab implements SettingsTab {
         SettingsState state = context.getState();
         UiState<String> search = state.moduleSearch();
         UiState<ModuleCategory> filter = state.moduleFilter();
-        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
+        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING, context.getTextInput())
                 .setPlaceholder(translator.translate("alumite.setting.shell.search_modules"))
                 .setOnChange(search::set)
                 .setValue(search.get());

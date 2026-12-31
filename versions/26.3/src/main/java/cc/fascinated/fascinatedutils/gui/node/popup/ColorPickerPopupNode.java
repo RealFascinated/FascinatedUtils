@@ -1,8 +1,10 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
+import cc.fascinated.fascinatedutils.platform.input.TextInput;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.math.Argb;
-import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.gui.node.control.CheckboxNode;
 
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
@@ -75,7 +77,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
      * @param onApply      receives a copy of the edited colour when the user applies it
      * @param onCancel     runs when the user cancels or dismisses the popup
      */
-    public ColorPickerPopupNode(Translator translator, SettingColor currentColor, Consumer<SettingColor> onApply, Runnable onCancel) {
+    public ColorPickerPopupNode(Translator translator, TextInput textInput, SettingColor currentColor, Consumer<SettingColor> onApply, Runnable onCancel) {
         setPopupWidth(POPUP_WIDTH);
         setOnDismiss(onCancel);
         this.editingColor = currentColor.copy();
@@ -85,7 +87,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         svArea = new SvAreaNode();
         hueBar = new HueBarNode();
         hashNode = new TextNode(() -> "#");
-        hexInput = new TextInputNode<>(TextParser.STRING)
+        hexInput = new TextInputNode<>(TextParser.STRING, textInput)
                 .setMaxLength(HEX_MAX_LENGTH)
                 .setPlaceholder("RRGGBB")
                 .setOnChange(this::onHexChanged)
@@ -257,11 +259,11 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         }
 
         @Override
-        public boolean onPointerPress(float pointerX, float pointerY, int button) {
-            if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+        public boolean onPointerPress(UiEvent.PointerPress event) {
+            if (event.button() != PointerButton.LEFT) {
                 return false;
             }
-            updateFromPointer(pointerX, pointerY);
+            updateFromPointer(event.pointerX(), event.pointerY());
             return true;
         }
 
@@ -313,11 +315,11 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         }
 
         @Override
-        public boolean onPointerPress(float pointerX, float pointerY, int button) {
-            if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+        public boolean onPointerPress(UiEvent.PointerPress event) {
+            if (event.button() != PointerButton.LEFT) {
                 return false;
             }
-            updateFromPointer(pointerX);
+            updateFromPointer(event.pointerX());
             return true;
         }
 

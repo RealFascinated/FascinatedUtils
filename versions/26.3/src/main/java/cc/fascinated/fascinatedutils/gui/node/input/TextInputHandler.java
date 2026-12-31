@@ -1,9 +1,11 @@
 package cc.fascinated.fascinatedutils.gui.node.input;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.Clipboard;
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.Modifiers;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
-import net.minecraft.client.Minecraft;
 
 import java.util.ArrayDeque;
 import java.util.function.Consumer;
@@ -13,7 +15,9 @@ import java.util.function.Consumer;
  * shortcuts shared by every text input. Positions are UTF-16 indices that always sit on code point boundaries.
  */
 @Accessors(fluent = true)
+@RequiredArgsConstructor
 public class TextInputHandler {
+    private final Clipboard clipboard;
 
     private record TextSnapshot(String text, int caret) {}
 
@@ -316,56 +320,61 @@ public class TextInputHandler {
      * <p>Home and End are intentionally excluded; their behaviour differs between single-line (buffer bounds) and
      * multi-line (visual-line bounds) inputs.
      *
-     * @param shortcutKey the layout-aware key code, so letters match the key the user sees on their layout
-     * @param modifiers   the SDL modifier mask
+     * @param key the physical key used for navigation and deletion
+     * @param shortcutKey the layout-aware key, so letters match the key the user sees on their layout
+     * @param modifiers   the modifier bits
      * @return {@code true} if the key was consumed
      */
-    public boolean handleShortcutKeyPress(int shortcutKey, int modifiers) {
-        boolean shift = (modifiers & InputConstants.MOD_SHIFT) != 0;
-        switch (shortcutKey) {
-            case InputConstants.KEYCODE_Z -> {
+    public boolean handleShortcutKeyPress(Key key, Key shortcutKey, int modifiers) {
+        boolean shift = (modifiers & Modifiers.SHIFT) != 0;
+        Key action = switch (key) {
+            case LEFT, RIGHT, BACKSPACE, DELETE -> key;
+            default -> shortcutKey;
+        };
+        switch (action) {
+            case Z -> {
                 return shift ? redo() : undo();
             }
-            case InputConstants.KEYCODE_Y -> {
+            case Y -> {
                 return redo();
             }
-            case InputConstants.KEYCODE_A -> {
+            case A -> {
                 inTypingRun = false;
                 selectionAnchor = 0;
                 caretIndex = buffer.length();
                 return true;
             }
-            case InputConstants.KEYCODE_C -> {
+            case C -> {
                 if (hasSelection()) {
-                    Minecraft.getInstance().keyboardHandler.setClipboard(buffer.substring(selectStart(), selectEnd()));
+                    clipboard.write(buffer.substring(selectStart(), selectEnd()));
                 }
                 return true;
             }
-            case InputConstants.KEYCODE_X -> {
+            case X -> {
                 if (hasSelection()) {
                     inTypingRun = false;
                     saveUndoSnapshot();
-                    Minecraft.getInstance().keyboardHandler.setClipboard(buffer.substring(selectStart(), selectEnd()));
+                    clipboard.write(buffer.substring(selectStart(), selectEnd()));
                     deleteSelection();
                 }
                 return true;
             }
-            case InputConstants.KEYCODE_V -> {
-                paste(Minecraft.getInstance().keyboardHandler.getClipboard());
+            case V -> {
+                paste(clipboard.read());
                 return true;
             }
-            case InputConstants.KEY_LEFT -> {
+            case LEFT -> {
                 moveCaret(wordLeft(caretIndex), shift);
                 return true;
             }
-            case InputConstants.KEY_RIGHT -> {
+            case RIGHT -> {
                 moveCaret(wordRight(caretIndex), shift);
                 return true;
             }
-            case InputConstants.KEY_BACKSPACE -> {
+            case BACKSPACE -> {
                 return deleteBackward(true);
             }
-            case InputConstants.KEY_DELETE -> {
+            case DELETE -> {
                 return deleteForward(true);
             }
         }
@@ -377,27 +386,27 @@ public class TextInputHandler {
      *
      * <p>Nodes must handle Enter, Home and End themselves.
      *
-     * @param keyCode   GLFW key code
-     * @param modifiers GLFW modifier mask
+     * @param key the physical key
+     * @param modifiers the modifier bits
      * @return {@code true} if the key was consumed
      */
-    public boolean handleBasicKeyPress(int keyCode, int modifiers) {
-        boolean shift = (modifiers & InputConstants.MOD_SHIFT) != 0;
-        switch (keyCode) {
-            case InputConstants.KEY_ESCAPE -> {
+    public boolean handleBasicKeyPress(Key key, int modifiers) {
+        boolean shift = (modifiers & Modifiers.SHIFT) != 0;
+        switch (key) {
+            case ESCAPE -> {
                 if (onCancel == null) {
                     return false;
                 }
                 onCancel.run();
                 return true;
             }
-            case InputConstants.KEY_BACKSPACE -> {
+            case BACKSPACE -> {
                 return deleteBackward(false);
             }
-            case InputConstants.KEY_DELETE -> {
+            case DELETE -> {
                 return deleteForward(false);
             }
-            case InputConstants.KEY_LEFT -> {
+            case LEFT -> {
                 if (!shift && hasSelection()) {
                     moveCaret(selectStart(), false);
                 } else {
@@ -405,7 +414,7 @@ public class TextInputHandler {
                 }
                 return true;
             }
-            case InputConstants.KEY_RIGHT -> {
+            case RIGHT -> {
                 if (!shift && hasSelection()) {
                     moveCaret(selectEnd(), false);
                 } else {

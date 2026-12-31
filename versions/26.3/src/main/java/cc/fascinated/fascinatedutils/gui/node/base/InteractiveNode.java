@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.node.base;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.input.UiKeys;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
@@ -60,13 +61,13 @@ public abstract class InteractiveNode<T extends InteractiveNode<T>> extends Posi
     }
 
     @Override
-    public boolean onClick(float pointerX, float pointerY, int button) {
-        return button == InputConstants.MOUSE_BUTTON_LEFT && !isDisabled() && activate();
+    public boolean onClick(float pointerX, float pointerY, PointerButton button) {
+        return button == PointerButton.LEFT && !isDisabled() && activate();
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
-        return UiKeys.isActivationKey(keyCode) && !isDisabled() && activate();
+    public boolean onKeyPress(UiEvent.KeyPress event) {
+        return UiKeys.isActivationKey(event.key()) && !isDisabled() && activate();
     }
 
     /**

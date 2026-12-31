@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.client.ChatDecorator;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
@@ -56,6 +57,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.Set;
 import java.nio.file.Path;
 
@@ -79,19 +81,21 @@ public class ModuleRegistry {
      * @param dataDirectory the directory for persisted mod data
      * @param translator the active translations for all modules
      * @param chatDecorator applies native styling to chat messages
+     * @param keybinds the platform keybind registry
+     * @param sprintHeld checks whether the vanilla sprint input is physically held
      */
-    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator) {
+    public void initialize(Path dataDirectory, Translator translator, ChatDecorator chatDecorator, Keybinds keybinds, BooleanSupplier sprintHeld) {
         if (initialized) {
             return;
         }
 
         modules.add(new ScoreboardModule(translator));
         modules.add(new StatusEffectsModule(translator));
-        modules.add(new MovementModule(translator));
+        modules.add(new MovementModule(translator, sprintHeld));
         modules.add(new TitlesModule(translator));
         modules.add(new ChatModule(translator, dataDirectory, chatDecorator));
-        modules.add(new ZoomModule(translator));
-        modules.add(new FreelookModule(translator));
+        modules.add(new ZoomModule(translator, keybinds));
+        modules.add(new FreelookModule(translator, keybinds));
         modules.add(new TabModule(translator));
         modules.add(new VibrancyModule(translator));
         modules.add(new BlurModule(translator));
@@ -120,7 +124,7 @@ public class ModuleRegistry {
         modules.add(new FullbrightModule(translator));
         modules.add(new ItemTooltipModule(translator));
         modules.add(new ContainerPreviewModule(translator));
-        modules.add(new WaypointsModule(translator));
+        modules.add(new WaypointsModule(translator, keybinds));
         modules.add(new WorldSizeModule(translator));
         modules.add(new MusicModule(translator));
         modules.add(new McUtilsModule(translator));

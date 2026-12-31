@@ -1,9 +1,10 @@
 package cc.fascinated.fascinatedutils.mixin.chat;
 
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -86,17 +87,18 @@ public abstract class ChatScreenMixin extends Screen {
         if (alumite$searchBox == null) {
             return;
         }
+        Key key = MinecraftInput.physicalKey(event.key());
         boolean searchFocused = alumite$searchBox.visible && alumite$searchBox.isFocused();
-        if (!searchFocused && (event.key() == InputConstants.KEY_UP || event.key() == InputConstants.KEY_DOWN)) {
+        if (!searchFocused && (key == Key.UP || key == Key.DOWN)) {
             // Screen arrow navigation would otherwise move focus to the search box instead of browsing history
             if (!input.isFocused()) {
                 setFocused(input);
             }
-            moveInHistory(event.key() == InputConstants.KEY_UP ? -1 : 1);
+            moveInHistory(key == Key.UP ? -1 : 1);
             cir.setReturnValue(true);
             return;
         }
-        if (!searchFocused || event.key() == InputConstants.KEY_ESCAPE) {
+        if (!searchFocused || key == Key.ESCAPE) {
             return;
         }
         alumite$searchBox.keyPressed(event);

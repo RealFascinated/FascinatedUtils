@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.node.layout;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.core.UiComposeContext;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiScrollState;
@@ -124,15 +125,15 @@ public class ScrollColumnNode extends UiNode {
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
+    public boolean onKeyPress(UiEvent.KeyPress event) {
         int viewportHeight = bounds().height();
         int pageDistance = Math.max(1, Math.round(viewportHeight * PAGE_SCROLL_FRACTION));
         int targetOffset;
-        switch (keyCode) {
-            case InputConstants.KEY_PAGEUP -> targetOffset = scrollOffset - pageDistance;
-            case InputConstants.KEY_PAGEDOWN -> targetOffset = scrollOffset + pageDistance;
-            case InputConstants.KEY_HOME -> targetOffset = 0;
-            case InputConstants.KEY_END -> targetOffset = maxScrollOffset();
+        switch (event.key()) {
+            case PAGE_UP -> targetOffset = scrollOffset - pageDistance;
+            case PAGE_DOWN -> targetOffset = scrollOffset + pageDistance;
+            case HOME -> targetOffset = 0;
+            case END -> targetOffset = maxScrollOffset();
             default -> {
                 return false;
             }
@@ -219,19 +220,19 @@ public class ScrollColumnNode extends UiNode {
     }
 
     @Override
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT && isOverThumb(pointerX, pointerY)) {
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        if (event.button() == PointerButton.LEFT && isOverThumb(event.pointerX(), event.pointerY())) {
             scrollbarDragging = true;
-            scrollbarDragStartY = pointerY;
+            scrollbarDragStartY = event.pointerY();
             scrollbarDragStartOffset = scrollOffset;
             return true;
         }
-        if (button == InputConstants.MOUSE_BUTTON_LEFT && isOverTrack(pointerX)) {
+        if (event.button() == PointerButton.LEFT && isOverTrack(event.pointerX())) {
             int pageDistance = Math.max(1, Math.round(bounds().height() * PAGE_SCROLL_FRACTION));
             int trackY = bounds().positionY() + SCROLLBAR_VERTICAL_PADDING;
             int trackH = bounds().height() - 2 * SCROLLBAR_VERTICAL_PADDING;
             int thumbY = trackY + thumbOffset(trackH, thumbHeight(trackH, bounds().height()));
-            scrollTo(pointerY < thumbY ? scrollOffset - pageDistance : scrollOffset + pageDistance);
+            scrollTo(event.pointerY() < thumbY ? scrollOffset - pageDistance : scrollOffset + pageDistance);
             return true;
         }
         return false;
@@ -256,7 +257,7 @@ public class ScrollColumnNode extends UiNode {
     }
 
     @Override
-    public boolean onPointerRelease(float pointerX, float pointerY, int button) {
+    public boolean onPointerRelease(float pointerX, float pointerY, PointerButton button) {
         if (!scrollbarDragging) {
             return false;
         }

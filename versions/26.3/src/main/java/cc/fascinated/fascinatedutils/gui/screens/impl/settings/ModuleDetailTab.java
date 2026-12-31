@@ -45,7 +45,7 @@ public class ModuleDetailTab implements SettingsTab {
     public void buildHeader(PositionedNode<?> header) {
         SettingsState state = context.getState();
         UiState<String> search = state.detailSearch();
-        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
+        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING, context.getTextInput())
                 .setPlaceholder(translator.translate("alumite.setting.shell.search_settings"))
                 .setOnChange(search::set)
                 .setValue(search.get());

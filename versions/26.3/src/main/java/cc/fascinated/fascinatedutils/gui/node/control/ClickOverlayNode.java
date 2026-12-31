@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 
 public class ClickOverlayNode extends PositionedNode<ClickOverlayNode> {
@@ -26,8 +26,8 @@ public class ClickOverlayNode extends PositionedNode<ClickOverlayNode> {
     }
 
     @Override
-    public boolean onClick(float pointerX, float pointerY, int button) {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+    public boolean onClick(float pointerX, float pointerY, PointerButton button) {
+        if (button == PointerButton.LEFT) {
             onPrimaryClick.run();
             return true;
         }

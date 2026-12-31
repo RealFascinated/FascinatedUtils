@@ -344,6 +344,7 @@ Rules for all P3 tasks: behaviour and persisted data unchanged; constructor inje
 - **Accept:** table test maps every `Key` and button and round-trips names.
 - **Depends:** T04, P0-T04.
 - **Failure modes:** mouse button numbers (1/2/3 on SDL); modifier bits; stuck captured button.
+- **26.3 details:** the vanilla Right Shift name is `key.keyboard.right.shift`. Pointer press and release also carry an `InputBinding` because categorizing side buttons as `OTHER` loses the identity needed for binding and matching releases. Ctrl/Command word navigation and deletion use the physical key. The old text handler compared the layout-aware SDL keycodes with physical scancodes for those operations.
 
 ### P3-T06 Text, asset and item handles
 - **Objective:** nodes use `TextLine`, `TextureRef`, `SpriteRef`, `ItemIcon`.

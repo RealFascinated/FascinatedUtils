@@ -1,6 +1,9 @@
 package cc.fascinated.fascinatedutils.gui.screens;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftTextInput;
+import cc.fascinated.fascinatedutils.platform.input.TextInput;
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.core.UiHost;
@@ -20,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class RootScreen extends WidgetScreen {
 
+    protected final TextInput textInput = new MinecraftTextInput();
     private final UiHost host = new UiHost();
     private boolean initialized;
     protected final UiStateStore stateStore = host.stateStore();
@@ -126,7 +130,7 @@ public abstract class RootScreen extends WidgetScreen {
         ensureInitialized();
         float pointerX = canvasPointerX();
         float pointerY = canvasPointerY();
-        boolean routed = host.dispatch(new UiEvent.PointerPress(pointerX, pointerY, event.button()));
+        boolean routed = host.dispatch(MinecraftInput.pointerPress(pointerX, pointerY, event.button()));
         return routed || super.mouseClicked(event, doubled);
     }
 
@@ -135,7 +139,7 @@ public abstract class RootScreen extends WidgetScreen {
         ensureInitialized();
         float pointerX = canvasPointerX();
         float pointerY = canvasPointerY();
-        boolean routed = host.dispatch(new UiEvent.PointerRelease(pointerX, pointerY, event.button()));
+        boolean routed = host.dispatch(MinecraftInput.pointerRelease(pointerX, pointerY, event.button()));
         return routed || super.mouseReleased(event);
     }
 
@@ -158,10 +162,11 @@ public abstract class RootScreen extends WidgetScreen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         ensureInitialized();
-        if (host.dispatch(new UiEvent.KeyPress(event.key(), event.shortcutKey(), event.modifiers()))) {
+        UiEvent.KeyPress keyPress = MinecraftInput.keyPress(event);
+        if (host.dispatch(keyPress)) {
             return true;
         }
-        if (event.key() == InputConstants.KEY_ESCAPE) {
+        if (keyPress.key() == Key.ESCAPE) {
             onEscapePressed();
             return true;
         }

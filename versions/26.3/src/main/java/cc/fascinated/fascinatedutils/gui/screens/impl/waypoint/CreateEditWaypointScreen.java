@@ -81,7 +81,7 @@ public class CreateEditWaypointScreen extends RootScreen {
     public CreateEditWaypointScreen(Translator translator, Type type, @Nullable Waypoint waypoint, @Nullable Screen parent) {
         super(Component.translatable(type.getTitleKey()), parent);
         this.translator = translator;
-        this.colorPicker = new ColorPickerController(translator, stateStore, "waypoint.colorpicker.open");
+        this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "waypoint.colorpicker.open");
         this.type = type;
         this.editWaypoint = waypoint;
         LocalPlayer player = Minecraft.getInstance().player;
@@ -135,10 +135,10 @@ public class CreateEditWaypointScreen extends RootScreen {
         UiState<Double> zState = stateStore.state("waypoint.create.z", initialZ);
         UiState<SettingColor> colorState = stateStore.state("waypoint.create.color", initialColor);
 
-        TextInputNode<String> nameInput = new TextInputNode<>(TextParser.STRING).setMaxLength(MAX_NAME_LENGTH).setOnChange(nameState::set).setValue(nameState.get());
-        TextInputNode<Double> xInput = new TextInputNode<>(TextParser.DOUBLE).setOnChange(xState::set).setValue(xState.get());
-        TextInputNode<Double> yInput = new TextInputNode<>(TextParser.DOUBLE).setOnChange(yState::set).setValue(yState.get());
-        TextInputNode<Double> zInput = new TextInputNode<>(TextParser.DOUBLE).setOnChange(zState::set).setValue(zState.get());
+        TextInputNode<String> nameInput = new TextInputNode<>(TextParser.STRING, textInput).setMaxLength(MAX_NAME_LENGTH).setOnChange(nameState::set).setValue(nameState.get());
+        TextInputNode<Double> xInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(xState::set).setValue(xState.get());
+        TextInputNode<Double> yInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(yState::set).setValue(yState.get());
+        TextInputNode<Double> zInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(zState::set).setValue(zState.get());
 
         PositionedNode<?> colorRow = new PositionedNode<>().fullWidth().height(INPUT_HEIGHT);
         colorRow.addChild(new RectNode()

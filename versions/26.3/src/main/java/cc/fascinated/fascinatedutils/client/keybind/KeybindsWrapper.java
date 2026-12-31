@@ -1,9 +1,13 @@
 package cc.fascinated.fascinatedutils.client.keybind;
 
+import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
+import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.AlumiteMod;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +15,7 @@ import org.slf4j.LoggerFactory;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class KeybindsWrapper {
+public class KeybindsWrapper implements Keybinds {
     private static final Logger LOGGER = LoggerFactory.getLogger(KeybindsWrapper.class);
     public static final KeybindsWrapper INSTANCE = new KeybindsWrapper();
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(AlumiteMod.MOD_ID, AlumiteMod.MOD_ID));
@@ -33,16 +37,53 @@ public class KeybindsWrapper {
         }
     }
 
-    public static KeyMapping registerCallbackKeybind(String keyTranslation, InputConstants.Type type, int key, KeyMapping.Category category, Runnable callback) {
-        KeyMapping keyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(keyTranslation, type, key, category));
-        INSTANCE.keybindCallbacks.put(keyMapping, callback);
-        return keyMapping;
+    @Override
+    public BindingHandle register(String translationKey, String defaultName, Runnable callback) {
+        KeyMapping keyMapping = registerMapping(translationKey, defaultName);
+        keybindCallbacks.put(keyMapping, callback);
+        return new MinecraftBindingHandle(keyMapping);
     }
 
-    /**
-     * Registers a vanilla keybinding with no mod tick callback (use {@link KeyMapping#isDown()} etc.).
-     */
-    public static KeyMapping registerKeybind(String keyTranslation, InputConstants.Type type, int key, KeyMapping.Category category) {
-        return KeyMappingHelper.registerKeyMapping(new KeyMapping(keyTranslation, type, key, category));
+    @Override
+    public BindingHandle register(String translationKey, String defaultName) {
+        return new MinecraftBindingHandle(registerMapping(translationKey, defaultName));
+    }
+
+    private KeyMapping registerMapping(String translationKey, String defaultName) {
+        InputConstants.Key defaultKey = InputConstants.getKey(defaultName);
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping(translationKey, defaultKey.getType(), defaultKey.getValue(), CATEGORY));
+    }
+
+    private record MinecraftBindingHandle(KeyMapping mapping) implements BindingHandle {
+        @Override
+        public boolean isDown() {
+            return mapping.isDown();
+        }
+
+        @Override
+        public void bind(InputBinding binding) {
+            apply(InputConstants.getKey(binding.name()));
+        }
+
+        @Override
+        public String label() {
+            return mapping.getTranslatedKeyMessage().getString();
+        }
+
+        @Override
+        public boolean isDefault() {
+            return mapping.isDefault();
+        }
+
+        @Override
+        public void reset() {
+            apply(mapping.getDefaultKey());
+        }
+
+        private void apply(InputConstants.Key key) {
+            mapping.setKey(key);
+            KeyMapping.resetMapping();
+            Minecraft.getInstance().options.save();
+        }
     }
 }

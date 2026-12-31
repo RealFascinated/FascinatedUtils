@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.platform.input.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.Key;
 import cc.fascinated.fascinatedutils.systems.hud.editor.HudEditorSnap;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
@@ -183,18 +184,18 @@ public class HudEditorPointerSession {
      * @param modifiers GLFW modifier bits
      * @return whether the key was an arrow key applied to a selected panel
      */
-    public boolean nudgeSelected(int keyCode, int modifiers) {
+    public boolean nudgeSelected(Key keyCode, int modifiers) {
         if (selected == null || !HudEditorChrome.visibleLayoutWidgets(HudManager.INSTANCE.getWidgets()).contains(selected)) {
             return false;
         }
-        float nudgeDistance = (modifiers & InputConstants.MOD_SHIFT) != 0 ? 5f : 1f;
+        float nudgeDistance = (modifiers & Modifiers.SHIFT) != 0 ? 5f : 1f;
         float newX = selected.getHudState().getPositionX();
         float newY = selected.getHudState().getPositionY();
         switch (keyCode) {
-            case InputConstants.KEY_LEFT -> newX -= nudgeDistance;
-            case InputConstants.KEY_RIGHT -> newX += nudgeDistance;
-            case InputConstants.KEY_UP -> newY -= nudgeDistance;
-            case InputConstants.KEY_DOWN -> newY += nudgeDistance;
+            case LEFT -> newX -= nudgeDistance;
+            case RIGHT -> newX += nudgeDistance;
+            case UP -> newY -= nudgeDistance;
+            case DOWN -> newY += nudgeDistance;
             default -> {
                 return false;
             }

@@ -179,7 +179,7 @@ public class ProfilesTab implements SettingsTab {
     }
 
     private TextInputNode<String> nameInput(UiState<String> profileName) {
-        TextInputNode<String> input = new TextInputNode<>(TextParser.STRING)
+        TextInputNode<String> input = new TextInputNode<>(TextParser.STRING, context.getTextInput())
                 .setPlaceholder(translator.translate("alumite.setting.shell.profile_name_placeholder"))
                 .setOnChange(profileName::set)
                 .setValue(profileName.get());

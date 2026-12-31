@@ -1,22 +1,24 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.gui.core.input.UiKeys;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.input.KeyEvent;
 
 /**
  * A button that rebinds a key mapping. While listening, the next key or non-primary mouse button becomes the
  * binding, Delete or Backspace clears it and Escape cancels.
  */
 public class KeybindNode extends ButtonNode {
-    private static final int NO_KEY = InputConstants.UNKNOWN.getValue();
+    private static final InputBinding UNBOUND = new InputBinding("key.keyboard.unknown");
 
     private final KeybindSetting keybindSetting;
     private boolean listening;
     // The key that started listening; it is ignored until another key arrives so held-key repeats do not bind it.
-    private int startedByKey = NO_KEY;
+    private InputBinding startedByBinding = UNBOUND;
 
     public KeybindNode(KeybindSetting keybindSetting) {
         super();
@@ -25,7 +27,7 @@ public class KeybindNode extends ButtonNode {
         setDisabled(keybindSetting::isLocked);
         setOnPress(() -> {
             listening = !listening;
-            startedByKey = NO_KEY;
+            startedByBinding = UNBOUND;
         });
     }
 
@@ -34,40 +36,40 @@ public class KeybindNode extends ButtonNode {
         super.inheritState(previous);
         KeybindNode previousKeybind = (KeybindNode) previous;
         listening = previousKeybind.listening;
-        startedByKey = previousKeybind.startedByKey;
+        startedByBinding = previousKeybind.startedByBinding;
     }
 
     @Override
-    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
+    public boolean onKeyPress(UiEvent.KeyPress event) {
         if (!listening) {
-            boolean activated = super.onKeyPress(keyCode, shortcutKey, modifiers);
-            if (activated && listening && UiKeys.isActivationKey(keyCode)) {
-                startedByKey = keyCode;
+            boolean activated = super.onKeyPress(event);
+            if (activated && listening && UiKeys.isActivationKey(event.key())) {
+                startedByBinding = event.binding();
             }
             return activated;
         }
-        if (keyCode == startedByKey) {
+        if (startedByBinding.equals(event.binding())) {
             return true;
         }
         listening = false;
-        if (keyCode == InputConstants.KEY_ESCAPE) {
+        if (event.key() == Key.ESCAPE) {
             return true;
         }
-        if (keyCode == InputConstants.KEY_DELETE || keyCode == InputConstants.KEY_BACKSPACE) {
-            keybindSetting.applyBinding(InputConstants.UNKNOWN);
+        if (event.key() == Key.DELETE || event.key() == Key.BACKSPACE) {
+            keybindSetting.applyBinding(UNBOUND);
             return true;
         }
-        keybindSetting.applyBinding(InputConstants.getKey(new KeyEvent(keyCode, 0, modifiers)));
+        keybindSetting.applyBinding(event.binding());
         return true;
     }
 
     @Override
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (!listening || button == InputConstants.MOUSE_BUTTON_LEFT) {
-            return super.onPointerPress(pointerX, pointerY, button);
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        if (!listening || event.button() == PointerButton.LEFT) {
+            return super.onPointerPress(event);
         }
         listening = false;
-        keybindSetting.applyBinding(InputConstants.Type.MOUSE.getOrCreate(button));
+        keybindSetting.applyBinding(event.binding());
         return true;
     }
 

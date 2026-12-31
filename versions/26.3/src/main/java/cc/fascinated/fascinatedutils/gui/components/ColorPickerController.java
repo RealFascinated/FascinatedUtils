@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
+import cc.fascinated.fascinatedutils.platform.input.TextInput;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.gui.core.UiNode;
@@ -18,6 +19,8 @@ public class ColorPickerController {
 
     private static final String POPUP_NODE_ID = "color-picker-popup";
 
+    private final Translator translator;
+    private final TextInput textInput;
     private final UiStateStore stateStore;
     private final String stateKey;
     private SettingColor startColor;
@@ -26,13 +29,14 @@ public class ColorPickerController {
     /**
      * Creates a controller whose open flag lives in a screen's state store.
      *
+     * @param translator provides the picker's labels
+     * @param textInput provides text input for the hex field
      * @param stateStore the screen's state store
      * @param stateKey   key of the open flag, unique within the store
      */
-    private final Translator translator;
-
-    public ColorPickerController(Translator translator, UiStateStore stateStore, String stateKey) {
+    public ColorPickerController(Translator translator, TextInput textInput, UiStateStore stateStore, String stateKey) {
         this.translator = translator;
+        this.textInput = textInput;
         this.stateStore = stateStore;
         this.stateKey = stateKey;
     }
@@ -81,7 +85,7 @@ public class ColorPickerController {
             return null;
         }
         Consumer<SettingColor> applyAction = onApply;
-        return new ColorPickerPopupNode(translator, startColor, chosen -> {
+        return new ColorPickerPopupNode(translator, textInput, startColor, chosen -> {
             applyAction.accept(chosen);
             close();
         }, this::close).setNodeId(POPUP_NODE_ID);

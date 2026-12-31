@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.settings;
 
+import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
@@ -10,7 +10,6 @@ import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModuleSort;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
-import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Util;
@@ -30,20 +29,8 @@ public class Settings {
 
     private final List<Setting<?>> settings = new ArrayList<>();
 
-    private final KeybindSetting shellOpenKeybind = new KeybindSetting("settings_keybind", () -> KeybindsWrapper.registerCallbackKeybind(
-            "key.alumite.settings_keybind",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_RSHIFT,
-            KeybindsWrapper.CATEGORY,
-            () -> HudManager.INSTANCE.setEditMode(!HudManager.INSTANCE.isEditMode())
-    ));
-    private final KeybindSetting screenshotsKeybind = new KeybindSetting("screenshots_keybind", () -> KeybindsWrapper.registerCallbackKeybind(
-            "key.alumite.screenshots_keybind",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_U,
-            KeybindsWrapper.CATEGORY,
-            () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen(getTranslator()))
-    ));
+    private final KeybindSetting shellOpenKeybind;
+    private final KeybindSetting screenshotsKeybind;
 
     private final BooleanSetting showSelfNameplate = BooleanSetting.builder().id("show_self_nameplate")
             .defaultValue(true)
@@ -106,8 +93,18 @@ public class Settings {
             .valueFormatter(sort -> sort.displayName(getTranslator()))
             .build();
 
-    public Settings(Translator translator) {
+    public Settings(Translator translator, Keybinds keybinds) {
         this.translator = translator;
+        shellOpenKeybind = new KeybindSetting("settings_keybind", keybinds.register(
+                "key.alumite.settings_keybind",
+                "key.keyboard.right.shift",
+                () -> HudManager.INSTANCE.setEditMode(!HudManager.INSTANCE.isEditMode())
+        ));
+        screenshotsKeybind = new KeybindSetting("screenshots_keybind", keybinds.register(
+                "key.alumite.screenshots_keybind",
+                "key.keyboard.u",
+                () -> Minecraft.getInstance().gui.setScreen(new ScreenshotScreen(getTranslator()))
+        ));
         addSetting(shellOpenKeybind);
         addSetting(screenshotsKeybind);
         addSetting(showSelfNameplate);

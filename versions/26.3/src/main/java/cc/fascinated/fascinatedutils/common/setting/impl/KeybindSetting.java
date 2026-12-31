@@ -1,23 +1,21 @@
 package cc.fascinated.fascinatedutils.common.setting.impl;
 
+import cc.fascinated.fascinatedutils.platform.input.BindingHandle;
+import cc.fascinated.fascinatedutils.platform.input.InputBinding;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 
 import java.util.Objects;
-import java.util.function.Supplier;
 
 public class KeybindSetting extends Setting<String> {
-    private final KeyMapping keyMapping;
+    private final BindingHandle binding;
 
-    public KeybindSetting(String id, Supplier<KeyMapping> keyBindingSupplier) {
-        this(builder().id(id).defaultValue("").keyBindingSupplier(keyBindingSupplier));
+    public KeybindSetting(String id, BindingHandle binding) {
+        this(builder().id(id).defaultValue("").binding(binding));
     }
 
     private KeybindSetting(Builder builder) {
         super(builder);
-        keyMapping = Objects.requireNonNull(builder.keyBindingSupplier.get(), "key binding supplier is required");
+        binding = Objects.requireNonNull(builder.binding, "key binding is required");
     }
 
     public static Builder builder() {
@@ -25,42 +23,35 @@ public class KeybindSetting extends Setting<String> {
     }
 
     public String currentBindingLabel() {
-        return this.keyMapping.getTranslatedKeyMessage().getString();
+        return binding.label();
     }
 
     @Override
     public boolean isAtDefault() {
-        return this.keyMapping.isDefault();
+        return binding.isDefault();
     }
 
-    public void applyBinding(InputConstants.Key nextKey) {
+    public void applyBinding(InputBinding nextKey) {
         if (nextKey == null) {
             return;
         }
-        this.keyMapping.setKey(nextKey);
-        saveBinding();
+        binding.bind(nextKey);
     }
 
     /**
-     * Restores the backing {@link KeyMapping} to its registration default and clears the shadow string value.
+     * Restores the backing input binding to its registration default and clears the shadow string value.
      */
     @Override
     public void resetToDefault() {
-        this.keyMapping.setKey(this.keyMapping.getDefaultKey());
-        saveBinding();
+        binding.reset();
         super.resetToDefault();
     }
 
-    private void saveBinding() {
-        KeyMapping.resetMapping();
-        Minecraft.getInstance().options.save();
-    }
-
     public static class Builder extends Setting.Builder<String, Builder> {
-        private Supplier<KeyMapping> keyBindingSupplier;
+        private BindingHandle binding;
 
-        public Builder keyBindingSupplier(Supplier<KeyMapping> keyBindingSupplier) {
-            this.keyBindingSupplier = keyBindingSupplier;
+        public Builder binding(BindingHandle binding) {
+            this.binding = binding;
             return this;
         }
 

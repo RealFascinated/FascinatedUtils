@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.core;
 
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 
 import cc.fascinated.fascinatedutils.gui.layout.AxisConstraints;
@@ -556,15 +558,15 @@ public abstract class UiNode {
         return false;
     }
 
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
+    public boolean onPointerPress(UiEvent.PointerPress event) {
         return false;
     }
 
-    public boolean onPointerRelease(float pointerX, float pointerY, int button) {
+    public boolean onPointerRelease(float pointerX, float pointerY, PointerButton button) {
         return false;
     }
 
-    public boolean onClick(float pointerX, float pointerY, int button) {
+    public boolean onClick(float pointerX, float pointerY, PointerButton button) {
         return false;
     }
 
@@ -594,7 +596,7 @@ public abstract class UiNode {
         }
     }
 
-    public boolean onKeyPress(int keyCode, int shortcutKey, int modifiers) {
+    public boolean onKeyPress(UiEvent.KeyPress event) {
         return false;
     }
 

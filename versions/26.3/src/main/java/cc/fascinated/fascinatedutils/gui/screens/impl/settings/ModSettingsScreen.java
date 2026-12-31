@@ -1,8 +1,10 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
+import cc.fascinated.fascinatedutils.platform.input.Modifiers;
+import cc.fascinated.fascinatedutils.platform.input.Key;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.gui.TextureRef;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import com.mojang.blaze3d.platform.InputConstants;
 import cc.fascinated.fascinatedutils.client.ModBranding;
 import cc.fascinated.fascinatedutils.client.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.CloseButton;
@@ -71,7 +73,7 @@ public class ModSettingsScreen extends RootScreen {
     public ModSettingsScreen(Translator translator, BuildInfo buildInfo, @Nullable Module navigateToModule, @Nullable Screen returnToScreen) {
         super(ModBranding.modSettingsScreenTitle(buildInfo));
         this.translator = translator;
-        this.colorPicker = new ColorPickerController(translator, stateStore, "color.picker.open");
+        this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "color.picker.open");
         this.returnToScreen = returnToScreen;
         this.settingsState = new SettingsState(stateStore, navigateToModule, navigateToModule != null ? TAB_MODULES : lastTabKey);
     }
@@ -81,7 +83,7 @@ public class ModSettingsScreen extends RootScreen {
         UiState<Integer> revision = settingsState.revision();
         Runnable refresh = () -> revision.set(revision.get() + 1);
         SettingsLayout layout = new SettingsLayout();
-        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator);
+        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator, textInput);
         SettingsTab tab = currentTab(context);
 
         PositionedNode<?> root = new PositionedNode<>().full();
@@ -146,7 +148,7 @@ public class ModSettingsScreen extends RootScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_F && (event.modifiers() & InputConstants.MOD_CONTROL) != 0 && settingsState.tab().get().equals(TAB_MODULES)) {
+        if (MinecraftInput.physicalKey(event.key()) == Key.F && (MinecraftInput.modifiers(event.modifiers()) & Modifiers.CONTROL) != 0 && settingsState.tab().get().equals(TAB_MODULES)) {
             stateStore.requestFocus(settingsState.openModule().get() == null ? ModuleGridTab.SEARCH_NODE_ID : ModuleDetailTab.SEARCH_NODE_ID);
             return true;
         }

@@ -86,7 +86,7 @@ public class WaypointsScreen extends RootScreen {
         UiState<Waypoint> confirmTeleport = stateStore.state("waypoints.confirmTeleport", null);
         UiState<String> search = stateStore.state("waypoints.search", "");
         UiState<Boolean> sortByDistance = stateStore.state("waypoints.sortByDistance", false);
-        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING)
+        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING, textInput)
                 .setPlaceholder(translator.translate("alumite.waypoints.search"))
                 .setOnChange(search::set)
                 .setValue(search.get());

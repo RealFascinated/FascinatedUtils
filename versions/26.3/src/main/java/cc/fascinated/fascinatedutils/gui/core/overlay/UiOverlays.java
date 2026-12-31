@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.core.overlay;
 
+import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -61,13 +63,14 @@ public class UiOverlays {
     /**
      * Routes a mouse button to overlays from the topmost down.
      *
-     * @param button  the GLFW mouse button
+     * @param button  the pointer button category
+     * @param binding the stable identity of the pointer button
      * @param pressed true for a press, false for a release
      * @return true when an overlay consumed the event
      */
-    public synchronized boolean dispatchMouseButton(int button, boolean pressed) {
+    public synchronized boolean dispatchMouseButton(PointerButton button, InputBinding binding, boolean pressed) {
         for (Entry entry : entries) {
-            if (entry.overlay().handleMouseButton(button, pressed)) {
+            if (entry.overlay().handleMouseButton(button, binding, pressed)) {
                 return true;
             }
         }

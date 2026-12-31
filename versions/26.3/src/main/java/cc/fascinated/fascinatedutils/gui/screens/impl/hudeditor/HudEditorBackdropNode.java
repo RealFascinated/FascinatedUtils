@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 
 /**
@@ -21,8 +22,8 @@ public class HudEditorBackdropNode extends PositionedNode<HudEditorBackdropNode>
     }
 
     @Override
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        if (event.button() != PointerButton.LEFT) {
             return false;
         }
         session.clearSelection();

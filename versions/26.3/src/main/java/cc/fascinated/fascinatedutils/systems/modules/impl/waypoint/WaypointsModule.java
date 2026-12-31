@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.platform.input.Keybinds;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
@@ -14,7 +14,6 @@ import cc.fascinated.fascinatedutils.systems.waypoint.WaypointType;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleId;
-import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
@@ -22,17 +21,7 @@ import net.minecraft.client.Minecraft;
 @Getter
 public class WaypointsModule extends Module {
 
-    private final KeybindSetting waypointsKeybind = new KeybindSetting("waypoints_keybind", () -> KeybindsWrapper.registerCallbackKeybind(
-            "key.alumite.waypoints_keybind",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_M,
-            KeybindsWrapper.CATEGORY,
-            () -> {
-                if (isEnabled()) {
-                    Minecraft.getInstance().gui.setScreen(new WaypointsScreen(getTranslator()));
-                }
-            }
-    ));
+    private final KeybindSetting waypointsKeybind;
 
     private final BooleanSetting showBeam = BooleanSetting.builder().id("show_beam").defaultValue(true).build();
     private final BooleanSetting labelOnLook = BooleanSetting.builder().id("label_on_look").defaultValue(false).build();
@@ -41,8 +30,17 @@ public class WaypointsModule extends Module {
     private final BooleanSetting deathPoints = BooleanSetting.builder().id("death_points").defaultValue(true).build();
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
-    public WaypointsModule(Translator translator) {
+    public WaypointsModule(Translator translator, Keybinds keybinds) {
         super(translator, ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
+        waypointsKeybind = new KeybindSetting("waypoints_keybind", keybinds.register(
+                "key.alumite.waypoints_keybind",
+                "key.keyboard.m",
+                () -> {
+                    if (isEnabled()) {
+                        Minecraft.getInstance().gui.setScreen(new WaypointsScreen(getTranslator()));
+                    }
+                }
+        ));
         addSetting(waypointsKeybind);
         addSetting(showBeam);
         addSetting(labelOnLook);

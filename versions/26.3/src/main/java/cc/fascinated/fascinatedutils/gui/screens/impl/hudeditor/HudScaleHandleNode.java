@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import cc.fascinated.fascinatedutils.gui.layout.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
@@ -36,11 +37,11 @@ public class HudScaleHandleNode extends PositionedNode<HudScaleHandleNode> {
     }
 
     @Override
-    public boolean onPointerPress(float pointerX, float pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        if (event.button() != PointerButton.LEFT) {
             return false;
         }
-        session.beginScale(panel, pointerX, pointerY);
+        session.beginScale(panel, event.pointerX(), event.pointerY());
         return true;
     }
 
@@ -54,8 +55,8 @@ public class HudScaleHandleNode extends PositionedNode<HudScaleHandleNode> {
     }
 
     @Override
-    public boolean onPointerRelease(float pointerX, float pointerY, int button) {
-        if (button != InputConstants.MOUSE_BUTTON_LEFT || session.scalingWidget() != panel) {
+    public boolean onPointerRelease(float pointerX, float pointerY, PointerButton button) {
+        if (button != PointerButton.LEFT || session.scalingWidget() != panel) {
             return false;
         }
         session.endInteraction();

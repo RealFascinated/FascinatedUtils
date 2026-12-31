@@ -1,5 +1,8 @@
 package cc.fascinated.fascinatedutils.mixin.input;
 
+import cc.fascinated.fascinatedutils.platform.input.InputBinding;
+import cc.fascinated.fascinatedutils.platform.input.MinecraftInput;
+import cc.fascinated.fascinatedutils.platform.input.PointerButton;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import cc.fascinated.fascinatedutils.debug.perf.run.PerfScreenshots;
@@ -41,12 +44,18 @@ public abstract class MouseHandlerMixin {
         if (!alumite$isClientWindow(handle)) {
             return;
         }
+        int nativeButton = rawButtonInfo.button();
+        PointerButton button = MinecraftInput.pointerButton(nativeButton);
+        boolean pressed = action == InputConstants.PRESS;
         // Overlays sit above the game and every screen, so they see the button first.
-        if ((action == InputConstants.PRESS || action == InputConstants.RELEASE) && UiOverlays.INSTANCE.dispatchMouseButton(rawButtonInfo.button(), action == InputConstants.PRESS)) {
-            callbackInfo.cancel();
-            return;
+        if (nativeButton >= 0 && nativeButton < 32 && (pressed || action == InputConstants.RELEASE)) {
+            InputBinding binding = MinecraftInput.mouseBinding(nativeButton);
+            if (UiOverlays.INSTANCE.dispatchMouseButton(button, binding, pressed)) {
+                callbackInfo.cancel();
+                return;
+            }
         }
-        MouseClickEvent event = new MouseClickEvent(handle, rawButtonInfo, action);
+        MouseClickEvent event = new MouseClickEvent(handle, button, pressed);
         FascinatedEventBus.INSTANCE.postCancellable(event);
         if (event.isCancelled()) {
             callbackInfo.cancel();
