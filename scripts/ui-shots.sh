@@ -46,3 +46,8 @@ if ! grep -aq "ALUMITE_PERF_DONE" "$LOG"; then
     echo "run did not finish, see $LOG" >&2
     exit 1
 fi
+# A scene that failed still lets the run reach ALUMITE_PERF_DONE, so its FAILED line decides the exit status here.
+if grep -a "ALUMITE_PERF" "$LOG" | grep -aq "FAILED"; then
+    echo "ui-shots: a scene failed, see $LOG" >&2
+    exit 1
+fi

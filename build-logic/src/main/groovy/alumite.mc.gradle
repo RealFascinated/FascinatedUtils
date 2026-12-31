@@ -420,6 +420,42 @@ tasks.register('verifyMixins', VerifyMixinsTask) {
     fingerprintFile = file('mixin-fingerprints.txt')
 }
 
+// A mixin source compiled into this target must be listed in a config, and the config must hold the count that
+// mixin-count.txt records. Without this, deleting a config entry (or a source's entry) passes with a lower count.
+// The mc/<dir> roots join the source sets when alumite.mc-common applies, after this script runs, so they are read lazily.
+def mixinCountFile = file('mixin-count.txt')
+tasks.named('verifyMixins') {
+    inputs.files({ sourceSets.main.java.srcDirs + sourceSets.devtools.java.srcDirs }).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(mixinCountFile)
+    doFirst {
+        Set<File> mixinSourceRoots = (sourceSets.main.java.srcDirs + sourceSets.devtools.java.srcDirs).findAll { File sourceRoot -> sourceRoot.isDirectory() }
+        if (!mixinCountFile.isFile()) {
+            throw new GradleException("verifyMixins: ${mixinCountFile.name} is missing; write the number of mixins in the config to it")
+        }
+        Set<String> configuredMixinNames = mixinClassNames.get() as Set<String>
+        List<String> orphanMixinNames = []
+        mixinSourceRoots.each { File sourceRoot ->
+            sourceRoot.eachFileRecurse(groovy.io.FileType.FILES) { File sourceFile ->
+                if (!sourceFile.name.endsWith('.java') || !(sourceFile.text =~ /(?m)^@Mixin\(/).find()) {
+                    return
+                }
+                String relativePath = sourceRoot.toPath().relativize(sourceFile.toPath()).toString().replace('\\', '/')
+                String className = relativePath.substring(0, relativePath.length() - '.java'.length()).replace('/', '.')
+                if (!configuredMixinNames.contains(className)) {
+                    orphanMixinNames.add(className)
+                }
+            }
+        }
+        if (!orphanMixinNames.isEmpty()) {
+            throw new GradleException("verifyMixins: ${orphanMixinNames.size()} mixin source(s) are listed in no mixin config:\n - " + orphanMixinNames.sort().join('\n - '))
+        }
+        int expectedMixinCount = mixinCountFile.text.trim() as int
+        if (mixinClassNames.get().size() != expectedMixinCount) {
+            throw new GradleException("verifyMixins: the configs list ${mixinClassNames.get().size()} mixins but ${mixinCountFile.name} expects ${expectedMixinCount}; update the file when a mixin is added or removed")
+        }
+    }
+}
+
 // Every source root (versions/<project> and mc/<dir>, main and devtools) is scanned, not only this project's, so a copy
 // in another version fails this build too. Two roots holding byte-identical bytes at one relative path must share one
 // directory listed in mc_dirs (or devtools_dirs) instead. AlumiteClient, AlumiteRuntime and DevtoolsEntrypoint are

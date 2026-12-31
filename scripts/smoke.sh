@@ -61,10 +61,15 @@ if ! grep -aq 'ALUMITE_PERF_DONE' "$log"; then
     echo "smoke: ALUMITE_PERF_DONE missing (log $log)" >&2
     failed=1
 fi
+# The launch audits every mixin (-Dalumite.perf.mixinAudit); a log without its pass line is not a green run.
+if ! grep -aq 'mixin audit passed' "$log"; then
+    echo "smoke: 'mixin audit passed' missing (log $log)" >&2
+    failed=1
+fi
 # Gradle's own task and build summary lines also say FAILED, and the game's crash comes before them in the log. They are
 # dropped here so the report names the game's reason; the crash markers show the exception line that follows them.
 gradle_summary_pattern='^> Task |^BUILD FAILED|^FAILURE: |^$|^--$'
-for marker in 'FAILED' 'Mixin apply failed' 'cull pass failed' 'Async particle tick failed'; do
+for marker in 'FAILED' 'Mixin apply failed' 'cull pass failed' 'Async particle tick failed' 'Unreported exception' 'Game crashed'; do
     reason=$(grep -aF -A1 -- "$marker" "$log" | sed 's/\x1b\[[0-9;]*m//g' | grep -avE "$gradle_summary_pattern" | head -n 6 || true)
     if [ -n "$reason" ]; then
         echo "smoke: found '$marker' (log $log):" >&2
