@@ -1,11 +1,6 @@
 package cc.fascinated.fascinatedutils.debug;
 
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.resources.Identifier;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL33C;
@@ -32,7 +27,6 @@ import java.util.Set;
 public class HudFrameProfiler {
     public static final HudFrameProfiler INSTANCE = new HudFrameProfiler();
 
-    private static final Identifier ENTRY_ID = Identifier.fromNamespaceAndPath("alumite", "alumite_hud");
     private static final int QUERY_SLOTS = 4;
 
     private final Set<Object> hudStates = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -97,34 +91,35 @@ public class HudFrameProfiler {
     }
 
     /**
-     * Starts a frame's HUD submission. When the Alumite debug entry is shown, a new stratum is opened so the HUD's
-     * elements are contiguous, and every element submitted until {@link #endSubmit} is attributed to the HUD.
+     * Starts a frame's HUD submission. When the Alumite debug entry is shown, the caller must open a new stratum so the
+     * HUD's elements are contiguous, and every element submitted until {@link #endSubmit} is attributed to the HUD.
      *
-     * @param renderState the render state the HUD submits into
-     * @return true when this frame is measured
+     * @return true when this frame is measured and the caller must open a new stratum
      */
-    public boolean beginFrame(GuiRenderState renderState) {
-        measuring = Minecraft.getInstance().debugEntries.getStatus(ENTRY_ID) != DebugScreenEntryStatus.NEVER;
+    public boolean beginFrame() {
+        measuring = AlumiteDebugScreenEntry.isHudEntryShown();
         hudStates.clear();
         if (measuring) {
-            renderState.nextStratum();
             collecting = true;
+            return true;
         }
-        return measuring;
+        return false;
     }
 
     /**
-     * Ends the HUD's submission and opens a fresh stratum so later vanilla elements stay out of the HUD's range.
+     * Ends the HUD's submission. The caller must open a fresh stratum when this returns true, so later vanilla elements
+     * stay out of the HUD's range.
      *
-     * @param renderState the render state the HUD submitted into
-     * @param buildNanos  CPU nanoseconds the whole submission took
+     * @param buildNanos CPU nanoseconds the whole submission took
+     * @return true when the HUD was being collected and the caller must open a fresh stratum
      */
-    public void endSubmit(GuiRenderState renderState, long buildNanos) {
+    public boolean endSubmit(long buildNanos) {
         lastBuildNanos = buildNanos;
-        if (collecting) {
-            collecting = false;
-            renderState.nextStratum();
+        if (!collecting) {
+            return false;
         }
+        collecting = false;
+        return true;
     }
 
     /**
@@ -169,10 +164,10 @@ public class HudFrameProfiler {
     /**
      * Whether an element was submitted by the HUD this frame.
      *
-     * @param element the element about to be turned into vertices
+     * @param element the vanilla element state about to be turned into vertices
      * @return true when the HUD submitted it
      */
-    public boolean isHudElement(GuiElementRenderState element) {
+    public boolean isHudElement(Object element) {
         return hudStates.contains(element);
     }
 

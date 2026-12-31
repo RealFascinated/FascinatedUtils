@@ -1,37 +1,16 @@
 package cc.fascinated.fascinatedutils.systems.events;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
-import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.click.VanillaInventoryActions;
-import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.gesture.InventoryScreenListeners;
-import cc.fascinated.fascinatedutils.systems.modules.impl.worldsize.WorldSizeModule;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
 
 /**
- * Attaches the pause menu, container and world list listeners that replaced the screen mixins.
- * Fabric's per-screen listeners live on the screen instance, and {@code AFTER_INIT} runs again on every resize, so each
- * screen is wired only the first time it initialises.
+ * Draws the pause menu's action buttons through the game's screen render event. The listener wiring lives in
+ * {@link ScreenEventRegistrarBase}; this class only binds the canvas to the game's graphics.
  */
-public class ScreenEventRegistrar {
-    private final Set<Screen> wiredScreens = Collections.newSetFromMap(new WeakHashMap<>());
-    private final MinecraftInput input;
-    private final UiScale uiScale;
-    // Draws the pause menu's button panel; the registrar owns it because only it binds the pause screen's canvas.
-    private final Renderer2D actionsCanvas;
-    private final InventoryScreenListeners inventoryScreenListeners = new InventoryScreenListeners(new VanillaInventoryActions());
+public class ScreenEventRegistrar extends ScreenEventRegistrarBase {
 
     /**
      * Creates the registrar that wires the pause menu, container and world list listeners.
@@ -41,43 +20,14 @@ public class ScreenEventRegistrar {
      * @param uiScale      the canvas scale the pause screen's pointer is read on
      */
     public ScreenEventRegistrar(MinecraftTextService textService, MinecraftInput input, UiScale uiScale) {
-        this.input = input;
-        this.uiScale = uiScale;
-        this.actionsCanvas = new Renderer2D(textService);
+        super(textService, input, uiScale);
     }
 
-    /**
-     * Subscribes to screen initialisation, which wires per-screen listeners and refreshes world sizes on every init.
-     */
-    public void register() {
-        ScreenEvents.AFTER_INIT.register((minecraft, screen, scaledWidth, scaledHeight) -> {
-            if (screen instanceof SelectWorldScreen) {
-                ModuleRegistry.INSTANCE.getModule(WorldSizeModule.class).ifPresent(WorldSizeModule::refreshSizes);
-            }
-            if (wiredScreens.add(screen)) {
-                wireScreen(screen);
-            }
+    @Override
+    protected void registerActionsOverlayDraw(Screen screen) {
+        ScreenEvents.afterRender(screen).register((renderedScreen, graphics, mouseX, mouseY, partialTick) -> {
+            actionsCanvas.rebind(graphics);
+            drawActionsOverlay();
         });
-    }
-
-    /**
-     * Attaches the listeners a screen type needs, once per screen instance.
-     *
-     * @param screen the screen that just initialised
-     */
-    private void wireScreen(Screen screen) {
-        if (screen instanceof PauseScreen) {
-            ScreenEvents.afterRender(screen).register((renderedScreen, graphics, mouseX, mouseY, partialTick) -> {
-                actionsCanvas.rebind(graphics);
-                AlumiteRuntime.INSTANCE.getActionsOverlay().render(actionsCanvas);
-            });
-            ScreenMouseEvents.allowMouseClick(screen).register((clickedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay()
-                    .mouseClicked(input.pointerPress(uiScale.screenPointerX(), uiScale.screenPointerY(), event.button())));
-            ScreenMouseEvents.allowMouseRelease(screen).register((releasedScreen, event) -> !AlumiteRuntime.INSTANCE.getActionsOverlay()
-                    .mouseReleased(input.pointerRelease(uiScale.screenPointerX(), uiScale.screenPointerY(), event.button())));
-        }
-        if (screen instanceof AbstractContainerScreen<?>) {
-            inventoryScreenListeners.wire(screen);
-        }
     }
 }
