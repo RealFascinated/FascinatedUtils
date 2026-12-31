@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.hud.element;
 
 import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointLabelHudElement;
+import cc.fascinated.fascinatedutils.systems.titles.TitleScaleHooks;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
@@ -38,6 +39,24 @@ public class HudElementRegistrar extends HudElementRegistrarBase {
                 if (!hidden.getAsBoolean()) {
                     vanilla.extractRenderState(graphics);
                 }
+            }
+        };
+    }
+
+    @Override
+    protected HudElement wrapTitle(HudElement vanilla, TitleScaleHooks titleScale) {
+        return new HudElement() {
+            @Override
+            public void update(DeltaTracker deltaTracker) {
+                vanilla.update(deltaTracker);
+            }
+
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics) {
+                graphics.pose().pushMatrix();
+                titleScale.scaleAroundCentre(graphics.pose(), graphics.guiWidth(), graphics.guiHeight());
+                vanilla.extractRenderState(graphics);
+                graphics.pose().popMatrix();
             }
         };
     }

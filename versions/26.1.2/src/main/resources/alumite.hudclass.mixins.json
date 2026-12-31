@@ -4,7 +4,6 @@
 	"package": "cc.fascinated.fascinatedutils.mixin.hudclass",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
-		"GuiMixin",
 		"scoreboard.GuiScoreDisplayOrderAccessor"
 	],
 	"injectors": {

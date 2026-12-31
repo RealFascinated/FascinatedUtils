@@ -1,34 +1,55 @@
 package cc.fascinated.fascinatedutils.systems.titles;
 
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
+import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.titles.TitlesModule;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import org.joml.Matrix3x2fStack;
 
 import java.util.Optional;
 
 /**
- * Scales the title and subtitle poses by the titles module setting. The title mixins only hook the vanilla scale calls
- * and delegate here, so the scaling is written once for every game version.
+ * Scales the title and subtitle by the titles module setting. The per-version title element wrapper asks this class for
+ * the factor and applies it around the screen centre, which is the pivot vanilla draws the title from, so the scaling is
+ * written once for every game version.
  */
 public class TitleScaleHooks {
+    private static final PerfProbe.Section TITLE = PerfProbe.INSTANCE.section("title.render");
+
     /**
-     * Multiplies the uniform scale of a title pose by the titles module setting. The pose is left untouched when the
-     * module is disabled or the setting is at its default.
+     * Returns the factor the title and subtitle are scaled by. It is 1 when the titles module is disabled or the setting is
+     * at its default.
      *
-     * @param args the arguments of the title's {@code scale} call; both axes are rewritten with the scaled value
+     * @return the uniform scale factor applied to the title and subtitle
      */
-    public void scaleTitlePose(Args args) {
-        Optional<TitlesModule> titlesOptional = ModuleRegistry.INSTANCE.getModule(TitlesModule.class);
-        if (titlesOptional.isEmpty() || !titlesOptional.get().isEnabled()) {
-            return;
+    public float titleScale() {
+        long start = TITLE.begin();
+        try {
+            Optional<TitlesModule> titlesOptional = ModuleRegistry.INSTANCE.getModule(TitlesModule.class);
+            if (titlesOptional.isEmpty() || !titlesOptional.get().isEnabled()) {
+                return 1.0F;
+            }
+            SliderSetting scaleTitleAndSubtitle = titlesOptional.get().getScaleTitleAndSubtitle();
+            return scaleTitleAndSubtitle.isDefault() ? 1.0F : scaleTitleAndSubtitle.getValue().floatValue();
+        } finally {
+            TITLE.end(start);
         }
-        TitlesModule module = titlesOptional.get();
-        SliderSetting scaleTitleAndSubtitle = module.getScaleTitleAndSubtitle();
-        if (!scaleTitleAndSubtitle.isDefault()) {
-            float value = ((float) args.get(0)) * scaleTitleAndSubtitle.getValue().floatValue();
-            args.set(0, value);
-            args.set(1, value);
-        }
+    }
+
+    /**
+     * Scales the pose about the screen centre by the titles module factor, so the title is drawn with the same pivot vanilla uses.
+     * The pose is pushed by the caller, which must pop it after drawing.
+     *
+     * @param pose        the pose the title is drawn with
+     * @param guiWidth    the scaled GUI width of the screen
+     * @param guiHeight   the scaled GUI height of the screen
+     */
+    public void scaleAroundCentre(Matrix3x2fStack pose, int guiWidth, int guiHeight) {
+        float scale = titleScale();
+        float centreX = guiWidth / 2;
+        float centreY = guiHeight / 2;
+        pose.translate(centreX, centreY);
+        pose.scale(scale, scale);
+        pose.translate(-centreX, -centreY);
     }
 }

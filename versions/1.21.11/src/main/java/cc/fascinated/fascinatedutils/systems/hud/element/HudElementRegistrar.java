@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.hud.element;
 
 import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointLabelHudElement;
+import cc.fascinated.fascinatedutils.systems.titles.TitleScaleHooks;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import java.util.function.BooleanSupplier;
@@ -28,6 +29,16 @@ public class HudElementRegistrar extends HudElementRegistrarBase {
             if (!hidden.getAsBoolean()) {
                 vanilla.render(graphics, deltaTracker);
             }
+        };
+    }
+
+    @Override
+    protected HudElement wrapTitle(HudElement vanilla, TitleScaleHooks titleScale) {
+        return (graphics, deltaTracker) -> {
+            graphics.pose().pushMatrix();
+            titleScale.scaleAroundCentre(graphics.pose(), graphics.guiWidth(), graphics.guiHeight());
+            vanilla.render(graphics, deltaTracker);
+            graphics.pose().popMatrix();
         };
     }
 }

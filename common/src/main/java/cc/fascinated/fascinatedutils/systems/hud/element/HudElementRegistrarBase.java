@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.hud.element;
 
 import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
+import cc.fascinated.fascinatedutils.systems.titles.TitleScaleHooks;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.bossbar.BossbarModule;
@@ -22,6 +23,7 @@ import java.util.function.BooleanSupplier;
 public abstract class HudElementRegistrarBase {
     private static final PerfProbe.Section SIDEBAR = PerfProbe.INSTANCE.section("scoreboard.sidebar");
     private static final PerfProbe.Section STATUS_EFFECTS = PerfProbe.INSTANCE.section("statuseffects.render");
+    private static final TitleScaleHooks TITLE_SCALE = new TitleScaleHooks();
 
     /**
      * Wraps a vanilla HUD element so it is skipped while {@code hidden} returns true.
@@ -33,8 +35,18 @@ public abstract class HudElementRegistrarBase {
     protected abstract HudElement wrapVanilla(HudElement vanilla, BooleanSupplier hidden);
 
     /**
+     * Wraps the vanilla title and subtitle element so it is drawn scaled about the screen centre by the titles module setting.
+     *
+     * @param vanilla    the vanilla title and subtitle element being replaced
+     * @param titleScale the scaler that applies the titles module factor to the element's pose
+     * @return the wrapped element
+     */
+    protected abstract HudElement wrapTitle(HudElement vanilla, TitleScaleHooks titleScale);
+
+    /**
      * Attaches the module HUD widgets element and the waypoint label element after the vanilla misc overlays, and replaces the
-     * vanilla boss bar, scoreboard sidebar and status effects with versions that skip drawing while their module is on.
+     * vanilla boss bar, scoreboard sidebar and status effects with versions that skip drawing while their module is on, and
+     * scales the vanilla title and subtitle by the titles module setting.
      *
      * @param moduleWidgets   the module HUD widgets element drawn after the misc overlays
      * @param waypointLabels  the waypoint label element drawn after the module HUD widgets
@@ -50,6 +62,7 @@ public abstract class HudElementRegistrarBase {
         HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, vanilla -> wrapVanilla(vanilla, () -> ModuleRegistry.INSTANCE.isEnabled(BossbarModule.class)));
         HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, vanilla -> hideWhenModuleEnabled(vanilla, ScoreboardModule.class, SIDEBAR));
         HudElementRegistry.replaceElement(mobEffectsId, vanilla -> hideWhenModuleEnabled(vanilla, StatusEffectsModule.class, STATUS_EFFECTS));
+        HudElementRegistry.replaceElement(VanillaHudElements.TITLE_AND_SUBTITLE, vanilla -> wrapTitle(vanilla, TITLE_SCALE));
     }
 
     /**
