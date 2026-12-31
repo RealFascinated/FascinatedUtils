@@ -69,6 +69,13 @@ class UpdaterStagingTest {
         Assertions.assertThrows(IOException.class, () -> updater.copyBounded(endless, target, System.nanoTime() + Duration.ofMinutes(1).toNanos()));
     }
 
+    @Test
+    void windowsUpdaterScriptSwitchesToUtf8BeforeReadingPaths() {
+        String script = createUpdater().buildWindowsUpdaterScript("C:\\Games\\Mods\\Ülker\\staged.jar", "C:\\Games\\Mods\\Ülker\\FascinatedUtils.jar");
+
+        Assertions.assertTrue(script.startsWith("@echo off\r\nchcp 65001 >nul\r\n"));
+    }
+
     private Updater createUpdater() {
         BuildInfo buildInfo = new BuildInfo("1.0.0", "26.3", false);
         return new Updater(buildInfo, new ModInstall(gameDirectory, gameDirectory, Optional.empty()), true);
