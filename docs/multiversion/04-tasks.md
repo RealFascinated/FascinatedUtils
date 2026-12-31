@@ -179,7 +179,7 @@ No release with more than one jar may happen before CP9.
 ### P1-T05 Frozen performance and screenshot baseline
 - **Objective:** a fixed reference for every later comparison.
 - **Prerequisites:** P1-T01 done, idle machine with display, ImageMagick for comparison.
-- **Files:** new `scripts/shots-compare.sh`; output in `docs/multiversion/baseline/26.3/` (reports and PNGs; no logs or configs).
+- **Files:** new `scripts/shots-compare.sh`; output kept outside git in a local directory (reports and PNGs; never committed).
 - **Changes:** write `shots-compare.sh <golden> <candidate>`: per PNG `compare -metric AE`, exit 1 on any missing file or differing count above a `--tolerance` flag. Record: coverage output, 3-launch full world report (`scripts/perf-history.sh 3 --world full`), micro report (`-Dalumite.perf.run=baseline`), allocation run, `scripts/perf-deep.sh 5 10`, UI shots. Note the baseline commit SHA.
 - **Constraints:** no code change to the mod; baseline is never regenerated to hide a regression.
 - **Guidance:** run shots twice and set the tolerance from the run-to-run noise; list scenes that are inherently animated.
