@@ -16,18 +16,13 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
-
 /**
  * Attaches the pause menu, container and world list listeners that replaced the screen mixins.
- * Fabric's per-screen listeners live on the screen instance, and {@code AFTER_INIT} runs again on every resize, so each
- * screen is wired only the first time it initialises. The per-version subclass only supplies the draw hook, because the
+ * Fabric's per-screen listeners live on the screen instance and are rebuilt on every init and resize, so each init
+ * re-wires them. The per-version subclass only supplies the draw hook, because the
  * screen render event and its graphics type differ between game versions.
  */
 public abstract class ScreenEventRegistrarBase {
-    private final Set<Screen> wiredScreens = Collections.newSetFromMap(new WeakHashMap<>());
     private final MinecraftInput input;
     private final UiScale uiScale;
     // Draws the pause menu's button panel; the registrar owns it because only it binds the pause screen's canvas.
@@ -55,9 +50,7 @@ public abstract class ScreenEventRegistrarBase {
             if (screen instanceof SelectWorldScreen) {
                 ModuleRegistry.INSTANCE.getModule(WorldSizeModule.class).ifPresent(WorldSizeModule::refreshSizes);
             }
-            if (wiredScreens.add(screen)) {
-                wireScreen(screen);
-            }
+            wireScreen(screen);
         });
     }
 
