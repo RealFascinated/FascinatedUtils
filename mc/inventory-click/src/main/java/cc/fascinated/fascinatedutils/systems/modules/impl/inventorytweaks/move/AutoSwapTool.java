@@ -9,7 +9,6 @@ import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -69,7 +68,7 @@ public class AutoSwapTool extends Feature<InventoryTweaksModule> {
             }
             else {
                 if (mc.gameMode != null) {
-                    mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, currentSlot, ContainerInput.SWAP, player);
+                    SlotClicker.swap(mc.gameMode, player, slot, currentSlot);
                 }
             }
             return;

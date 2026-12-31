@@ -1,8 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.move;
 
+import cc.fascinated.fascinatedutils.mixininterface.gui.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.Feature;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.Set;
@@ -24,14 +24,14 @@ public class QuickMove extends Feature<InventoryTweaksModule> {
      * @param slot         the slot the drag cursor entered
      * @param slotId       index of the slot in the container menu
      * @param visitedSlots set of already-visited slot indices for this drag
-     * @param clicker      callback to perform the actual slot click
+     * @param screen       the open container screen the click is sent through
      * @return {@code true} if the slot was newly visited and a click was sent
      */
-    public boolean tryVisitSlot(Slot slot, int slotId, Set<Integer> visitedSlots, SlotClickAction clicker) {
+    public boolean tryVisitSlot(Slot slot, int slotId, Set<Integer> visitedSlots, AbstractContainerScreenAccess screen) {
         if (!visitedSlots.add(slotId)) {
             return false;
         }
-        clicker.click(slot, slotId, 0, ContainerInput.QUICK_MOVE);
+        SlotClicker.quickMove(screen, slot, slotId);
         return true;
     }
 }

@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.gesture;
 
+import cc.fascinated.fascinatedutils.mixininterface.gui.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.move.SlotClickAction;
+import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.move.SlotClicker;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.Feature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,9 +26,9 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
      * @param ticks       accumulated scroll ticks (negative = push, positive = pull)
      * @param hoveredSlot the slot currently under the cursor
      * @param menu        the active container menu
-     * @param clicker     callback to perform slot clicks on the screen
+     * @param screen      the open container screen the clicks are sent through
      */
-    public void scroll(int ticks, Slot hoveredSlot, AbstractContainerMenu menu, SlotClickAction clicker) {
+    public void scroll(int ticks, Slot hoveredSlot, AbstractContainerMenu menu, AbstractContainerScreenAccess screen) {
         boolean push = ticks < 0;
         int count = Math.abs(ticks);
         for (int i = 0; i < count; i++) {
@@ -36,7 +36,7 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
                 if (!hoveredSlot.hasItem()) {
                     break;
                 }
-                moveOne(hoveredSlot, true, menu, clicker);
+                moveOne(hoveredSlot, true, menu, screen);
             }
             else {
                 if (!hoveredSlot.hasItem()) {
@@ -47,12 +47,12 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
                 if (source == null) {
                     break;
                 }
-                moveOne(source, true, menu, clicker);
+                moveOne(source, true, menu, screen);
             }
         }
     }
 
-    private void moveOne(Slot source, boolean toOtherSide, AbstractContainerMenu menu, SlotClickAction clicker) {
+    private void moveOne(Slot source, boolean toOtherSide, AbstractContainerMenu menu, AbstractContainerScreenAccess screen) {
         ItemStack sourceStack = source.getItem();
         if (sourceStack.isEmpty()) {
             return;
@@ -69,10 +69,10 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
         int sourceId = menu.slots.indexOf(source);
         int targetId = menu.slots.indexOf(target);
 
-        clicker.click(source, sourceId, 0, ContainerInput.PICKUP);
-        clicker.click(target, targetId, 1, ContainerInput.PICKUP);
+        SlotClicker.pickup(screen, source, sourceId, 0);
+        SlotClicker.pickup(screen, target, targetId, 1);
         if (!Minecraft.getInstance().player.containerMenu.getCarried().isEmpty()) {
-            clicker.click(source, sourceId, 0, ContainerInput.PICKUP);
+            SlotClicker.pickup(screen, source, sourceId, 0);
         }
     }
 

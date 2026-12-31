@@ -92,7 +92,7 @@ public class ContainerPreviewRenderer {
         }
         BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null && !bundle.isEmpty()) {
-            return bundle.itemCopyStream().toList();
+            return BundleItems.copies(bundle);
         }
         return null;
     }

@@ -100,7 +100,7 @@ public class InventoryMouseGestures {
         }
         int slotId = screen.alumite$getMenu().slots.indexOf(hoveredSlot);
         if (slotId >= 0) {
-            boolean visited = quickMove.tryVisitSlot(hoveredSlot, slotId, visitedSlots, screen::alumite$clickSlot);
+            boolean visited = quickMove.tryVisitSlot(hoveredSlot, slotId, visitedSlots, screen);
             if (visited) {
                 didDrag = true;
             }
@@ -155,7 +155,7 @@ public class InventoryMouseGestures {
         }
         scrollAccumulator -= ticks;
 
-        scrollMove.scroll(ticks, hoveredSlot, screen.alumite$getMenu(), screen::alumite$clickSlot);
+        scrollMove.scroll(ticks, hoveredSlot, screen.alumite$getMenu(), screen);
         return false;
     }
 
