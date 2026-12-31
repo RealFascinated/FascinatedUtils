@@ -1,12 +1,8 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract.chat;
 
-import cc.fascinated.fascinatedutils.platform.hud.HudAccess;
 import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
-import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
-import net.minecraft.ChatFormatting;
+import cc.fascinated.fascinatedutils.systems.chat.ChatSearchScreenHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -22,13 +18,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Optional;
-
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
-    private static final int SEARCH_BOX_WIDTH = 150;
-    private static final int SEARCH_BOX_HEIGHT = 14;
-    private static final int SEARCH_BOX_BOTTOM_PADDING = 6;
+    @Unique
+    private static final ChatSearchScreenHooks ALUMITE$CHAT_SEARCH = new ChatSearchScreenHooks();
 
     @Shadow
     protected EditBox input;
@@ -45,18 +38,10 @@ public abstract class ChatScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void alumite$addSearchBox(CallbackInfo ci) {
-        alumite$searchBox = null;
-        Optional<ChatModule> moduleOptional = ModuleRegistry.INSTANCE.getModule(ChatModule.class);
-        if (moduleOptional.isEmpty() || !moduleOptional.get().isEnabled() || !moduleOptional.get().getChatSearch().isEnabled()) {
-            return;
+        alumite$searchBox = ALUMITE$CHAT_SEARCH.createSearchBox(font, input);
+        if (alumite$searchBox != null) {
+            addRenderableWidget(alumite$searchBox);
         }
-        EditBox searchBox = new EditBox(font, input.getX(), input.getY() - SEARCH_BOX_HEIGHT - SEARCH_BOX_BOTTOM_PADDING, SEARCH_BOX_WIDTH, SEARCH_BOX_HEIGHT, Component.translatable("alumite.module.chat.search_hint"));
-        searchBox.setHint(Component.translatable("alumite.module.chat.search_hint").withStyle(ChatFormatting.DARK_GRAY));
-        searchBox.setMaxLength(64);
-        searchBox.setValue(ChatSearch.INSTANCE.getQuery());
-        searchBox.setResponder(query -> ChatSearch.INSTANCE.apply(HudAccess.chat(), query));
-        addRenderableWidget(searchBox);
-        alumite$searchBox = searchBox;
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
@@ -108,8 +93,6 @@ public abstract class ChatScreenMixin extends Screen {
 
     @Inject(method = "removed", at = @At("HEAD"))
     private void alumite$clearSearch(CallbackInfo ci) {
-        if (ChatSearch.INSTANCE.isActive()) {
-            ChatSearch.INSTANCE.apply(HudAccess.chat(), "");
-        }
+        ALUMITE$CHAT_SEARCH.clearSearch();
     }
 }

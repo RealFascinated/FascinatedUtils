@@ -1,6 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.stageddraw.gui;
 
-import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
+import cc.fascinated.fascinatedutils.debug.HudStagedDrawSplitter;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -22,7 +22,7 @@ public abstract class GuiRendererStagedDrawMixin {
     private StagedVertexBuffer.Draw previousDraw;
 
     @Unique
-    private boolean alumite$currentMeshHud;
+    private final HudStagedDrawSplitter alumite$drawSplitter = new HudStagedDrawSplitter();
 
     /**
      * Resets the HUD ownership of the mesh being built at the start of each element pass.
@@ -31,7 +31,7 @@ public abstract class GuiRendererStagedDrawMixin {
      */
     @Inject(method = "addElementsToMeshes", at = @At("HEAD"))
     private void alumite$resetMeshOwner(CallbackInfo callbackInfo) {
-        alumite$currentMeshHud = false;
+        alumite$drawSplitter.resetMeshOwner();
     }
 
     /**
@@ -42,14 +42,8 @@ public abstract class GuiRendererStagedDrawMixin {
      */
     @Inject(method = "addElementToMesh", at = @At("HEAD"))
     private void alumite$splitDrawOnHudChange(GuiElementRenderState elementState, CallbackInfo callbackInfo) {
-        HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
-        if (!profiler.isMeasuring()) {
-            return;
-        }
-        boolean hudElement = profiler.isHudElement(elementState);
-        if (hudElement != alumite$currentMeshHud) {
+        if (alumite$drawSplitter.splitsDrawFor(elementState)) {
             previousDraw = null;
-            alumite$currentMeshHud = hudElement;
         }
     }
 }

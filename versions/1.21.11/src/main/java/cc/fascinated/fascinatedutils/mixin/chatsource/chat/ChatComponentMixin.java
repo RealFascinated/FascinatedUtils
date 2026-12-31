@@ -1,14 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.chatsource.chat;
 
-import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
-import cc.fascinated.fascinatedutils.event.impl.chat.ChatMessageEvent;
 import cc.fascinated.fascinatedutils.mixininterface.gui.ChatComponentAccess;
-import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
-import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
-import cc.fascinated.fascinatedutils.systems.chat.ChatHistory;
-import cc.fascinated.fascinatedutils.systems.chat.ChatSearch;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
+import cc.fascinated.fascinatedutils.systems.chat.ChatMessageHooks;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -24,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
@@ -42,7 +34,7 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
     private List<GuiMessage.Line> trimmedMessages;
 
     @Unique
-    private boolean alumite$reentry;
+    private final ChatMessageHooks alumite$chatMessageHooks = new ChatMessageHooks();
 
     @Unique
     private Predicate<GuiMessage> alumite$visibleMessageFilter;
@@ -55,43 +47,24 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
     private void alumite$onAddMessage(Component contents, @Nullable MessageSignature signature, @Nullable GuiMessageTag tag, CallbackInfo ci) {
-        ChatHistory chatHistory = ModuleRegistry.INSTANCE.getModule(ChatModule.class).orElseThrow().getHistory();
-        if (alumite$reentry || chatHistory.isReplaying()) {
-            ChatSearch.INSTANCE.setAddingMessage(true);
-            return;
-        }
-
-        chatHistory.replayIfNewConnection();
-
-        TextLine original = new MinecraftTextLine(contents);
-        ChatMessageEvent event = new ChatMessageEvent(original);
-        FascinatedEventBus.INSTANCE.postCancellable(event);
-        if (event.isCancelled()) {
+        ChatMessageHooks.AddMessageOutcome outcome = alumite$chatMessageHooks.beforeAddMessage(contents);
+        if (outcome == ChatMessageHooks.AddMessageOutcome.CANCEL) {
             ci.cancel();
             return;
         }
-
-        Optional<ChatModule> moduleOptional = ModuleRegistry.INSTANCE.getModule(ChatModule.class);
-        if (moduleOptional.isPresent() && moduleOptional.get().isEnabled()) {
-            TextLine transformed = moduleOptional.get().transform(original);
-            if (transformed != original) {
-                alumite$reentry = true;
-                try {
-                    addMessage(((MinecraftTextLine) transformed).getContents(), signature, tag);
-                } finally {
-                    alumite$reentry = false;
-                }
-                ci.cancel();
-                return;
+        if (outcome == ChatMessageHooks.AddMessageOutcome.REPLACE) {
+            try {
+                addMessage(alumite$chatMessageHooks.replacementContents(), signature, tag);
+            } finally {
+                alumite$chatMessageHooks.endReplacement();
             }
+            ci.cancel();
         }
-        ChatSearch.INSTANCE.setAddingMessage(true);
     }
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("RETURN"))
     private void alumite$afterAddMessage(Component contents, @Nullable MessageSignature signature, @Nullable GuiMessageTag tag, CallbackInfo ci) {
-        ChatSearch.INSTANCE.setAddingMessage(false);
-        if (ChatSearch.INSTANCE.isActive()) {
+        if (alumite$chatMessageHooks.afterAddMessage()) {
             refreshTrimmedMessages();
         }
     }

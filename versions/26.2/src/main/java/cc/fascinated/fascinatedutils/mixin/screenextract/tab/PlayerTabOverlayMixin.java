@@ -1,9 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract.tab;
 
-import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
-import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tab.TabModule;
+import cc.fascinated.fascinatedutils.systems.tab.TabListHooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,44 +16,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Optional;
-
 @Mixin(PlayerTabOverlay.class)
 public class PlayerTabOverlayMixin {
-
     @Unique
-    private static final int TAB_LIST_MS_PING_EXTRA_COLUMN_PX = 45;
+    private static final TabListHooks ALUMITE$TAB_LIST = new TabListHooks();
 
     @ModifyConstant(constant = @Constant(longValue = 80L), method = "getPlayerInfos")
     private long alumite$modifyCount(long count) {
-        Optional<TabModule> optionalTabModule = ModuleRegistry.INSTANCE.getModule(TabModule.class);
-        if (optionalTabModule.isPresent()) {
-            TabModule tabModule = optionalTabModule.get();
-            if (!tabModule.isEnabled()) {
-                return count;
-            }
-            SliderSetting maxPlayerSlots = tabModule.getMaxPlayerSlots();
-            return maxPlayerSlots.isDefault() ? count : maxPlayerSlots.getValue().longValue();
-        }
-        return count;
+        return ALUMITE$TAB_LIST.maxPlayerSlots(count);
     }
 
     @ModifyConstant(method = "extractRenderState", constant = @Constant(intValue = 13))
     private int alumite$tabListPingColumnWidthWhenMs(int original) {
-        Optional<TabModule> tabModuleOptional = ModuleRegistry.INSTANCE.getModule(TabModule.class);
-        if (tabModuleOptional.isEmpty() || !tabModuleOptional.get().isEnabled() || tabModuleOptional.get().getPingMode().getValue() != TabModule.PingMode.MILLISECONDS) {
-            return original;
-        }
-        return original + TAB_LIST_MS_PING_EXTRA_COLUMN_PX;
+        return ALUMITE$TAB_LIST.pingColumnWidth(original);
     }
 
     @Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true)
     private void alumite$tabPingMode(GuiGraphicsExtractor graphics, int slotWidth, int xo, int yo, PlayerInfo info, CallbackInfo callbackInfo) {
-        Optional<TabModule> tabModuleOptional = ModuleRegistry.INSTANCE.getModule(TabModule.class);
-        if (tabModuleOptional.isEmpty() || !tabModuleOptional.get().isEnabled()) {
+        TabModule tabModule = ALUMITE$TAB_LIST.enabledTabModule();
+        if (tabModule == null) {
             return;
         }
-        switch (tabModuleOptional.get().getPingMode().getValue()) {
+        switch (tabModule.getPingMode().getValue()) {
             case BARS -> {
             }
             case NONE -> callbackInfo.cancel();
@@ -63,9 +45,9 @@ public class PlayerTabOverlayMixin {
                 callbackInfo.cancel();
                 Font textRenderer = Minecraft.getInstance().font;
                 int latency = info.getLatency();
-                Component pingLabel = ((MinecraftTextLine) tabModuleOptional.get().millisecondsPingLine(latency)).getContents();
+                Component pingLabel = ALUMITE$TAB_LIST.millisecondsPingLabel(tabModule, latency);
                 int textX = slotWidth + xo - textRenderer.width(pingLabel) - 1;
-                graphics.text(textRenderer, pingLabel, textX, yo, tabModuleOptional.get().pingColor(latency), true);
+                graphics.text(textRenderer, pingLabel, textX, yo, ALUMITE$TAB_LIST.pingColor(tabModule, latency), true);
             }
         }
     }

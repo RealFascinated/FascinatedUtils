@@ -1,14 +1,9 @@
 package cc.fascinated.fascinatedutils.mixin.screenextract;
 
-import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.systems.pausemenu.PauseMenuHooks;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,15 +18,11 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin {
     @Unique
-    private boolean awaitingConfirm = false;
+    private final PauseMenuHooks alumite$pauseMenuHooks = new PauseMenuHooks();
 
     @Inject(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/CommonComponents;disconnectButtonLabel(Z)Lnet/minecraft/network/chat/Component;", shift = At.Shift.BEFORE))
     private void alumite$addServerListRowBeforeDisconnect(CallbackInfo callbackInfo, @Local(ordinal = 0) GridLayout.RowHelper helper) {
-        if (AlumiteRuntime.INSTANCE.getSettings().getShowServerListInPauseMenu().isEnabled()) {
-            PauseScreen self = (PauseScreen) (Object) this;
-            Minecraft client = Minecraft.getInstance();
-            helper.addChild(Button.builder(Component.translatable("alumite.setting.pause_menu.server_list"), button -> GuiScreens.setCurrentScreen(new JoinMultiplayerScreen(self))).width(204).build(), 2);
-        }
+        alumite$pauseMenuHooks.addServerListRow(helper, (PauseScreen) (Object) this);
     }
 
     /**
@@ -42,27 +33,11 @@ public abstract class PauseScreenMixin {
      */
     @ModifyArgs(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;", ordinal = 1))
     private void alumite$wrapDisconnectWithConfirm(Args args) {
-        if (!AlumiteRuntime.INSTANCE.getSettings().getConfirmDisconnect().isEnabled() || Minecraft.getInstance().hasSingleplayerServer()) {
-            return;
-        }
-
-        Component originalLabel = args.get(0);
-        Button.OnPress original = args.get(1);
-        args.set(1, (Button.OnPress) button -> {
-            if (!this.awaitingConfirm) {
-                this.awaitingConfirm = true;
-                button.setMessage(Component.translatable("alumite.confirm_disconnect").withColor(0xFF5555));
-                return;
-            }
-            button.setMessage(originalLabel);
-            this.awaitingConfirm = false;
-            original.onPress(button);
-        });
+        alumite$pauseMenuHooks.wrapDisconnectWithConfirm(args, 0);
     }
 
     @Inject(method = "createPauseMenu", at = @At("RETURN"))
     private void alumite$resetDisconnectConfirm(CallbackInfo callbackInfo) {
-        // The pause menu is rebuilt on resize and gets a fresh button label, so a pending confirmation must not survive.
-        this.awaitingConfirm = false;
+        alumite$pauseMenuHooks.resetDisconnectConfirm();
     }
 }
