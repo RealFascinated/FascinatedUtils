@@ -15,7 +15,6 @@ import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
-import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
@@ -28,13 +27,13 @@ import java.util.List;
  */
 public class ActionsOverlay {
 
-    private static final int BUTTON_WIDTH = 134;
-    private static final int BUTTON_HEIGHT = 24;
-    private static final int BUTTON_GAP = 4;
+    private static final int BUTTON_WIDTH = 158;
+    private static final int BUTTON_HEIGHT = UiMetrics.CONTROL_HEIGHT;
+    private static final int BUTTON_GAP = 6;
     private static final int BUTTON_RADIUS = UiMetrics.RADIUS;
     private static final int BUTTON_BORDER_INSET = 1;
-    private static final int BUTTON_PADDING = 8;
-    private static final int ICON_SIZE = 12;
+    private static final int BUTTON_PADDING = 10;
+    private static final int ICON_SIZE = 14;
     private static final int RIGHT_MARGIN = 6;
 
     private final List<Action> actions;
@@ -112,7 +111,6 @@ public class ActionsOverlay {
                 .setLeftIcon(action.icon())
                 .setRightIcon(ModUiTextures.CHEVRON_RIGHT.texture())
                 .setIconSize(ICON_SIZE)
-                .setTextSize(TextSize.SMALL)
                 .setHorizontalPadding(BUTTON_PADDING)
                 .setCornerRadius(BUTTON_RADIUS - BUTTON_BORDER_INSET)
                 .setOnPress(action.onClick());
