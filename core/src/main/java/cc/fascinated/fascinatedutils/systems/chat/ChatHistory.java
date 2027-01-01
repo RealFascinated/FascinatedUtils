@@ -23,6 +23,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 @Slf4j
 public class ChatHistory {
@@ -34,6 +37,7 @@ public class ChatHistory {
 
     private static final int MAX_ENTRIES = 100;
     private static final int FLUSH_INTERVAL_TICKS = 200;
+    private static final Executor HISTORY_WRITER = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("Alumite-chat-history").daemon(true).factory());
 
     private final List<TextLine> entries = new ArrayList<>();
     private final List<String> unparsedLines = new ArrayList<>();
@@ -44,6 +48,11 @@ public class ChatHistory {
      * Set when the history file holds bytes this build could not read and could not be backed up, so saving would destroy them.
      */
     private boolean overwriteBlocked;
+    private final Executor writeExecutor;
+    /**
+     * The newest queued write. Each write is chained after the one before, so an older snapshot never replaces a newer one.
+     */
+    private CompletableFuture<Void> pendingWrite = CompletableFuture.completedFuture(null);
 
     /**
      * True while saved messages are being re-added to chat, so they are not transformed or recorded again.
@@ -52,6 +61,11 @@ public class ChatHistory {
     private boolean replaying;
 
     public ChatHistory(Path dataDirectory, ClientView clientView, ChatLog chatLog) {
+        this(dataDirectory, clientView, chatLog, HISTORY_WRITER);
+    }
+
+    ChatHistory(Path dataDirectory, ClientView clientView, ChatLog chatLog, Executor writeExecutor) {
+        this.writeExecutor = writeExecutor;
         this.clientView = clientView;
         this.chatLog = chatLog;
         historyPath = dataDirectory.resolve("chat_history.jsonl");
@@ -109,6 +123,8 @@ public class ChatHistory {
     @EventHandler
     private void onClientStopping(ClientStoppingEvent event) {
         save();
+        // The game is about to exit and the writer is a daemon thread, so wait for every queued write.
+        pendingWrite.join();
     }
 
     private void replay() {
@@ -134,7 +150,10 @@ public class ChatHistory {
         }
     }
 
-    private void save() {
+    /**
+     * Snapshots the history on the calling thread, which the chat codec needs, and queues the disk write.
+     */
+    void save() {
         if (overwriteBlocked) {
             return;
         }
@@ -147,9 +166,15 @@ public class ChatHistory {
         for (String unparsedLine : unparsedLines) {
             content.append(unparsedLine).append(System.lineSeparator());
         }
+        String snapshot = content.toString();
+        pendingWrite = pendingWrite.thenRunAsync(() -> write(snapshot), writeExecutor);
+    }
+
+    private void write(String snapshot) {
         try {
-            AtomicFiles.INSTANCE.writeAtomically(historyPath, content.toString());
-        } catch (IOException exception) {
+            AtomicFiles.INSTANCE.writeAtomically(historyPath, snapshot);
+        } catch (IOException | RuntimeException exception) {
+            // Nothing may escape: a failed stage would stop every later write in the chain.
             log.warn("Failed to save chat history: {}", exception.toString());
         }
     }

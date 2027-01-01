@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.StyledFormat;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
@@ -18,12 +19,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads the sidebar objective from the vanilla client's scoreboard. Scores are sorted in the game's display order.
+ * Reads the sidebar objective from the vanilla client's scoreboard. Scores are sorted in the game's display order. The
+ * scoreboard is fingerprinted once per player tick, not every frame.
  */
 public class MinecraftSidebarView implements SidebarView {
 
+    private final HudInputSignature tickSignature = new HudInputSignature();
+    private Player hashedPlayer;
+    private int hashedTick;
+
     @Override
     public void hashInto(HudInputSignature signature) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            hashedPlayer = null;
+            signature.add(false);
+            return;
+        }
+        if (hashedPlayer != player || hashedTick != player.tickCount) {
+            tickSignature.reset();
+            hashScoreboard(tickSignature);
+            hashedPlayer = player;
+            hashedTick = player.tickCount;
+        }
+        signature.add(tickSignature.value());
+    }
+
+    private void hashScoreboard(HudInputSignature signature) {
         ClientLevel level = Minecraft.getInstance().level;
         Objective objective = level == null ? null : level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
         if (objective == null) {

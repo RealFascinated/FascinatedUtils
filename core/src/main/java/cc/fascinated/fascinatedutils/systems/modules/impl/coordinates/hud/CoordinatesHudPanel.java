@@ -41,6 +41,9 @@ public class CoordinatesHudPanel extends HudPanel {
     private String biomeMarkup;
     private String[] compassLabels;
     private int compassLanguageGeneration;
+    private final DisplayedCoordinate displayedX = new DisplayedCoordinate();
+    private final DisplayedCoordinate displayedY = new DisplayedCoordinate();
+    private final DisplayedCoordinate displayedZ = new DisplayedCoordinate();
 
     public CoordinatesHudPanel(CoordinatesWidget coordinatesWidget, TextService textService, PlayerView playerView) {
         super(coordinatesWidget, textService, "coordinates", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
@@ -85,12 +88,17 @@ public class CoordinatesHudPanel extends HudPanel {
 
     @Override
     protected void hashInputs(HudInputSignature signature) {
-        signature.add(Math.round(coordinatesWidget.coordinatesHudBlockDecimals())).add(coordinatesWidget.coordinatesHudLayout());
+        int decimals = Math.round(coordinatesWidget.coordinatesHudBlockDecimals());
+        signature.add(decimals).add(coordinatesWidget.coordinatesHudLayout());
         if (!playerView.present()) {
             signature.add(false);
             return;
         }
-        signature.add(true).add(playerView.x()).add(playerView.y()).add(playerView.z()).add(compassIndexFromYaw(playerView.yaw()));
+        signature.add(true)
+                .add(displayedX.text(playerView.x(), decimals))
+                .add(displayedY.text(playerView.y(), decimals))
+                .add(displayedZ.text(playerView.z(), decimals))
+                .add(compassIndexFromYaw(playerView.yaw()));
         if (coordinatesWidget.coordinatesHudLayout() != CoordinatesLayout.HORIZONTAL) {
             signature.add(playerView.biome());
         }
@@ -121,9 +129,9 @@ public class CoordinatesHudPanel extends HudPanel {
             return null;
         }
         int decimals = Math.round(coordinatesWidget.coordinatesHudBlockDecimals());
-        RichTextNode xLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.x") + NumberUtils.formatNumber(coordX, decimals));
-        RichTextNode yLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.y") + NumberUtils.formatNumber(coordY, decimals));
-        RichTextNode zLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.z") + NumberUtils.formatNumber(coordZ, decimals));
+        RichTextNode xLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.x") + displayedX.text(coordX, decimals));
+        RichTextNode yLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.y") + displayedY.text(coordY, decimals));
+        RichTextNode zLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.z") + displayedZ.text(coordZ, decimals));
         String[] compassLabels = translatedCompassLabels();
         // The compass column is as wide as the widest direction so the panel does not resize while turning.
         List<RichTextNode> compassCandidates = new ArrayList<>(compassLabels.length);
@@ -153,5 +161,24 @@ public class CoordinatesHudPanel extends HudPanel {
 
     private static RichTextNode plainLine(HudComposeContext context, String text) {
         return RichTextNode.literal(text, context.textShadow());
+    }
+
+    /**
+     * One axis as shown on screen. It is only formatted again when the raw position or the precision changes, so change
+     * detection can compare the displayed text every frame.
+     */
+    private static class DisplayedCoordinate {
+        private double value;
+        private int decimals;
+        private String text;
+
+        private String text(double newValue, int newDecimals) {
+            if (text == null || value != newValue || decimals != newDecimals) {
+                value = newValue;
+                decimals = newDecimals;
+                text = NumberUtils.formatNumber(newValue, newDecimals);
+            }
+            return text;
+        }
     }
 }

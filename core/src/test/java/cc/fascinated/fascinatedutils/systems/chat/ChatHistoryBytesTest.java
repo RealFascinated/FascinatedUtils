@@ -9,9 +9,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -230,6 +236,58 @@ class ChatHistoryBytesTest {
 	}
 
 	/**
+	 * Saving writes nothing on the calling thread, and a later snapshot wins even when the executor runs the newest
+	 * queued task first.
+	 *
+	 * @throws IOException if the test files cannot be read
+	 */
+	@Test
+	void queuedSavesLandInOrder() throws IOException {
+		Deque<Runnable> queued = new ArrayDeque<>();
+		AtomicBoolean runInline = new AtomicBoolean();
+		ChatHistory history = new ChatHistory(temporaryDirectory, null, new TestChatLog(), task -> {
+			if (runInline.get()) {
+				task.run();
+			}
+			else {
+				queued.add(task);
+			}
+		});
+		history.record(new TestLine("older"));
+		history.save();
+		history.record(new TestLine("newer"));
+		history.save();
+
+		Assertions.assertFalse(Files.exists(historyFile()));
+
+		while (!queued.isEmpty()) {
+			queued.removeLast().run();
+		}
+		// This instance stays subscribed to the event bus, so later stops must not wait on a queue nobody drains.
+		runInline.set(true);
+
+		Assertions.assertEquals(expectedFile("older", "newer"), Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * Client stop returns only after the background writes are on disk.
+	 *
+	 * @throws IOException if the test files cannot be read
+	 */
+	@Test
+	void stopWaitsForSlowBackgroundWrites() throws IOException {
+		Executor slowExecutor = CompletableFuture.delayedExecutor(100L, TimeUnit.MILLISECONDS);
+		ChatHistory history = new ChatHistory(temporaryDirectory, null, new TestChatLog(), slowExecutor);
+		history.record(new TestLine("first"));
+		history.save();
+		history.record(new TestLine("last"));
+
+		stopClient();
+
+		Assertions.assertEquals(expectedFile("first", "last"), Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+
+	/**
 	 * A line that is not valid UTF-8 does not stop the other lines from loading. The original bytes are kept in a
 	 * {@code .corrupt} backup, and the next stop saves the readable lines without the bad one.
 	 *
@@ -254,6 +312,7 @@ class ChatHistoryBytesTest {
 	 */
 	@Test
 	void unbackableHistoryIsNotOverwritten() throws IOException {
+		Assumptions.assumeTrue(Files.getFileStore(temporaryDirectory).supportsFileAttributeView("posix"), "a read-only directory needs POSIX permissions");
 		byte[] original = {'o', 'n', 'e', '\n', (byte) 0xFF, '\n'};
 		Files.write(historyFile(), original);
 		Files.setPosixFilePermissions(temporaryDirectory, PosixFilePermissions.fromString("r-x------"));

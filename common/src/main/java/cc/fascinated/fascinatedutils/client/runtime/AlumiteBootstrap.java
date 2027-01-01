@@ -68,6 +68,7 @@ import cc.fascinated.fascinatedutils.common.item.ItemStackSizeCalculator;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tps.TpsWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.WawlaExtensions;
+import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
 import cc.fascinated.fascinatedutils.systems.texture.MinecraftTextureSink;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
@@ -220,11 +221,15 @@ public class AlumiteBootstrap {
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             eventBus.post(new ClientStartedEvent());
-            try {
-                ScreenshotManager.init(screenshotsDirectory(), textureManager);
-            } catch (Throwable throwable) {
-                log.error("Failed to initialise screenshot manager", throwable);
-            }
+            Path screenshotsDirectory = screenshotsDirectory();
+            // A large screenshots folder takes long enough to read that it would stall startup.
+            Constants.EXECUTORS.execute(() -> {
+                try {
+                    ScreenshotManager.init(screenshotsDirectory, textureManager);
+                } catch (Throwable throwable) {
+                    log.error("Failed to initialise screenshot manager", throwable);
+                }
+            });
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             eventBus.post(new ClientStoppingEvent());

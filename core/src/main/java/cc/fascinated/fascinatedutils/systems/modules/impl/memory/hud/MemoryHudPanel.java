@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.memory.hud;
 
+import cc.fascinated.fascinatedutils.Constants;
+import cc.fascinated.fascinatedutils.common.timing.BackgroundSampler;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.color.Colors;
@@ -8,11 +10,15 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.memory.MemoryWidget;
 
 import java.lang.management.ManagementFactory;
-import java.lang.management.MemoryMXBean;
 import java.lang.management.MemoryUsage;
+import java.time.Duration;
 import java.util.List;
 
 public class MemoryHudPanel extends MiniMessageHudPanel {
+
+    // Reading heap usage can stall for milliseconds, so it never runs on the render thread.
+    private final BackgroundSampler<MemoryUsage> heapSampler = new BackgroundSampler<>(
+            () -> ManagementFactory.getMemoryMXBean().getHeapMemoryUsage(), Constants.EXECUTORS, Duration.ofMillis(100));
 
     public MemoryHudPanel(MemoryWidget memoryWidget, TextService textService) {
         super(memoryWidget, textService, "process_memory", HudHostModule.UTILITY_WIDGET_MIN_WIDTH);
@@ -20,8 +26,10 @@ public class MemoryHudPanel extends MiniMessageHudPanel {
 
     @Override
     protected List<String> computeMiniMessageLines(float deltaSeconds, boolean editorMode) {
-        MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
-        MemoryUsage heapUsage = memoryBean.getHeapMemoryUsage();
+        MemoryUsage heapUsage = heapSampler.latest();
+        if (heapUsage == null) {
+            return List.of();
+        }
         long usedBytes = heapUsage.getUsed();
         long maxBytes = heapUsage.getMax();
         if (maxBytes <= 0L) {

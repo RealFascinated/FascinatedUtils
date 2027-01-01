@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads the local player's equipment from the vanilla client. Inventory totals are summed once per player tick, so a
- * frame's fingerprint costs one inventory pass at most.
+ * Reads the local player's equipment from the vanilla client. The equipment is fingerprinted and inventory totals are
+ * summed once per player tick, not every frame.
  */
 public class MinecraftEquipmentView implements EquipmentView {
 
@@ -31,13 +31,27 @@ public class MinecraftEquipmentView implements EquipmentView {
     private final Map<Item, Integer> inventoryTotals = new HashMap<>();
     private int inventoryTotalsTick = -1;
     private Player inventoryTotalsPlayer;
+    private final HudInputSignature tickSignature = new HudInputSignature();
+    private Player hashedPlayer;
+    private int hashedTick;
 
     @Override
     public void hashInto(HudInputSignature signature) {
         Player player = Minecraft.getInstance().player;
         if (player == null) {
+            hashedPlayer = null;
             return;
         }
+        if (hashedPlayer != player || hashedTick != player.tickCount) {
+            tickSignature.reset();
+            hashEquipment(player, tickSignature);
+            hashedPlayer = player;
+            hashedTick = player.tickCount;
+        }
+        signature.add(tickSignature.value());
+    }
+
+    private void hashEquipment(Player player, HudInputSignature signature) {
         for (int rowIndex = 0; rowIndex < ROW_COUNT; rowIndex++) {
             ItemStack stack = stackForRow(player, rowIndex);
             signature.add(stack.isEmpty());

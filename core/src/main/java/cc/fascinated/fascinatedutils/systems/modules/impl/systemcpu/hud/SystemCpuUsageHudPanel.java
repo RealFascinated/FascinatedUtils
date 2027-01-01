@@ -46,7 +46,10 @@ public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
 
     @Override
     protected List<String> computeMiniMessageLines(float deltaSeconds, boolean editorMode) {
-        float systemCpuPercent = systemCpuWidget.sampleSystemCpuPercent();
+        Float systemCpuPercent = systemCpuWidget.latestSystemCpuPercent();
+        if (systemCpuPercent == null) {
+            return List.of();
+        }
         if (!Float.isFinite(systemCpuPercent)) {
             return List.of("<grey>" + hudText("unavailable") + "</grey>");
         }
