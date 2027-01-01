@@ -7,6 +7,9 @@
 - **Interface:** menus follow your GUI scale, so controls are the same size as Minecraft's own
 - **Settings:** the settings screen is redesigned with clearer groups and collapsed sub-settings
 - **Account:** a failed token refresh no longer logs you out
+- **Obfuscated text:** scrambled `&k` text is much faster to draw, so large amounts of it no longer drop your FPS as much
+- **Background FPS:** your framerate is limited to 15 while the game window is in the background, and you can change the limit or turn it off in settings
+- **Turbo rendering:** Turbo no longer hides things you should see, such as distant players, items and armour stands, name tags and glowing outlines behind walls, and leashes
 
 ### Other changes
 - **Interface:** the blur behind Alumite screens no longer shows as coloured noise with some launchers `26.3-26.4.1`
@@ -28,6 +31,11 @@
 - **World size:** the size is no longer cut off in the world list
 - **Scoreboard:** sidebars with a custom server frame are laid out correctly
 - **Turbo rendering:** the Turbo Weather option is removed
+- **Turbo rendering:** mobs behind walls keep their shadows when a shader pack is on
+- **Turbo rendering:** the backs of item frames and maps show again
+- **Turbo rendering:** mobs hidden behind walls no longer freeze their animations
+- **Turbo rendering:** end gateways no longer disappear
+- **Performance:** saving chat history and reading CPU usage no longer cause short stutters
 - **Flight:** the flight speed boost uses your sprint binding
 - **Window:** the window title starts with Alumite and the mod version
 - **Mod list:** Alumite shows its own icon
