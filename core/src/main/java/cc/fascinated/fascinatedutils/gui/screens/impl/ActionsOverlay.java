@@ -6,17 +6,16 @@ import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiHost;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
-import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
+import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
-import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
 
 import java.util.List;
@@ -27,10 +26,13 @@ import java.util.List;
  */
 public class ActionsOverlay {
 
-    private static final int BUTTON_WIDTH = 112;
-    private static final int BUTTON_HEIGHT = UiMetrics.CONTROL_HEIGHT;
-    private static final int PANEL_PADDING = 3;
-    private static final int BUTTON_GAP = 2;
+    private static final int BUTTON_WIDTH = 170;
+    private static final int BUTTON_HEIGHT = 43;
+    private static final int BUTTON_GAP = 6;
+    private static final int BUTTON_RADIUS = 8;
+    private static final int BUTTON_BORDER_INSET = 1;
+    private static final int BUTTON_PADDING = 14;
+    private static final int ICON_SIZE = 16;
     private static final int RIGHT_MARGIN = 6;
 
     private final List<Action> actions;
@@ -77,26 +79,44 @@ public class ActionsOverlay {
         PositionedNode<?> rootNode = new PositionedNode<>().full();
         rootNode.setNodeId("title-root");
 
-        int groupHeight = BUTTON_HEIGHT * actions.size() + BUTTON_GAP * (actions.size() - 1) + 2 * PANEL_PADDING;
-        CardNode panel = new PanelCard()
-                .size(BUTTON_WIDTH + 2 * PANEL_PADDING, groupHeight)
-                .right(RIGHT_MARGIN).alignY(0.5f);
-        panel.setContents(group -> {
-            group.margin(PANEL_PADDING);
-            group.columnGap(BUTTON_GAP);
-            for (Action action : actions) {
-                ButtonNode node = new ButtonNode(() -> translator.translate(action.translationKey()));
-                node.setNodeId(action.id());
-                node.size(BUTTON_WIDTH, BUTTON_HEIGHT);
-                node.setLeftIcon(action.icon());
-                node.setLeftAlignLabel(true);
-                node.setVariant(ButtonNode.ButtonVariant.GHOST);
-                node.setOnPress(action.onClick());
-                group.addChild(node);
-            }
-        });
-        rootNode.addChild(panel);
+        int groupHeight = BUTTON_HEIGHT * actions.size() + BUTTON_GAP * (actions.size() - 1);
+        PositionedNode<?> group = new PositionedNode<>()
+                .size(BUTTON_WIDTH, groupHeight)
+                .right(RIGHT_MARGIN).alignY(0.5f)
+                .columnGap(BUTTON_GAP);
+        for (Action action : actions) {
+            group.addChild(composeButton(action));
+        }
+        rootNode.addChild(group);
         return rootNode;
+    }
+
+    /**
+     * Builds one button as its own glass frame with a ghost button inside, so the button brightens over the frame on
+     * hover and focus while the frame keeps the panel fill and border.
+     *
+     * @param action the action the button shows and runs
+     * @return the framed button
+     */
+    private RectNode composeButton(Action action) {
+        RectNode frame = new RectNode()
+                .setFillResolver(UiTheme::panelFill)
+                .setBorderResolver(UiTheme::panelBorder)
+                .setCornerRadius(BUTTON_RADIUS)
+                .setBackdrop(true)
+                .size(BUTTON_WIDTH, BUTTON_HEIGHT);
+        ButtonNode node = new ButtonNode(() -> translator.translate(action.translationKey()))
+                .setVariant(ButtonNode.ButtonVariant.GHOST)
+                .setLeftIcon(action.icon())
+                .setRightIcon(ModUiTextures.CHEVRON_RIGHT.texture())
+                .setIconSize(ICON_SIZE)
+                .setHorizontalPadding(BUTTON_PADDING)
+                .setCornerRadius(BUTTON_RADIUS - BUTTON_BORDER_INSET)
+                .setOnPress(action.onClick());
+        node.setNodeId(action.id());
+        node.margin(BUTTON_BORDER_INSET);
+        frame.addChild(node);
+        return frame;
     }
 
     /**
