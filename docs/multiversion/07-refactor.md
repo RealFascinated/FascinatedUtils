@@ -130,7 +130,7 @@ Order follows the brief. Dependencies are explicit. Every task ends with the Gat
 
 ## 5. Suspected bugs (recorded, NOT fixed here)
 
-Status as of 2027-01-01: B1-B13, B15, B18-B20 fixed; B14 partial; B16 open; B17 not reproduced.
+Status as of 2027-01-01: B1-B13, B15, B18-B20 fixed; B14 partial; B16 open with toggle-sprint on only; B17 not reproduced.
 
 Each gets its own commit after the refactor step it needs. Source of each claim is in brackets.
 
@@ -149,7 +149,7 @@ Each gets its own commit after the refactor step it needs. Source of each claim 
 - B13 [fixed] Vibrancy replaces spectator post-effects on 1.21.11 and 26.2 (`VibrancyGameRendererMixin:34-51`; A7 bug 2).
 - B14 [partial] 1.21.11 has no frame instrumentation, so perf runs there report empty frame/HUD data (A7 bug 3).
 - B15 [fixed] 1.21.11 + Iris: `debugFilledBox()` has no `assignPipeline` (`FascinatedWorldRenderTypes`; A3 bug 1).
-- B16 [open] GLFW: scancode-only sprint binding is never held (`MinecraftInput`; A3 bug 2).
+- B16 [open, toggle-sprint on only] GLFW: with toggle-sprint on, a scancode-only sprint binding is never held (`MinecraftInput`; A3 bug 2). With toggle-sprint off the flight boost reads `keySprint.isDown()`, which vanilla sets for scancode keys too, so it is fixed there.
 - B17 [not reproduced] 26.4.1 HUD dereferences `frameDeltaTracker` before `update()` (A3 bug 3, unlikely).
 - B18 [fixed] Release: `create-release.yml` runs no `:core:test`, and `workflow_dispatch` has no main-branch guard (A5 B1, B3).
 - B19 [fixed] 26.1.2 `fingerprinted_hooks` omits `GlobalSettingsUniformMixin` (A5 B2; check 26.2 too).

@@ -3,7 +3,7 @@ package cc.fascinated.fascinatedutils.platform.input.binding;
 import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.sdl.SDLMouse;
 
@@ -62,16 +62,13 @@ public class MinecraftInput extends AbstractMinecraftInput {
     }
 
     /**
-     * Checks the physical state of the vanilla sprint binding, independently of toggle mode.
+     * Polls the physical state of the key or mouse button that a key mapping is bound to.
      *
-     * @param client the Minecraft client
+     * @param keyMapping the key mapping whose bound key is polled
      * @return whether its key or button is held
      */
-    public static boolean isSprintPhysicallyHeld(Minecraft client) {
-        if (client.options == null) {
-            return false;
-        }
-        InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(client.options.keySprint);
+    public static boolean isBoundKeyPhysicallyHeld(KeyMapping keyMapping) {
+        InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(keyMapping);
         return switch (boundKey.getType()) {
             case KEYBOARD -> InputConstants.isKeyDown(boundKey.getValue());
             case MOUSE -> (SDLMouse.SDL_GetMouseState((FloatBuffer) null, null) & (1 << (boundKey.getValue() - 1))) != 0;
