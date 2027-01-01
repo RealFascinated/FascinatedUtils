@@ -94,7 +94,7 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         previewRect = new RectNode()
                 .setCornerRadius(UiMetrics.RADIUS)
                 .setFillSupplier(editingColor::getResolvedArgb)
-                .setBorderResolver(UiTheme::inputBorder);
+                .setBorderResolver(UiTheme::controlBorder);
         rainbowLabel = new TextNode(() -> translator.translate("alumite.color_picker.rainbow")).setTextAlign(0f, 0.5f);
         rainbowSwitch = new SwitchNode().setOnChange(editingColor::setRainbow);
         applyButton = new ButtonNode(() -> translator.translate("alumite.color_picker.apply"))

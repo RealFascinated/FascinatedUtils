@@ -116,11 +116,11 @@ public class UiTheme {
     }
 
     /**
-     * Border of text inputs at rest.
+     * Border of text inputs, filled buttons and colour swatches at rest.
      *
      * @return packed ARGB
      */
-    public int inputBorder() {
+    public int controlBorder() {
         return BORDER_SUBTLE;
     }
 

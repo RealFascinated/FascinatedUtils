@@ -35,7 +35,7 @@ public class ColorField extends PositionedNode<ColorField> {
                 .size(UiMetrics.SWATCH_SIZE, UiMetrics.SWATCH_SIZE)
                 .setCornerRadius(UiMetrics.SWATCH_RADIUS)
                 .setFillSupplier(swatchArgb)
-                .setBorderResolver(UiTheme::inputBorder)
+                .setBorderResolver(UiTheme::controlBorder)
                 .alignY(0.5f));
         addChild(new ButtonNode(hex)
                 .setOnPress(onPress)

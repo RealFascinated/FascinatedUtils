@@ -286,7 +286,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
 
         frame.drawRoundedRect(posX, posY, width, height, CORNER_RADIUS, frame.theme().inputFill());
         int borderColor = !text.isEmpty() && !parser.isValid(text)
-                ? frame.theme().inputInvalidBorder() : focused ? frame.theme().focusRing() : isHovered() ? frame.theme().buttonBorderHover() : frame.theme().inputBorder();
+                ? frame.theme().inputInvalidBorder() : focused ? frame.theme().focusRing() : isHovered() ? frame.theme().buttonBorderHover() : frame.theme().controlBorder();
         frame.drawRoundedRectFrame(posX, posY, width, height, CORNER_RADIUS, borderColor, 0, 1);
 
         if (leadingIcon != null) {
