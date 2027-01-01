@@ -33,8 +33,10 @@ public class TextLineLayout {
     }
 
     /**
-     * Soft-wraps plain text like {@link #wrapLines(String, float, boolean, int, ToIntFunction)} and limits the result to a
-     * number of lines. When lines are cut, the last kept line ends in an ellipsis that fits the width.
+     * Soft-wraps plain text to the width and limits the result to a number of lines. Whitespace inside a line is
+     * preserved, whitespace at a wrap point is dropped, words wider than the width are split by code point, and each input
+     * newline starts a new line (a trailing newline yields a trailing empty line). When lines are cut, the last kept line
+     * ends in an ellipsis that fits the width.
      *
      * @param text         the text to wrap; null or empty yields no lines
      * @param maxWidth     the available width in pixels; zero or less disables width wrapping
