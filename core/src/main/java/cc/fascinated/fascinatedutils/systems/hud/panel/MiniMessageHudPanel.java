@@ -73,6 +73,7 @@ public abstract class MiniMessageHudPanel extends HudPanel {
      *
      * @return alignment override, or {@code null} for default
      */
+    @Override
     protected HudAnchorContentAlignment.@Nullable Horizontal hudTextLineHorizontalAlignmentOverride() {
         return null;
     }
