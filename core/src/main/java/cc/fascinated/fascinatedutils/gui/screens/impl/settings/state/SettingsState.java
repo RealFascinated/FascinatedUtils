@@ -1,12 +1,15 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings.state;
 
+import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
 import cc.fascinated.fascinatedutils.gui.core.state.UiStateStore;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.SettingsTabType;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -17,9 +20,9 @@ public class SettingsState {
 
     private final UiStateStore store;
     private final @Nullable Module initialModule;
-    private final String initialTab;
+    private final SettingsTabType initialTab;
 
-    public UiState<String> tab() {
+    public UiState<SettingsTabType> tab() {
         return store.state("tab", initialTab);
     }
 
@@ -41,6 +44,15 @@ public class SettingsState {
 
     public UiState<String> detailSearch() {
         return store.state("detail.search", "");
+    }
+
+    /**
+     * Settings whose sub-settings the player has unfolded. Lives only as long as the screen.
+     *
+     * @return the expanded parent settings
+     */
+    public UiState<Set<Setting<?>>> expandedSettings() {
+        return store.state("settings.expanded", Set.of());
     }
 
     public UiState<Boolean> moduleReset() {

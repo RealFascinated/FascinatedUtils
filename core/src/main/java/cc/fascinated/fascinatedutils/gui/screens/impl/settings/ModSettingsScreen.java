@@ -1,41 +1,44 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingsLayout;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.SettingsState;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.GlobalSettingsTab;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.ModuleDetailTab;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.ModuleGridTab;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.ProfilesTab;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.SettingsTab;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.SettingsTabContext;
-import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
-import cc.fascinated.fascinatedutils.platform.input.key.Key;
-import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
-import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.client.branding.ModBranding;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.CloseButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
+import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
-import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
+import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
-import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
-import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
-import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
-import cc.fascinated.fascinatedutils.platform.gui.screen.UiScreen;
-import cc.fascinated.fascinatedutils.platform.gui.screen.Screens;
-import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
-import net.kyori.adventure.text.Component;
-import cc.fascinated.fascinatedutils.client.branding.ModBranding;
-import cc.fascinated.fascinatedutils.systems.hud.HudManager;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import cc.fascinated.fascinatedutils.gui.node.layout.DividerNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
+import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor.HudEditorScreen;
-import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingsLayout;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.SettingsState;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.ModuleDetailTab;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.ModuleGridTab;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.SettingsTab;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.SettingsTabContext;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.SettingsTabType;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
+import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
+import cc.fascinated.fascinatedutils.platform.gui.screen.Screens;
+import cc.fascinated.fascinatedutils.platform.gui.screen.UiScreen;
+import cc.fascinated.fascinatedutils.platform.input.key.Key;
+import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
+import cc.fascinated.fascinatedutils.systems.hud.HudManager;
+import cc.fascinated.fascinatedutils.systems.modules.Module;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
+import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,26 +49,28 @@ import org.jspecify.annotations.Nullable;
 public class ModSettingsScreen extends UiScreen {
     private final Translator translator;
 
-    public static final String TAB_MODULES = "modules";
-    public static final String TAB_PROFILES = "profiles";
-    public static final String TAB_SETTINGS = "settings";
-
-    private static final int SIDEBAR_PADDING = UiMetrics.SPACE_SM;
-    private static final int WORLD_SCRIM = 0x4D080710;
+    private static final int BRAND_INSET = 18;
+    private static final int NAV_INSET = 12;
+    private static final int NAV_GAP = 7;
+    private static final int NAV_ICON_SIZE = 16;
+    private static final int NAV_BUTTON_HEIGHT = 38;
+    private static final int HUD_BUTTON_BOTTOM_INSET = 14;
+    private static final int WINDOW_INSET = 1;
+    private static final int SIDEBAR_TINT = 0x2E0B0B0B;
 
     /**
      * Tab the next settings screen opens on. Deliberately static: it is session memory that outlives any one screen
      * instance, so reopening the settings returns to the page the player last used.
      */
-    private static String lastTabKey = TAB_MODULES;
+    private static SettingsTabType lastTab = SettingsTabType.MODULES;
 
     /**
      * Chooses the tab the next settings screen opens on.
      *
-     * @param tabKey one of {@link #TAB_MODULES}, {@link #TAB_PROFILES} or {@link #TAB_SETTINGS}
+     * @param tab the tab to open on
      */
-    public static void rememberTab(String tabKey) {
-        lastTabKey = tabKey;
+    public static void rememberTab(SettingsTabType tab) {
+        lastTab = tab;
     }
 
     private final BuildInfo buildInfo;
@@ -94,7 +99,7 @@ public class ModSettingsScreen extends UiScreen {
         this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "color.picker.open");
         this.buildInfo = buildInfo;
         this.fromHudEditor = screens.isOpen(HudEditorScreen.class);
-        this.settingsState = new SettingsState(stateStore, navigateToModule, navigateToModule != null ? TAB_MODULES : lastTabKey);
+        this.settingsState = new SettingsState(stateStore, navigateToModule, navigateToModule != null ? SettingsTabType.MODULES : lastTab);
     }
 
     @Override
@@ -113,27 +118,31 @@ public class ModSettingsScreen extends UiScreen {
         Runnable refresh = () -> revision.set(revision.get() + 1);
         SettingsLayout layout = new SettingsLayout(scale);
         SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator, textInput, this.context.textService());
-        SettingsTab tab = currentTab(context);
+        SettingsTab tab = settingsState.tab().get().create(context, settings);
 
         PositionedNode<?> root = new PositionedNode<>().full();
-        root.addChild(new RectNode().setFillArgb(WORLD_SCRIM).full());
 
         CardNode window = new PanelCard().size(layout.getWindowWidth(), layout.getWindowHeight());
+        window.addChild(new SidebarTintNode());
+        window.addChild(new DividerNode().left(SettingsLayout.SIDEBAR_WIDTH - SettingsLayout.DIVIDER_THICKNESS).top(0).bottom(0)
+                .width(SettingsLayout.DIVIDER_THICKNESS));
         window.setContents(body -> {
-            body.margin(SettingsLayout.WINDOW_PADDING);
-            body.rowGap(SettingsLayout.WINDOW_PADDING);
-            body.addChild(buildSidebar());
-            PositionedNode<?> main = new PositionedNode<>().width(layout.getMainWidth()).height(layout.getWindowHeight() - 2 * SettingsLayout.WINDOW_PADDING);
-            main.columnGap(SettingsLayout.GAP);
-            PositionedNode<?> header = new PositionedNode<>().fullWidth().height(SettingsLayout.CONTROL_HEIGHT).rowGap(SettingsLayout.GAP);
-            tab.buildHeader(header);
-            header.addChild(new CloseButton(translator, this::closeShell).size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT));
-            main.addChild(header);
-            PositionedNode<?> contents = new PositionedNode<>().fullWidth().height(layout.getContentHeight());
-            contents.columnGap(SettingsLayout.GAP);
-            main.addChild(contents);
-            body.addChild(main);
+            body.columnGap(0);
+            body.addChild(buildBarRow(layout, tab));
+            body.addChild(new DividerNode().fullWidth().height(SettingsLayout.DIVIDER_THICKNESS));
+            PositionedNode<?> bodyRow = new PositionedNode<>().fullWidth()
+                    .height(layout.getWindowHeight() - UiMetrics.BAR_HEIGHT - SettingsLayout.DIVIDER_THICKNESS)
+                    .rowGap(0);
+            bodyRow.addChild(buildSidebar());
+            PositionedNode<?> main = new PositionedNode<>().width(layout.getMainWidth()).fullHeight();
+            PositionedNode<?> contents = new PositionedNode<>()
+                    .left(SettingsLayout.CONTENT_PADDING_X).right(SettingsLayout.CONTENT_PADDING_X)
+                    .top(SettingsLayout.CONTENT_PADDING_Y);
+            contents.columnGap(SettingsLayout.CELL_GAP_Y);
             tab.buildContents(contents);
+            main.addChild(contents);
+            bodyRow.addChild(main);
+            body.addChild(bodyRow);
         });
         window.center();
         root.addChild(window);
@@ -143,17 +152,6 @@ public class ModSettingsScreen extends UiScreen {
             root.addChild(colorPickerPopup);
         }
         return root;
-    }
-
-    private SettingsTab currentTab(SettingsTabContext context) {
-        return switch (settingsState.tab().get()) {
-            case TAB_PROFILES -> new ProfilesTab(context, translator);
-            case TAB_SETTINGS -> new GlobalSettingsTab(context, translator, settings);
-            default -> {
-                Module module = settingsState.openModule().get();
-                yield module != null ? new ModuleDetailTab(context, translator, module) : new ModuleGridTab(context, translator, settings);
-            }
-        };
     }
 
     @Override
@@ -167,7 +165,7 @@ public class ModSettingsScreen extends UiScreen {
         else if (settingsState.profilePopupOpen()) {
             settingsState.closeProfilePopups();
         }
-        else if (settingsState.tab().get().equals(TAB_MODULES) && settingsState.openModule().get() != null) {
+        else if (settingsState.tab().get() == SettingsTabType.MODULES && settingsState.openModule().get() != null) {
             settingsState.openModule().set(null);
         }
         else {
@@ -177,50 +175,108 @@ public class ModSettingsScreen extends UiScreen {
 
     @Override
     public boolean dispatch(UiEvent event) {
-        if (event instanceof UiEvent.KeyPress press && press.key() == Key.F && (press.modifiers() & Modifiers.CONTROL) != 0 && settingsState.tab().get().equals(TAB_MODULES)) {
+        if (event instanceof UiEvent.KeyPress press && press.key() == Key.F && (press.modifiers() & Modifiers.CONTROL) != 0 && settingsState.tab().get() == SettingsTabType.MODULES) {
             stateStore.requestFocus(settingsState.openModule().get() == null ? ModuleGridTab.SEARCH_NODE_ID : ModuleDetailTab.SEARCH_NODE_ID);
             return true;
         }
         return super.dispatch(event);
     }
 
+    /**
+     * Builds the top row: the brand over the sidebar and the tab header over the main column. Both share one bar height
+     * so the divider beneath them runs continuously.
+     *
+     * @param layout the window geometry
+     * @param tab the tab whose header controls go in the main half of the bar
+     * @return the bar row
+     */
+    private PositionedNode<?> buildBarRow(SettingsLayout layout, SettingsTab tab) {
+        PositionedNode<?> barRow = new PositionedNode<>().fullWidth().height(UiMetrics.BAR_HEIGHT).rowGap(0);
+        PositionedNode<?> brand = new PositionedNode<>().width(SettingsLayout.SIDEBAR_WIDTH).fullHeight();
+        brand.addChild(new TextNode(() -> translator.translate(titleKey(), buildInfo.modVersion()))
+                .setBold(true)
+                .setTextSize(TextSize.BRAND)
+                .setTextAlign(0f, 0.5f)
+                .left(BRAND_INSET).right(BRAND_INSET)
+                .height(SettingsLayout.CONTROL_HEIGHT)
+                .alignY(0.5f));
+        barRow.addChild(brand);
+        PositionedNode<?> mainBar = new PositionedNode<>().width(layout.getMainWidth()).fullHeight();
+        PositionedNode<?> header = new PositionedNode<>()
+                .left(SettingsLayout.CONTENT_PADDING_X).right(SettingsLayout.CONTENT_PADDING_X + ScrollColumnNode.SCROLLBAR_RESERVE)
+                .height(SettingsLayout.CONTROL_HEIGHT)
+                .alignY(0.5f)
+                .rowGap(IconSlot.ROW_GAP);
+        tab.buildHeader(header);
+        header.addChild(new IconSlot(new CloseButton(translator, this::closeShell)));
+        mainBar.addChild(header);
+        barRow.addChild(mainBar);
+        return barRow;
+    }
+
+    /**
+     * Builds the sidebar column: the tab buttons at the top and the HUD layout button pinned to the bottom. The tint
+     * and the vertical divider belong to the window, so this column paints nothing itself.
+     *
+     * @return the sidebar column
+     */
     private PositionedNode<?> buildSidebar() {
-        CardNode sidebar = new CardNode().width(SettingsLayout.SIDEBAR_WIDTH).fullHeight();
-        sidebar.setFillResolver(UiTheme::inputFill);
-        sidebar.setNoBorder();
-        sidebar.setContents(rail -> {
-            rail.left(SIDEBAR_PADDING).right(SIDEBAR_PADDING).top(0).bottom(SIDEBAR_PADDING);
-            rail.columnGap(UiMetrics.SPACE_XS);
-            rail.addChild(new TextNode(() -> translator.translate(titleKey(), buildInfo.modVersion()))
-                    .setBold(true)
-                    .setTextAlign(0f, 0.5f)
-                    .fullWidth()
-                    .height(SettingsLayout.CONTROL_HEIGHT));
-            // Zero-height row adds one more gap so the first nav item lines up with the content below the header.
-            rail.addChild(new PositionedNode<>().fullWidth().height(0));
-            rail.addChild(navButton("alumite.setting.shell.tab_modules", TAB_MODULES, ModUiTextures.LAYOUT_GRID.texture()));
-            rail.addChild(navButton("alumite.setting.shell.tab_profiles", TAB_PROFILES, ModUiTextures.PENCIL.texture()));
-            rail.addChild(navButton("alumite.setting.shell.tab_settings", TAB_SETTINGS, ModUiTextures.SETTINGS.texture()));
-        });
+        PositionedNode<?> sidebar = new PositionedNode<>().width(SettingsLayout.SIDEBAR_WIDTH).fullHeight();
+        PositionedNode<?> rail = new PositionedNode<>().left(NAV_INSET).right(NAV_INSET).top(NAV_INSET).bottom(HUD_BUTTON_BOTTOM_INSET);
+        rail.columnGap(NAV_GAP);
+        for (SettingsTabType tab : SettingsTabType.values()) {
+            rail.addChild(navButton(tab));
+        }
+        rail.addChild(new SpacerNode());
         ButtonNode hudEditor = new ButtonNode(() -> translator.translate("alumite.setting.shell.edit_hud_layout"))
-                .setVariant(ButtonNode.ButtonVariant.DEFAULT)
+                .setVariant(ButtonNode.ButtonVariant.GHOST)
+                .setTextSize(TextSize.SMALL)
                 .setOnPress(() -> leaveShell(() -> hudManager.setEditMode(true)));
-        hudEditor.left(SIDEBAR_PADDING).right(SIDEBAR_PADDING).bottom(SIDEBAR_PADDING).height(SettingsLayout.CONTROL_HEIGHT);
-        sidebar.addChild(hudEditor);
+        hudEditor.fullWidth().height(NAV_BUTTON_HEIGHT);
+        rail.addChild(hudEditor);
+        sidebar.addChild(rail);
         return sidebar;
     }
 
-    private ButtonNode navButton(String translationKey, String tabKey, TextureRef icon) {
-        ButtonNode button = new ButtonNode(() -> translator.translate(translationKey))
-                .setLeftIcon(icon)
-                .setVariant(() -> settingsState.tab().get().equals(tabKey) ? ButtonNode.ButtonVariant.PRIMARY : ButtonNode.ButtonVariant.GHOST)
+    private ButtonNode navButton(SettingsTabType tab) {
+        ButtonNode button = new ButtonNode(() -> translator.translate(tab.getTitleKey()))
+                .setLeftIcon(tab.getIcon().texture())
+                .setIconSize(NAV_ICON_SIZE)
+                .setVariant(() -> settingsState.tab().get() == tab ? ButtonNode.ButtonVariant.SELECTED : ButtonNode.ButtonVariant.GHOST)
                 .setOnPress(() -> {
-                    lastTabKey = tabKey;
+                    lastTab = tab;
                     settingsState.openModule().set(null);
-                    settingsState.tab().set(tabKey);
+                    settingsState.tab().set(tab);
                 });
-        button.fullWidth().height(SettingsLayout.CONTROL_HEIGHT);
+        button.fullWidth().height(NAV_BUTTON_HEIGHT);
         return button;
+    }
+
+    /**
+     * Paints the tint behind the sidebar column, from the top edge to the bottom edge of the window, so the brand row and
+     * the navigation rail share one tone. The tint is inset from the window outline and rounded on the left only, so it
+     * follows the window's rounded corners without poking past them.
+     */
+    private static class SidebarTintNode extends PositionedNode<SidebarTintNode> {
+
+        /**
+         * Positions the tint over the sidebar column inside the window outline, ending at the vertical divider.
+         */
+        SidebarTintNode() {
+            left(WINDOW_INSET).top(WINDOW_INSET).bottom(WINDOW_INSET).width(SettingsLayout.SIDEBAR_WIDTH - WINDOW_INSET);
+        }
+
+        /**
+         * Paints the tint with the left corners rounded to follow the window.
+         *
+         * @param renderFrame the active renderer
+         * @param deltaSeconds seconds since the previous frame, unused by the tint
+         */
+        @Override
+        protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
+            renderFrame.fillRoundedRect(bounds().positionX(), bounds().positionY(), bounds().width(), bounds().height(),
+                    UiMetrics.PANEL_RADIUS - WINDOW_INSET, SIDEBAR_TINT, RectCornerRoundMask.LEFT);
+        }
     }
 
     private void closeShell() {

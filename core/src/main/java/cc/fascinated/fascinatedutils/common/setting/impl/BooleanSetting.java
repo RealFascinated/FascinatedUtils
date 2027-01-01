@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 public class BooleanSetting extends Setting<Boolean> {
     private BooleanSetting(Builder builder) {
         super(builder);
@@ -26,6 +28,19 @@ public class BooleanSetting extends Setting<Boolean> {
      */
     public boolean isDisabled() {
         return !isEnabled();
+    }
+
+    /**
+     * A disabled toggle hides its sub-settings, so they get no rows and are not searched.
+     *
+     * @return the sub-settings shown while this toggle is on, otherwise none
+     */
+    @Override
+    public List<Setting<?>> getVisibleSubSettings() {
+        if (isDisabled()) {
+            return List.of();
+        }
+        return super.getVisibleSubSettings();
     }
 
     @Override

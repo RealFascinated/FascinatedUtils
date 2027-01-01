@@ -1,32 +1,32 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab;
 
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingsLayout;
-import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.SettingsState;
-import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
+import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
-import cc.fascinated.fascinatedutils.gui.components.SurfaceCard;
+import cc.fascinated.fascinatedutils.gui.components.content.ListRow;
+import cc.fascinated.fascinatedutils.gui.core.state.UiState;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
-import cc.fascinated.fascinatedutils.gui.core.state.UiState;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
-import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
-import cc.fascinated.fascinatedutils.gui.node.popup.ConfirmPopupNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
-import cc.fascinated.fascinatedutils.gui.node.popup.TextPromptPopupNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
+import cc.fascinated.fascinatedutils.gui.node.popup.ConfirmPopupNode;
+import cc.fascinated.fascinatedutils.gui.node.popup.TextPromptPopupNode;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingsLayout;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.SettingsState;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.config.impl.profiles.Profile;
-import lombok.RequiredArgsConstructor;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
 
 /**
  * The profile manager page: lists profiles and owns the create, rename and delete popups.
@@ -35,6 +35,8 @@ import java.util.function.Consumer;
 public class ProfilesTab implements SettingsTab {
 
     private static final String NAME_NODE_ID = "profile.name";
+    // Holds the Use button and the Active label, so both line up down the list.
+    private static final int STATUS_WIDTH = 52;
 
     private final SettingsTabContext context;
     private final Translator translator;
@@ -42,13 +44,13 @@ public class ProfilesTab implements SettingsTab {
     @Override
     public void buildHeader(PositionedNode<?> header) {
         SettingsState state = context.getState();
-        header.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.tab_profiles")).setBold(true).alignY(0.5f));
+        header.addChild(new TextNode(() -> translator.translate(SettingsTabType.PROFILES.getTitleKey())).setBold(true).setTextSize(TextSize.TITLE).alignY(0.5f));
         header.addChild(new SpacerNode());
         header.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.new_profile_button"))
                 .setLeftIcon(ModUiTextures.PLUS.texture())
                 .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                 .height(SettingsLayout.CONTROL_HEIGHT)
-                .setOnPress(() -> openNamePrompt(state.profileCreate()::set, ""))); 
+                .setOnPress(() -> openNamePrompt(state.profileCreate()::set, "")));
     }
 
     @Override
@@ -59,28 +61,26 @@ public class ProfilesTab implements SettingsTab {
                 ModConfig.profiles().isDefaultProfile(right.getProfileId()), ModConfig.profiles().isDefaultProfile(left.getProfileId())));
         UUID activeId = ModConfig.profiles().getActiveProfileId().orElse(null);
 
-        ScrollColumnNode list = new ScrollColumnNode().setGap(SettingsLayout.GAP).persistScroll("profiles.list");
-        if (profiles.isEmpty()) {
-            list.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.profiles_empty")).setColorResolver(UiTheme::textMuted));
-        }
+        int listWidth = context.getLayout().getListWidth();
+        int nameWidth = ListRow.remainingWidth(listWidth, STATUS_WIDTH, IconSlot.WIDTH, IconSlot.WIDTH);
+        ScrollColumnNode list = new ScrollColumnNode().setGap(UiMetrics.LIST_ROW_GAP).setContentBottomPadding(SettingsLayout.CONTENT_PADDING_Y)
+                .alwaysReserveScrollbar().persistScroll("profiles.list");
         for (Profile profile : profiles) {
             UUID profileId = profile.getProfileId();
             boolean active = profileId.equals(activeId);
             boolean isDefault = ModConfig.profiles().isDefaultProfile(profileId);
-            CardNode profileCard = new SurfaceCard().height(UiMetrics.LIST_ROW_HEIGHT).fullWidth();
-            profileCard.setBorderResolver(theme -> active ? theme.accent() : theme.borderSubtle());
-            profileCard.setContents(row -> {
-                row.rowGap(SettingsLayout.GAP);
-                row.left(UiMetrics.SPACE_MD).right(UiMetrics.SPACE_SM);
-                row.addChild(new TextNode(profile::getProfileName).setBold(true).alignY(0.5f));
+            ListRow profileRow = new ListRow();
+            profileRow.fullWidth();
+            profileRow.setItems(row -> {
+                row.addChild(ListRow.name(profile::getProfileName, nameWidth));
                 if (active) {
                     row.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.profile_active"))
-                            .setColorResolver(UiTheme::success).alignY(0.5f));
+                            .setColorResolver(UiTheme::textMuted)
+                            .width(STATUS_WIDTH).alignY(0.5f));
                 }
-                row.addChild(new SpacerNode());
-                if (!active) {
+                else {
                     row.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.profile_use"))
-                            .height(SettingsLayout.CONTROL_HEIGHT)
+                            .size(STATUS_WIDTH, UiMetrics.COMPACT_CONTROL_HEIGHT)
                             .alignY(0.5f)
                             .setOnPress(() -> {
                                 if (ModConfig.profiles().switchActiveProfile(profileId)) {
@@ -88,23 +88,25 @@ public class ProfilesTab implements SettingsTab {
                                 }
                             }));
                 }
-                if (!isDefault) {
-                    row.addChild(new ButtonNode()
-                            .setIconCenter(ModUiTextures.PENCIL.texture())
-                            .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
-                            .alignY(0.5f)
-                            .setOnPress(() -> openNamePrompt(open -> state.profileRename().set(open ? profileId : null), profile.getProfileName()))
-                            .setTooltip(() -> translator.translate("alumite.setting.shell.profile_rename_tooltip")));
-                    row.addChild(new ButtonNode()
-                            .setIconCenter(ModUiTextures.TRASH.texture())
-                            .setVariant(ButtonNode.ButtonVariant.DANGER)
-                            .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
-                            .alignY(0.5f)
-                            .setOnPress(() -> state.profileDelete().set(profileId))
-                            .setTooltip(() -> translator.translate("alumite.setting.shell.profile_delete_button")));
+                if (isDefault) {
+                    // The default profile has no actions; the blanks keep its status in the same column.
+                    row.addChild(new PositionedNode<>().width(IconSlot.WIDTH));
+                    row.addChild(new PositionedNode<>().width(IconSlot.WIDTH));
+                    return;
                 }
+                ButtonNode rename = new ButtonNode()
+                        .setIconCenter(ModUiTextures.PENCIL.texture())
+                        .setOnPress(() -> openNamePrompt(open -> state.profileRename().set(open ? profileId : null), profile.getProfileName()));
+                rename.setTooltip(() -> translator.translate("alumite.setting.shell.profile_rename_tooltip"));
+                row.addChild(new IconSlot(rename));
+                ButtonNode delete = new ButtonNode()
+                        .setIconCenter(ModUiTextures.TRASH.texture())
+                        .setLabelColorResolver(UiTheme::danger)
+                        .setOnPress(() -> state.profileDelete().set(profileId));
+                delete.setTooltip(() -> translator.translate("alumite.setting.shell.profile_delete_button"));
+                row.addChild(new IconSlot(delete));
             });
-            list.addChild(profileCard);
+            list.addChild(profileRow);
         }
         contents.addChild(new ScrollHost(list, context.getLayout().getContentHeight()));
     }

@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.debug.integration.scene.impl.gui;
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModSettingsScreen;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab.SettingsTabType;
 import cc.fascinated.fascinatedutils.gui.screens.impl.waypoint.CreateEditWaypointScreen;
 import cc.fascinated.fascinatedutils.gui.screens.impl.waypoint.WaypointsScreen;
 import cc.fascinated.fascinatedutils.platform.client.player.MinecraftPlayerActions;
@@ -32,10 +33,10 @@ public class ScreenScenes {
     public List<ScreenScene> scenes() {
         return List.of(
                 new ScreenScene("pause", "Vanilla pause menu with the mod's buttons and actions overlay", () -> new PauseScreen(true)),
-                settings("settings", "Mod settings screen", ModSettingsScreen.TAB_MODULES, null),
-                settings("settings_detail", "Module settings page", ModSettingsScreen.TAB_MODULES, ArmorModule.class),
-                settings("settings_profiles", "Profiles tab", ModSettingsScreen.TAB_PROFILES, null),
-                settings("settings_global", "Global settings tab", ModSettingsScreen.TAB_SETTINGS, null),
+                settings("settings", "Mod settings screen", SettingsTabType.MODULES, null),
+                settings("settings_detail", "Module settings page", SettingsTabType.MODULES, ArmorModule.class),
+                settings("settings_profiles", "Profiles tab", SettingsTabType.PROFILES, null),
+                settings("settings_global", "Global settings tab", SettingsTabType.SETTINGS, null),
                 new ScreenScene("hud_editor", "HUD editor with every panel", () -> {
                     runtime.getHudManager().markEditModeActive();
                     return guiScreens.hostStandalone(runtime.getHudManager().createEditorScreen());
@@ -51,7 +52,7 @@ public class ScreenScenes {
         );
     }
 
-    private ScreenScene settings(String name, String description, String tab, Class<? extends Module> moduleType) {
+    private ScreenScene settings(String name, String description, SettingsTabType tab, Class<? extends Module> moduleType) {
         return new ScreenScene(name, description, () -> {
             Module module = moduleType == null ? null : ModuleRegistry.INSTANCE.getModule(moduleType).orElseThrow();
             ModSettingsScreen.rememberTab(tab);

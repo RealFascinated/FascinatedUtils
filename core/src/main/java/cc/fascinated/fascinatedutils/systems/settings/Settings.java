@@ -72,21 +72,18 @@ public class Settings {
     private final BooleanSetting reduceMacOSResolution = BooleanSetting.builder().id("reduce_mac_os_resolution")
             .defaultValue(false)
             .locked(() -> !MAC_OS)
-            .lockedReason(() -> getTranslator().translate("alumite.setting.lock_reason.requires_mac_os"))
             .categoryDisplayKey(CATEGORY_PERFORMANCE)
             .build();
 
     private final BooleanSetting turboEntities = BooleanSetting.builder().id("turbo_entities")
             .defaultValue(true)
             .locked(() -> !isSupported(Capability.ENTITY_CULLING))
-            .lockedReason(() -> unavailableReason(Capability.ENTITY_CULLING))
             .categoryDisplayKey(CATEGORY_TURBO_RENDERING)
             .build();
 
     private final BooleanSetting turboParticles = BooleanSetting.builder().id("turbo_particles")
             .defaultValue(true)
             .locked(() -> !isSupported(Capability.PARTICLE_CULLING))
-            .lockedReason(() -> unavailableReason(Capability.PARTICLE_CULLING))
             .categoryDisplayKey(CATEGORY_TURBO_RENDERING)
             .build();
 
@@ -134,16 +131,6 @@ public class Settings {
      */
     private boolean isSupported(Capability capability) {
         return capabilities.supports(capability);
-    }
-
-    /**
-     * Translates why a capability is unavailable, for the greyed-out settings that need it.
-     *
-     * @param capability the capability the setting needs
-     * @return the translated reason, or an empty string when the capability is supported
-     */
-    private String unavailableReason(Capability capability) {
-        return capabilities.unavailableReason(capability).map(getTranslator()::translate).orElse("");
     }
 
     private void addSetting(Setting<?> setting) {
