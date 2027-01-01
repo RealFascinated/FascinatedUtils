@@ -10,7 +10,6 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu.SystemCpuUsageWidget;
 
 import java.util.List;
-import java.util.Locale;
 
 public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
 
@@ -56,6 +55,6 @@ public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
         int roundedPercent = Math.round(clampedPercent);
         BooleanSetting useCpuColorSetting = systemCpuWidget.getUseCpuColor();
         int color = useCpuColorSetting.isEnabled() ? cpuColorArgb(clampedPercent) : 0xFFFFFFFF;
-        return List.of("<color:" + Colors.rgbHex(color) + "><white>" + String.format(Locale.ENGLISH, hudText("usage"), roundedPercent));
+        return List.of("<color:" + Colors.rgbHex(color) + "><white>" + hudHostModule().getTranslator().translate(hudHostModule().translationKey("hud.usage"), roundedPercent));
     }
 }

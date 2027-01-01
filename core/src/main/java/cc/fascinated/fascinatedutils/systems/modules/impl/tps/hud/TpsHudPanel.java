@@ -30,7 +30,7 @@ public class TpsHudPanel extends MiniMessageHudPanel {
             return List.of(tpsLine);
         }
         int roundedMspt = Math.round(mspt);
-        return List.of(tpsLine + " " + String.format(Locale.ENGLISH, hudText(approximate ? "mspt_approximate" : "mspt"), roundedMspt));
+        return List.of(tpsLine + " " + hudHostModule().getTranslator().translate(hudHostModule().translationKey(approximate ? "hud.mspt_approximate" : "hud.mspt"), roundedMspt));
     }
 
     @Override
