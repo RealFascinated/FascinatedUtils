@@ -1,27 +1,12 @@
 name: Create Release
 
+# Started by the release skill (.claude/skills/release), never by a push.
 # One release per commit holding every target's jar, or none (D18). Jars are never replaced once published.
 
 permissions:
   contents: read
 
 on:
-  push:
-    paths:
-      - "core/**"
-      - "common/**"
-      - "versions/**"
-      - "build-logic/**"
-      - "gradle/**"
-      - "**/*.gradle"
-      - "**/*.gradle.kts"
-      - "gradle.properties"
-      - "scripts/release-manifest.py"
-      - "THIRD-PARTY-NOTICES.txt"
-      - "LICENSE.txt"
-      - ".github/workflows/create-release.yml"
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       allow_partial:
@@ -29,7 +14,7 @@ on:
         type: boolean
         default: false
 
-# Only one release runs at a time; a second push waits instead of racing for the same tag.
+# Only one release runs at a time; a second run waits instead of racing for the same tag.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -153,6 +138,24 @@ jobs:
           python3 -I scripts/release-manifest.py "${ARGS[@]}"
           cat "$RELEASE_DIR/manifest.json"
 
+      # Release body: the CHANGELOG bullets new since the previous build tag. Written outside RELEASE_DIR because
+      # everything in that directory is uploaded as an asset. A missing tag or changelog means no previous bullets.
+      - name: Generate release notes
+        run: |
+          set -euo pipefail
+          PREVIOUS_TAG="$(git describe --tags --match 'build-*' --abbrev=0 HEAD^ 2>/dev/null || true)"
+          PREVIOUS_CHANGELOG="$RUNNER_TEMP/previous-CHANGELOG.md"
+          : > "$PREVIOUS_CHANGELOG"
+          if [ -n "$PREVIOUS_TAG" ] && git cat-file -e "$PREVIOUS_TAG:CHANGELOG.md" 2>/dev/null; then
+            git show "$PREVIOUS_TAG:CHANGELOG.md" > "$PREVIOUS_CHANGELOG"
+          fi
+          python3 -I scripts/release-notes.py \
+            --changelog CHANGELOG.md \
+            --previous "$PREVIOUS_CHANGELOG" \
+            --build "$BUILD" \
+            --output "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
+
       - name: Create and push tag
         id: tag
         run: |
@@ -182,7 +185,7 @@ jobs:
             RELEASE_ID="$(gh api -X POST "repos/$GH_REPO/releases" \
               -f tag_name="$TAG" \
               -f name="Release $TAG" \
-              -f body="Automated release for commit $GITHUB_SHA" \
+              -F body=@"$RUNNER_TEMP/release-notes.md" \
               -F draft=true \
               -F prerelease=false \
               --jq .id)"
@@ -209,7 +212,9 @@ jobs:
             echo "Uploaded $ASSET_NAME to GitHub"
           done
 
-          gh api -X PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false > /dev/null
+          gh api -X PATCH "repos/$GH_REPO/releases/$RELEASE_ID" \
+            -F body=@"$RUNNER_TEMP/release-notes.md" \
+            -F draft=false > /dev/null
           echo "Published GitHub release $TAG"
 
       # Mirrors the GitHub release to Forgejo. Runs last so a Forgejo failure
@@ -233,7 +238,6 @@ jobs:
           API_URL="$FORGEJO_BASE_URL/api/v1/repos/$FORGEJO_REPO"
           GIT_URL="$FORGEJO_BASE_URL/$FORGEJO_REPO.git"
           RELEASE_NAME="Release $TAG"
-          RELEASE_BODY="$(printf 'Automated release for commit %s\n' "$GITHUB_SHA")"
 
           # Auth lives in files and git env vars so the token never appears in argv or logs.
           WORK_DIR="$(mktemp -d)"
@@ -275,7 +279,7 @@ jobs:
             echo "Forgejo release for $TAG already exists"
           elif [ "$STATUS_CODE" = "404" ]; then
             # Created as a draft so it stays hidden until every asset is attached.
-            jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" \
+            jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --rawfile body "$RUNNER_TEMP/release-notes.md" \
               '{tag_name: $tag, name: $name, body: $body, draft: true, prerelease: false}' > "$PAYLOAD_FILE"
             forgejo_call POST "/releases" 201 -H 'Content-Type: application/json' --data-binary "@$PAYLOAD_FILE"
             echo "Created Forgejo draft release for $TAG"
@@ -311,7 +315,7 @@ jobs:
           done
 
           # Publish last, after every asset is attached.
-          jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" \
+          jq -n --arg tag "$TAG" --arg name "$RELEASE_NAME" --rawfile body "$RUNNER_TEMP/release-notes.md" \
             '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}' > "$PAYLOAD_FILE"
           forgejo_call PATCH "/releases/$RELEASE_ID" 200 -H 'Content-Type: application/json' --data-binary "@$PAYLOAD_FILE"
           echo "Published Forgejo release $TAG"
