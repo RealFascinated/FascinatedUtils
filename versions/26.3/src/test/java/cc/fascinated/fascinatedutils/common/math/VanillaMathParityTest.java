@@ -52,6 +52,10 @@ class VanillaMathParityTest {
         }
 
         for (float hue : EDGE_VALUES) {
+            if (Math.abs(hue) >= 1f) {
+                // Vanilla returns a wrong colour from a full turn on, in either direction; Alumite wraps it back to red.
+                continue;
+            }
             for (float saturation : EDGE_VALUES) {
                 for (float value : EDGE_VALUES) {
                     assertHsvParity(hue, saturation, value);
