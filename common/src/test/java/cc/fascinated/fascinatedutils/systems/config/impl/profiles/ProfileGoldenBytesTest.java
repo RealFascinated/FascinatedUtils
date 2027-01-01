@@ -113,7 +113,6 @@ class ProfileGoldenBytesTest {
 	 *
 	 * @param repository        the repository that writes the profile
 	 * @param profile           the profile to write
-	 * @param temporaryDirectory the directory that holds the config file
 	 * @param profilesDirectory the directory that holds profile files
 	 * @return the profile file content
 	 * @throws IOException if the file cannot be read
