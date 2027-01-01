@@ -48,8 +48,8 @@ public class WaypointsScreen extends UiScreen {
     private final PlayerView playerView;
     private final PlayerActions playerActions;
 
-    private static final int MAX_WIDTH = 686;
-    private static final int MAX_HEIGHT = 412;
+    private static final int MAX_WIDTH = 600;
+    private static final int MAX_HEIGHT = 360;
     private static final int SCREEN_MARGIN = 20;
     private static final int BODY_PADDING_Y = 13;
     // Three under the body padding: the compact sort button sits inside a taller line, so its visible gaps match.
