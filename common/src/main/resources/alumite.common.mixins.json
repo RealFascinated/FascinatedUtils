@@ -18,6 +18,7 @@
 		"movement.ClientPlayerEntityMixin",
 		"movement.PlayerEntityMixin",
 		"minecraft.MinecraftMixin",
+		"minecraft.MinecraftWindowTitleMixin",
 		"music.MusicManagerMixin",
 		"interaction.MultiPlayerGameModeMixin",
 		"screenshot.ScreenshotMixin",
