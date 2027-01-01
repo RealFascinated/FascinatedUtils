@@ -45,9 +45,6 @@ public abstract class AbstractMinecraftChatDecorator implements ChatDecorator {
     protected abstract void visitSegments(Component contents, BiConsumer<Style, String> segmentVisitor);
 
     private Component highlightMentions(Component contents, String plainText, String username, int mentionColor) {
-        if (username == null || username.isBlank()) {
-            return contents;
-        }
         String lowerText = plainText.toLowerCase(Locale.ROOT);
         String lowerName = username.toLowerCase(Locale.ROOT);
         int senderEnd = senderPrefixEnd(plainText);

@@ -258,9 +258,6 @@ class AlumiteAuthManager {
     }
 
     private boolean isAccessTokenValid(String accessExpiresAt) {
-        if (accessExpiresAt == null) {
-            return false;
-        }
         try {
             return Instant.parse(accessExpiresAt).toEpochMilli() - System.currentTimeMillis() > 60_000L;
         } catch (Exception exception) {

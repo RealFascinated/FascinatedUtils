@@ -23,7 +23,7 @@ public record FascinatedConfig(UUID activeProfileId,
         JsonObject root = new JsonObject();
         // A JSON null tells the save merge to remove the stored id, so a cleared active profile is not restored from disk.
         root.add("active_profile_id", activeProfileId != null ? new JsonPrimitive(activeProfileId.toString()) : JsonNull.INSTANCE);
-        root.add("settings", globalSettings != null ? globalSettings : new JsonObject());
+        root.add("settings", globalSettings);
         return root;
     }
 

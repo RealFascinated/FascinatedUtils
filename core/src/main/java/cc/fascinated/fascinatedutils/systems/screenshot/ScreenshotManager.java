@@ -27,10 +27,6 @@ public class ScreenshotManager {
      * @param textureManager the texture manager that loads the thumbnails of the screenshots
      */
     public static void init(Path screenshotPath, TextureManager textureManager) {
-        if (!Files.exists(screenshotPath)) {
-            return;
-        }
-
         File[] screenshotFiles = screenshotPath.toFile().listFiles();
         if (screenshotFiles == null) {
             return;

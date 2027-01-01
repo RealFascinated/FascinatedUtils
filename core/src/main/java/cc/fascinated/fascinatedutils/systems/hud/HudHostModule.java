@@ -57,7 +57,6 @@ public abstract class HudHostModule extends Module {
         this.textService = textService;
         this.settingsTranslationSuffix = settingsTranslationSuffix;
         this.hudDefaults = defaults;
-        setEnabled(defaults.defaultState());
     }
 
     /**

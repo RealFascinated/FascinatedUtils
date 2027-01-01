@@ -92,7 +92,7 @@ public class HudEditorSnap {
                 bestIsCenter = candidate.isCenter();
             }
         }
-        return new AxisSnapResult(Math.clamp(best, 0f, maxCoord), bestGuide, bestIsCenter);
+        return new AxisSnapResult(best, bestGuide, bestIsCenter);
     }
 
     public record SnapResult(float snappedLeft, float snappedTop, float verticalGuideX, float horizontalGuideY,

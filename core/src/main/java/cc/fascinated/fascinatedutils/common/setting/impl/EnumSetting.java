@@ -6,7 +6,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Objects;
 import java.util.function.Function;
 
 public class EnumSetting<T extends Enum<T>> extends Setting<T> {
@@ -24,10 +23,8 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
         return new Builder<>();
     }
 
-    @SuppressWarnings("unchecked")
     private static <T extends Enum<T>> Class<T> inferEnumType(T defaultEnumValue) {
-        Enum<?> typedDefaultValue = Objects.requireNonNull(defaultEnumValue, "default enum value is required");
-        return (Class<T>) typedDefaultValue.getDeclaringClass();
+        return defaultEnumValue.getDeclaringClass();
     }
 
     /**
@@ -57,9 +54,6 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
      */
     public void cycleNextConstant() {
         T[] constants = enumType.getEnumConstants();
-        if (constants.length == 0) {
-            return;
-        }
         int nextOrdinal = (getValue().ordinal() + 1) % constants.length;
         setValue(constants[nextOrdinal]);
     }

@@ -51,7 +51,6 @@ public class HudManager {
     private float frameDeltaSeconds;
     @Getter
     private boolean editMode;
-    private boolean initialized;
     // Layout fingerprint taken when the editor opens, so closing it only writes the profile if something changed.
     private long editSessionSignature;
 
@@ -107,11 +106,7 @@ public class HudManager {
     }
 
     public void init() {
-        if (initialized) {
-            return;
-        }
         widgets.addAll(ModuleRegistry.INSTANCE.getHudPanels());
-        initialized = true;
     }
 
     /**

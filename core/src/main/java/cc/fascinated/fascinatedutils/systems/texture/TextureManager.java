@@ -70,7 +70,7 @@ public class TextureManager {
                     // Skip release for REPLACED: the new texture's registerTexture() already called
                     // mc.getTextureManager().register(), which closes the old DynamicTexture. Calling
                     // release() here would destroy the newly registered texture, permanently breaking it.
-                    if (notification.getValue() != null && notification.getCause() != RemovalCause.REPLACED) {
+                    if (notification.getCause() != RemovalCause.REPLACED) {
                         textureSink.release(notification.getValue().assetId());
                         inFlight.remove(notification.getKey());
                         failedAtMillis.remove(notification.getKey());

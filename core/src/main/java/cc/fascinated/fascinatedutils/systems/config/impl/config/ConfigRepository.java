@@ -14,9 +14,6 @@ public class ConfigRepository {
 
     public void load() {
         JsonObject settingsJson = configManager.getCurrent().globalSettings();
-        if (settingsJson == null) {
-            return;
-        }
         SettingsJsonCodec.INSTANCE.deserialize(settingsJson, settings.getSettings(), Constants.GSON, "global config");
     }
 

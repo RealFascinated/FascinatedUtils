@@ -170,9 +170,6 @@ public abstract class UiNode {
     }
 
     public void removeChild(UiNode childNode) {
-        if (childNode == null) {
-            return;
-        }
         if (!children.isEmpty() && children.remove(childNode)) {
             if (mounted) {
                 childNode.unmountSubtree();

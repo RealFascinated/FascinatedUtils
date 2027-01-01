@@ -52,11 +52,6 @@ public interface TextParser<V> {
         public String format(String value) {
             return value == null ? "" : value;
         }
-
-        @Override
-        public boolean isValid(String text) {
-            return true;
-        }
     };
 
     TextParser<Double> DOUBLE = new TextParser<>() {
@@ -69,13 +64,9 @@ public interface TextParser<V> {
             if (!decimalPattern.matcher(trimmed).matches()) {
                 return null;
             }
-            try {
-                double parsed = Double.parseDouble(trimmed);
-                // NaN and +/-Infinity parse fine but are not usable coordinates or amounts.
-                return Double.isFinite(parsed) ? parsed : null;
-            } catch (NumberFormatException ignored) {
-                return null;
-            }
+            double parsed = Double.parseDouble(trimmed);
+            // NaN and +/-Infinity parse fine but are not usable coordinates or amounts.
+            return Double.isFinite(parsed) ? parsed : null;
         }
 
         @Override

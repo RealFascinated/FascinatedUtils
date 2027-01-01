@@ -98,7 +98,7 @@ public class AxisConstraints {
      * @return the size in pixels, never negative
      */
     public int resolveSize(int availableSize, int contentSize) {
-        return Math.max(0, Math.round(sizeFloat(availableSize, contentSize)));
+        return Math.round(sizeFloat(availableSize, contentSize));
     }
 
     /**
@@ -135,7 +135,7 @@ public class AxisConstraints {
         }
         int startEdge = Math.round(start);
         int endEdge = Math.round(start + size);
-        return packBox(startEdge, Math.max(0, endEdge - startEdge));
+        return packBox(startEdge, endEdge - startEdge);
     }
 
     /**
