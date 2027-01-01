@@ -8,7 +8,6 @@ import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 import lombok.Getter;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +15,6 @@ import java.util.Map;
 @Getter
 public class SoundFilterModule extends Module {
 
-    private final List<BooleanSetting> soundToggles = new ArrayList<>();
     private final Map<String, BooleanSetting> togglesById = new HashMap<>();
 
     /**
@@ -34,7 +32,6 @@ public class SoundFilterModule extends Module {
         for (AssetId assetId : soundIds) {
             String settingId = assetId.namespace() + ":" + assetId.path();
             BooleanSetting soundToggle = BooleanSetting.builder().categoryDisplayKey(assetId.namespace()).id(settingId).displayName(settingId).tooltip(() -> getTranslator().translate("alumite.module.soundfilter.toggle.description")).defaultValue(true).build();
-            soundToggles.add(soundToggle);
             togglesById.put(settingId, soundToggle);
             addSetting(soundToggle);
         }

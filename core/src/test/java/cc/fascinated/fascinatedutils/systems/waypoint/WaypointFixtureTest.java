@@ -44,11 +44,6 @@ class WaypointFixtureTest {
 		}
 
 		@Override
-		public String serverAddress() {
-			return "";
-		}
-
-		@Override
 		public int pingMillis() {
 			return 0;
 		}

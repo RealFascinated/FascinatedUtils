@@ -52,7 +52,6 @@ public class HudManager {
     @Getter
     private boolean editMode;
     private boolean initialized;
-    @Getter
     // Layout fingerprint taken when the editor opens, so closing it only writes the profile if something changed.
     private long editSessionSignature;
 
