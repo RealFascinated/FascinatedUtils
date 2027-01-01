@@ -19,6 +19,7 @@ import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.gui.screen.UiScreen;
 import cc.fascinated.fascinatedutils.platform.gui.screen.Screens;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
+import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
@@ -28,8 +29,10 @@ import java.util.List;
 public class ScreenshotViewerScreen extends UiScreen {
     private final Translator translator;
 
-    private static final int BAR_HEIGHT = 28;
-    private static final int BUTTON_HEIGHT = 18;
+    private static final int BUTTON_HEIGHT = UiMetrics.COMPACT_CONTROL_HEIGHT;
+    private static final int BAR_HEIGHT = BUTTON_HEIGHT + 2 * UiMetrics.SPACE_XS;
+    // Line height of body text, so each info line fits its text without clipping.
+    private static final int INFO_LINE_HEIGHT = 16;
     private static final int PADDING = 24;
     private static final int TOP_HEIGHT = 42;
     private static final int NAV_BUTTON_WIDTH = 40;
@@ -90,13 +93,13 @@ public class ScreenshotViewerScreen extends UiScreen {
                 .height(TOP_HEIGHT);
         topInfo.addChild(new TextNode(() -> "%s (%s)".formatted(screenshot.getName(), ByteUtils.formatBytes(screenshot.getSize(), 2)))
                 .fullWidth()
-                .top(7)
-                .height(12)
+                .top(4)
+                .height(INFO_LINE_HEIGHT)
                 .setTextAlign(0.5f, 0.5f));
         topInfo.addChild(new TextNode(() -> (currentIndex() + 1) + " / " + ScreenshotManager.getScreenshots().size())
                 .fullWidth()
-                .top(22)
-                .height(12)
+                .top(4 + INFO_LINE_HEIGHT)
+                .height(INFO_LINE_HEIGHT)
                 .setTextAlign(0.5f, 0.5f));
 
         // Screenshot image
@@ -168,6 +171,7 @@ public class ScreenshotViewerScreen extends UiScreen {
                     .setTitle(translator.translate("alumite.screenshot.delete_popup.title"))
                     .setDescription(translator.translate("alumite.screenshot.delete_popup.message_fmt", screenshot.getName()))
                     .setConfirmLabel(translator.translate("alumite.screenshot.delete_popup.confirm"))
+                    .setDestructive()
                     .setOnCancel(() -> confirmDelete.set(false))
                     .setOnConfirm(() -> {
                         confirmDelete.set(false);
