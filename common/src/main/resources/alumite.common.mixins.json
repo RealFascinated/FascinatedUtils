@@ -8,6 +8,8 @@
 		"gui.ItemStackMixin",
 		"gui.JoinMultiplayerScreenMixin",
 		"render.LivingEntityRendererMixin",
+		"render.FontTextureMixin",
+		"render.GlyphStitcherMixin",
 		"input.MouseHandlerMixin",
 		"blur.OptionsMixin",
 		"bossbar.BossHealthOverlayEventsAccessor",

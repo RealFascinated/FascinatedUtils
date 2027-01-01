@@ -7,6 +7,9 @@ import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
  * module is enabled.
  */
 public class FullbrightLighting {
+    private static final float DISABLED = -1.0F;
+
+    private float lastBrightness = DISABLED;
 
     /**
      * Returns whether the fullbright module is enabled.
@@ -24,5 +27,17 @@ public class FullbrightLighting {
      */
     public float brightness() {
         return ModuleRegistry.INSTANCE.getModule(FullbrightModule.class).map(module -> module.getBrightness().getValue().floatValue()).orElse(1.0F);
+    }
+
+    /**
+     * Returns whether fullbright was toggled or its brightness changed since the last call.
+     *
+     * @return true when the lightmap needs an update to show the change
+     */
+    public boolean pollChange() {
+        float currentBrightness = isEnabled() ? brightness() : DISABLED;
+        boolean changed = currentBrightness != lastBrightness;
+        lastBrightness = currentBrightness;
+        return changed;
     }
 }

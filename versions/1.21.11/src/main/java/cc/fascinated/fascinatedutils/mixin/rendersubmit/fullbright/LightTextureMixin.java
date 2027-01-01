@@ -26,22 +26,17 @@ public class LightTextureMixin {
     @Shadow
     private boolean updateLightTexture;
 
-    @Unique
-    private boolean previousFullbright = false;
-
     /**
-     * Re-runs the lightmap update while fullbright is on, and once after it turns off so vanilla lighting comes back.
+     * Shows a fullbright change this frame; otherwise the lightmap updates once per tick, as in vanilla.
      *
      * @param partialTicks the partial tick of the frame, unused
      * @param callbackInfo the callback info of the injection, unused
      */
     @Inject(method = "updateLightTexture(F)V", at = @At("HEAD"))
     private void alumite$forceUpdateForFullbright(float partialTicks, CallbackInfo callbackInfo) {
-        boolean enabled = ALUMITE$FULLBRIGHT.isEnabled();
-        if (enabled || previousFullbright) {
+        if (ALUMITE$FULLBRIGHT.pollChange()) {
             this.updateLightTexture = true;
         }
-        previousFullbright = enabled;
     }
 
     @ModifyArg(method = "updateLightTexture(F)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;", ordinal = 4), index = 0)

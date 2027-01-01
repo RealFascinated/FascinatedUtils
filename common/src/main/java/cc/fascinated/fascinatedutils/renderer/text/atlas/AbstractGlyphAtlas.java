@@ -191,12 +191,15 @@ public abstract class AbstractGlyphAtlas {
                 }
                 packed[rangeIndex].free();
             }
+            int[] alphaByCoverage = new int[256];
+            for (int coverage = 0; coverage < alphaByCoverage.length; coverage++) {
+                alphaByCoverage[coverage] = (int) Math.round(Math.pow(coverage / 255.0, COVERAGE_GAMMA) * 255.0);
+            }
             NativeImage image = new NativeImage(NativeImage.Format.RGBA, ATLAS_SIZE, ATLAS_SIZE, false);
             for (int pixelY = 0; pixelY < ATLAS_SIZE; pixelY++) {
                 for (int pixelX = 0; pixelX < ATLAS_SIZE; pixelX++) {
-                    double coverage = (bitmap.get(pixelY * ATLAS_SIZE + pixelX) & 0xFF) / 255.0;
-                    int alpha = (int) Math.round(Math.pow(coverage, COVERAGE_GAMMA) * 255.0);
-                    image.setPixel(pixelX, pixelY, ARGB.white(alpha));
+                    int coverage = bitmap.get(pixelY * ATLAS_SIZE + pixelX) & 0xFF;
+                    image.setPixel(pixelX, pixelY, ARGB.white(alphaByCoverage[coverage]));
                 }
             }
             String textureName = resourcePath;

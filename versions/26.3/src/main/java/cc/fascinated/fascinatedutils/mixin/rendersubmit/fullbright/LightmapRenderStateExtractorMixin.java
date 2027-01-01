@@ -22,28 +22,20 @@ public class LightmapRenderStateExtractorMixin {
     @Shadow
     private boolean needsUpdate;
 
-    @Unique
-    private boolean previousFullbright = false;
-
     @Inject(method = "extract", at = @At("HEAD"))
     private void alumite$onExtractHead(LightmapRenderState renderState, float partialTicks, CallbackInfo ci) {
-        if (!ALUMITE$FULLBRIGHT.isEnabled() && previousFullbright) {
-            // Force vanilla logic to run this frame by pretending update is needed
+        if (ALUMITE$FULLBRIGHT.pollChange()) {
+            // Show the change this frame; otherwise the lightmap updates once per tick, as in vanilla
             this.needsUpdate = true;
         }
     }
 
     @Inject(method = "extract", at = @At("RETURN"))
     private void alumite$onExtractReturn(LightmapRenderState renderState, float partialTicks, CallbackInfo ci) {
-        boolean enabled = ALUMITE$FULLBRIGHT.isEnabled();
-
-        if (enabled) {
+        if (renderState.needsUpdate && ALUMITE$FULLBRIGHT.isEnabled()) {
             float brightness = ALUMITE$FULLBRIGHT.brightness();
             renderState.ambientColor = new Vector3f(brightness, brightness, brightness);
             renderState.darknessEffectScale = 0.0F;
-            renderState.needsUpdate = true;
         }
-
-        previousFullbright = enabled;
     }
 }

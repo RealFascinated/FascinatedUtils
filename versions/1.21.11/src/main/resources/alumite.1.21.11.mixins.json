@@ -9,6 +9,8 @@
 		"guirenderstate.blur.ScreenMixin",
 		"guirenderstate.gui.state.GuiItemRenderStateMixin",
 		"guirenderstate.gui.renderer.GuiRendererMixin",
+		"guirenderstate.render.GlyphRenderStateMixin",
+		"guirenderstate.render.FontTextureNodeMixin",
 		"guirenderstate.worldsize.WorldListEntryMixin",
 		"hudclass.scoreboard.GuiScoreDisplayOrderAccessor",
 		"screenextract.chat.ChatScreenMixin",
