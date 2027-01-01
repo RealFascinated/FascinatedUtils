@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.anim.FadeInAnim;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.core.compose.UiHost;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.AlphaNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
@@ -12,6 +13,7 @@ import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.gui.screen.UiScreen;
+import cc.fascinated.fascinatedutils.platform.gui.screen.WindowMetrics;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModSettingsScreen;
@@ -36,7 +38,8 @@ import java.util.function.BooleanSupplier;
  * Full-screen HUD layout editor built from nodes: one {@link HudEditorPanelNode} per visible panel plus the branding,
  * snap guide and close chrome. The tree is recomposed every frame, so the panel previews are the same live node subtrees the game
  * draws (animation, merged corners and which panel owns the action buttons follow the frame clock and the pointer);
- * drag state lives in {@link HudEditorPointerSession}.
+ * drag state lives in {@link HudEditorPointerSession}. The branding, close button and version labels have their own host on
+ * the screen canvas, so they match the other mod screens and ignore the HUD scale setting.
  */
 public class HudEditorScreen extends UiScreen {
     private final Translator translator;
@@ -57,6 +60,7 @@ public class HudEditorScreen extends UiScreen {
     private static final int CORNER_MARGIN = 5;
     private static final int LABEL_HEIGHT = 16;
 
+    private final UiHost chromeHost = new UiHost();
     private final HudManager hudManager;
     private final UiScale uiScale;
     private final Settings settings;
@@ -104,6 +108,8 @@ public class HudEditorScreen extends UiScreen {
     @Override
     public void onOpen() {
         hudManager.markEditModeActive();
+        chromeHost.setComposer(stateStore -> composeChrome());
+        chromeHost.setRecomposeEveryFrame(true);
     }
 
     @Override
@@ -120,6 +126,18 @@ public class HudEditorScreen extends UiScreen {
         }
         actionOwner = findActionOwner(HudEditorChrome.visibleLayoutWidgets(hudManager.getWidgets()));
         super.render(renderer, deltaSeconds);
+        renderChrome(renderer);
+    }
+
+    private void renderChrome(AlumiteGuiRenderer renderer) {
+        float width = scale.screenWidth();
+        float height = scale.screenHeight();
+        WindowMetrics window = scale.getWindow();
+        renderer.beginFrame(width, height, window.guiScaledWidth(), window.guiScaledHeight());
+        chromeHost.layout(0, 0, Math.round(width), Math.round(height), renderer);
+        chromeHost.dispatch(new UiEvent.PointerMove(scale.screenPointerX(), scale.screenPointerY()));
+        chromeHost.render(renderer, deltaSeconds);
+        renderer.endFrame();
     }
 
     /**
@@ -186,6 +204,11 @@ public class HudEditorScreen extends UiScreen {
         root.addChild(layer);
 
         addSnapGuides(root, canvasWidth, canvasHeight);
+        return root;
+    }
+
+    private UiNode composeChrome() {
+        PositionedNode<?> root = new PositionedNode<>().full();
         root.addChild(composeBranding());
         root.addChild(composeCloseButton());
         root.addChild(composeVersionLabels());
@@ -283,11 +306,26 @@ public class HudEditorScreen extends UiScreen {
         if (event instanceof UiEvent.KeyPress press && pointerSession.nudgeSelected(press.key(), press.modifiers())) {
             return true;
         }
-        return super.dispatch(event);
+        return chromeHost.dispatch(onScreenCanvas(event)) || super.dispatch(event);
+    }
+
+    /**
+     * Moves a pointer event from the HUD canvas, which the editor receives input on, to the screen canvas of the chrome.
+     */
+    private UiEvent onScreenCanvas(UiEvent event) {
+        float ratio = scale.hudScale() / scale.screenScale();
+        return switch (event) {
+            case UiEvent.PointerMove move -> new UiEvent.PointerMove(move.pointerX() * ratio, move.pointerY() * ratio);
+            case UiEvent.PointerPress press -> new UiEvent.PointerPress(press.pointerX() * ratio, press.pointerY() * ratio, press.button(), press.binding());
+            case UiEvent.PointerRelease release -> new UiEvent.PointerRelease(release.pointerX() * ratio, release.pointerY() * ratio, release.button(), release.binding());
+            case UiEvent.PointerScroll scroll -> new UiEvent.PointerScroll(scroll.pointerX() * ratio, scroll.pointerY() * ratio, scroll.delta());
+            default -> event;
+        };
     }
 
     @Override
     public void onClose() {
+        chromeHost.suspend();
         pointerSession.clearSnapGuides();
         hudManager.clearEditModeAfterEditorRemoved();
     }

@@ -35,10 +35,10 @@ public class SettingsLayout {
     /**
      * Narrowest grid cell that fits the longest module name beside its gear and switch.
      */
-    private static final int MIN_GRID_CELL_WIDTH = 230;
+    private static final int MIN_GRID_CELL_WIDTH = 258;
     private static final int MAX_GRID_COLUMNS = 2;
-    private static final int MAX_WIDTH = 710;
-    private static final int MAX_HEIGHT = 460;
+    private static final int MAX_WIDTH = 810;
+    private static final int MAX_HEIGHT = 526;
     private static final int MIN_WIDTH = 560;
     private static final int MIN_HEIGHT = 320;
     private static final int SCREEN_MARGIN = 20;
