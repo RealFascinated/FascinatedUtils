@@ -10,7 +10,6 @@
     "reduce_mac_os_resolution": false,
     "turbo_entities": true,
     "turbo_particles": true,
-    "turbo_weather": true,
     "module_sort": "DEFAULT"
   },
   "version": 1

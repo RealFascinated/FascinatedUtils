@@ -16,8 +16,7 @@ public class Minecraft1211PlatformCapabilities implements PlatformCapabilities {
     @Override
     public Optional<String> unavailableReason(Capability capability) {
         return switch (capability) {
-            case ENTITY_CULLING, ENTITY_TICK_SKIP, PARTICLE_CULLING, ASYNC_PARTICLE_TICK, WEATHER_CACHE, BACK_FACE_CULLING, IRIS_INTEGRATION -> Optional.empty();
-            case BLOCK_MODEL_CACHE -> Optional.of("alumite.capability.block_model_cache.unavailable");
+            case ENTITY_CULLING, ENTITY_TICK_SKIP, PARTICLE_CULLING, ASYNC_PARTICLE_TICK, BACK_FACE_CULLING, IRIS_INTEGRATION -> Optional.empty();
         };
     }
 }

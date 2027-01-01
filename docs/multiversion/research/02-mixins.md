@@ -64,7 +64,6 @@ Spec sections 9 and 19F. Read-only study of commit `85ac389`. No source changed.
 | `MinecraftMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none (body of updateLevelInEngines differs by group) | split music from PerfProbe | med |
 | `MusicManagerMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none | keep | low |
 | `MouseHandlerPerfInvoker` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none | move to debug/perf config | low |
-| `WeatherEffectRendererMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | group 26.2–26.4 | 1.21.11/26.1: extractRenderState(Level,int,..); precipitation = private getPrecipitationAt; light = LevelRenderer.getLightCoords | second variant for <=26.1 | med: 3 WrapOperations |
 | `ClientLevelMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | group 26.3–26.4 | <=26.2: addBreakingBlockEffect(BlockPos,Direction) (singular) | particle cancel split from entity-tick throttle | HIGH: copies vanilla tick; drifted on 26.3+ (see 4) |
 | `ParticleEngineMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | group 26.1–26.4 | 1.21.11: ParticlesRenderState package | keep; logic already in shared ticker | HIGH: thread safety; async tick |
 | `MultiPlayerGameModeMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | group 26.1–26.4 | 1.21.11: interact(Player,Entity,InteractionHand) + interactAt | reach -> AttackEntityCallback/UseEntityCallback; shadow -> @Accessor | low |
@@ -76,19 +75,13 @@ Spec sections 9 and 19F. Read-only study of commit `85ac389`. No source changed.
 | `ClientClockManagerMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | group 26.1–26.4 | 1.21.11: no clock system; use ClientLevel time methods | separate 1.21.11 mixin | low |
 | `ClientClockInstanceMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | group 26.3–26.4 | <=26.2: nested class is ClockInstance; 1.21.11: absent | per group | med |
 | `FrustumAccess` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none | keep | low |
-| `BlockDisplayRendererMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | group 26.1–26.4 | 1.21.11: different block model API | omit/own variant on 1.21.11 | med |
 | `BlockEntityRenderDispatcherMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | group 26.2–26.4 | 1.21.11/26.1: tryExtractRenderState has no boolean | variant <=26.1 | med |
-| `BlockModelRenderStateMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | group 26.2–26.4 | 1.21.11: class absent; 26.1: no blockLightCoords | variants; copy must list every field | HIGH: new vanilla fields silently not copied |
 | `CullableMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none | keep | low |
 | `EntityRendererMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | group 26.3–26.4 | <=26.2: getBoundingBoxForCulling(T) without partialTicks | variant | low |
 | `ItemFrameBackCullingMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | group 26.1–26.4 | 1.21.11: CameraRenderState package | keep; give full descriptor, drop submit* | med: wildcard also matches bridge |
 | `LevelRendererMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | group 26.2–26.4 | <=26.1: extractEntity/extractVisibleEntities live on LevelRenderer, no LevelExtractor | two variants; rename class LevelExtractorMixin | med |
 | `EntityRenderDispatcherMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | group 26.3–26.4 | <=26.2: shouldRender without partialTicks | variant | med |
-| `TextureSetupMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | group 26.3–26.4 | <=26.2: blaze3d GpuTextureView/GpuSampler | variant (import only) | med: static cache |
-| `ModelPartChildrenMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none (body identical on all 8) | keep | HIGH: cancels ModelPart.render; conflicts with model mods |
-| `ParticleLightCoordsMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | group 26.2–26.4 | 1.21.11: no getLightCoords (getLightColor); 26.1: LevelRenderer.getLightCoords | variants; @WrapOperation instead of @Redirect | med |
 | `VillagerProfessionLayerIdentifierMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none | keep | low |
-| `GlyphRenderStateMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | group 26.1–26.4 | 1.21.11: package rename | keep | HIGH: replaces buildVertices |
 | `MapRendererBackCullingMixin` | ✓ | ✓ | ✓ | ✓ | ✗ | group 1.21.11–26.3 | 26.4: MapRenderer.render renamed submit | variant; replace render* | med |
 | `SignBackCullingMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | group 26.1–26.4 | 1.21.11: submitSignText(..,boolean front) | 1.21.11 variant | med |
 | `ParticleGroupAccessor` | ✓ | ✓ | ✓ | ✓ | ✓ | shared (all 8) | none | keep | low |
@@ -105,14 +98,14 @@ Spec sections 9 and 19F. Read-only study of commit `85ac389`. No source changed.
 1. **Live on 26.3 (verified in source, effect inferred):** `ClientLevelMixin`'s throttled path calls `setOldPosAndRot()` and `++tickCount`. On 26.3+ vanilla does this through `Entity.commonTick()`, which also decrements `invulnerableTime` and runs client interpolation. Culled entities skip both on throttled ticks. Call `commonTick()` on 26.3+ and keep the current form below that (check where `commonTick` first appears before choosing the boundary; the `tickNonPassenger` body changed at 26.3).
 2. **`PauseScreenMixin` reflection** (`Button.class.getDeclaredField("onPress")`): the name is remapped to intermediary in a 1.21.11 production jar, so this would throw (inferred from how intermediary works, not run). Use `@ModifyArg` on the button's `OnPress`, or an `@Accessor`.
 3. **26.4 container screens:** `mouseClicked` now returns `true` over empty space, which breaks the shift-drag start condition even after the signatures are fixed. Scrolling moved to `SlotWidget.mouseScrolled` and slot tooltips to `SlotWidget.extractTooltipForNextRenderPass`.
-4. **Replacement-style hooks** (`ModelPartChildrenMixin`, `GlyphRenderStateMixin`, `GlobalSettingsUniformMixin`, `BlockModelRenderStateMixin` copy) keep applying while vanilla changes underneath. Put them under the body-fingerprint gate (section 9). `ModelPart.render` and `GlyphRenderState.buildVertices` bodies are identical on every release where the class exists.
+4. **Replacement-style hooks** (`GlobalSettingsUniformMixin` copy) keep applying while vanilla changes underneath. Put them under the body-fingerprint gate (section 9). `ModelPart.render` and `GlyphRenderState.buildVertices` bodies are identical on every release where the class exists.
 5. **Ordinals:** `BlockOutlineMixin` takes ordinal 0 of 5 identical `submitShapeOutline` calls; `HudMixin` relies on title = 0, subtitle = 1 (2 calls on 26.2–26.4.1); `GuiRendererMixin` uses `@Local(ordinal = 2) int`, which resolves to `i` on 26.3+ (the locals table has `startIndex`, `endIndex`, `i` on 26.1 and 26.2 too).
 6. **`ItemFrameBackCullingMixin`:** `submit*` matches the real method and the `EntityRenderState` bridge. It works on 26.3 today; give the full descriptor so it does not depend on that.
 
 ## 5. Mod compatibility (assumed; no other mod was tested)
 
-- Exclusive hooks: four `@Redirect`s (`CameraMixin` x2, `ClientPlayerEntityMixin`, `ParticleLightCoordsMixin` x2 in one class). Prefer `@ModifyExpressionValue` / `@WrapOperation`, which chain.
-- Method replacement by cancel: `ModelPartChildrenMixin`, `GlyphRenderStateMixin`, `GlobalSettingsUniformMixin`. These are the likely clashes with Sodium, Iris and model or animation mods.
+- Exclusive hooks: four `@Redirect`s (`CameraMixin` x2, `ClientPlayerEntityMixin` x2 in one class). Prefer `@ModifyExpressionValue` / `@WrapOperation`, which chain.
+- Method replacement by cancel: `GlobalSettingsUniformMixin`. These are the likely clashes with Sodium, Iris and model or animation mods.
 - `turboentities`, `turboparticles` and `render` overlap with what culling mods target.
 
 ## 6. Fabric-event replacements
@@ -149,7 +142,7 @@ debug         alumite.debug.mixins.json    cc.fascinated.alumite.mixin.debug
 ## 8. Duck interfaces and delegation
 
 - Mixins stay integration points: read vanilla state, call a shared hook with primitives or core types, apply the result (`turn(dx, dy)` returning a scaled pair; `shouldHideBossBar()`).
-- Two kinds of duck. **Core-safe** (no Minecraft types, e.g. `Cullable`) live in core and may be used by shared logic. **Platform** (`ChatComponentAccess` uses `Component`/`GuiMessage`; `ParticleEngineAccess`, `EntityRendererAccess`, `BlockModelRenderStateCopy` use game types) live in the platform layer and are never visible to core.
+- Two kinds of duck. **Core-safe** (no Minecraft types, e.g. `Cullable`) live in core and may be used by shared logic. **Platform** (`ChatComponentAccess` uses `Component`/`GuiMessage`; `ParticleEngineAccess`, `EntityRendererAccess` use game types) live in the platform layer and are never visible to core.
 - Core asks a narrow port for behaviour, never for the game object:
 
 ```java
@@ -189,7 +182,6 @@ Checker source and `pg2tiny.py` are in `/mnt/data/liam/claude/temp/alumite-mv/mi
 - `LightmapRenderStateExtractorMixin`: missing class client/renderer/LightmapRenderStateExtractor [1.21.11]
 - `AbstractContainerScreenMixin`: @Shadow method slotClicked(Lworld/inventory/Slot;IILworld/inventory/ContainerInput;)V (signature changed) [1.21.11,26.4.x]; replaceTooltipWithPreview[Inject] no method extractTooltip [1.21.11,26.4.x]; @Shadow field hoveredSlot:Lworld/inventory/Slot; [26.4.x]; onMouseScrolled[Inject] no method mouseScrolled [26.4.x]
 - `GuiGraphicsExtractorTooltipInvoker`: missing class client/gui/GuiGraphicsExtractor [1.21.11]
-- `WeatherEffectRendererMixin`: weatherBegin[Inject] params != target [1.21.11,26.1.x]; weatherEnd[Inject] params != target [1.21.11,26.1.x]; beginWeatherFrame[Inject] params != target [1.21.11,26.1.x]; cachedHeight[WrapOperation] INVOKE ClientLevel.getHeight x0 [1.21.11,26.1.x]; cachedPrecipitation[WrapOperation] INVOKE ClientLevel.getPrecipitationAt x0 [1.21.11,26.1.x]; cachedLight[WrapOperation] INVOKE LightCoordsUtil.getLightCoords x0 [1.21.11,26.1.x]
 - `ClientLevelMixin`: onAddBreakingBlockEffects[Inject] no method addBreakingBlockEffects [1.21.11,26.1.x,26.2]
 - `ParticleEngineMixin`: onExtractHead[Inject] params != target [1.21.11]
 - `MultiPlayerGameModeMixin`: recordInteractReach[Inject] params != target [1.21.11]
@@ -198,16 +190,11 @@ Checker source and `pg2tiny.py` are in `/mnt/data/liam/claude/temp/alumite-mv/mi
 - `PlayerTabOverlayMixin`: tabListPingColumnWidthWhenMs[ModifyConstant] no method extractRenderState [1.21.11]; tabPingMode[Inject] no method extractPingIcon [1.21.11]; tabListPingColumnWidthWhenMs[ModifyConstant] constant 13 absent [26.4.x]
 - `ClientClockManagerMixin`: missing class client/ClientClockManager [1.21.11]
 - `ClientClockInstanceMixin`: missing class client/ClientClockManager$ClientClockInstance [1.21.11,26.1.x,26.2]
-- `BlockDisplayRendererMixin`: cachedBlockModel[WrapOperation] INVOKE BlockModelResolver.update x0 [1.21.11]
 - `BlockEntityRenderDispatcherMixin`: tryExtractRenderState[Inject] params != target [1.21.11,26.1.x]
-- `BlockModelRenderStateMixin`: missing class client/renderer/block/BlockModelRenderState [1.21.11]; @Shadow field blockLightCoords:I [26.1.x]
 - `EntityRendererMixin`: @Shadow method getBoundingBoxForCulling(Lworld/entity/Entity;F)Lworld/phys/AABB; (signature changed) [1.21.11,26.1.x,26.2]
 - `ItemFrameBackCullingMixin`: cullBack[Inject] params != target [1.21.11,1.21.11]
 - `LevelRendererMixin`: missing class client/renderer/extract/LevelExtractor [1.21.11,26.1.x]
 - `EntityRenderDispatcherMixin`: skipCulledEntity[Inject] params != target [1.21.11,26.1.x,26.2]
-- `TextureSetupMixin`: reuseLastSetup[Inject] params != target [1.21.11,26.1.x,26.2]; rememberSetup[Inject] params != target [1.21.11,26.1.x,26.2]
-- `ParticleLightCoordsMixin`: reuseBlockPos[Redirect] no method getLightCoords [1.21.11]; cachedLightCoords[Redirect] no method getLightCoords [1.21.11]; cachedLightCoords[Redirect] INVOKE LightCoordsUtil.getLightCoords x0 [26.1.x]
-- `GlyphRenderStateMixin`: missing class client/renderer/state/gui/GlyphRenderState [1.21.11]
 - `MapRendererBackCullingMixin`: cullBack[Inject] no method render* [26.4.x]
 - `SignBackCullingMixin`: cullSignText[Inject] params != target [1.21.11]
 - `LevelRendererMixin`: renderWaypointBeams[Inject] no method submitBlockOutline [1.21.11,26.1.x]

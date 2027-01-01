@@ -9,7 +9,6 @@ import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.systems.hud.element.HudModuleWidgetsElement;
 import cc.fascinated.fascinatedutils.systems.modules.impl.waypoint.WaypointLabelHudElement;
-import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import cc.fascinated.fascinatedutils.platform.Platform;
@@ -211,14 +210,13 @@ public class AlumiteBootstrap {
         Alumite alumite = new Alumite(buildInfo, install.dataDirectory(), platform.session());
         TurboEntities turboEntities = new TurboEntities(settings, platform.client(), platform.player());
         TurboParticles turboParticles = new TurboParticles(settings, platform.client(), platform.player());
-        TurboWeather turboWeather = new TurboWeather(settings);
         WaypointRepository waypointRepository = new WaypointRepository(install.dataDirectory().resolve("waypoints.json"), platform.client(), platform.world());
         hudManager = new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate, uiScale, uiOverlays, settings,
                 name -> Profiler.get().push(name), () -> Profiler.get().pop());
         ActionsOverlay actionsOverlay = new ActionsOverlay(screenContext, translator, uiScale, uiOverlays, hudManager);
         HudModuleWidgetsElement hudModuleWidgets = new HudModuleWidgetsElement(hudManager, uiScale, textService);
         new AlumiteRuntime(uiScale, uiOverlays, settings, hudManager, hudModuleWidgets, actionsOverlay, alumite,
-                waypointRepository, toastManager, turboEntities, turboParticles, turboWeather, textService, textureManager);
+                waypointRepository, toastManager, turboEntities, turboParticles, textService, textureManager);
         WaypointLabelHudElement waypointLabels = new WaypointLabelHudElement(uiOverlays, uiScale, textService, waypointRepository);
 
         FascinatedEventBus eventBus = FascinatedEventBus.INSTANCE;

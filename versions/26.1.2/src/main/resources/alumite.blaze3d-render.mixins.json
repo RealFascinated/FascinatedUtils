@@ -5,7 +5,6 @@
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
 		"blur.GlobalSettingsUniformMixin",
-		"render.TextureSetupMixin",
 		"zoom.HeldItemRendererMixin"
 	],
 	"injectors": {

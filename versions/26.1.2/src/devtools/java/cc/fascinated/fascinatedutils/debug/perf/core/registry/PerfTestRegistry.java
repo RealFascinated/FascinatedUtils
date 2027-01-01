@@ -23,7 +23,6 @@ import cc.fascinated.fascinatedutils.debug.perf.tests.chat.ChatSearchPerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.config.ConfigLoadProfilePerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.config.ConfigWriteChangedProfilePerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.config.ConfigWriteProfilePerfTest;
-import cc.fascinated.fascinatedutils.debug.perf.tests.entity.BlockModelCachePerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.entity.CullCorrectnessPerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.entity.EntityCullPassPerfTest;
 import cc.fascinated.fascinatedutils.debug.perf.tests.hooks.SoundFilterPlayPerfTest;
@@ -132,7 +131,6 @@ public class PerfTestRegistry {
         register(new ChatSearchPerfTest());
         register(new ChatDuplicateStackPerfTest());
         register(new HudPanelMergerPerfTest());
-        register(new BlockModelCachePerfTest());
     }
 
     public void register(PerfTest test) {

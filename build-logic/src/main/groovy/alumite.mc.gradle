@@ -393,7 +393,7 @@ tasks.register('verifyMixins', VerifyMixinsTask) {
     // A target lists only the hooks its own directories compile (fingerprinted_hooks in its gradle.properties).
     // An empty property means the target has no hooks; only an unset property falls back to the default list.
     def fingerprintedHookProperty = findProperty('fingerprinted_hooks')
-    def fingerprintedHookList = fingerprintedHookProperty == null ? 'ModelPartChildrenMixin,GlyphRenderStateMixin,GlobalSettingsUniformMixin,BlockModelRenderStateMixin' : fingerprintedHookProperty.toString()
+    def fingerprintedHookList = fingerprintedHookProperty == null ? 'GlobalSettingsUniformMixin' : fingerprintedHookProperty.toString()
     fingerprintedMixinClassNames = fingerprintedHookList.split(',').collect { it.trim() }.findAll { it }.collect { simpleName ->
         def matches = mixinClassNames.get().findAll { mixinName -> mixinName.endsWith(".${simpleName}") }
         if (matches.size() != 1) {

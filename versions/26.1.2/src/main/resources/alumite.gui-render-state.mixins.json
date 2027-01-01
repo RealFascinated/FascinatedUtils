@@ -10,7 +10,6 @@
 		"gui.state.GuiRenderStateMixin",
 		"blur.ScreenMixin",
 		"inventorytweaks.GuiGraphicsExtractorTooltipInvoker",
-		"render.GlyphRenderStateMixin",
 		"worldsize.WorldListEntryMixin"
 	],
 	"injectors": {

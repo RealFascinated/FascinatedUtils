@@ -25,7 +25,6 @@
 		"soundengine.SoundEngineMixin",
 		"culling.FrustumAccess",
 		"turboentities.CullableMixin",
-		"render.ModelPartChildrenMixin",
 		"render.VillagerProfessionLayerIdentifierMixin",
 		"turboparticles.ParticleGroupAccessor",
 		"turboparticles.QuadParticleGroupCullMixin",

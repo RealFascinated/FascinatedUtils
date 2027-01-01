@@ -43,8 +43,6 @@ Rule [R]: shared code decides *whether and when*; the platform module decides *h
 | TurboEntities | distance caps, snapshot cadence (5 ticks), vehicle/glow/display exemptions as predicates, tick-skip interval (4) | entity iteration, `EntityRendererAccess`, extraction and dispatcher mixins |
 | Turbo tick skip | the decision `shouldRunFullTick` | the minimal tick replica in `ClientLevelMixin` (copies vanilla behaviour, Warden heartbeat) |
 | TurboParticles | `TurboParticles` cadence, `AsyncParticleTicker` (already pure Java), `CulledParticleIterator` (make it generic over `Cullable`) | `ParticleCullTask` collection and bounds, four mixins |
-| TurboWeather | `ColumnTable` cache and refresh policy (take `long gameTime` and a level identity `Object`) | the three wrap targets |
-| Block model cache | nothing worth sharing (50 lines) | whole class plus `BlockModelRenderStateMixin` |
 | Back-face culling (sign, item frame, map) | the dot-product test (`CullCounters.cullIfFacingAway`) | hook and state reading |
 | Perf instrumentation | `PerfProbe`, `PerfRunner`, `report/*`, comparison | scenes, tests, coverage, screenshots, mixin probes |
 
@@ -76,7 +74,7 @@ Per-version differences:
 
 ```java
 public enum Capability {
-    ENTITY_CULLING, ENTITY_TICK_SKIP, BLOCK_MODEL_CACHE, ASYNC_PARTICLE_TICK, PARTICLE_CULLING, WEATHER_CACHE, BACK_FACE_CULLING, IRIS_INTEGRATION
+    ENTITY_CULLING, ENTITY_TICK_SKIP, ASYNC_PARTICLE_TICK, PARTICLE_CULLING, BACK_FACE_CULLING, IRIS_INTEGRATION
 }
 
 public interface PlatformCapabilities {
@@ -96,7 +94,7 @@ public interface PlatformCapabilities {
 - Mixins: the platform's mixin config simply does not list the hook. No `require = 0` to paper over a missing target.
 - Perf: record the capability set in report meta; the Turbo on/off check skips scenes whose capability is absent; `PerfCoverage` reads the platform's own mixin configs.
 
-Candidates: `BLOCK_MODEL_CACHE` on 1.21.11 is genuinely unavailable in its current form [V: `BlockDisplayRenderer` just assigns `blockRenderState`], so there is nothing to cache. `IRIS_INTEGRATION` depends on an Iris build per target [A]. Everything else has an equivalent hook on every checked version and should be ported, not disabled.
+Candidates: `IRIS_INTEGRATION` depends on an Iris build per target [A]. Everything else has an equivalent hook on every checked version and should be ported, not disabled.
 
 ## 5. Testing infrastructure today [V]
 
@@ -193,7 +191,6 @@ Compatibility boundaries visible in `06957d5` [V imports/diff]: `com.mojang.blaz
 
 Worth recovering for 26.1.x, read from `git show e3c2f67:<path>`:
 - `mixin/turboentities/{BlockEntityRenderDispatcherMixin, EntityRenderDispatcherMixin, EntityRendererMixin, LevelRendererMixin, SignBackCullingMixin}` — correct old signatures and hosts.
-- `mixin/turboweather/WeatherEffectRendererMixin` — old wrap targets.
 - The old blaze3d pipeline, HUD and key mapping call sites as reference.
 
 Recover signatures only, then reapply on top: tick-culling frustum (`8935265`), local player guard (`df34337`), `LevelMixin` and particle random (`85ac389`), consolidated `ClientLevelMixin`/`ParticleEngineMixin`, input constants, and the newer features (`bc273cc` HUD scale, `5311e79` time format, `a68bcd3` waypoint colour, `b5a2bff` HUD recompose). `81a49c6` was reverted by `233c6d8`; do not revive it.

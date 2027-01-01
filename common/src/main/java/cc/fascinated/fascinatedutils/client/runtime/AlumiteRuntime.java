@@ -12,7 +12,6 @@ import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
-import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
 import cc.fascinated.fascinatedutils.systems.waypoint.WaypointRepository;
 import lombok.Getter;
 
@@ -39,7 +38,6 @@ public class AlumiteRuntime {
     private final ToastManager toastManager;
     private final TurboEntities turboEntities;
     private final TurboParticles turboParticles;
-    private final TurboWeather turboWeather;
     private final MinecraftTextService textService;
     private final TextureManager textureManager;
 
@@ -57,13 +55,12 @@ public class AlumiteRuntime {
      * @param toastManager     the toast stack shown above the game
      * @param turboEntities    the entity culling pass
      * @param turboParticles   the particle culling pass
-     * @param turboWeather     the weather cache
      * @param textService      the Minecraft text service that the toast and HUD canvases draw text with
      * @param textureManager   the texture manager that loads images for the screens and screenshots
      */
     public AlumiteRuntime(UiScale uiScale, UiOverlays uiOverlays, Settings settings, HudManager hudManager,
                           HudModuleWidgetsElement hudModuleWidgets, ActionsOverlay actionsOverlay, Alumite alumite, WaypointRepository waypointRepository,
-                          ToastManager toastManager, TurboEntities turboEntities, TurboParticles turboParticles, TurboWeather turboWeather,
+                          ToastManager toastManager, TurboEntities turboEntities, TurboParticles turboParticles,
                           MinecraftTextService textService, TextureManager textureManager) {
         this.uiScale = uiScale;
         this.uiOverlays = uiOverlays;
@@ -76,7 +73,6 @@ public class AlumiteRuntime {
         this.toastManager = toastManager;
         this.turboEntities = turboEntities;
         this.turboParticles = turboParticles;
-        this.turboWeather = turboWeather;
         this.textService = textService;
         this.textureManager = textureManager;
         INSTANCE = this;

@@ -20,7 +20,6 @@ public class TurboOffPerfScene extends PerfScene {
     private final PerfScene inner;
     private Boolean previousTurboEntities;
     private Boolean previousTurboParticles;
-    private Boolean previousTurboWeather;
 
     /**
      * Wraps a scene.
@@ -37,13 +36,10 @@ public class TurboOffPerfScene extends PerfScene {
         Settings settings = AlumiteRuntime.INSTANCE.getSettings();
         BooleanSetting turboEntities = settings.getTurboEntities();
         BooleanSetting turboParticles = settings.getTurboParticles();
-        BooleanSetting turboWeather = settings.getTurboWeather();
         previousTurboEntities = turboEntities.getValue();
         previousTurboParticles = turboParticles.getValue();
-        previousTurboWeather = turboWeather.getValue();
         turboEntities.setValue(false);
         turboParticles.setValue(false);
-        turboWeather.setValue(false);
         inner.setup(context);
     }
 
@@ -89,9 +85,7 @@ public class TurboOffPerfScene extends PerfScene {
         Settings settings = AlumiteRuntime.INSTANCE.getSettings();
         settings.getTurboEntities().setValue(previousTurboEntities);
         settings.getTurboParticles().setValue(previousTurboParticles);
-        settings.getTurboWeather().setValue(previousTurboWeather);
         previousTurboEntities = null;
         previousTurboParticles = null;
-        previousTurboWeather = null;
     }
 }

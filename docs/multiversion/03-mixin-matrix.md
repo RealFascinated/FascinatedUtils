@@ -82,7 +82,6 @@ Fabric replacements (D17) land on 26.3 in P3, each with its behaviour check, bef
 | `minecraft.MinecraftMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/common | none | split music hook from `PerfProbe` (to `mc/devtools`) | B music | med | P3, P4 |
 | `music.MusicManagerMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/common | none | keep | B music | low | P4 |
 | `perf.MouseHandlerPerfInvoker` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/devtools | none | move to devtools mixin config (not in release jars) | A in dev run | low | P3, P4 |
-| `weather.WeatherEffectRendererMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | mc/level-extractor | P7: 26.1.2 (`extractRenderState(Level,int,..)`, shared later with 1.21.11); P8: 1.21.11 | keep; `PerfProbe` hooks to `mc/devtools` | A, S weather, P | med: 3 WrapOperations | P3, P4, P7, P8 |
 | `clientlevel.ClientLevelMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | mc/level-partial-tick | P6: 26.2 (singular `addBreakingBlockEffect`; shared with 26.1.2/1.21.11) | P0: call `commonTick()` on culled ticks; P3: split particle cancel from tick throttle | B culled entity ticking, F, P | HIGH: copies vanilla tick; drifted on 26.3+ (see 4) | P0, P3, P4, P6 |
 | `particleengine.ParticleEngineMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | mc/render-submit | P8: 1.21.11 (`ParticlesRenderState` package) | keep; logic already in the shared ticker | B async particles, P | HIGH: thread safety; async tick | P4, P8 |
 | `interaction.MultiPlayerGameModeMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | mc/common | none | P3 done: reach via `AttackEntityCallback`/`UseEntityCallback`; shadow `destroyBlockPos` kept (`@Accessor` on 1.21.11 unverified) | B reach widget, WAWLA break progress | low | P3, P4 |
@@ -94,19 +93,13 @@ Fabric replacements (D17) land on 26.3 in P3, each with its behaviour check, bef
 | `timechanger.ClientClockManagerMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | mc/world-clock | P8: 1.21.11 (no clock system; `ClientLevel` time methods) | keep | B time changer | low | P4, P8 |
 | `timechanger.ClientClockInstanceMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | mc/level-partial-tick | P6: 26.2 (nested `ClockInstance`, shared with 26.1.2); P8: none, no clock system | keep | B time changer | med | P4, P6 |
 | `culling.FrustumAccess` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/common | none | keep; implements core `FrustumView` | A | low | P3, P4 |
-| `turboentities.BlockDisplayRendererMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | mc/render-submit | P8: 1.21.11 (different block model API; variant or omit, unverified) | keep | S block displays, P | med | P4, P8 |
 | `turboentities.BlockEntityRenderDispatcherMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | mc/level-extractor | P7: 26.1.2 (no boolean, shared later with 1.21.11); P8: 1.21.11 | keep | B block entity culling | med | P4, P7, P8 |
-| `turboentities.BlockModelRenderStateMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | mc/level-extractor | P7: 26.1.2 (no `blockLightCoords`); P8: none, class absent | copy must list every field | F, S | HIGH: new vanilla fields silently not copied | P4, P7 |
 | `turboentities.CullableMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/common | none | keep; implements core `Cullable` | A | low | P3, P4 |
 | `turboentities.EntityRendererMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | mc/level-partial-tick | P6: 26.2 (no `partialTicks`, shared with 26.1.2/1.21.11) | keep | B culling | low | P4, P6 |
 | `turboentities.ItemFrameBackCullingMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | mc/render-submit | P8: 1.21.11 (`CameraRenderState` package) | give the full descriptor, drop `submit*` wildcard | S item frames | med: wildcard also matches bridge | P3, P4, P8 |
 | `turboentities.LevelRendererMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | mc/level-extractor | P7: 26.1.2 (methods on `LevelRenderer`, shared later with 1.21.11); P8: 1.21.11 | rename to `LevelExtractorMixin` | B culling, P | med | P3, P4, P7, P8 |
 | `turboentities.EntityRenderDispatcherMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | mc/level-partial-tick | P6: 26.2 (no `partialTicks`, shared with 26.1.2/1.21.11) | keep | B culling | med | P4, P6 |
-| `render.TextureSetupMixin` | ✗ | ✗ | ✗ | ✓ | ✓ | mc/renderpearl | P6: 26.2 (blaze3d imports, shared with 26.1.2/1.21.11) | keep; static cache | F, S, P | med: static cache | P4, P6 |
-| `render.ModelPartChildrenMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/common | none | keep; replaces `ModelPart.render` | F, S entities, model-mod compatibility | HIGH: cancels ModelPart.render; conflicts with model mods | P3, P4 |
-| `render.ParticleLightCoordsMixin` | ✗ | ✗ | ✓ | ✓ | ✓ | mc/level-extractor | P7: 26.1.2 (`LevelRenderer.getLightCoords`); P8: 1.21.11 (`getLightColor`) | `@WrapOperation` instead of `@Redirect` | A, S particles | med | P3, P4, P7, P8 |
 | `render.VillagerProfessionLayerIdentifierMixin` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/common | none | keep | S villagers | low | P4 |
-| `render.GlyphRenderStateMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | mc/gui-render-state | P8: 1.21.11 (package rename) | keep; replaces `buildVertices` | F, S text | HIGH: replaces buildVertices | P3, P4, P8 |
 | `turboentities.MapRendererBackCullingMixin` | ✓ | ✓ | ✓ | ✓ | ✗ | mc/map-render | P5: 26.4.1 (`render` renamed `submit`) | keep | B maps culled from behind | med | P4, P5 |
 | `turboentities.SignBackCullingMixin` | ✗ | ✓ | ✓ | ✓ | ✓ | mc/render-submit | P8: 1.21.11 (`submitSignText` signature) | keep | B sign text culling | med | P4, P8 |
 | `turboparticles.ParticleGroupAccessor` | ✓ | ✓ | ✓ | ✓ | ✓ | mc/common | none | keep | A | low | P4 |

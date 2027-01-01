@@ -13,10 +13,6 @@ public enum Capability {
      */
     ENTITY_TICK_SKIP,
     /**
-     * Caching block models.
-     */
-    BLOCK_MODEL_CACHE,
-    /**
      * Asynchronous particle ticking.
      */
     ASYNC_PARTICLE_TICK,
@@ -24,10 +20,6 @@ public enum Capability {
      * Particle render culling.
      */
     PARTICLE_CULLING,
-    /**
-     * Caching weather rendering data.
-     */
-    WEATHER_CACHE,
     /**
      * Culling back faces for eligible geometry.
      */

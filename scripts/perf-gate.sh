@@ -7,7 +7,7 @@
 #   All other arguments after the two refs are passed to perf-compare.sh unchanged (see its usage), except --turbo-check.
 #   Prints every compare row with significant=true and deltaPercent > 0, excluding calibration.* ids.
 #   --turbo-check compares the AFTER frame median of each Turbo scene with its <id>_turbo_off scene for entities_x9,
-#   turbo_nametags, turbo_displays, turbo_rain, particles and worst_case. It fails when the Turbo-on median is not at
+#   turbo_nametags, turbo_displays, particles and worst_case. It fails when the Turbo-on median is not at
 #   least 2% lower. Pairs missing from the output are skipped. Scenes only run in world runs, so pass --world too.
 #
 #   exit 0  no regression
@@ -82,7 +82,7 @@ turbo_failed=0
 if [[ $turbo_check -eq 1 ]]; then
     echo
     echo "GATE: turbo check (AFTER frame median, Turbo on vs off)"
-    for scene_id in entities_x9 turbo_nametags turbo_displays turbo_rain particles worst_case; do
+    for scene_id in entities_x9 turbo_nametags turbo_displays particles worst_case; do
         on_ms=$(after_frame_median "scene.$scene_id/frame")
         off_ms=$(after_frame_median "scene.${scene_id}_turbo_off/frame")
         if [[ -z $on_ms || -z $off_ms ]]; then

@@ -90,13 +90,6 @@ public class Settings {
             .categoryDisplayKey(CATEGORY_TURBO_RENDERING)
             .build();
 
-    private final BooleanSetting turboWeather = BooleanSetting.builder().id("turbo_weather")
-            .defaultValue(true)
-            .locked(() -> !isSupported(Capability.WEATHER_CACHE))
-            .lockedReason(() -> unavailableReason(Capability.WEATHER_CACHE))
-            .categoryDisplayKey(CATEGORY_TURBO_RENDERING)
-            .build();
-
     private final EnumSetting<ModuleSort> moduleSort = EnumSetting.<ModuleSort>builder().id("module_sort")
             .defaultValue(ModuleSort.DEFAULT)
             .valueFormatter(sort -> sort.displayName(getTranslator()))
@@ -126,7 +119,6 @@ public class Settings {
         addSetting(reduceMacOSResolution);
         addSetting(turboEntities);
         addSetting(turboParticles);
-        addSetting(turboWeather);
         addSetting(moduleSort);
 
         if (!MAC_OS && reduceMacOSResolution.isEnabled()) {

@@ -4,12 +4,10 @@ import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.timing.ValueSmoother;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
-import cc.fascinated.fascinatedutils.systems.turboentities.BlockModelCache;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
-import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
@@ -62,7 +60,6 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         registerEntry("alumite_hud", AlumiteDebugScreenEntry::hudLines);
         registerEntry("alumite_turbo_entities", AlumiteDebugScreenEntry::turboEntitiesLines);
         registerEntry("alumite_turbo_particles", AlumiteDebugScreenEntry::turboParticlesLines);
-        registerEntry("alumite_turbo_weather", AlumiteDebugScreenEntry::turboWeatherLines);
         registerEntry("alumite_textures", deltaSeconds -> textureLines(textureManager, deltaSeconds));
     }
 
@@ -143,7 +140,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         double passMs = smooth("entities.pass", cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double snapshotMs = smooth("entities.snapshot", turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
         return List.of(PREFIX + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Frames " + smoothStat("entities.frames", consideredFrames - turboEntities.itemFrameCounters.getLastCulled(), consideredFrames, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
-                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Models %d Pass %.2f ms Snapshot %.2f ms %s", smoothStat("entities.tick", total - skipped, total, deltaSeconds), smoothCount("entities.models", BlockModelCache.INSTANCE.size(), deltaSeconds), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
+                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Pass %.2f ms Snapshot %.2f ms %s", smoothStat("entities.tick", total - skipped, total, deltaSeconds), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
     }
 
     private static String threadStatus(boolean alive) {
@@ -169,18 +166,6 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         double passMs = smooth("particles.pass", particleCullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double tickMs = smooth("particles.tick", particles.getAsyncTicker().getLastTickNanos() / 1_000_000.0, deltaSeconds);
         return List.of(String.format(Locale.ENGLISH, PREFIX + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", smoothStat("particles.count", visibleParticles, consideredParticles, deltaSeconds), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
-    }
-
-    private static List<String> turboWeatherLines(double deltaSeconds) {
-        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
-        if (!weather.isEnabled()) {
-            resetSmoothers("weather.");
-            return List.of(PREFIX + "Turbo Weather " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboWeather().isEnabled()));
-        }
-        TurboWeather.ColumnTable heights = weather.heights();
-        TurboWeather.ColumnTable precipitations = weather.precipitations();
-        TurboWeather.ColumnTable lights = weather.lights();
-        return List.of(PREFIX + "Turbo Weather Height " + smoothStat("weather.height", heights.getLastHits(), heights.getLastLookups(), deltaSeconds) + " Precip " + smoothStat("weather.precip", precipitations.getLastHits(), precipitations.getLastLookups(), deltaSeconds) + " Light " + smoothStat("weather.light", lights.getLastHits(), lights.getLastLookups(), deltaSeconds));
     }
 
     private static List<String> textureLines(TextureManager textureManager, double deltaSeconds) {

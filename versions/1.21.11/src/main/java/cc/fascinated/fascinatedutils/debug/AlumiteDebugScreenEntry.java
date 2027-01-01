@@ -8,7 +8,6 @@ import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
 import cc.fascinated.fascinatedutils.systems.turboparticles.TurboParticles;
-import cc.fascinated.fascinatedutils.systems.turboweather.TurboWeather;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
@@ -54,7 +53,6 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         registerEntry("alumite_hud", AlumiteDebugScreenEntry::hudLines);
         registerEntry("alumite_turbo_entities", AlumiteDebugScreenEntry::turboEntitiesLines);
         registerEntry("alumite_turbo_particles", AlumiteDebugScreenEntry::turboParticlesLines);
-        registerEntry("alumite_turbo_weather", AlumiteDebugScreenEntry::turboWeatherLines);
         registerEntry("alumite_textures", deltaSeconds -> textureLines(textureManager, deltaSeconds));
     }
 
@@ -152,18 +150,6 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         double passMs = smooth("particles.pass", particleCullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double tickMs = smooth("particles.tick", particles.getAsyncTicker().getLastTickNanos() / 1_000_000.0, deltaSeconds);
         return List.of(String.format(Locale.ENGLISH, PREFIX + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", smoothStat("particles.count", visibleParticles, consideredParticles, deltaSeconds), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
-    }
-
-    private static List<String> turboWeatherLines(double deltaSeconds) {
-        TurboWeather weather = AlumiteRuntime.INSTANCE.getTurboWeather();
-        if (!weather.isEnabled()) {
-            resetSmoothers("weather.");
-            return List.of(PREFIX + "Turbo Weather " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboWeather().isEnabled()));
-        }
-        TurboWeather.ColumnTable heights = weather.heights();
-        TurboWeather.ColumnTable precipitations = weather.precipitations();
-        TurboWeather.ColumnTable lights = weather.lights();
-        return List.of(PREFIX + "Turbo Weather Height " + smoothStat("weather.height", heights.getLastHits(), heights.getLastLookups(), deltaSeconds) + " Precip " + smoothStat("weather.precip", precipitations.getLastHits(), precipitations.getLastLookups(), deltaSeconds) + " Light " + smoothStat("weather.light", lights.getLastHits(), lights.getLastLookups(), deltaSeconds));
     }
 
     private static List<String> textureLines(TextureManager textureManager, double deltaSeconds) {

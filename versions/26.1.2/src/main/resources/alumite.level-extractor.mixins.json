@@ -5,10 +5,8 @@
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
 		"blockoutline.BlockOutlineMixin",
-		"weather.WeatherEffectRendererMixin",
 		"turboentities.BlockEntityRenderDispatcherMixin",
-		"turboentities.LevelRendererMixin",
-		"render.ParticleLightCoordsMixin"
+		"turboentities.LevelRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

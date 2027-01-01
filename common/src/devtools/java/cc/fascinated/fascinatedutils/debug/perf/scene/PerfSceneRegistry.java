@@ -92,7 +92,6 @@ public class PerfSceneRegistry {
 
         register(new IdlePerfScene());
         register(new EntitiesPerfScene(EntitiesPerfScene.ID, EntitiesPerfScene.GRID_SIZE));
-        register(new TurboWorldPerfScene(TurboWorldPerfScene.RAIN, "Rain over the default terrain, to time weather extraction"));
         register(new TurboWorldPerfScene(TurboWorldPerfScene.DISPLAYS, "75 block, text and item displays at 50 to 60 blocks"));
         register(new TurboWorldPerfScene(TurboWorldPerfScene.NAMETAGS, "100 named sheep at 20 to 32 blocks, behind a wall at 16 blocks"));
         register(new ParticlesPerfScene());
@@ -114,7 +113,6 @@ public class PerfSceneRegistry {
         register(new TurboOffPerfScene(new EntitiesPerfScene("entities_x9", EntitiesPerfScene.GRID_SIZE * 3)));
         register(new TurboOffPerfScene(new TurboWorldPerfScene(TurboWorldPerfScene.NAMETAGS, "100 named sheep at 20 to 32 blocks, behind a wall at 16 blocks")));
         register(new TurboOffPerfScene(new TurboWorldPerfScene(TurboWorldPerfScene.DISPLAYS, "75 block, text and item displays at 50 to 60 blocks")));
-        register(new TurboOffPerfScene(new TurboWorldPerfScene(TurboWorldPerfScene.RAIN, "Rain over the default terrain, to time weather extraction")));
         register(new TurboOffPerfScene(new ParticlesPerfScene()));
         register(new TurboOffPerfScene(new WorstCasePerfScene()));
         register(new ScreenPerfScene("pause", "Vanilla pause menu with the mod's buttons and actions overlay", () -> new PauseScreen(true), List.of(PerfCoverage.mixin("PauseScreenMixin"))));

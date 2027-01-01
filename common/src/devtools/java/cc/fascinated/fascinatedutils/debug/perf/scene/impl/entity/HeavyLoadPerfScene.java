@@ -53,6 +53,6 @@ public class HeavyLoadPerfScene extends PerfScene {
 
     @Override
     public List<String> covers() {
-        return List.of(PerfCoverage.system("turboentities"), PerfCoverage.system("turboparticles"), PerfCoverage.system("turboweather"));
+        return List.of(PerfCoverage.system("turboentities"), PerfCoverage.system("turboparticles"));
     }
 }

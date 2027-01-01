@@ -342,7 +342,6 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 
 | Class | Current responsibility | Destination | Refactoring | Minecraft deps to remove | New abstractions | Per-version implementation | Depends on | Phase |
 |---|---|---|---|---|---|---|---|---|
-| BlockModelCachePerfTest | BlockModelCache.resolve for block display states in the entities scene. | mc/devtools | World/entities | none (stays Minecraft-side) | - | shared; per-version copies only where a target fails to compile (newest first, D20) | - | P4 |
 | CullCorrectnessPerfTest | Checks the turbo cull result against line of sight. | mc/devtools | World/entities | none (stays Minecraft-side) | - | shared; per-version copies only where a target fails to compile (newest first, D20) | - | P4 |
 | EntityCullPassPerfTest | One full entity and block entity cull pass over the entities scene's real world snapshot, on a private... | mc/devtools | World/entities | none (stays Minecraft-side) | - | shared; per-version copies only where a target fails to compile (newest first, D20) | - | P4 |
 | EntitySnapshotPublishPerfTest | The main-thread entity and block entity snapshot publish that TurboEntities runs every few client ticks,... | mc/devtools | World/entities | none (stays Minecraft-side) | - | shared; per-version copies only where a target fails to compile (newest first, D20) | - | P4 |
@@ -660,7 +659,6 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 
 | Class | Current responsibility | Destination | Refactoring | Minecraft deps to remove | New abstractions | Per-version implementation | Depends on | Phase |
 |---|---|---|---|---|---|---|---|---|
-| BlockModelRenderStateCopy | Block Model Render State Copy (from name) | mc/level-extractor | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | none (stays Minecraft-side) | - | `mc/level-extractor`; other flavour: P7 26.1.2, P8 1.21.11 | - | P4 |
 | ChatComponentAccess | Accessor for private `net.minecraft.client.gui.components.ChatComponent` internals. | mc/chat-source | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | none (stays Minecraft-side) | - | `mc/chat-source`; other flavour: P8 1.21.11 | - | P4 |
 | GuiItemRenderStateAlpha | Gui Item Render State Alpha (from name) | mc/gui-render-state | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | none (stays Minecraft-side) | - | `mc/gui-render-state`; other flavour: P8 1.21.11 | - | P4 |
 | MultiPlayerGameModeAccess | Exposes the block position the game mode is currently breaking, for WAWLA's break progress. | mc/common | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | none (stays Minecraft-side) | - | shared | - | P4 |
@@ -914,8 +912,7 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 | Class | Current responsibility | Destination | Refactoring | Minecraft deps to remove | New abstractions | Per-version implementation | Depends on | Phase |
 |---|---|---|---|---|---|---|---|---|
 | EntitiesCullTask | Entities Cull Task (from name) | mc/level-partial-tick | Extends core `AbstractCullTask`; all entity logic | none (stays Minecraft-side) | - | `mc/level-partial-tick`; other flavour: P6 26.2, P7 26.1.2, P8 1.21.11 | P3/C6 | P3, P4 |
-| TurboEntities | Turbo Entities (from name) | core + mc/common | Enable/lifecycle in core; entity-type rules in mc | Minecraft, Frustum, Display, Entity, EntityType, EntityTypes | - | shared | P3/C6; P3 invert BlockModelCache, EntitiesCullTask | P3, P4 |
-| BlockModelCache | Keeps the resolved model of block displays between frames. | mc/level-extractor | none | none (stays Minecraft-side) | - | `mc/level-extractor`; other flavour: P7 26.1.2, P8 1.21.11 | - | P4 |
+| TurboEntities | Turbo Entities (from name) | core + mc/common | Enable/lifecycle in core; entity-type rules in mc | Minecraft, Frustum, Display, Entity, EntityType, EntityTypes | - | shared | P3/C6; P3 invert EntitiesCullTask | P3, P4 |
 | EntityRendererAccess | Entity Renderer Access (from name) | mc/level-partial-tick | none | none (stays Minecraft-side) | - | `mc/level-partial-tick`; other flavour: P6 26.2, P7 26.1.2, P8 1.21.11 | - | P4 |
 
 ### systems.turboparticles
@@ -926,12 +923,6 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 | CulledParticleIterator | Skips particles the cull worker has hidden, so the render loop never frustum-tests or extracts them. | mc/common | Particle types | none (stays Minecraft-side) | - | shared; boundary unverified: compile at P5-P8, split if it fails | P3/C6 | P3, P4 |
 | ParticleCullTask | Particle Cull Task (from name) | mc/common | Particle types | none (stays Minecraft-side) | - | shared; boundary unverified: compile at P5-P8, split if it fails | P3/C6 | P3, P4 |
 | TurboParticles | Turbo Particles: background frustum + occlusion culling for billboard particles. | core | Inject `Settings`; holds `ParticleCullTask` through core supertype | none (transitive only) | - | none | P3/C6; P3 invert ParticleCullTask | P3, P4 |
-
-### systems.turboweather
-
-| Class | Current responsibility | Destination | Refactoring | Minecraft deps to remove | New abstractions | Per-version implementation | Depends on | Phase |
-|---|---|---|---|---|---|---|---|---|
-| TurboWeather | Turbo Weather (from name) | core | `beginFrame(WorldToken level, long gameTime, boolean enabled)`; column table unchanged | Level | - | none | P3/C6 | P3, P4 |
 
 ### systems.waypoint
 
@@ -1003,11 +994,7 @@ Mixin rows are summarised here; compatibility and validation are in [03-mixin-ma
 | network.ConnectionMixin | Hooks Connection, Packet; calls FascinatedEventBus, ICancellable, PacketReceiveEvent, PacketSendEvent, PerfProbe | mc/common | keep; move `PerfProbe` hook to a `mc/devtools` mixin | none (stays Minecraft-side) | - | none | P3 hooks | P3, P4 |
 | particleengine.ParticleEngineMixin | Hooks Camera, ClientLevel, Frustum, Particle +9; calls AsyncParticleTicker, Client, ModuleRegistry, ParticleCullTask, ParticleEngineAccess, ParticleFilterModule, TurboParticles | mc/render-submit | keep; logic already in the shared ticker | none (stays Minecraft-side) | - | P8: 1.21.11 (`ParticlesRenderState` package) | P3 hooks | P4, P8 |
 | perf.MouseHandlerPerfInvoker | Hooks MouseHandler | mc/devtools | move to devtools mixin config (not in release jars) | none (stays Minecraft-side) | - | none | P3 hooks | P3, P4 |
-| render.GlyphRenderStateMixin | Hooks GlyphRenderState, TextRenderable, VertexConsumer | mc/gui-render-state | keep; replaces `buildVertices` | none (stays Minecraft-side) | - | P8: 1.21.11 (package rename) | P3 hooks | P3, P4, P8 |
 | render.LivingEntityRendererMixin | Hooks LivingEntity, LivingEntityRenderer, LocalPlayer; calls BooleanSetting, Settings | mc/common | keep | none (stays Minecraft-side) | - | none | P3 hooks | P4 |
-| render.ModelPartChildrenMixin | Hooks ModelPart, PoseStack, VertexConsumer | mc/common | keep; replaces `ModelPart.render` | none (stays Minecraft-side) | - | none | P3 hooks | P3, P4 |
-| render.ParticleLightCoordsMixin | Hooks BlockAndLightGetter, BlockPos, LightCoordsUtil, Minecraft +2 | mc/level-extractor | `@WrapOperation` instead of `@Redirect` | none (stays Minecraft-side) | - | P7: 26.1.2 (`LevelRenderer.getLightCoords`); P8: 1.21.11 (`getLightColor`) | P3 hooks | P3, P4, P7, P8 |
-| render.TextureSetupMixin | Hooks FilterMode, GameRenderer, GpuSampler, GpuTextureView +4 | mc/renderpearl | keep; static cache | none (stays Minecraft-side) | - | P6: 26.2 (blaze3d imports, shared with 26.1.2/1.21.11) | P3 hooks | P4, P6 |
 | render.VillagerProfessionLayerIdentifierMixin | Hooks Identifier, VillagerProfessionLayer | mc/common | keep | none (stays Minecraft-side) | - | none | P3 hooks | P4 |
 | scoreboard.GuiScoreDisplayOrderAccessor | Hooks Hud, PlayerScoreEntry | mc/hud-class | keep | none (stays Minecraft-side) | - | P7: 26.1.2 (target `Gui`, shared with 1.21.11); P8: 1.21.11 | P3 hooks | P4, P7, P8 |
 | screenshot.ScreenshotMixin | Hooks Component, ComponentContents, Minecraft, TranslatableContents; calls Screenshot, ScreenshotManager | mc/common | keep | none (stays Minecraft-side) | - | none | P3 hooks | P4 |
@@ -1015,9 +1002,7 @@ Mixin rows are summarised here; compatibility and validation are in [03-mixin-ma
 | tab.PlayerTabOverlayMixin | Hooks Component, Font, FormattedText, GuiGraphicsExtractor +3; calls EnumSetting, ModuleRegistry, SliderSetting, TabModule | mc/screen-extract | keep | none (stays Minecraft-side) | - | P5: 26.4.1 (constant moved to `extractContents`); P8: 1.21.11 (`render`, `renderPingIcon`) | P3 hooks | P4, P5, P8 |
 | timechanger.ClientClockInstanceMixin | Hooks ClientClockManager; calls ModuleRegistry, SliderSetting, TimeChangerModule | mc/level-partial-tick | keep | none (stays Minecraft-side) | - | P6: 26.2 (nested `ClockInstance`, shared with 26.1.2); P8: none, no clock system | P3 hooks | P4, P6 |
 | timechanger.ClientClockManagerMixin | Hooks ClientClockManager; calls ModuleRegistry, TimeChangerModule | mc/world-clock | keep | none (stays Minecraft-side) | - | P8: 1.21.11 (no clock system; `ClientLevel` time methods) | P3 hooks | P4, P8 |
-| turboentities.BlockDisplayRendererMixin | Hooks BlockDisplayContext, BlockModelRenderState, BlockModelResolver, BlockState +1; calls BlockModelCache, Client, TurboEntities | mc/render-submit | keep | none (stays Minecraft-side) | - | P8: 1.21.11 (different block model API; variant or omit, unverified) | P3 hooks | P4, P8 |
 | turboentities.BlockEntityRenderDispatcherMixin | Hooks BlockEntity, BlockEntityRenderDispatcher, BlockEntityRenderState, BlockEntityRenderer +2; calls Client, Cullable, TurboEntities | mc/level-extractor | keep | none (stays Minecraft-side) | - | P7: 26.1.2 (no boolean, shared later with 1.21.11); P8: 1.21.11 | P3 hooks | P4, P7, P8 |
-| turboentities.BlockModelRenderStateMixin | Hooks BlockModelRenderState, BlockStateModelPart, RandomSource, RenderType +1; calls BlockModelRenderStateCopy | mc/level-extractor | copy must list every field | none (stays Minecraft-side) | - | P7: 26.1.2 (no `blockLightCoords`); P8: none, class absent | P3 hooks | P4, P7 |
 | turboentities.CullableMixin | Hooks BlockEntity, Entity, Particle; calls Cullable | mc/common | keep; implements core `Cullable` | none (stays Minecraft-side) | - | none | P3 hooks | P3, P4 |
 | turboentities.EntityRenderDispatcherMixin | Hooks Entity, EntityRenderDispatcher, Frustum; calls Client, Cullable, TurboEntities | mc/level-partial-tick | keep | none (stays Minecraft-side) | - | P6: 26.2 (no `partialTicks`, shared with 26.1.2/1.21.11) | P3 hooks | P4, P6 |
 | turboentities.EntityRendererMixin | Hooks AABB, Entity, EntityRenderer; calls EntityRendererAccess | mc/level-partial-tick | keep | none (stays Minecraft-side) | - | P6: 26.2 (no `partialTicks`, shared with 26.1.2/1.21.11) | P3 hooks | P4, P6 |
@@ -1030,7 +1015,6 @@ Mixin rows are summarised here; compatibility and validation are in [03-mixin-ma
 | turboparticles.SingleQuadParticleMixin | Hooks Particle, SingleQuadParticle; calls Client, Cullable, TurboParticles | mc/common | keep | none (stays Minecraft-side) | - | none | P3 hooks | P4 |
 | waypoints.ClientPacketListenerDeathMixin | Hooks ClientLevel, ClientPacketListener, ClientboundPlayerCombatKillPacket, Entity +2; calls FascinatedEventBus, PlayerDeathEvent | mc/common | keep | none (stays Minecraft-side) | - | none | P3 hooks | P4 |
 | waypoints.LevelRendererMixin | Hooks CameraRenderState, ClientLevel, Identifier, LevelRenderState +9; calls BooleanSetting, FascinatedWorldRenderTypes, ModuleRegistry, PerfProbe, SettingColor, Waypoint, WaypointRepository, WaypointsModule, WorldBoxFaces | deleted (P3) | replace with `LevelRenderEvents.COLLECT_SUBMITS` in `mc/level-context`; P5: 26.4.1 (`LevelSubmitContext`), P8: 1.21.11 (`WorldRenderEvents` + buffer source) | none (stays Minecraft-side) | - | P5: 26.4.1 and P8: 1.21.11 event adapters | P3 hooks | P3, P5, P8 |
-| weather.WeatherEffectRendererMixin | Hooks Biome, BlockAndLightGetter, BlockPos, ClientLevel +5; calls Client, PerfProbe, TurboWeather | mc/level-extractor | keep; `PerfProbe` hooks to `mc/devtools` | none (stays Minecraft-side) | - | P7: 26.1.2 (`extractRenderState(Level,int,..)`, shared later with 1.21.11); P8: 1.21.11 | P3 hooks | P3, P4, P7, P8 |
 | worldsize.SelectWorldScreenMixin | Hooks SelectWorldScreen; calls ModuleRegistry, WorldSizeModule | deleted (P3) | replace with `ScreenEvents.AFTER_INIT` | none (stays Minecraft-side) | - | none (Fabric event) | P3 hooks | P3 |
 | worldsize.WorldListEntryMixin | Hooks Component, ComponentUtils, LevelSummary, MutableComponent +3; calls ModuleRegistry, WorldSizeModule | mc/gui-render-state | keep | none (stays Minecraft-side) | - | P8: 1.21.11 (`renderContent`) | P3 hooks | P4, P8 |
 | worldsize.WorldSelectionListMixin | Hooks WorldSelectionList; calls ModuleRegistry, WorldSizeModule | mc/common | keep | none (stays Minecraft-side) | - | none | P3 hooks | P4 |

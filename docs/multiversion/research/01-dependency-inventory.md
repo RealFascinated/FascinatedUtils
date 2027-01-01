@@ -789,7 +789,6 @@ Actions: **MOVE** to core with source unchanged (once prerequisites land); **EDI
 
 | Class | Lines | Dep | Game symbols | Action | Destination | Change / abstraction | Needs |
 |---|---:|---|---|---|---|---|---|
-| BlockModelCachePerfTest | 60 | D | Block, BlockDisplayContext, BlockModelRenderState, BlockModelResolver +4 | PLAT | mc devtools | World/entities | - |
 | CullCorrectnessPerfTest | 134 | D | AABB, Block, BlockHitResult, BlockPos +12 | PLAT | mc devtools | World/entities | - |
 | EntityCullPassPerfTest | 54 | D | Camera, GameRenderer, Minecraft, Vec3 | PLAT | mc devtools | World/entities | - |
 | EntitySnapshotPublishPerfTest | 50 | D | Minecraft | PLAT | mc devtools | World/entities | - |
@@ -1107,7 +1106,6 @@ Actions: **MOVE** to core with source unchanged (once prerequisites land); **EDI
 
 | Class | Lines | Dep | Game symbols | Action | Destination | Change / abstraction | Needs |
 |---|---:|---|---|---|---|---|---|
-| BlockModelRenderStateCopy | 12 | D | BlockModelRenderState | PLAT | mc | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | - |
 | ChatComponentAccess | 33 | D | Component, GuiMessage | PLAT | mc | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | - |
 | GuiItemRenderStateAlpha | 10 | C | - | PLAT | mc | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | - |
 | MultiPlayerGameModeAccess | 14 | D | BlockPos | PLAT | mc | Stay beside their mixins. `GuiItemRenderStateAlpha` has no game import and could move but should not | - |
@@ -1362,7 +1360,6 @@ Actions: **MOVE** to core with source unchanged (once prerequisites land); **EDI
 |---|---:|---|---|---|---|---|---|
 | EntitiesCullTask | 196 | D | AABB, ArmorStand, BannerBlockEntity, BlockEntity +18 | PLAT | mc (per group) | Extends core `AbstractCullTask`; all entity logic | C6 |
 | TurboEntities | 161 | D | Display, Entity, EntityType, EntityTypes +2 | SPLIT | core + mc | Enable/lifecycle in core; entity-type rules in mc | C6 |
-| BlockModelCache | 50 | D | BlockDisplayContext, BlockModelRenderState, BlockModelResolver, BlockModelSet +3 | PLAT | mc (per group) | - | - |
 | EntityRendererAccess | 11 | D | AABB, Entity | PLAT | mc (per group) | - | - |
 
 #### systems.turboparticles
@@ -1373,12 +1370,6 @@ Actions: **MOVE** to core with source unchanged (once prerequisites land); **EDI
 | CulledParticleIterator | 53 | D | SingleQuadParticle | PLAT | mc (per group) | Particle types | C6 |
 | ParticleCullTask | 128 | D | AABB, Particle, ParticleGroup, SingleQuadParticle +1 | PLAT | mc (per group) | Particle types | C6 |
 | TurboParticles | 82 | T1 | - | EDIT | core | Inject `Settings`; holds `ParticleCullTask` through core supertype | C6 |
-
-#### systems.turboweather
-
-| Class | Lines | Dep | Game symbols | Action | Destination | Change / abstraction | Needs |
-|---|---:|---|---|---|---|---|---|
-| TurboWeather | 138 | D | Level | REWRITE | core | `beginFrame(WorldToken level, long gameTime, boolean enabled)`; column table unchanged | C6 |
 
 #### systems.waypoint
 
@@ -1450,11 +1441,7 @@ Actions: **MOVE** to core with source unchanged (once prerequisites land); **EDI
 | network.ConnectionMixin | 56 | Connection, Packet | FascinatedEventBus, ICancellable, PacketReceiveEvent, PacketSendEvent, PerfProbe |
 | particleengine.ParticleEngineMixin | 148 | Camera, ClientLevel, Frustum, Particle +9 | AsyncParticleTicker, Client, ModuleRegistry, ParticleCullTask, ParticleEngineAccess, ParticleFilterModule, TurboParticles |
 | perf.MouseHandlerPerfInvoker | 21 | MouseHandler | - |
-| render.GlyphRenderStateMixin | 48 | GlyphRenderState, TextRenderable, VertexConsumer | - |
 | render.LivingEntityRendererMixin | 22 | LivingEntity, LivingEntityRenderer, LocalPlayer | BooleanSetting, Settings |
-| render.ModelPartChildrenMixin | 60 | ModelPart, PoseStack, VertexConsumer | - |
-| render.ParticleLightCoordsMixin | 63 | BlockAndLightGetter, BlockPos, LightCoordsUtil, Minecraft +2 | - |
-| render.TextureSetupMixin | 33 | FilterMode, GameRenderer, GpuSampler, GpuTextureView +4 | - |
 | render.VillagerProfessionLayerIdentifierMixin | 46 | Identifier, VillagerProfessionLayer | - |
 | scoreboard.GuiScoreDisplayOrderAccessor | 17 | Hud, PlayerScoreEntry | - |
 | screenshot.ScreenshotMixin | 42 | Component, ComponentContents, Minecraft, TranslatableContents | Screenshot, ScreenshotManager |
@@ -1462,9 +1449,7 @@ Actions: **MOVE** to core with source unchanged (once prerequisites land); **EDI
 | tab.PlayerTabOverlayMixin | 71 | Component, Font, FormattedText, GuiGraphicsExtractor +3 | EnumSetting, ModuleRegistry, SliderSetting, TabModule |
 | timechanger.ClientClockInstanceMixin | 22 | ClientClockManager | ModuleRegistry, SliderSetting, TimeChangerModule |
 | timechanger.ClientClockManagerMixin | 27 | ClientClockManager | ModuleRegistry, TimeChangerModule |
-| turboentities.BlockDisplayRendererMixin | 24 | BlockDisplayContext, BlockModelRenderState, BlockModelResolver, BlockState +1 | BlockModelCache, Client, TurboEntities |
 | turboentities.BlockEntityRenderDispatcherMixin | 38 | BlockEntity, BlockEntityRenderDispatcher, BlockEntityRenderState, BlockEntityRenderer +2 | Client, Cullable, TurboEntities |
-| turboentities.BlockModelRenderStateMixin | 49 | BlockModelRenderState, BlockStateModelPart, RandomSource, RenderType +1 | BlockModelRenderStateCopy |
 | turboentities.CullableMixin | 26 | BlockEntity, Entity, Particle | Cullable |
 | turboentities.EntityRenderDispatcherMixin | 36 | Entity, EntityRenderDispatcher, Frustum | Client, Cullable, TurboEntities |
 | turboentities.EntityRendererMixin | 30 | AABB, Entity, EntityRenderer | EntityRendererAccess |
@@ -1477,7 +1462,6 @@ Actions: **MOVE** to core with source unchanged (once prerequisites land); **EDI
 | turboparticles.SingleQuadParticleMixin | 26 | Particle, SingleQuadParticle | Client, Cullable, TurboParticles |
 | waypoints.ClientPacketListenerDeathMixin | 28 | ClientLevel, ClientPacketListener, ClientboundPlayerCombatKillPacket, Entity +2 | FascinatedEventBus, PlayerDeathEvent |
 | waypoints.LevelRendererMixin | 98 | CameraRenderState, ClientLevel, Identifier, LevelRenderState +9 | BooleanSetting, FascinatedWorldRenderTypes, ModuleRegistry, PerfProbe, SettingColor, Waypoint, WaypointRepository, WaypointsModule, WorldBoxFaces |
-| weather.WeatherEffectRendererMixin | 87 | Biome, BlockAndLightGetter, BlockPos, ClientLevel +5 | Client, PerfProbe, TurboWeather |
 | worldsize.SelectWorldScreenMixin | 18 | SelectWorldScreen | ModuleRegistry, WorldSizeModule |
 | worldsize.WorldListEntryMixin | 52 | Component, ComponentUtils, LevelSummary, MutableComponent +3 | ModuleRegistry, WorldSizeModule |
 | worldsize.WorldSelectionListMixin | 23 | WorldSelectionList | ModuleRegistry, WorldSizeModule |
@@ -1496,7 +1480,6 @@ Generated from the dependency graph and section 9. Each row must be replaced by 
 | mixininterface.ChatComponentAccess | ChatHistory, ChatModule |
 | renderer.world.FascinatedWorldRenderTypes | Client, BlockOutlineModule |
 | renderer.MeshRenderer | Renderer2D, GlyphAtlas |
-| systems.turboentities.BlockModelCache | TurboEntities |
 | systems.turboentities.EntitiesCullTask | TurboEntities |
 | mixin.inventorytweaks.GuiGraphicsExtractorTooltipInvoker | ContainerPreviewModule |
 | systems.modules.impl.containerpreview.ClientContainerPreviewTooltip | ContainerPreviewModule |
@@ -1532,7 +1515,6 @@ Generated from the dependency graph and section 9. Each row must be replaced by 
 | mixin.culling.FrustumAccess | AbstractCullTask |
 | debug.perf.tests.chat.ChatDuplicateStackPerfTest | PerfTestRegistry |
 | debug.perf.tests.chat.ChatSearchPerfTest | PerfTestRegistry |
-| debug.perf.tests.entity.BlockModelCachePerfTest | PerfTestRegistry |
 | debug.perf.tests.entity.CullCorrectnessPerfTest | PerfTestRegistry |
 | debug.perf.tests.entity.EntityCullPassPerfTest | PerfTestRegistry |
 | debug.perf.tests.entity.EntitySnapshotPublishPerfTest | PerfTestRegistry |
