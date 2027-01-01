@@ -71,10 +71,6 @@ public class ScreenshotManager {
         SCREENSHOTS.add(low, screenshot);
     }
 
-    public static void removeScreenshot(Screenshot screenshot) {
-        SCREENSHOTS.remove(screenshot);
-    }
-
     /**
      * Deletes the screenshot file, drops it from the list and frees its cached texture.
      *
@@ -87,7 +83,7 @@ public class ScreenshotManager {
             log.warn("Failed to delete screenshot {}: {}", screenshot.getPath(), exception.toString());
             return;
         }
-        removeScreenshot(screenshot);
+        SCREENSHOTS.remove(screenshot);
         screenshot.releaseTexture();
     }
 

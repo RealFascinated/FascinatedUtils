@@ -16,7 +16,6 @@ public class ProgressBarNode extends PositionedNode<ProgressBarNode> {
     private final DoubleSupplier progress;
     private int trackArgb = DEFAULT_TRACK_ARGB;
     private int fillArgb = DEFAULT_FILL_ARGB;
-    private float cornerRadius;
 
     /**
      * Creates a progress bar.
@@ -51,11 +50,6 @@ public class ProgressBarNode extends PositionedNode<ProgressBarNode> {
     }
 
     private void drawBar(AlumiteGuiRenderer renderFrame, float barX, float barY, float barWidth, float barHeight, int argb) {
-        if (cornerRadius > 0f) {
-            renderFrame.drawRoundedRect(barX, barY, barWidth, barHeight, Math.min(cornerRadius, barWidth * 0.5f), argb);
-        }
-        else {
-            renderFrame.drawRect(barX, barY, barWidth, barHeight, argb);
-        }
+        renderFrame.drawRect(barX, barY, barWidth, barHeight, argb);
     }
 }

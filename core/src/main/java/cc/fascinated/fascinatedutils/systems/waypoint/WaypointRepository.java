@@ -181,7 +181,7 @@ public class WaypointRepository {
      * @return the newly created waypoint
      */
     public Waypoint create(String name, WaypointType type, double x, double y, double z, String dimension, SettingColor color) {
-        Waypoint waypoint = Waypoint.create(UUID.randomUUID(), type, name, getWorldKey(), x, y, z, dimension, true, true, true, color.copy());
+        Waypoint waypoint = new Waypoint(UUID.randomUUID(), type, name, getWorldKey(), x, y, z, dimension, true, true, true, color.copy());
         waypoints.add(waypoint);
         save();
         return waypoint;

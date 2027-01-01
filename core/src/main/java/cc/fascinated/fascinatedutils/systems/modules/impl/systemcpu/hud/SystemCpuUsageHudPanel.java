@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu.hud;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.common.color.Colors;
-import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.gui.theme.UiColor;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
@@ -53,8 +52,7 @@ public class SystemCpuUsageHudPanel extends MiniMessageHudPanel {
         }
         float clampedPercent = clampPercent(systemCpuPercent);
         int roundedPercent = Math.round(clampedPercent);
-        BooleanSetting useCpuColorSetting = systemCpuWidget.getUseCpuColor();
-        int color = useCpuColorSetting.isEnabled() ? cpuColorArgb(clampedPercent) : 0xFFFFFFFF;
+        int color = systemCpuWidget.getUseCpuColor().isEnabled() ? cpuColorArgb(clampedPercent) : 0xFFFFFFFF;
         return List.of("<color:" + Colors.rgbHex(color) + "><white>" + hudHostModule().getTranslator().translate(hudHostModule().translationKey("hud.usage"), roundedPercent));
     }
 }

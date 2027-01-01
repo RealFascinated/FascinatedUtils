@@ -87,15 +87,13 @@ public class HudEditorPanelNode extends UiNode {
         bounds().set(panelNode.bounds().positionX(), panelNode.bounds().positionY(), panelNode.bounds().width(), panelNode.bounds().height());
 
         float panelX = panel.getHudState().getPositionX();
-        float panelY = panel.getHudState().getPositionY();
-        float scaledWidth = panel.getScaledWidth();
         boolean showActions = actionOwner.get() == panel;
         settingsButton.setVisible(showActions);
         closeButton.setVisible(showActions);
         if (showActions) {
-            int barY = Math.round(HudEditorChrome.buttonBarY(panelY, panel.getScaledHeight())) + HudEditorChrome.ACTION_BUTTON_PAD;
+            int barY = Math.round(HudEditorChrome.buttonBarY(panel.getHudState().getPositionY(), panel.getScaledHeight())) + HudEditorChrome.ACTION_BUTTON_PAD;
             settingsButton.pos(Math.round(panelX) + HudEditorChrome.ACTION_BUTTON_PAD, barY);
-            closeButton.pos(Math.round(panelX + scaledWidth) - HudEditorChrome.ACTION_BUTTON_SIZE - HudEditorChrome.ACTION_BUTTON_PAD, barY);
+            closeButton.pos(Math.round(panelX + panel.getScaledWidth()) - HudEditorChrome.ACTION_BUTTON_SIZE - HudEditorChrome.ACTION_BUTTON_PAD, barY);
             settingsButton.layout(renderFrame, 0, 0, parentWidth, parentHeight);
             closeButton.layout(renderFrame, 0, 0, parentWidth, parentHeight);
         }

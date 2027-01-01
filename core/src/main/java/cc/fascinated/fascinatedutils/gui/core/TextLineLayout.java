@@ -114,9 +114,9 @@ public class TextLineLayout {
         boolean atParagraphStart = true;
         int cursor = start;
         while (cursor < end) {
-            boolean whitespace = isWhitespace(text.charAt(cursor));
+            boolean whitespace = Character.isWhitespace(text.charAt(cursor));
             int tokenEnd = cursor;
-            while (tokenEnd < end && isWhitespace(text.charAt(tokenEnd)) == whitespace) {
+            while (tokenEnd < end && Character.isWhitespace(text.charAt(tokenEnd)) == whitespace) {
                 tokenEnd++;
             }
             String token = text.substring(cursor, tokenEnd);
@@ -214,7 +214,4 @@ public class TextLineLayout {
         return index;
     }
 
-    private static boolean isWhitespace(char character) {
-        return Character.isWhitespace(character);
-    }
 }

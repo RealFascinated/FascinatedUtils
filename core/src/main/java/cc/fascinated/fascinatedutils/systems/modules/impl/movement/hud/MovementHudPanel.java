@@ -19,7 +19,6 @@ public class MovementHudPanel extends MiniMessageHudPanel {
 
     @Override
     protected List<String> computeMiniMessageLines(float deltaSeconds, boolean editorMode) {
-        MovementModule movementHost = (MovementModule) hudHostModule();
-        return movementHost.resolveMovementHudLines(editorMode);
+        return ((MovementModule) hudHostModule()).resolveMovementHudLines(editorMode);
     }
 }

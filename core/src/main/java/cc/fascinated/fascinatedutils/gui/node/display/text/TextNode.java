@@ -46,7 +46,7 @@ public class TextNode extends PositionedNode<TextNode> {
 
     @Override
     protected int intrinsicWidth(AlumiteGuiRenderer renderFrame, int parentWidth) {
-        return Math.round(measureTextWidth(renderFrame) * scale);
+        return Math.round(renderFrame.measureTextWidth(currentText(), bold) * scale);
     }
 
     @Override
@@ -73,10 +73,6 @@ public class TextNode extends PositionedNode<TextNode> {
         } else {
             renderFrame.drawText(text, textPositionX, textPositionY, textColor, false, bold);
         }
-    }
-
-    private int measureTextWidth(AlumiteGuiRenderer renderFrame) {
-        return renderFrame.measureTextWidth(currentText(), bold);
     }
 
     private String currentText() {

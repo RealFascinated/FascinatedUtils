@@ -24,7 +24,7 @@ public class McUtilsHudPanel extends MiniMessageHudPanel {
     }
 
     @Override
-    protected HudAnchorContentAlignment.Horizontal textLineHorizontalAlignmentOverrideForPanel() {
+    protected HudAnchorContentAlignment.Horizontal hudTextLineHorizontalAlignmentOverride() {
         return HudAnchorContentAlignment.Horizontal.LEFT;
     }
 

@@ -46,11 +46,11 @@ public class UiReconciler {
         }
         collectIds(previousRoot, previousById);
         UiNode rootMatch = previousRoot != null && previousRoot.getClass() == nextRoot.getClass() ? previousRoot : null;
-        visit(nextRoot, rootMatch, previousById, context);
+        visit(nextRoot, rootMatch, context);
         collectFocusTraps(nextRoot);
     }
 
-    private void visit(UiNode next, UiNode previous, Map<String, UiNode> previousById, UiComposeContext context) {
+    private void visit(UiNode next, UiNode previous, UiComposeContext context) {
         if (previous != null) {
             previousToNext.put(previous, next);
             next.inheritState(previous);
@@ -77,7 +77,7 @@ public class UiReconciler {
                     match = sameClass.get(ordinal);
                 }
             }
-            visit(nextChild, match, previousById, context);
+            visit(nextChild, match, context);
         }
     }
 

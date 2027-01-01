@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.cps.hud;
 
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
-import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.impl.cps.MouseClickRateTracker;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
@@ -29,10 +28,9 @@ public class CpsHudPanel extends MiniMessageHudPanel {
 
     @Override
     protected List<String> computeMiniMessageLines(float deltaSeconds, boolean editorMode) {
-        BooleanSetting splitButtons = cpsWidget.getSplitMouseButtons();
         int leftClicksPerSecond = mouseClickRateTracker.leftClicksPerSecond();
         int rightClicksPerSecond = mouseClickRateTracker.rightClicksPerSecond();
-        if (splitButtons.isEnabled()) {
+        if (cpsWidget.getSplitMouseButtons().isEnabled()) {
             return List.of("%s <grey>|</grey> %s %s".formatted(leftClicksPerSecond, rightClicksPerSecond, hudText("cps")));
         }
         return List.of(mouseClickRateTracker.combinedClicksPerSecond() + " " + hudText("cps"));

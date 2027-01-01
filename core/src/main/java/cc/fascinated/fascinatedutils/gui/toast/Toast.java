@@ -52,15 +52,6 @@ public class Toast {
             this.translator = translator;
         }
 
-        private String defaultTitle(Type type) {
-            return switch (type) {
-                case SUCCESS -> translator.translate("alumite.toast.title.success");
-                case ERROR -> translator.translate("alumite.toast.title.error");
-                case WARNING -> translator.translate("alumite.toast.title.warning");
-                case INFO -> translator.translate("alumite.toast.title.info");
-            };
-        }
-
         /**
          * Sets the body text.
          *
@@ -76,11 +67,7 @@ public class Toast {
          * Enqueues the toast as an informational message.
          */
         public void info() {
-            commit(Type.INFO);
-        }
-
-        private void commit(Type type) {
-            toastManager.add(new Toast(defaultTitle(type), message, type, DEFAULT_DURATION_SECONDS));
+            toastManager.add(new Toast(translator.translate("alumite.toast.title.info"), message, Type.INFO, DEFAULT_DURATION_SECONDS));
         }
     }
 }
