@@ -31,7 +31,6 @@ public class ActionsOverlay {
     private static final int BUTTON_HEIGHT = 38;
     private static final int BUTTON_GAP = 6;
     private static final int BUTTON_RADIUS = UiMetrics.RADIUS;
-    private static final int BUTTON_BORDER_INSET = 1;
     private static final int BUTTON_PADDING = 14;
     private static final int ICON_SIZE = 16;
     private static final int RIGHT_MARGIN = 6;
@@ -112,10 +111,9 @@ public class ActionsOverlay {
                 .setRightIcon(ModUiTextures.CHEVRON_RIGHT.texture())
                 .setIconSize(ICON_SIZE)
                 .setHorizontalPadding(BUTTON_PADDING)
-                .setCornerRadius(BUTTON_RADIUS - BUTTON_BORDER_INSET)
+                .setCornerRadius(BUTTON_RADIUS)
                 .setOnPress(action.onClick());
         node.setNodeId(action.id());
-        node.margin(BUTTON_BORDER_INSET);
         frame.addChild(node);
         return frame;
     }

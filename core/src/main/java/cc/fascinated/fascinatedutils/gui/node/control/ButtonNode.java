@@ -225,25 +225,18 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         };
         int textColor = disabled ? theme.textDisabled() : labelColorResolver != null ? labelColorResolver.applyAsInt(theme) : defaultTextColor;
 
-        // The fill sits inside the border instead of under it, because a faint border disappears on a solid fill.
         boolean bordered = fillResolver == null && (variant == ButtonVariant.DEFAULT || variant == ButtonVariant.PRIMARY || variant == ButtonVariant.DANGER);
-        int fillInset = bordered ? BORDER_THICKNESS : 0;
-        int fillX = positionX + fillInset;
-        int fillY = positionY + fillInset;
-        int fillWidth = width - 2 * fillInset;
-        int fillHeight = height - 2 * fillInset;
-        int fillRadius = Math.max(0, cornerRadius - fillInset);
         if (fillResolver != null && !disabled) {
             int fill = fillResolver.applyAsInt(theme);
             if (fill != 0) {
-                renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, fill);
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, fill);
             }
             if (held) {
-                renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, theme.pressedFill());
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.pressedFill());
             }
         } else if (disabled) {
             if (variant != ButtonVariant.GHOST && variant != ButtonVariant.PLAIN && variant != ButtonVariant.SELECTED) {
-                renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, theme.surfaceCard());
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.surfaceCard());
             }
         } else if (held) {
             int pressedFill = switch (variant) {
@@ -252,19 +245,19 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
                 case SELECTED -> theme.selectedFillPressed();
                 case DEFAULT, GHOST, PLAIN -> theme.pressedFill();
             };
-            renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, pressedFill);
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, pressedFill);
         } else if (variant == ButtonVariant.GHOST) {
             if (hover > 0.01f) {
-                renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, Argb.srgbLerp(hover, theme.surfaceRaised() & 0x00FFFFFF, theme.surfaceRaised()));
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.surfaceRaised() & 0x00FFFFFF, theme.surfaceRaised()));
             }
         } else if (variant == ButtonVariant.SELECTED) {
-            renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, theme.selectedFill());
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.selectedFill());
         } else if (variant == ButtonVariant.PRIMARY) {
-            renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, Argb.srgbLerp(hover, theme.accent(), theme.accentHover()));
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.accent(), theme.accentHover()));
         } else if (variant == ButtonVariant.DANGER) {
-            renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, Argb.srgbLerp(hover, theme.dangerFill(), theme.dangerFillHover()));
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.dangerFill(), theme.dangerFillHover()));
         } else if (variant == ButtonVariant.DEFAULT) {
-            renderFrame.drawRoundedRect(fillX, fillY, fillWidth, fillHeight, fillRadius, Argb.srgbLerp(hover, theme.buttonFill(), theme.buttonFillHover()));
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.buttonFill(), theme.buttonFillHover()));
         }
         if (bordered) {
             renderFrame.drawRoundedRectFrame(positionX, positionY, width, height, cornerRadius, theme.controlBorder(), 0, BORDER_THICKNESS);
