@@ -30,6 +30,7 @@ public class HudComposeContext {
     private float canvasWidth;
     private float canvasHeight;
     private boolean padded = true;
+    private boolean chrome = true;
     private DoubleSupplier opacity = OPAQUE;
 
     HudComposeContext(HudPanel panel, TextService textService) {
@@ -43,6 +44,7 @@ public class HudComposeContext {
         this.canvasHeight = canvasHeight;
         this.editorMode = editorMode;
         this.padded = true;
+        this.chrome = true;
         this.opacity = OPAQUE;
     }
 
@@ -192,6 +194,25 @@ public class HudComposeContext {
      */
     public void padded(boolean padded) {
         this.padded = padded;
+    }
+
+    /**
+     * Turns the panel's background, border and padding off, for content that draws its own frame. A frameless panel
+     * still shows its editor outline. The panel's minimum width still applies.
+     *
+     * @param chrome false to drop the background, border and padding
+     */
+    public void chrome(boolean chrome) {
+        this.chrome = chrome;
+    }
+
+    /**
+     * Whether the panel's background, border and padding are drawn around the content.
+     *
+     * @return true unless {@link #chrome(boolean)} turned them off
+     */
+    public boolean chrome() {
+        return chrome;
     }
 
     /**

@@ -139,8 +139,9 @@ public abstract class HudPanel {
         if (content == null && !editorMode) {
             return null;
         }
-        int padding = composeContext.padded() ? composeContext.padding() : 0;
-        return new HudPanelNode(this, content, padding, composeContext.opacity(), editorMode, followAnchor, canvasWidth, canvasHeight);
+        boolean chrome = composeContext.chrome();
+        int padding = chrome && composeContext.padded() ? composeContext.padding() : 0;
+        return new HudPanelNode(this, content, padding, chrome, composeContext.opacity(), editorMode, followAnchor, canvasWidth, canvasHeight);
     }
 
     /**

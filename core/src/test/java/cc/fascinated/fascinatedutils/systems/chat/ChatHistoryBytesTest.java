@@ -44,6 +44,16 @@ class ChatHistoryBytesTest {
 		public int width() {
 			return plain.length();
 		}
+
+		/**
+		 * Glyph bounds are not used by history.
+		 *
+		 * @return always null
+		 */
+		@Override
+		public InkBounds inkBounds() {
+			return null;
+		}
 	}
 
 	/**

@@ -7,13 +7,14 @@ import cc.fascinated.fascinatedutils.platform.hud.view.SidebarView;
 import net.kyori.adventure.text.Component;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.RichTextNode;
+import cc.fascinated.fascinatedutils.gui.node.hud.SidebarNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.linear.ColumnNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.linear.SplitRowNode;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudComposeContext;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.scoreboard.ScoreboardModule;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ScoreboardHudPanel extends HudPanel {
@@ -46,29 +47,29 @@ public class ScoreboardHudPanel extends HudPanel {
         if (sidebar.title() == null) {
             return context.editorMode() ? previewColumn(context) : null;
         }
-        return sidebarColumn(context, sidebar);
+        return sidebarNode(context, sidebar);
     }
 
     /**
      * Builds the sidebar in display order: the centered title, then at most {@link #MAX_ROWS} rows with the name on the
-     * left and the score on the right edge.
+     * left and the score on the right edge. A sidebar whose lines have no positive advance draws its own frame with
+     * negative-advance glyphs, so the panel's background and padding are turned off around it.
      */
-    private ColumnNode sidebarColumn(HudComposeContext context, SidebarView.Snapshot sidebar) {
+    private SidebarNode sidebarNode(HudComposeContext context, SidebarView.Snapshot sidebar) {
         boolean hideScores = scoreboardModule.scoreboardHideScoreLines();
-        ColumnNode column = titledColumn(context, sidebar.title());
-        int separatorWidth = valueSeparator.width();
         List<SidebarView.Row> rows = sidebar.rows();
         int count = Math.min(rows.size(), MAX_ROWS);
+        List<SidebarNode.Row> nodeRows = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
             SidebarView.Row row = rows.get(index);
-            RichTextNode name = RichTextNode.line(row.name(), context.textShadow());
-            RichTextNode score = null;
-            if (!hideScores && row.score().width() > 0) {
-                score = RichTextNode.line(row.score(), context.textShadow());
-            }
-            column.addChild(new SplitRowNode(name, score, separatorWidth));
+            TextLine score = hideScores || row.score().plain().isEmpty() ? null : row.score();
+            nodeRows.add(new SidebarNode.Row(row.name(), score));
         }
-        return column;
+        SidebarNode node = new SidebarNode(sidebar.title(), nodeRows, valueSeparator, textService.lineHeight(), context.textShadow());
+        if (node.advanceWidth() <= 0) {
+            context.chrome(false);
+        }
+        return node;
     }
 
     private ColumnNode previewColumn(HudComposeContext context) {

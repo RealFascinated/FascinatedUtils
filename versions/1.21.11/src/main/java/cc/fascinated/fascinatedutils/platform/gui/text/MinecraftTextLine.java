@@ -1,14 +1,17 @@
 package cc.fascinated.fascinatedutils.platform.gui.text;
 
 import cc.fascinated.fascinatedutils.renderer.text.atlas.TextCaches;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine.InkBounds;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.state.GuiTextRenderState;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 import org.joml.Matrix3x2f;
 
 import java.util.Objects;
@@ -94,6 +97,16 @@ public class MinecraftTextLine implements TextLine {
                     positionX, positionY, color, 0, shadow, false, scissor);
         }
         graphics.guiRenderState.submitText(drawState);
+    }
+
+    @Override
+    public @Nullable InkBounds inkBounds() {
+        Font.PreparedText prepared = Minecraft.getInstance().font.prepareText(contents.getVisualOrderText(), 0f, 0f, 0, false, false, 0);
+        ScreenRectangle bounds = prepared.bounds();
+        if (bounds == null) {
+            return null;
+        }
+        return new InkBounds(bounds.left(), bounds.top(), bounds.right(), bounds.bottom());
     }
 
     @Override
