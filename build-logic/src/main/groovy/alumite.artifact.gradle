@@ -21,7 +21,9 @@ def isUnloadedMultiReleaseClass = { String classLocation ->
 }
 
 // Calls onClassMajor(location, major) for every class in the zip stream, descending into nested jars.
-def forEachClassMajor(InputStream zipBytes, String location, Closure onClassMajor) {
+// A closure rather than a script method, because the task action cannot call the script's methods under the configuration cache.
+Closure forEachClassMajor = null
+forEachClassMajor = { InputStream zipBytes, String location, Closure onClassMajor ->
     new ZipInputStream(zipBytes).withCloseable { zipStream ->
         def entry = zipStream.nextEntry
         while (entry != null) {
@@ -41,13 +43,21 @@ def forEachClassMajor(InputStream zipBytes, String location, Closure onClassMajo
 boolean isObfuscated = (findProperty('obfuscated') ?: 'false').toString().toBoolean()
 String shippedJarTaskName = isObfuscated ? 'remapJar' : 'jar'
 
+// Values the action needs are resolved here: the configuration cache does not let the action reach the project at execution time.
+def shippedJarFileProvider = tasks.named(shippedJarTaskName).flatMap { shippedJarTask -> shippedJarTask.archiveFile }
+def intermediateJarFileProvider = isObfuscated ? tasks.named('jar').flatMap { intermediateJarTask -> intermediateJarTask.archiveFile } : null
+String expectedModVersion = project.mod_version
+String expectedLicenseEntryName = "LICENSE.txt_${project.archives_base_name}"
+
 tasks.register('verifyArtifact') {
     group = 'verification'
     description = 'Fails when the shipped jar breaks a packaging rule for this version.'
     dependsOn shippedJarTaskName
+    // The bundled configuration is declared by alumite.mc, which applies after this plugin, so it is read when the task is configured.
+    def bundledCoreFiles = files(configurations.bundled)
 
     doLast {
-        File shippedJar = project.tasks.getByName(shippedJarTaskName).archiveFile.get().asFile
+        File shippedJar = shippedJarFileProvider.get().asFile
         List<String> problems = []
 
         new ZipFile(shippedJar).withCloseable { jarZip ->
@@ -65,8 +75,8 @@ tasks.register('verifyArtifact') {
             if (modJson.id != 'alumite') {
                 problems << "fabric.mod.json id is '${modJson.id}', expected 'alumite'"
             }
-            if (modJson.version != project.mod_version) {
-                problems << "fabric.mod.json version is '${modJson.version}', expected mod_version '${project.mod_version}'"
+            if (modJson.version != expectedModVersion) {
+                problems << "fabric.mod.json version is '${modJson.version}', expected mod_version '${expectedModVersion}'"
             }
             if (!target.minecraft.contains(modJson.depends?.minecraft)) {
                 problems << "fabric.mod.json depends.minecraft is '${modJson.depends?.minecraft}', targets.json lists ${target.minecraft}"
@@ -110,7 +120,7 @@ tasks.register('verifyArtifact') {
                 }
             }
 
-            project.configurations.getByName('bundled').files.each { File coreJar ->
+            bundledCoreFiles.files.each { File coreJar ->
                 new ZipFile(coreJar).withCloseable { coreZip ->
                     Collections.list(coreZip.entries()).findAll { it.name.endsWith('.class') }.each { coreEntry ->
                         int occurrences = entryCounts[coreEntry.name] ?: 0
@@ -130,9 +140,8 @@ tasks.register('verifyArtifact') {
             }
 
             // The licence is renamed on copy to LICENSE.txt_<archives_base_name> (see alumite.mc.gradle).
-            String licenseEntryName = "LICENSE.txt_${project.archives_base_name}"
-            if (!entryNames.contains(licenseEntryName)) {
-                problems << "${licenseEntryName} is missing from the jar"
+            if (!entryNames.contains(expectedLicenseEntryName)) {
+                problems << "${expectedLicenseEntryName} is missing from the jar"
             }
         }
 
@@ -145,7 +154,7 @@ tasks.register('verifyArtifact') {
         }
 
         // The Loom intermediate is the unmapped jar task's output; its name can differ from the shipped remapped jar's.
-        String intermediateJarName = isObfuscated ? project.tasks.getByName('jar').archiveFile.get().asFile.name : null
+        String intermediateJarName = intermediateJarFileProvider?.get()?.asFile?.name
         List<String> publishableJarNames = (buildLibsDirectory.get().asFile.listFiles() ?: [])
                 .findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') && it.name != intermediateJarName }
                 .collect { it.name }

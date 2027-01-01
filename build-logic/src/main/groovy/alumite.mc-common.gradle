@@ -21,15 +21,17 @@ sourceSets {
 // Every version project's language files: the common resources plus the project's own resources.
 def langRoots = [new File(commonSourceRoot, 'resources'), file('src/main/resources')]
 def langOutput = layout.buildDirectory.dir('generated/lang')
+// Resolved at configuration time: the action runs with the configuration cache, where it cannot call the script's fileTree().
+def langTrees = langRoots.collect { root -> fileTree(dir: root, include: 'assets/*/lang/*.json') }
 def mergeLang = tasks.register('mergeLang') {
     group = 'build'
     description = 'Merges every assets/<namespace>/lang/<locale>.json; fails when two files define the same key.'
-    inputs.files(langRoots.collect { root -> fileTree(dir: root, include: 'assets/*/lang/*.json') })
+    inputs.files(langTrees)
     outputs.dir(langOutput)
     doLast {
         Map<String, Map<String, Object>> entriesByPath = new TreeMap<>()
-        langRoots.each { root ->
-            fileTree(dir: root, include: 'assets/*/lang/*.json').files.sort { it.path }.each { langFile ->
+        langRoots.eachWithIndex { File root, int rootIndex ->
+            langTrees[rootIndex].files.sort { it.path }.each { langFile ->
                 String relativePath = root.toPath().relativize(langFile.toPath()).toString().replace('\\', '/')
                 Map<String, Object> entries = entriesByPath.computeIfAbsent(relativePath) { new LinkedHashMap<String, Object>() }
                 new JsonSlurper().parse(langFile).each { String key, Object value ->
@@ -41,7 +43,7 @@ def mergeLang = tasks.register('mergeLang') {
             }
         }
         File outputDirectory = langOutput.get().asFile
-        project.delete(outputDirectory)
+        outputDirectory.deleteDir()
         entriesByPath.each { String relativePath, Map<String, Object> entries ->
             File target = new File(outputDirectory, relativePath)
             target.parentFile.mkdirs()
