@@ -256,6 +256,8 @@
   "alumite.waypoints.search": "Search waypoints",
   "alumite.waypoints.no_results_title": "No waypoints found",
   "alumite.waypoints.no_results_hint": "Try a different search.",
+  "alumite.waypoints.count_one": "%s waypoint",
+  "alumite.waypoints.count_fmt": "%s waypoints",
   "alumite.waypoints.distance_fmt": "%sm",
   "alumite.waypoints.chat_message": "Waypoint - %s (%s, %s, %s)",
   "alumite.waypoints.sort.name": "Sort: Name",

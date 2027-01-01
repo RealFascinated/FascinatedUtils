@@ -221,7 +221,7 @@ public class WaypointsScreen extends UiScreen {
                 .left(PanelCard.INSET).right(PanelCard.INSET)
                 .top(SORT_TOP).height(UiMetrics.CONTROL_HEIGHT)
                 .rowGap(0);
-        line.addChild(new TextNode(() -> String.valueOf(waypointCount))
+        line.addChild(new TextNode(() -> translator.translate(waypointCount == 1 ? "alumite.waypoints.count_one" : "alumite.waypoints.count_fmt", waypointCount))
                 .setColorResolver(UiTheme::textSubtle)
                 .setTextSize(TextSize.SMALL)
                 .alignY(0.5f));
