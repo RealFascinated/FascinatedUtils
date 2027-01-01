@@ -12,6 +12,7 @@ import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Queues and animates {@link Toast}s stacked in the top-right corner. Each frame it composes a node tree of
@@ -25,6 +26,8 @@ public class ToastManager {
     private static final float FADE_IN_SPD = 8f;
     private static final float FADE_OUT_SPD = 4f;
     private static final float SLIDE_SPD = 12f;
+    // Starts a toast fully off the right edge, so the widest toast slides in from outside the screen
+    private static final float SLIDE_DISTANCE = ToastNode.MAX_WIDTH + MARGIN_R;
     private static final float Y_SPD = 10f;
     private static final float GONE_ALPHA = 0.02f;
     private static final int MAX_TOASTS = 5;
@@ -48,7 +51,7 @@ public class ToastManager {
     }
 
     private static boolean sameContent(Toast first, Toast second) {
-        return first.type() == second.type() && first.title().equals(second.title()) && first.message().equals(second.message());
+        return Objects.equals(first.icon(), second.icon()) && first.message().equals(second.message());
     }
 
     /**
@@ -106,10 +109,10 @@ public class ToastManager {
         PositionedNode<?> layer = new PositionedNode<>().full();
         for (Entry entry : entries) {
             ToastNode card = new ToastNode(entry.toast, entry::dismiss);
-            entry.card = card;
             float alpha = entry.alpha.value();
-            int renderX = Math.round(canvasWidth - ToastNode.TOAST_WIDTH - MARGIN_R + entry.slide.value());
+            int renderX = Math.round(canvasWidth - entry.width() - MARGIN_R + entry.slide.value());
             int renderY = Math.round(entry.y.value());
+            entry.card = card;
             layer.addChild(new AlphaNode(() -> alpha).columnGap(0).pos(renderX, renderY).setNodeId("toast-" + entry.id).addChild(card));
         }
         return layer;
@@ -160,7 +163,7 @@ public class ToastManager {
         final int id;
         final Toast toast;
         final AnimHandle alpha = new AnimHandle(0f).target(1f).speed(FADE_IN_SPD);
-        final AnimHandle slide = new AnimHandle(ToastNode.TOAST_WIDTH + MARGIN_R).target(0f).speed(SLIDE_SPD);
+        final AnimHandle slide = new AnimHandle(SLIDE_DISTANCE).target(0f).speed(SLIDE_SPD);
         final AnimHandle y = new AnimHandle(MARGIN_T).speed(Y_SPD);
         float age;
         boolean dismissing;
@@ -176,8 +179,13 @@ public class ToastManager {
             return card != null && card.isHovered();
         }
 
+        // Variable-width toasts hug their text, so the laid-out width of last frame's card places this one
+        float width() {
+            return card != null && card.bounds().width() > 0 ? card.bounds().width() : 0;
+        }
+
         float height() {
-            return card != null && card.bounds().height() > 0 ? card.bounds().height() : ToastNode.MIN_HEIGHT;
+            return card != null && card.bounds().height() > 0 ? card.bounds().height() : ToastNode.HEIGHT;
         }
 
         void dismiss() {

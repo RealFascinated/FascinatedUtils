@@ -10,8 +10,8 @@ import lombok.Getter;
 @Getter
 public enum ModUiTextures {
     ACTIVITY("ui/activity"),
-    ARROWS_MOVE("ui/arrows-move"),
     ARROW_LEFT("ui/arrow-left"),
+    ARROWS_MOVE("ui/arrows-move"),
     BACKPACK("ui/backpack"),
     BOLT("ui/bolt"),
     BULB("ui/bulb"),
@@ -40,9 +40,9 @@ public enum ModUiTextures {
     LAYOUT_NAVBAR("ui/layout-navbar"),
     LIST_NUMBERS("ui/list-numbers"),
     MAP_PIN("ui/map-pin"),
-    MESSAGES("ui/messages"),
     MESSAGE_2("ui/message-2"),
     MESSAGE_CIRCLE("ui/message-circle"),
+    MESSAGES("ui/messages"),
     MOUSE("ui/mouse"),
     MUSIC("ui/music"),
     NAVIGATION("ui/navigation"),
@@ -64,7 +64,6 @@ public enum ModUiTextures {
     TYPOGRAPHY("ui/typography"),
     USER_CIRCLE("ui/user-circle"),
     VOLUME("ui/volume"),
-    WARNING("ui/warning"),
     WIFI("ui/wifi"),
     WORLD("ui/world"),
     X("ui/x"),

@@ -1,35 +1,33 @@
 package cc.fascinated.fascinatedutils.gui.toast;
 
-import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
-import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.frame.PadNode;
-import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
-import cc.fascinated.fascinatedutils.gui.node.display.media.SpriteNode;
-import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
+import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
+import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
+
+import java.util.List;
 
 /**
- * The card of one {@link Toast}: a rounded surface with a type icon, a bold title and a wrapped message. Hovering
- * raises the surface, and clicking it dismisses the toast.
+ * The card of one {@link Toast}: a slim rounded glass bar with the subject's icon and a single line of message. The bar
+ * hugs its text up to {@link #MAX_WIDTH}, and longer messages are cut with an ellipsis. Clicking the bar dismisses the
+ * toast.
  */
 public class ToastNode extends RectNode {
 
-    static final int TOAST_WIDTH = 220;
-    static final int MIN_HEIGHT = 46;
+    static final int HEIGHT = 33;
+    static final int MAX_WIDTH = 320;
 
-    private static final int ICON_SLOT_WIDTH = 30;
-    private static final int ICON_SIZE = 8;
-    private static final int TEXT_PADDING_VERTICAL = 12;
-    private static final int TEXT_PADDING_END = 10;
-    private static final int TEXT_WIDTH = TOAST_WIDTH - ICON_SLOT_WIDTH - TEXT_PADDING_END;
-    private static final int TITLE_GAP = 4;
-    private static final int LINE_GAP = 2;
-    private static final int MAX_MESSAGE_LINES = 4;
+    private static final int PADDING_LEFT = 11;
+    private static final int PADDING_RIGHT = 13;
+    private static final int ICON_SIZE = 16;
+    private static final int GAP = 9;
+    private static final TextSize TEXT_SIZE = TextSize.COMPACT;
+    // Cut against body-size widths, which are never narrower than the compact text drawn in the same space
+    private static final int MAX_TEXT_WIDTH = MAX_WIDTH - PADDING_LEFT - PADDING_RIGHT - ICON_SIZE - GAP;
 
+    private final Toast toast;
     private final Runnable dismissAction;
 
     /**
@@ -39,38 +37,44 @@ public class ToastNode extends RectNode {
      * @param dismissAction runs when the card is clicked
      */
     public ToastNode(Toast toast, Runnable dismissAction) {
+        this.toast = toast;
         this.dismissAction = dismissAction;
         setCornerRadius(UiMetrics.TOAST_RADIUS);
-        setFillSupplier(() -> isHovered() ? UiTheme.get().surfaceActive() : UiTheme.get().surfaceRaised());
-        setBorderResolver(UiTheme::borderSubtle);
-        width(TOAST_WIDTH).columnGap(0);
-
-        ParagraphNode title = new ParagraphNode(toast::title).setBold(true).setMaxLines(1);
-        title.width(TEXT_WIDTH);
-        PositionedNode<?> textColumn = new PositionedNode<>().columnGap(TITLE_GAP).width(TEXT_WIDTH);
-        textColumn.addChild(title);
-        if (!toast.message().isEmpty()) {
-            ParagraphNode message = new ParagraphNode(toast::message).setColorResolver(UiTheme::textMuted).setMaxLines(MAX_MESSAGE_LINES).setLineGap(LINE_GAP);
-            message.width(TEXT_WIDTH);
-            textColumn.addChild(message);
-        }
-
-        PositionedNode<?> iconSlot = new PositionedNode<>().size(ICON_SLOT_WIDTH, ICON_SIZE).alignY(0.5f);
-        iconSlot.addChild(iconFor(toast.type()));
-
-        PositionedNode<?> row = new PositionedNode<>().rowGap(0).alignY(0.5f);
-        row.addChild(iconSlot);
-        row.addChild(textColumn);
-        addChild(new PadNode().padding(TEXT_PADDING_VERTICAL, TEXT_PADDING_END, TEXT_PADDING_VERTICAL, 0).minSize(0, MIN_HEIGHT).addChild(row));
+        setFillResolver(UiTheme::panelFill);
+        setBorderResolver(UiTheme::panelBorder);
+        setBackdrop(true);
     }
 
-    private static UiNode iconFor(Toast.Type type) {
-        return switch (type) {
-            case SUCCESS -> new SpriteNode(ModUiTextures.CHECK.sprite()).setTintResolver(UiTheme::success).size(ICON_SIZE).center();
-            case ERROR -> new SpriteNode(ModUiTextures.X.sprite()).setTintResolver(UiTheme::danger).size(ICON_SIZE).center();
-            case WARNING -> new SpriteNode(ModUiTextures.WARNING.sprite()).setTintResolver(UiTheme::warning).size(ICON_SIZE).center();
-            case INFO -> new TextNode(() -> "ℹ").setBold(true).setColorResolver(UiTheme::info).size(ICON_SIZE).center();
-        };
+    @Override
+    protected int intrinsicWidth(AlumiteGuiRenderer renderFrame, int parentWidth) {
+        return PADDING_LEFT + ICON_SIZE + GAP + renderFrame.measureTextWidth(visibleMessage(renderFrame), false, TEXT_SIZE) + PADDING_RIGHT;
+    }
+
+    @Override
+    protected int intrinsicHeight(AlumiteGuiRenderer renderFrame, int parentHeight, int resolvedWidth) {
+        return HEIGHT;
+    }
+
+    @Override
+    protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
+        super.renderSelf(renderFrame, deltaSeconds);
+        int contentColor = renderFrame.theme().textPrimary();
+        int iconX = bounds().positionX() + PADDING_LEFT;
+        int iconY = bounds().positionY() + (HEIGHT - ICON_SIZE) / 2;
+        renderFrame.drawTexture(toast.icon(), iconX, iconY, ICON_SIZE, ICON_SIZE, contentColor);
+        int textY = bounds().positionY() + (HEIGHT - renderFrame.fontHeight(TEXT_SIZE)) / 2;
+        renderFrame.drawText(visibleMessage(renderFrame), iconX + ICON_SIZE + GAP, textY, contentColor, false, false, TEXT_SIZE);
+    }
+
+    /**
+     * Returns the message as it is drawn: one line, cut with an ellipsis when it is wider than the bar allows.
+     *
+     * @param renderFrame the active renderer, used to measure the text
+     * @return the single visible line, empty when the toast has no message
+     */
+    private String visibleMessage(AlumiteGuiRenderer renderFrame) {
+        List<String> lines = renderFrame.wrapLines(toast.message(), MAX_TEXT_WIDTH, false, 1);
+        return lines.isEmpty() ? "" : lines.getFirst();
     }
 
     @Override

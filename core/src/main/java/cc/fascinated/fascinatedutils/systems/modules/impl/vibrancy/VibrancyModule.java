@@ -45,7 +45,7 @@ public class VibrancyModule extends Module {
     private void onClientTickEvent(ClientTickEvent event) {
         if (isUserEnabled() && isIrisShaderPackStateChange()) {
             boolean shadersOn = isIrisShaderPackInUse();
-            Toast.show(toastManager, getTranslator()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).info();
+            Toast.show(toastManager).icon(getIcon().texture()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).send();
             resourceReload.reload();
         }
     }
