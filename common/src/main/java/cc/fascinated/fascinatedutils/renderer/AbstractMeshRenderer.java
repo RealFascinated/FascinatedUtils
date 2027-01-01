@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.renderer;
 
 import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
@@ -40,7 +41,8 @@ public abstract class AbstractMeshRenderer {
     }
 
     /**
-     * Fills a rectangle with a vertical gradient.
+     * Fills a rectangle with a vertical gradient. One unit lines are snapped to framebuffer pixels: at a fractional scale
+     * they would otherwise cover a different number of pixel rows depending on where they land.
      *
      * @param positionX   local left
      * @param positionY   local top
@@ -54,6 +56,15 @@ public abstract class AbstractMeshRenderer {
         int top = Math.round(positionY);
         int right = Math.max(left + 1, Math.round(positionX + width));
         int bottom = Math.max(top + 1, Math.round(positionY + height));
+        Matrix3x2f pose = pose();
+        boolean line = right - left == 1 || bottom - top == 1;
+        if (line && pose.m01() == 0f && pose.m10() == 0f) {
+            int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+            Span horizontal = right - left == 1 ? Span.ofLine(left, pose.m00() * guiScale, pose.m20() * guiScale) : new Span(left, right);
+            Span vertical = bottom - top == 1 ? Span.ofLine(top, pose.m11() * guiScale, pose.m21() * guiScale) : new Span(top, bottom);
+            submitRoundedRect(horizontal.start(), vertical.start(), horizontal.end(), vertical.end(), colorTop, colorBottom, 0f, RectCornerRoundMask.NONE, 0f);
+            return;
+        }
         submitColoredRect(left, top, right, bottom, colorTop, colorBottom);
     }
 
@@ -227,7 +238,7 @@ public abstract class AbstractMeshRenderer {
      * @param cornerMask   which corners are rounded
      * @param ringStroke   ring thickness in local units, or 0 for a solid fill
      */
-    protected abstract void submitRoundedRect(int left, int top, int right, int bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, float ringStroke);
+    protected abstract void submitRoundedRect(float left, float top, float right, float bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, float ringStroke);
 
     /**
      * Submits a rounded, textured rectangle at the current pose and scissor.
@@ -288,4 +299,15 @@ public abstract class AbstractMeshRenderer {
     }
 
     private record Snapped(int left, int top, int right, int bottom) {}
+
+    private record Span(float start, float end) {
+        /**
+         * Places a one unit line on whole framebuffer pixels, so lines at every position are equally thick.
+         */
+        private static Span ofLine(int start, float pixelsPerUnit, float pixelOffset) {
+            int startPixel = Math.round(start * pixelsPerUnit + pixelOffset);
+            int thickness = Math.max(1, Math.round(pixelsPerUnit));
+            return new Span((startPixel - pixelOffset) / pixelsPerUnit, (startPixel + thickness - pixelOffset) / pixelsPerUnit);
+        }
+    }
 }

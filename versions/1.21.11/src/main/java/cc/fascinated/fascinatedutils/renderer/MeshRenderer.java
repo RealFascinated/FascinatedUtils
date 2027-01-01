@@ -66,7 +66,7 @@ public class MeshRenderer extends AbstractMeshRenderer {
     }
 
     @Override
-    protected void submitRoundedRect(int left, int top, int right, int bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, float ringStroke) {
+    protected void submitRoundedRect(float left, float top, float right, float bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, float ringStroke) {
         submit(new RoundedRectRenderState(FascinatedUiPipelines.ROUNDED_RECT, TextureSetup.noTexture(), pose(), left, top, right, bottom, colorTop, colorBottom, cornerRadius, cornerMask, ringStroke, scissor()));
     }
 
