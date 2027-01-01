@@ -95,9 +95,6 @@ public class TpsWidget extends HudHostModule {
         }
 
         float measuredMspt = (float) (nanosDelta / 1_000_000.0 / worldTimeDelta);
-        if (!Float.isFinite(measuredMspt) || measuredMspt <= 0f) {
-            return;
-        }
         lastKnownMspt = measuredMspt;
         lastKnownTps = Math.min(MAX_TPS, 1000f / measuredMspt);
     }

@@ -193,9 +193,6 @@ public final class AlumiteHttpClient {
     }
 
     private String truncate(String text) {
-        if (text == null) {
-            return "<empty body>";
-        }
         String stripped = text.strip();
         return stripped.length() <= MAX_ERROR_BODY_CHARS ? stripped : stripped.substring(0, MAX_ERROR_BODY_CHARS) + "...";
     }

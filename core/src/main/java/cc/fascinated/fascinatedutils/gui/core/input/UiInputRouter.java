@@ -63,8 +63,8 @@ public class UiInputRouter {
         for (UiNode cursor = hoverLeaf; cursor != null; cursor = cursor.parent()) {
             cursor.markHovered(true);
         }
-        pressedLeaf = pressedLeaf == null ? null : previousToNext.get(pressedLeaf);
-        pressConsumer = pressConsumer == null ? null : previousToNext.get(pressConsumer);
+        pressedLeaf = previousToNext.get(pressedLeaf);
+        pressConsumer = previousToNext.get(pressConsumer);
         if (pressConsumer != null) {
             pressConsumer.markPressed(true);
         }

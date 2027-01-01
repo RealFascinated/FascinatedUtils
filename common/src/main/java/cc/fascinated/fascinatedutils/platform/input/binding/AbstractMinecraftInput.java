@@ -147,9 +147,6 @@ public abstract class AbstractMinecraftInput {
      * @return whether the sprint key is held
      */
     public static boolean isSprintPhysicallyHeld(Minecraft client) {
-        if (client.options == null) {
-            return false;
-        }
         if (!client.options.toggleSprint().get()) {
             return client.options.keySprint.isDown();
         }

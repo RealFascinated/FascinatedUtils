@@ -174,7 +174,7 @@ public class MinecraftTargetProbe implements TargetProbe {
      * @return the mod's name, or the namespace when the mod is not loaded
      */
     private static String formatSourceName(String namespace) {
-        if (namespace == null || namespace.isBlank() || namespace.equals("minecraft")) {
+        if (namespace.isBlank() || namespace.equals("minecraft")) {
             return "Minecraft";
         }
         return FabricLoader.getInstance().getModContainer(namespace)

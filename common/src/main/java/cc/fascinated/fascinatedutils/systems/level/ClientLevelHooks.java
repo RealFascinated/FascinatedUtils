@@ -69,19 +69,18 @@ public abstract class ClientLevelHooks {
             AlumiteRuntime.INSTANCE.getTurboEntities().incrementTickedEntities();
             return false;
         }
+        LivingEntity living = (LivingEntity) entity;
 
         // Entity is culled — run a minimal tick to keep interpolation and hurt flash correct
         commonTick(entity);
-        if (entity instanceof LivingEntity living) {
-            living.aiStep();
-            if (living.hurtTime > 0) {
-                living.hurtTime--;
-            }
+        living.aiStep();
+        if (living.hurtTime > 0) {
+            living.hurtTime--;
         }
         // the warden sounds are generated clientside instead of serverside, so simulate
         // that part of the code here.
         if (entity instanceof Warden warden) {
-            if (minecraft.level.isClientSide() && !warden.isSilent() && warden.tickCount % getWardenHeartBeatDelay(warden) == 0) {
+            if (!warden.isSilent() && warden.tickCount % getWardenHeartBeatDelay(warden) == 0) {
                 minecraft.level.playLocalSound(warden.getX(), warden.getY(), warden.getZ(), SoundEvents.WARDEN_HEARTBEAT, warden.getSoundSource(), 5.0F, warden.getVoicePitch(), false);
             }
         }

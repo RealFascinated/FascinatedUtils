@@ -15,10 +15,8 @@ import java.nio.file.Path;
 @Slf4j
 public class IntegrationClientOptions {
 
-    private boolean restoreHookInstalled;
-
     /**
-     * Applies the integration settings. Safe to call more than once.
+     * Applies the integration settings.
      *
      * @param minecraft the running client
      */
@@ -48,10 +46,6 @@ public class IntegrationClientOptions {
      * Snapshots {@code options.txt} now and writes it back at JVM shutdown, after the game's own final save.
      */
     private void installRestoreHook() {
-        if (restoreHookInstalled) {
-            return;
-        }
-        restoreHookInstalled = true;
         Path optionsFile = FabricLoader.getInstance().getGameDir().resolve("options.txt");
         byte[] original;
         try {
