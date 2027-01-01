@@ -33,9 +33,4 @@ public class HudModuleWidgetsElement extends HudModuleWidgetsElementBase<GuiGrap
     protected void rebindCanvas(GuiGraphics graphics) {
         canvas.rebind(graphics);
     }
-
-    @Override
-    protected void nextStratum(GuiGraphics graphics) {
-        graphics.guiRenderState.nextStratum();
-    }
 }

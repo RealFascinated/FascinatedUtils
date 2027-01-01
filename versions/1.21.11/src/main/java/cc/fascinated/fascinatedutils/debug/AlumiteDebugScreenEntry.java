@@ -16,7 +16,6 @@ import net.minecraft.client.gui.components.debug.DebugEntryCategory;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
-import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -33,7 +32,6 @@ import java.util.function.DoubleFunction;
 public class AlumiteDebugScreenEntry implements DebugScreenEntry {
     private static final DebugEntryCategory CATEGORY = new DebugEntryCategory(Component.literal("Alumite"), 3.0F);
     private static final Identifier GROUP = Identifier.fromNamespaceAndPath("alumite", "debug");
-    private static final Identifier HUD_ENTRY_ID = Identifier.fromNamespaceAndPath("alumite", "alumite_hud");
     private static final String PREFIX = "§7[Alumite]§r ";
     private static final String DISABLED = "§7Disabled";
     private static final String STOPPED = "§cStopped";
@@ -51,20 +49,10 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
      * @param textureManager the texture manager whose cache the texture section reports
      */
     public static void register(TextureManager textureManager) {
-        registerEntry("alumite_hud", AlumiteDebugScreenEntry::hudLines);
         registerEntry("alumite_turbo_entities", AlumiteDebugScreenEntry::turboEntitiesLines);
         registerEntry("alumite_turbo_particles", AlumiteDebugScreenEntry::turboParticlesLines);
         registerEntry("alumite_turbo_weather", AlumiteDebugScreenEntry::turboWeatherLines);
         registerEntry("alumite_textures", deltaSeconds -> textureLines(textureManager, deltaSeconds));
-    }
-
-    /**
-     * Whether the F3 overlay shows the Alumite HUD entry, which is what turns the HUD frame profiler on.
-     *
-     * @return true when the HUD entry is not hidden
-     */
-    public static boolean isHudEntryShown() {
-        return Minecraft.getInstance().debugEntries.getStatus(HUD_ENTRY_ID) != DebugScreenEntryStatus.NEVER;
     }
 
     private static void registerEntry(String path, DoubleFunction<List<String>> lineBuilder) {
@@ -94,18 +82,6 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
 
     private static void resetSmoothers(String prefix) {
         SMOOTHERS.entrySet().removeIf(entry -> entry.getKey().startsWith(prefix));
-    }
-
-    private static List<String> hudLines(double deltaSeconds) {
-        HudFrameProfiler profiler = HudFrameProfiler.INSTANCE;
-        double cpuMs = smooth("hud.cpu", (profiler.getLastBuildNanos() + profiler.getLastGuiPassNanos()) / 1_000_000.0, deltaSeconds);
-        String gpu = "n/a";
-        if (profiler.isGpuSupported() && profiler.getLastGpuNanos() >= 0L) {
-            gpu = String.format(Locale.ENGLISH, "%.2f ms", smooth("hud.gpu", profiler.getLastGpuNanos() / 1_000_000.0, deltaSeconds));
-        }
-        // The HUD is hidden while the overlay is open, so its figures are the last ones measured before it opened.
-        String stale = Minecraft.getInstance().debugEntries.isOverlayVisible() ? " (last)" : "";
-        return List.of(String.format(Locale.ENGLISH, PREFIX + "HUD %.2f ms cpu · %s gpu%s", cpuMs, gpu, stale));
     }
 
     private static List<String> turboEntitiesLines(double deltaSeconds) {

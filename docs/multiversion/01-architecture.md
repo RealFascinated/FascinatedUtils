@@ -143,7 +143,7 @@ Group classes by concern beneath these package roots in `core/`, `mc/`, and `ver
 | `level-partial-tick` | | | | ✓ | ✓ | Entity culling with partial ticks, breaking particles, clock instance |
 | `debug-entry-register` | ✓ | ✓ | ✓ | ✓ | | Debug screen entry registration (26.4 uses a registry) |
 | `map-render` | ✓ | ✓ | ✓ | ✓ | | Map back-face culling (26.4 renamed `render` to `submit`) |
-| `versions/<mc>/src` | GuiGraphics backend, render shells, pipelines, shaders, obfuscated-era mixin variants | own render shells and pipelines, variants for pre-26.2 level hooks | own render shells and pipelines | own shells, pipelines, GUI renderer mixin, entrypoint | GuiPipeline backend, screen and container mixins, HUD timing | |
+| `versions/<mc>/src` | GuiGraphics backend, render shells, pipelines, shaders, obfuscated-era mixin variants | own render shells and pipelines, variants for pre-26.2 level hooks | own render shells and pipelines | own shells, pipelines, GUI renderer mixin, entrypoint | GuiPipeline backend, screen and container mixins | |
 
 A directory used by only one version is not a directory; it is that version's `src`.
 

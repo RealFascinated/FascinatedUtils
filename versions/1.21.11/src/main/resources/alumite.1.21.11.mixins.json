@@ -9,7 +9,6 @@
 		"guirenderstate.blur.ScreenMixin",
 		"guirenderstate.gui.state.GuiItemRenderStateMixin",
 		"guirenderstate.gui.renderer.GuiRendererMixin",
-		"guirenderstate.gui.state.GuiRenderStateMixin",
 		"guirenderstate.render.GlyphRenderStateMixin",
 		"guirenderstate.worldsize.WorldListEntryMixin",
 		"hudclass.scoreboard.GuiScoreDisplayOrderAccessor",

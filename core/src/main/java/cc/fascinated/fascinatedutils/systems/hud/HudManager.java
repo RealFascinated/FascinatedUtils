@@ -128,9 +128,8 @@ public class HudManager {
      * @param canvasWidth  HUD canvas width in UI pixels
      * @param canvasHeight HUD canvas height in UI pixels
      * @param deltaSeconds real seconds since the previous frame
-     * @return the nanoseconds spent drawing, for the HUD render profiler
      */
-    public long renderHud(GuiCanvas canvas, float canvasWidth, float canvasHeight, float deltaSeconds) {
+    public void renderHud(GuiCanvas canvas, float canvasWidth, float canvasHeight, float deltaSeconds) {
         long renderStart = System.nanoTime();
         long renderAllocStart = PerfProbe.INSTANCE.beginAllocation();
         frameDeltaSeconds = deltaSeconds;
@@ -138,7 +137,6 @@ public class HudManager {
         long renderNanos = System.nanoTime() - renderStart;
         RENDER_SECTION.record(renderNanos);
         RENDER_SECTION.endAllocation(renderAllocStart);
-        return renderNanos;
     }
 
     /**
