@@ -70,7 +70,7 @@ jobs:
 
       - name: Build and verify
         run: >-
-          sh ./gradlew -Pmc=${{ matrix.project }}
+          sh ./gradlew -Pmc=${{ matrix.project }} -Pbuild_id=ci
           :core:check
           :versions:${{ matrix.project }}:build
           :versions:${{ matrix.project }}:verifyMixins

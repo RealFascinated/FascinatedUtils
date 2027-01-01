@@ -46,8 +46,6 @@ String shippedJarTaskName = isObfuscated ? 'remapJar' : 'jar'
 // Values the action needs are resolved here: the configuration cache does not let the action reach the project at execution time.
 def shippedJarFileProvider = tasks.named(shippedJarTaskName).flatMap { shippedJarTask -> shippedJarTask.archiveFile }
 def intermediateJarFileProvider = isObfuscated ? tasks.named('jar').flatMap { intermediateJarTask -> intermediateJarTask.archiveFile } : null
-String expectedModVersion = project.mod_version
-String expectedLicenseEntryName = "LICENSE.txt_${project.archives_base_name}"
 
 tasks.register('verifyArtifact') {
     group = 'verification'
@@ -55,6 +53,9 @@ tasks.register('verifyArtifact') {
     dependsOn shippedJarTaskName
     // The bundled configuration is declared by alumite.mc, which applies after this plugin, so it is read when the task is configured.
     def bundledCoreFiles = files(configurations.bundled)
+    // Read here, not at script level: alumite.mc overrides mod_version from -Pbuild_id after applying this plugin.
+    String expectedModVersion = project.mod_version
+    String expectedLicenseEntryName = "LICENSE.txt_${project.archives_base_name}"
 
     doLast {
         File shippedJar = shippedJarFileProvider.get().asFile
