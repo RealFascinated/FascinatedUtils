@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.click
 import cc.fascinated.fascinatedutils.mixininterface.gui.AbstractContainerScreenAccess;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
@@ -54,7 +53,6 @@ public class VanillaInventoryActions implements InventoryActions {
 
     @Override
     public void swapWithHotbar(LocalPlayer player, int slotId, int hotbarSlot) {
-        MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
-        gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, slotId, hotbarSlot, ClickType.SWAP, player);
+        Minecraft.getInstance().gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, slotId, hotbarSlot, ClickType.SWAP, player);
     }
 }

@@ -53,7 +53,6 @@ public class AutoSwapTool extends Feature<InventoryTweaksModule> {
             return;
         }
 
-        Minecraft mc = Minecraft.getInstance();
         if (GuiScreens.currentScreen() != null) {
             return;
         }
@@ -75,7 +74,7 @@ public class AutoSwapTool extends Feature<InventoryTweaksModule> {
                 player.connection.send(new ServerboundSetCarriedItemPacket(slot));
             }
             else {
-                if (mc.gameMode != null) {
+                if (Minecraft.getInstance().gameMode != null) {
                     actions.swapWithHotbar(player, slot, currentSlot);
                 }
             }

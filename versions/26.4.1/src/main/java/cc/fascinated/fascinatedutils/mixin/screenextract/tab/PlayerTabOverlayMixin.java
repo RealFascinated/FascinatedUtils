@@ -47,7 +47,7 @@ public class PlayerTabOverlayMixin {
                 int latency = info.getLatency();
                 Component pingLabel = ALUMITE$TAB_LIST.millisecondsPingLabel(tabModule, latency);
                 int textX = slotWidth + xo - textRenderer.width(pingLabel) - 1;
-                graphics.text(textRenderer, pingLabel, textX, yo, ALUMITE$TAB_LIST.pingColor(tabModule, latency), true);
+                graphics.text(textRenderer, pingLabel, textX, yo, tabModule.pingColor(latency), true);
             }
         }
     }

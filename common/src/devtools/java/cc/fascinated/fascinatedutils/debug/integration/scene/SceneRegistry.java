@@ -34,7 +34,7 @@ public class SceneRegistry {
 
     public SceneRegistry(ScreenScenes screens) {
         register(new IdleScene(), Suite.QUICK, Suite.SHOTS);
-        register(new EntitiesScene(EntitiesScene.ID, EntitiesScene.GRID_SIZE), Suite.QUICK);
+        register(new EntitiesScene(), Suite.QUICK);
         register(new TurboWorldScene(TurboWorldScene.DISPLAYS, "75 block, text and item displays at 50 to 60 blocks"));
         register(new TurboWorldScene(TurboWorldScene.NAMETAGS, "100 named sheep at 20 to 32 blocks, behind a wall at 16 blocks"));
         register(new ParticlesScene(), Suite.QUICK);

@@ -33,8 +33,7 @@ public class InventoryScene extends Scene {
         context.command("give @s diamond_sword[enchantments={sharpness:5,unbreaking:3}] 1");
         context.command("give @s stone 64");
         context.command("give @s oak_log 32");
-        Minecraft minecraft = context.getMinecraft();
-        context.getScreens().open(new InventoryScreen(minecraft.player));
+        context.getScreens().open(new InventoryScreen(context.getMinecraft().player));
         context.getScreens().allowReplacement(CreativeModeInventoryScreen.class);
     }
 
