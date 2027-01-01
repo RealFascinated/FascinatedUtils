@@ -27,13 +27,13 @@ import java.util.List;
  */
 public class ActionsOverlay {
 
-    private static final int BUTTON_WIDTH = 158;
-    private static final int BUTTON_HEIGHT = UiMetrics.CONTROL_HEIGHT;
+    private static final int BUTTON_WIDTH = 178;
+    private static final int BUTTON_HEIGHT = 38;
     private static final int BUTTON_GAP = 6;
     private static final int BUTTON_RADIUS = UiMetrics.RADIUS;
     private static final int BUTTON_BORDER_INSET = 1;
-    private static final int BUTTON_PADDING = 10;
-    private static final int ICON_SIZE = 14;
+    private static final int BUTTON_PADDING = 14;
+    private static final int ICON_SIZE = 16;
     private static final int RIGHT_MARGIN = 6;
 
     private final List<Action> actions;
