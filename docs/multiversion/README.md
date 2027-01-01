@@ -17,4 +17,4 @@ This is the current layout and how to add a Minecraft version. Binding decisions
 3. Add an entry to `versions/targets.json` with the project id, the Minecraft version list and the Java release. The build logic reads it for `depends`, the manifest and the artifact checks.
 4. Implement the version-specific contracts under `src/main/java`, for example `platform/client/ClientAccess` and `platform/hud/HudAccess`. Code that is identical across targets goes in `common/` instead, not into the new version.
 5. Put the version's mixin configs in `src/main/resources`. `mixin-count.txt` and `mixin-fingerprints.txt` are read by `verifyMixins`; start from a sibling version's files and update them when `verifyMixins` reports a mismatch.
-6. Verify: `sh ./gradlew :versions:<mc>:verifyMixins :versions:<mc>:verifyArtifact`, then run `scripts/smoke.sh` for the version and record the result.
+6. Verify: `sh ./gradlew -Pmc=<mc> :versions:<mc>:verifyMixins :versions:<mc>:verifyArtifact`, then run `scripts/smoke.sh` for the version and record the result.

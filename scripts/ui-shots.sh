@@ -40,7 +40,7 @@ set -- -Dalumite.integration.scenario=shots -Dalumite.integration.shots="$OUT" -
 [ -n "$GUI_SCALE" ] && set -- "$@" -Dalumite.integration.shots.guiScale="$GUI_SCALE"
 
 # A fixed offline profile selects the same vanilla fallback skin on every launch.
-sh scripts/headless.sh sh ./gradlew ":versions:$TARGET:runClient" --offline --args="--username AlumiteShots" "$@" >"$LOG" 2>&1 || true
+sh scripts/headless.sh sh ./gradlew "-Pmc=$TARGET" ":versions:$TARGET:runClient" --offline --args="--username AlumiteShots" "$@" >"$LOG" 2>&1 || true
 grep -a "ALUMITE_INTEGRATION" "$LOG" | sed 's/\x1b\[[0-9;]*m//g' | grep -E "shot |FAILED" || true
 if ! grep -aq "ALUMITE_INTEGRATION_DONE" "$LOG"; then
     echo "run did not finish, see $LOG" >&2
