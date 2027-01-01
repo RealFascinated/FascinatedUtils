@@ -26,7 +26,7 @@ public class RectCornerRoundMask {
      */
     public static final int BOTTOM_RIGHT = 8;
     /**
-     * All four corners filleted (default when {@code CORNER_ROUND_MASK} is unset).
+     * All four corners rounded.
      */
     public static final int ALL = TOP_LEFT | TOP_RIGHT | BOTTOM_LEFT | BOTTOM_RIGHT;
     /**
@@ -41,8 +41,4 @@ public class RectCornerRoundMask {
      * Rounds both left corners.
      */
     public static final int LEFT = TOP_LEFT | BOTTOM_LEFT;
-    /**
-     * Rounds both right corners.
-     */
-    public static final int RIGHT = TOP_RIGHT | BOTTOM_RIGHT;
 }

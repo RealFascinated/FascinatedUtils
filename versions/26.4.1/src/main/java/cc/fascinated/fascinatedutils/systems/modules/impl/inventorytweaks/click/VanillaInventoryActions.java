@@ -5,7 +5,6 @@ import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -76,7 +75,6 @@ public class VanillaInventoryActions implements InventoryActions {
 
     @Override
     public void swapWithHotbar(LocalPlayer player, int slotId, int hotbarSlot) {
-        MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
-        gameMode.handleContainerInput(player.inventoryMenu.containerId, slotId, hotbarSlot, ContainerInput.SWAP, player);
+        Minecraft.getInstance().gameMode.handleContainerInput(player.inventoryMenu.containerId, slotId, hotbarSlot, ContainerInput.SWAP, player);
     }
 }

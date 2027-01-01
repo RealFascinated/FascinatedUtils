@@ -32,11 +32,6 @@ public class MinecraftAsset implements TextureRef, SpriteRef {
         this(identifier(assetId));
     }
 
-    public MinecraftAsset(AssetId assetId, TextureHandle texture) {
-        this(assetId);
-        this.texture = texture;
-    }
-
     public TextureHandle texture() {
         if (texture == null) {
             texture = Minecraft.getInstance().getTextureManager().getTexture(identifier);

@@ -27,10 +27,6 @@ public class ScreenshotManager {
      * @param textureManager the texture manager that loads the thumbnails of the screenshots
      */
     public static void init(Path screenshotPath, TextureManager textureManager) {
-        if (!Files.exists(screenshotPath)) {
-            return;
-        }
-
         File[] screenshotFiles = screenshotPath.toFile().listFiles();
         if (screenshotFiles == null) {
             return;
@@ -71,10 +67,6 @@ public class ScreenshotManager {
         SCREENSHOTS.add(low, screenshot);
     }
 
-    public static void removeScreenshot(Screenshot screenshot) {
-        SCREENSHOTS.remove(screenshot);
-    }
-
     /**
      * Deletes the screenshot file, drops it from the list and frees its cached texture.
      *
@@ -87,7 +79,7 @@ public class ScreenshotManager {
             log.warn("Failed to delete screenshot {}: {}", screenshot.getPath(), exception.toString());
             return;
         }
-        removeScreenshot(screenshot);
+        SCREENSHOTS.remove(screenshot);
         screenshot.releaseTexture();
     }
 

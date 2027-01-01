@@ -3,7 +3,7 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
-import cc.fascinated.fascinatedutils.gui.components.BackButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
@@ -25,7 +25,6 @@ import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -48,7 +47,7 @@ public class ModuleDetailTab implements SettingsTab {
     @Override
     public void buildHeader(PositionedNode<?> header) {
         SettingsState state = context.getState();
-        header.addChild(new IconSlot(new BackButton(() -> state.openModule().set(null))));
+        header.addChild(new IconSlot(new IconGhostButton(ModUiTextures.ARROW_LEFT, () -> state.openModule().set(null))));
         header.addChild(new TextNode(module::getDisplayName).setBold(true).setTextSize(TextSize.TITLE).alignY(0.5f));
         SwitchNode enabledSwitch = new SwitchNode().setChecked(module.isEnabled());
         enabledSwitch.alignY(0.5f);

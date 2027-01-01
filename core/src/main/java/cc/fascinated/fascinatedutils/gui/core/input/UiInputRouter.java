@@ -63,8 +63,8 @@ public class UiInputRouter {
         for (UiNode cursor = hoverLeaf; cursor != null; cursor = cursor.parent()) {
             cursor.markHovered(true);
         }
-        pressedLeaf = pressedLeaf == null ? null : previousToNext.get(pressedLeaf);
-        pressConsumer = pressConsumer == null ? null : previousToNext.get(pressConsumer);
+        pressedLeaf = previousToNext.get(pressedLeaf);
+        pressConsumer = previousToNext.get(pressConsumer);
         if (pressConsumer != null) {
             pressConsumer.markPressed(true);
         }
@@ -196,11 +196,10 @@ public class UiInputRouter {
             return false;
         }
         UiNode releasedLeaf = pressedLeaf;
-        UiNode releasedConsumer = pressConsumer;
         float pointerX = pointerRelease.pointerX();
         float pointerY = pointerRelease.pointerY();
         boolean consumed = false;
-        for (UiNode node = releasedConsumer != null ? releasedConsumer : releasedLeaf; node != null; node = parentWithinBoundary(node)) {
+        for (UiNode node = pressConsumer != null ? pressConsumer : releasedLeaf; node != null; node = parentWithinBoundary(node)) {
             if (node.onPointerRelease(pointerX, pointerY, pointerRelease.button())) {
                 consumed = true;
                 break;

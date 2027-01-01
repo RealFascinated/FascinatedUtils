@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 
 @Getter
-@Builder(toBuilder = true)
+@Builder
 @Accessors(fluent = true)
 public class HudDefaults {
     @Builder.Default

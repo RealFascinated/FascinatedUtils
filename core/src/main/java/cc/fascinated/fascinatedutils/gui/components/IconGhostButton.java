@@ -4,17 +4,18 @@ import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 
 /**
- * Ghost icon button that closes the surrounding screen.
+ * Ghost button that shows one icon.
  */
-public class CloseButton extends ButtonNode {
+public class IconGhostButton extends ButtonNode {
 
     /**
      * Creates the button.
      *
+     * @param icon the icon drawn in the button
      * @param onPress runs when the button is pressed
      */
-    public CloseButton(Runnable onPress) {
-        setIconCenter(ModUiTextures.X.texture());
+    public IconGhostButton(ModUiTextures icon, Runnable onPress) {
+        setIconCenter(icon.texture());
         setVariant(ButtonVariant.GHOST);
         setOnPress(onPress);
     }

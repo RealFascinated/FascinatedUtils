@@ -69,10 +69,6 @@ public abstract class HudPanel {
         return host;
     }
 
-    public String getName() {
-        return host.getDisplayName();
-    }
-
     public float getMinWidth() {
         return effectiveMinWidth();
     }
@@ -120,11 +116,11 @@ public abstract class HudPanel {
      */
     public final @Nullable HudPanelNode composeNode(float deltaSeconds, boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
         tick(deltaSeconds, editorMode);
-        return buildNode(deltaSeconds, editorMode, followAnchor, canvasWidth, canvasHeight);
+        return buildNode(editorMode, followAnchor, canvasWidth, canvasHeight);
     }
 
-    private @Nullable HudPanelNode buildNode(float deltaSeconds, boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
-        composeContext.begin(deltaSeconds, editorMode, canvasWidth, canvasHeight);
+    private @Nullable HudPanelNode buildNode(boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
+        composeContext.begin(editorMode, canvasHeight);
         UiNode content = compose(composeContext);
         if (content == null && !editorMode) {
             return null;
@@ -153,7 +149,7 @@ public abstract class HudPanel {
         tick(deltaSeconds, false);
         long signature = currentInputSignature(canvasWidth, canvasHeight);
         if (!composedValid || signature != composedSignature) {
-            composedNode = buildNode(deltaSeconds, false, true, canvasWidth, canvasHeight);
+            composedNode = buildNode(false, true, canvasWidth, canvasHeight);
             composedSignature = signature;
             composedValid = true;
         }

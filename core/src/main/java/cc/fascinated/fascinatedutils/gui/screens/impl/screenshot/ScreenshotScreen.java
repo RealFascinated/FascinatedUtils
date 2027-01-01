@@ -2,7 +2,7 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.screenshot;
 
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
-import cc.fascinated.fascinatedutils.gui.components.CloseButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.components.content.EmptyState;
@@ -159,7 +159,7 @@ public class ScreenshotScreen extends UiScreen {
                     .height(UiMetrics.CONTROL_HEIGHT)
                     .setOnPress(context.openScreenshotFolder())
                     .alignY(0.5f));
-            header.addChild(new IconSlot(new CloseButton(() -> screens.close(this))));
+            header.addChild(new IconSlot(new IconGhostButton(ModUiTextures.X, () -> screens.close(this))));
         });
         root.addChild(body);
 

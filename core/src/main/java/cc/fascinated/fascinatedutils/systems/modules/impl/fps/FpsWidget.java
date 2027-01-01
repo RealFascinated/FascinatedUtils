@@ -19,14 +19,10 @@ public class FpsWidget extends HudHostModule {
 
 
     public FpsWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.FPS_WIDGET, ModUiTextures.GAUGE, defaults());
+        super(translator, textService, ModuleId.FPS_WIDGET, ModUiTextures.GAUGE, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(showOnePercentLows);
         addSetting(showPointOnePercentLows);
         registerHudPanel(new FpsHudPanel(this, textService));
-    }
-
-    private static HudDefaults defaults() {
-        return HudDefaults.builder().build();
     }
 }

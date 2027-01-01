@@ -4,7 +4,6 @@ import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 
 /**
@@ -34,12 +33,6 @@ public class MinecraftClientView implements ClientView {
     @Override
     public boolean screenOpen() {
         return GuiScreens.currentScreen() != null;
-    }
-
-    @Override
-    public String serverAddress() {
-        ServerData serverData = Minecraft.getInstance().getCurrentServer();
-        return serverData != null && serverData.ip != null ? serverData.ip : "";
     }
 
     @Override

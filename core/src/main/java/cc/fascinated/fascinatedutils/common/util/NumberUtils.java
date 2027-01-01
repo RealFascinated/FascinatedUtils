@@ -51,10 +51,7 @@ public class NumberUtils {
         return formatNumber(value, decimals);
     }
 
-    private static @Nullable BigDecimal toBigDecimal(@Nullable Number num) {
-        if (num == null) {
-            return null;
-        }
+    private static @Nullable BigDecimal toBigDecimal(Number num) {
         if (num instanceof BigDecimal bigDecimal) {
             return bigDecimal;
         }

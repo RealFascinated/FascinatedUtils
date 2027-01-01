@@ -85,14 +85,6 @@ public class SliderSetting extends Setting<Number> {
         return getValue().equals(getDefaultValue());
     }
 
-    /**
-     * Restores the slider to its snapped registration default.
-     */
-    @Override
-    public void resetToDefault() {
-        setValue(getDefaultValue());
-    }
-
     @Override
     public @Nullable JsonElement serializeValue() {
         return new JsonPrimitive(getValue());

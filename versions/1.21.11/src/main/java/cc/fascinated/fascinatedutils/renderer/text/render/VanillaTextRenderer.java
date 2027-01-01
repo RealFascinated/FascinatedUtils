@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.renderer.text.render;
 
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -12,32 +11,7 @@ import net.minecraft.util.FormattedCharSequence;
  * line box whose baseline sits eight units below. GUI text the atlas cannot draw is scaled up from this sequence so its
  * baseline lands on the atlas baseline.
  */
-public class VanillaTextRenderer {
-    /**
-     * Vanilla draws a glyph row starting at its {@code y}, with the baseline seven units below. One extra unit moves
-     * that baseline to eight below the layout line top.
-     */
-    private static final int LINE_TOP_TO_VANILLA_ORIGIN = 1;
-
-    /**
-     * Precomposed glyph run width.
-     *
-     * @param text visual-order character sequence
-     * @return width in local units, at least one
-     */
-    public int width(FormattedCharSequence text) {
-        return Math.max(1, font().width(text));
-    }
-
-    /**
-     * Nominal line height of body text.
-     *
-     * @return height in local units
-     */
-    public int lineHeight() {
-        return font().lineHeight;
-    }
-
+public class VanillaTextRenderer extends VanillaFontMetrics {
     /**
      * Draws a precomposed glyph run. The origin is rounded to whole units on both axes, like rectangles.
      *
@@ -78,9 +52,5 @@ public class VanillaTextRenderer {
      */
     public void draw(GuiGraphics graphics, Component text, float positionX, float lineTopY, int colorArgb, boolean shadow) {
         graphics.drawString(font(), text, Math.round(positionX), Math.round(lineTopY) + LINE_TOP_TO_VANILLA_ORIGIN, colorArgb, shadow);
-    }
-
-    private Font font() {
-        return Minecraft.getInstance().font;
     }
 }

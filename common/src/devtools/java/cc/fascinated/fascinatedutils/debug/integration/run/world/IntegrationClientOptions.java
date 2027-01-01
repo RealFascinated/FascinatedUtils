@@ -15,10 +15,15 @@ import java.nio.file.Path;
 @Slf4j
 public class IntegrationClientOptions {
 
-    private boolean restoreHookInstalled;
+    // Lower than a player's usual settings so integration runs render and tick less.
+    private static final int INTEGRATION_FRAMERATE_LIMIT = 60;
+    // Covers the furthest integration scene (about 60 blocks, under 4 chunks) with margin.
+    private static final int INTEGRATION_RENDER_DISTANCE_CHUNKS = 8;
+    // Furthest scene entities sit about 32 blocks away, so 5 chunks keeps them ticking.
+    private static final int INTEGRATION_SIMULATION_DISTANCE_CHUNKS = 5;
 
     /**
-     * Applies the integration settings. Safe to call more than once.
+     * Applies the integration settings.
      *
      * @param minecraft the running client
      */
@@ -26,6 +31,9 @@ public class IntegrationClientOptions {
         installRestoreHook();
         Options options = minecraft.options;
         options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+        options.framerateLimit().set(INTEGRATION_FRAMERATE_LIMIT);
+        options.renderDistance().set(INTEGRATION_RENDER_DISTANCE_CHUNKS);
+        options.simulationDistance().set(INTEGRATION_SIMULATION_DISTANCE_CHUNKS);
         options.pauseOnLostFocus = false;
         if (IntegrationScreenshots.INSTANCE.isEnabled()) {
             applyStillShotOptions(options);
@@ -48,10 +56,6 @@ public class IntegrationClientOptions {
      * Snapshots {@code options.txt} now and writes it back at JVM shutdown, after the game's own final save.
      */
     private void installRestoreHook() {
-        if (restoreHookInstalled) {
-            return;
-        }
-        restoreHookInstalled = true;
         Path optionsFile = FabricLoader.getInstance().getGameDir().resolve("options.txt");
         byte[] original;
         try {

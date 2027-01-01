@@ -40,11 +40,7 @@ public class SettingColor {
     }
 
     public SettingColor(SettingColor other) {
-        this.red = other.red;
-        this.green = other.green;
-        this.blue = other.blue;
-        this.alpha = other.alpha;
-        this.rainbow = other.rainbow;
+        set(other);
     }
 
     /**
@@ -61,7 +57,7 @@ public class SettingColor {
     }
 
     /**
-     * Randomizes this color's RGB values to random values with full opacity.
+     * Randomizes this color's RGB values; alpha and rainbow are left unchanged.
      */
     public void random() {
         ThreadLocalRandom random = ThreadLocalRandom.current();

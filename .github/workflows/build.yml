@@ -5,9 +5,20 @@ permissions:
 
 on:
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   push:
     branches:
       - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+# A newer PR update cancels the older run of the same ref. Runs on main get a group per commit, so none is cancelled or dropped while queued.
+concurrency:
+  group: build-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   prepare:
@@ -50,19 +61,42 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "25"
-          cache: gradle
+
+      # Basic provider: the v6 default (enhanced) uses the proprietary gradle-actions-caching library.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Build and verify
         run: >-
-          sh ./gradlew -Pmc=${{ matrix.project }}
-          :core:test
+          sh ./gradlew -Pmc=${{ matrix.project }} -Pbuild_id=ci
+          :core:check
           :versions:${{ matrix.project }}:build
           :versions:${{ matrix.project }}:verifyMixins
           :versions:${{ matrix.project }}:verifyArtifact
 
+      # The runner image ships without EGL.
+      - name: Install EGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0
+
       - name: Run client integration tests
         timeout-minutes: 15
-        run: xvfb-run -a sh scripts/smoke.sh --target "${{ matrix.project }}" --suite full
+        # 26.3+ create the window through SDL, and GLX under Xvfb has no sRGB visual: startup then blocks on a modal.
+        env:
+          SDL_VIDEO_FORCE_EGL: "1"
+        run: |
+          # Pushes to main run every scene on every target. Pull requests run every scene only on the newest target
+          # (highest version in targets.json) and on 1.21.11; the other targets run the quick suite.
+          newest=$(jq -r '.[].project' versions/targets.json | sort -V | tail -n 1)
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ matrix.project }}" = "$newest" ] || [ "${{ matrix.project }}" = "1.21.11" ]; then
+            suite=full
+          else
+            suite=quick
+          fi
+          xvfb-run -a sh scripts/smoke.sh --target "${{ matrix.project }}" --suite "$suite"
 
       - name: Show client log on failure
         if: failure()

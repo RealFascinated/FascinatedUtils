@@ -41,7 +41,7 @@ public class ArmorHudPanel extends HudPanel {
                 .add(armorModule.armorHudShowTotalInventoryCount()).add(armorModule.armorHudColorArmorDurability())
                 .add(armorModule.armorHudColorOffHandDurability()).add(armorModule.armorHudColorMainHandDurability());
         for (int rowIndex = 0; rowIndex < ArmorModule.ARMOR_HUD_ROW_COUNT; rowIndex++) {
-            signature.add(isSlotRowShown(rowIndex));
+            signature.add(armorModule.armorHudSlotRowEnabled(rowIndex));
         }
         equipmentView.hashInto(signature);
     }
@@ -63,7 +63,7 @@ public class ArmorHudPanel extends HudPanel {
         ColumnNode column = new ColumnNode(Math.round(HudAnchorLayout.LINE_GAP_PX)).alignX(alignment);
         boolean combineHandRows = shouldCombineHandRows(equipment);
         for (int rowIndex = 0; rowIndex < ArmorModule.ARMOR_HUD_ROW_COUNT; rowIndex++) {
-            if (!isSlotRowShown(rowIndex) || combineHandRows && rowIndex == OFF_HAND_ROW_INDEX) {
+            if (!armorModule.armorHudSlotRowEnabled(rowIndex) || combineHandRows && rowIndex == OFF_HAND_ROW_INDEX) {
                 continue;
             }
 
@@ -139,7 +139,7 @@ public class ArmorHudPanel extends HudPanel {
     }
 
     private boolean shouldCombineHandRows(List<EquipmentView.Row> equipment) {
-        if (!armorModule.armorHudShowOffHandBesideMainHand() || !isSlotRowShown(OFF_HAND_ROW_INDEX) || !isSlotRowShown(MAIN_HAND_ROW_INDEX)) {
+        if (!armorModule.armorHudShowOffHandBesideMainHand() || !armorModule.armorHudSlotRowEnabled(OFF_HAND_ROW_INDEX) || !armorModule.armorHudSlotRowEnabled(MAIN_HAND_ROW_INDEX)) {
             return false;
         }
         return !equipment.get(OFF_HAND_ROW_INDEX).empty() && !equipment.get(MAIN_HAND_ROW_INDEX).empty();
@@ -161,13 +161,9 @@ public class ArmorHudPanel extends HudPanel {
         return "<white>" + durability + "</white>";
     }
 
-    private boolean isSlotRowShown(int rowIndex) {
-        return armorModule.armorHudSlotRowEnabled(rowIndex);
-    }
-
     private boolean hasAnyVisibleEquippedStack(List<EquipmentView.Row> equipment) {
         for (int rowIndex = 0; rowIndex < ArmorModule.ARMOR_HUD_ROW_COUNT; rowIndex++) {
-            if (isSlotRowShown(rowIndex) && !equipment.get(rowIndex).empty()) {
+            if (armorModule.armorHudSlotRowEnabled(rowIndex) && !equipment.get(rowIndex).empty()) {
                 return true;
             }
         }

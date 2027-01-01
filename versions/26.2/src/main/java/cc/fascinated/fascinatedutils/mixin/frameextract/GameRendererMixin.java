@@ -63,10 +63,9 @@ public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = At.Shift.AFTER))
     private void alumite$onRenderGui(CallbackInfo callbackInfo) {
         Minecraft minecraft = Minecraft.getInstance();
-        DeltaTracker deltaTracker = minecraft.getDeltaTracker();
         ALUMITE$OVERLAY_HOOKS.countFrame();
 
-        float deltaSeconds = ALUMITE$OVERLAY_HOOKS.deltaSeconds(deltaTracker);
+        float deltaSeconds = ALUMITE$OVERLAY_HOOKS.deltaSeconds(minecraft.getDeltaTracker());
         int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
         int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
 

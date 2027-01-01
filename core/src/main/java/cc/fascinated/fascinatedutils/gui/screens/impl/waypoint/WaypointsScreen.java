@@ -1,7 +1,7 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.waypoint;
 
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.components.CloseButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
@@ -200,7 +200,7 @@ public class WaypointsScreen extends UiScreen {
             bar.addChild(new InputHost(searchInput, UiMetrics.SEARCH_WIDTH));
             bar.addChild(newWaypointButton());
         }
-        bar.addChild(new IconSlot(new CloseButton(() -> screens.close(this))));
+        bar.addChild(new IconSlot(new IconGhostButton(ModUiTextures.X, () -> screens.close(this))));
     }
 
     private ButtonNode newWaypointButton() {

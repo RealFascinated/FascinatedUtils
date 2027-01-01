@@ -13,6 +13,7 @@ import lombok.Getter;
 
 public class MemoryWidget extends HudHostModule {
 
+    @Getter
     private final EnumSetting<Format> memoryFormat = EnumSetting.<Format>builder().id("memory_format").defaultValue(Format.FULL).valueFormatter(format -> getTranslator().translate(format.getTranslationKey())).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
 
@@ -21,10 +22,6 @@ public class MemoryWidget extends HudHostModule {
         addAppearanceSettings(true);
         addSetting(memoryFormat);
         registerHudPanel(new MemoryHudPanel(this, textService));
-    }
-
-    public EnumSetting<Format> memoryFormatSetting() {
-        return memoryFormat;
     }
 
     @Getter

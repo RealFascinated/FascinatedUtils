@@ -63,6 +63,6 @@ def testAdventure52 = tasks.register('testAdventure52', Test) {
     useJUnitPlatform()
 }
 
-tasks.named('test') {
-    finalizedBy testAdventure52
+tasks.named('check') {
+    dependsOn testAdventure52
 }

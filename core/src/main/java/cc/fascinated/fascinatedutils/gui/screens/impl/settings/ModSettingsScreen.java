@@ -2,7 +2,7 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.settings;
 
 import cc.fascinated.fascinatedutils.client.branding.ModBranding;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.components.CloseButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
@@ -210,7 +210,7 @@ public class ModSettingsScreen extends UiScreen {
                 .alignY(0.5f)
                 .rowGap(IconSlot.ROW_GAP);
         tab.buildHeader(header);
-        header.addChild(new IconSlot(new CloseButton(this::closeShell)));
+        header.addChild(new IconSlot(new IconGhostButton(ModUiTextures.X, this::closeShell)));
         mainBar.addChild(header);
         barRow.addChild(mainBar);
         return barRow;

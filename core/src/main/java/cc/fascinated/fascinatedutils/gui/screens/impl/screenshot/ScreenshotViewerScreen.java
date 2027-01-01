@@ -4,7 +4,7 @@ import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
-import cc.fascinated.fascinatedutils.gui.components.CloseButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
@@ -145,7 +145,7 @@ public class ScreenshotViewerScreen extends UiScreen {
                 .setVariant(ButtonNode.ButtonVariant.DANGER)
                 .setOnPress(() -> confirmDelete.set(true))
                 .alignY(0.5f));
-        header.addChild(new IconSlot(new CloseButton(() -> screens.close(this))));
+        header.addChild(new IconSlot(new IconGhostButton(ModUiTextures.X, () -> screens.close(this))));
     }
 
     private ButtonNode navigationButton(ModUiTextures icon, int delta) {

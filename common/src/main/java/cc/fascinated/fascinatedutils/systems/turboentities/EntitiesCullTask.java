@@ -20,7 +20,6 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public class EntitiesCullTask extends AbstractCullTask {
@@ -112,13 +111,7 @@ public class EntitiesCullTask extends AbstractCullTask {
         for (int chunkX = -chunkRadius; chunkX <= chunkRadius; chunkX++) {
             for (int chunkZ = -chunkRadius; chunkZ <= chunkRadius; chunkZ++) {
                 LevelChunk chunk = client.level.getChunk(playerChunkX + chunkX, playerChunkZ + chunkZ);
-                Map<BlockPos, BlockEntity> chunkBlockEntities = chunk.getBlockEntities();
-                if (chunkBlockEntities.isEmpty()) {
-                    continue;
-                }
-                for (BlockEntity blockEntity : chunkBlockEntities.values()) {
-                    snapshot.add(blockEntity);
-                }
+                snapshot.addAll(chunk.getBlockEntities().values());
             }
         }
         blockEntitySnapshots.publish(snapshot);

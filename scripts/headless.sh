@@ -3,9 +3,36 @@
 # Usage: scripts/headless.sh <command> [arguments]
 # Set ALUMITE_VISIBLE=1 to run on the desktop instead. Without kwin_wayland the command also runs on the desktop.
 # Gradle passes these display variables on to the client it launches.
+# Every run takes a machine-wide lock shared by all worktrees, so only one client runs at a time. It waits, with a message, while another run holds it.
+# Set ALUMITE_NO_CLIENT_LOCK=1 to skip the lock for a deliberate second client.
+# The command is stopped after ALUMITE_CLIENT_TIMEOUT (any timeout(1) duration, default 20m) and killed 15 seconds later if it ignores TERM. Waiting for the lock does not count.
+
+lock_file="${XDG_RUNTIME_DIR:-/tmp}/alumite-client.lock"
+client_timeout="${ALUMITE_CLIENT_TIMEOUT:-20m}"
+
+# A nested call inherits the lock from its parent run, and flock would block on the parent's own lock otherwise.
+if [ "${ALUMITE_CLIENT_LOCK_HELD:-0}" != "1" ] && [ "${ALUMITE_NO_CLIENT_LOCK:-0}" != "1" ]; then
+    exec 9>"$lock_file"
+    if ! flock -n 9; then
+        echo "headless: waiting for another client run to finish (lock: $lock_file)" >&2
+        flock 9
+    fi
+    ALUMITE_CLIENT_LOCK_HELD=1
+    export ALUMITE_CLIENT_LOCK_HELD
+fi
+
+# Closing fd 9 for the command keeps a Gradle daemon or other background child from holding the lock after this script exits.
+report_timeout() {
+    if [ "$1" -eq 124 ]; then
+        echo "headless: the command was stopped after the $client_timeout limit" >&2
+    fi
+    return "$1"
+}
 
 if [ "${ALUMITE_VISIBLE:-0}" = "1" ] || ! command -v kwin_wayland >/dev/null 2>&1; then
-    exec "$@"
+    timeout --foreground --kill-after=15 "$client_timeout" "$@" 9>&-
+    report_timeout $?
+    exit
 fi
 
 state=$(mktemp -d "${TMPDIR:-/tmp}/alumite-headless.XXXXXX") || exit 1
@@ -20,7 +47,7 @@ chmod +x "$session"
 
 socket="alumite-headless-$$"
 setsid dbus-run-session kwin_wayland --virtual --width 1920 --height 1080 --xwayland --no-lockscreen \
-    --socket "$socket" --exit-with-session "$session" >"$state/kwin.log" 2>&1 &
+    --socket "$socket" --exit-with-session "$session" >"$state/kwin.log" 2>&1 9>&- &
 compositor=$!
 
 cleanup() {
@@ -47,4 +74,5 @@ done
     read -r virtual_authority
 } <"$state/environment"
 
-DISPLAY="$virtual_display" XAUTHORITY="$virtual_authority" WAYLAND_DISPLAY="$socket" "$@"
+timeout --foreground --kill-after=15 "$client_timeout" env DISPLAY="$virtual_display" XAUTHORITY="$virtual_authority" WAYLAND_DISPLAY="$socket" "$@" 9>&-
+report_timeout $?

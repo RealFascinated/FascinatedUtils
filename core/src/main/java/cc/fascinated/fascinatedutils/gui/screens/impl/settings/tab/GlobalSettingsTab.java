@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingSectionsBuilder;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingsLayout;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategoryGrouper;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;

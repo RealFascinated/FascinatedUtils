@@ -5,7 +5,7 @@ import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import meteordevelopment.orbit.EventHandler;
 
 /**
- * Global rainbow color that cycles through the hue spectrum once per second.
+ * Global rainbow color that cycles through the hue spectrum once every 80 client ticks (four seconds at 20 ticks per second).
  * All HUD elements with rainbow enabled share this single color source.
  */
 public class RainbowColors {

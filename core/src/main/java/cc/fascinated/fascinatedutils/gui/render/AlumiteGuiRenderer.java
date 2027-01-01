@@ -80,7 +80,7 @@ public class AlumiteGuiRenderer {
     }
 
     /**
-     * Begins a frame: resets every stack and the click regions, maps the logical canvas onto the vanilla GUI area and
+     * Begins a frame: resets every stack, maps the logical canvas onto the vanilla GUI area and
      * opens a root clip covering it. Starts a new draw stratum so layering only has to compare this frame's elements.
      *
      * @param logicalWidth  logical width of the canvas in pixels
@@ -201,20 +201,13 @@ public class AlumiteGuiRenderer {
     }
 
     /**
-     * Translates everything drawn until {@link #popTranslate}.
+     * Translates everything drawn until {@link #popTransform}.
      *
      * @param offsetX x offset in current units
      * @param offsetY y offset in current units
      */
     public void pushTranslate(float offsetX, float offsetY) {
         pushTransform(offsetX, offsetY, 1f, 1f);
-    }
-
-    /**
-     * Ends the most recent {@link #pushTranslate}.
-     */
-    public void popTranslate() {
-        popPose();
     }
 
     public void drawRect(float positionX, float positionY, float width, float height, int argbColor) {

@@ -3,7 +3,7 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.waypoint;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
-import cc.fascinated.fascinatedutils.gui.components.BackButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
@@ -66,7 +66,7 @@ public class CreateEditWaypointScreen extends UiScreen {
     private final ColorPickerController colorPicker;
 
     /**
-     * Creates the form with no screen to return to; escape closes it.
+     * Creates the form; escape and the back button return to the screen that opened it.
      *
      * @param context the shared screen services
      * @param translator the active translations for the UI
@@ -163,7 +163,7 @@ public class CreateEditWaypointScreen extends UiScreen {
 
         CardNode card = new PanelCard()
                 .setBar(bar -> {
-                    bar.addChild(new IconSlot(new BackButton(this::returnToParent)));
+                    bar.addChild(new IconSlot(new IconGhostButton(ModUiTextures.ARROW_LEFT, this::returnToParent)));
                     bar.addChild(new TextNode(() -> translator.translate(type.getTitleKey()))
                             .setBold(true)
                             .setTextSize(TextSize.TITLE)

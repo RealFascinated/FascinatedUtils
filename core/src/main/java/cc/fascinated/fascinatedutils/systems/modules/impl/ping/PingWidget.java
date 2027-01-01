@@ -25,13 +25,4 @@ public class PingWidget extends HudHostModule {
         addSetting(usePingColor);
         registerHudPanel(new PingHudPanel(this, textService));
     }
-
-    /**
-     * Resolved tab-list latency for the local player, or {@code 0} when unknown.
-     *
-     * @return ping in milliseconds
-     */
-    public int resolvedPingMs() {
-        return clientView.pingMillis();
-    }
 }

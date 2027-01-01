@@ -18,12 +18,23 @@
 ## Layout and versions
 
 - `core/`: Minecraft-free Java 21 code with no game types. Contracts that each version implements live here.
-- `common/src/main`: shared client code that compiles identically into every version. `common/src/devtools`: the devtools source set (perf harness, debug mixins), never in release jars.
+- `common/src/main`: shared client code that compiles identically into every version. `common/src/devtools`: the devtools source set (integration test harness, debug mixins), never in release jars.
 - `versions/<mc>/`: one Loom project per Minecraft version. It holds that version's implementations of the contracts (for example `platform/client/ClientAccess`), its version-only mixins and resources. `versions/targets.json` lists every version project.
 - No version-range folders, no preprocessor (Stonecutter), no `mc/` directories. A difference between versions is a per-version class behind a shared contract.
 - Mixins only hook and delegate: capture or change a vanilla call, then forward to a shared class. Logic lives in `core` or `common`.
 - Prefer Fabric API events, vanilla code, or a maintained library over code we write ourselves. Check existing dependencies first.
 - Adding a version: see [docs/multiversion/README.md](docs/multiversion/README.md).
+
+## Build and verify
+
+- Compile one target: `sh ./gradlew -Pmc=26.3 :versions:26.3:compileJava`. `gradlew` is not executable in git (mode 100644), so run it with `sh`.
+- Core change: `sh ./gradlew :core:test --tests <TestClass>`. Mixin change: also run `sh ./gradlew -Pmc=<mc> :versions:<mc>:verifyMixins`.
+- Never run plain `./gradlew build` or pass `--no-build-cache`. Build other targets only when their `versions/<mc>` or shared code using version-sensitive APIs changed; CI covers all targets.
+- Run one game client at a time, launched through `scripts/headless.sh`, never on the desktop.
+- Smoke with `scripts/smoke.sh --target <mc> --suite quick` by default, or `--scenes <ids>` for specific scenes; use `gui` or `full` only when the change needs them.
+- Run long commands in the background with a hard timeout (`timeout <duration> ...`), wait for the completion notice, and never use sleep or poll loops.
+- Never `pkill -f` with a broad pattern: it kills other worktrees' jobs. Stop a job by its PID.
+- Put temp files under `$TMPDIR/<worktree name>/`, never in the repo.
 
 ## For Agents
 

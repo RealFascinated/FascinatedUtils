@@ -69,19 +69,18 @@ public abstract class ClientLevelHooks {
             AlumiteRuntime.INSTANCE.getTurboEntities().incrementTickedEntities();
             return false;
         }
+        LivingEntity living = (LivingEntity) entity;
 
         // Entity is culled — run a minimal tick to keep interpolation and hurt flash correct
         commonTick(entity);
-        if (entity instanceof LivingEntity living) {
-            living.aiStep();
-            if (living.hurtTime > 0) {
-                living.hurtTime--;
-            }
+        living.aiStep();
+        if (living.hurtTime > 0) {
+            living.hurtTime--;
         }
         // the warden sounds are generated clientside instead of serverside, so simulate
         // that part of the code here.
         if (entity instanceof Warden warden) {
-            if (minecraft.level.isClientSide() && !warden.isSilent() && warden.tickCount % getWardenHeartBeatDelay(warden) == 0) {
+            if (!warden.isSilent() && warden.tickCount % getWardenHeartBeatDelay(warden) == 0) {
                 minecraft.level.playLocalSound(warden.getX(), warden.getY(), warden.getZ(), SoundEvents.WARDEN_HEARTBEAT, warden.getSoundSource(), 5.0F, warden.getVoicePitch(), false);
             }
         }
@@ -113,12 +112,7 @@ public abstract class ClientLevelHooks {
      * @return true when the sound was handed to the main thread and the caller must not play it now
      */
     public boolean deferPositionSound(ClientLevel level, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.isSameThread()) {
-            return false;
-        }
-        minecraft.execute(() -> level.playLocalSound(x, y, z, sound, source, volume, pitch, distanceDelay));
-        return true;
+        return deferToMainThread(() -> level.playLocalSound(x, y, z, sound, source, volume, pitch, distanceDelay));
     }
 
     /**
@@ -133,11 +127,21 @@ public abstract class ClientLevelHooks {
      * @return true when the sound was handed to the main thread and the caller must not play it now
      */
     public boolean deferEntitySound(ClientLevel level, Entity sourceEntity, SoundEvent sound, SoundSource source, float volume, float pitch) {
+        return deferToMainThread(() -> level.playLocalSound(sourceEntity, sound, source, volume, pitch));
+    }
+
+    /**
+     * Queues a task on the main thread when the caller is not already on it.
+     *
+     * @param task the work to run on the main thread
+     * @return true when the task was queued and the caller must not run it now
+     */
+    private boolean deferToMainThread(Runnable task) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.isSameThread()) {
             return false;
         }
-        minecraft.execute(() -> level.playLocalSound(sourceEntity, sound, source, volume, pitch));
+        minecraft.execute(task);
         return true;
     }
 

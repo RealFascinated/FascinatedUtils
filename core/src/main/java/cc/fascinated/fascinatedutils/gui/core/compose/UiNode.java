@@ -116,13 +116,6 @@ public abstract class UiNode {
         return getClass().getSimpleName();
     }
 
-    public String debugPath() {
-        if (parent == null) {
-            return debugName();
-        }
-        return parent.debugPath() + "/" + debugName();
-    }
-
     public void setVisible(boolean visible) {
         if (this.visible == visible) {
             return;
@@ -196,9 +189,6 @@ public abstract class UiNode {
     }
 
     public void removeChild(UiNode childNode) {
-        if (childNode == null) {
-            return;
-        }
         if (!children.isEmpty() && children.remove(childNode)) {
             if (mounted) {
                 childNode.unmountSubtree();

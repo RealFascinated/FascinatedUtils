@@ -73,7 +73,8 @@ public abstract class MiniMessageHudPanel extends HudPanel {
      *
      * @return alignment override, or {@code null} for default
      */
-    protected @Nullable HudHorizontalAlignment textLineHorizontalAlignmentOverrideForPanel() {
+    @Override
+    protected @Nullable HudHorizontalAlignment hudTextLineHorizontalAlignmentOverride() {
         return null;
     }
 
@@ -126,10 +127,5 @@ public abstract class MiniMessageHudPanel extends HudPanel {
             return null;
         }
         return context.textLines(cachedMiniMessageLines);
-    }
-
-    @Override
-    protected @Nullable HudHorizontalAlignment hudTextLineHorizontalAlignmentOverride() {
-        return textLineHorizontalAlignmentOverrideForPanel();
     }
 }

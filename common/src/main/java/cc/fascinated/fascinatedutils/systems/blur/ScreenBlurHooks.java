@@ -34,7 +34,7 @@ public class ScreenBlurHooks {
             return false;
         }
         module.onBlurDetected();
-        if (!module.isBlurApplied() && Math.round(module.getBlurStrength().getValue().floatValue() * module.getProgress()) >= 1) {
+        if (!module.isBlurApplied() && Math.round(module.currentRadius()) >= 1) {
             module.markBlurApplied();
             return true;
         }

@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.platform.gui.screen;
 
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
-import cc.fascinated.fascinatedutils.platform.input.text.Clipboard;
 import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
 import cc.fascinated.fascinatedutils.platform.input.text.TextInput;
 import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
@@ -12,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
  * Mod and native screen navigation shared by every Minecraft version. Each version's {@code GuiScreens} extends this
  * class, reads the screen the game shows through {@link #visibleScreen}, and keeps the static accessors other code calls.
  */
-public abstract class AbstractGuiScreens implements Screens, TextInput {
+public abstract class AbstractGuiScreens implements Screens {
     private final UiScale scale;
     private final MinecraftInput input;
     private final MinecraftTextService textService;
@@ -35,7 +34,6 @@ public abstract class AbstractGuiScreens implements Screens, TextInput {
 
     @Override
     public void open(UiScreen screen) {
-        Minecraft minecraft = Minecraft.getInstance();
         if (screen.retainsPreviousScreen()) {
             openNative(new HostScreen(screen, visibleScreen(), scale, input, textService));
         } else {
@@ -62,16 +60,6 @@ public abstract class AbstractGuiScreens implements Screens, TextInput {
     @Override
     public void setTextInputActive(Object owner, boolean active) {
         textInput.setTextInputActive(owner, active);
-    }
-
-    @Override
-    public Clipboard clipboard() {
-        return textInput.clipboard();
-    }
-
-    @Override
-    public boolean isShortcutDown(int modifiers) {
-        return textInput.isShortcutDown(modifiers);
     }
 
     /**

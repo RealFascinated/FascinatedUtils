@@ -65,24 +65,12 @@ public class AxisConstraints {
         return setStart(value, false, 0, 0f);
     }
 
-    public AxisConstraints startRel(float value) {
-        return setStart(value, true, 0, 0f);
-    }
-
     public AxisConstraints startRel(float value, int offset, float anchor) {
         return setStart(value, true, offset, anchor);
     }
 
     public AxisConstraints endPx(int value) {
         return setEnd(value, false, 0, 0f);
-    }
-
-    public AxisConstraints endRel(float value) {
-        return setEnd(value, true, 0, 0f);
-    }
-
-    public AxisConstraints endRel(float value, int offset, float anchor) {
-        return setEnd(value, true, offset, anchor);
     }
 
     public AxisConstraints sizePx(int value) {
@@ -110,7 +98,7 @@ public class AxisConstraints {
      * @return the size in pixels, never negative
      */
     public int resolveSize(int availableSize, int contentSize) {
-        return Math.max(0, Math.round(sizeFloat(availableSize, contentSize)));
+        return Math.round(sizeFloat(availableSize, contentSize));
     }
 
     /**
@@ -147,7 +135,7 @@ public class AxisConstraints {
         }
         int startEdge = Math.round(start);
         int endEdge = Math.round(start + size);
-        return packBox(startEdge, Math.max(0, endEdge - startEdge));
+        return packBox(startEdge, endEdge - startEdge);
     }
 
     /**

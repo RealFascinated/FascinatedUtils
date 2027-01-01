@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 public interface MultiPlayerGameModeAccess {
 
     /**
-     * @return the block currently being destroyed, or null when nothing is being broken
+     * @return the block being destroyed, or a BlockPos of (-1, -1, -1) when nothing is being broken
      */
     BlockPos alumite$getCurrentBreakingPos();
 }

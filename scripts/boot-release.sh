@@ -57,7 +57,7 @@ else
     # The production run's game directory is fresh per boot; bootReleaseClient writes its options.txt.
     rm -rf "$repo_root/versions/$target/build/boot-release/game"
     game_status=0
-    sh "$headless" timeout --kill-after=15 "$boot_timeout" sh ./gradlew ":versions:$target:bootReleaseClient" \
+    sh "$headless" timeout --kill-after=15 "$boot_timeout" sh ./gradlew "-Pmc=$target" ":versions:$target:bootReleaseClient" \
         > "$log" 2>&1 || game_status=$?
     if [ "$game_status" -ne 0 ]; then
         echo "boot-release: the client exited $game_status (the log decides the result)" >&2
@@ -66,26 +66,9 @@ fi
 
 [ -f "$log" ] || { echo "boot-release: no log at $log" >&2; exit 1; }
 
+. "$(cd "$(dirname "$0")" && pwd)/lib/launch-log.sh"
 failed=0
-if ! grep -aq 'ALUMITE_INTEGRATION_DONE' "$log"; then
-    echo "boot-release: ALUMITE_INTEGRATION_DONE missing (log $log)" >&2
-    failed=1
-fi
-if ! grep -aq 'mixin audit passed' "$log"; then
-    echo "boot-release: 'mixin audit passed' missing (log $log)" >&2
-    failed=1
-fi
-# Gradle's own task and build summary lines also say FAILED, and the game's crash comes before them in the log. They are
-# dropped here so the report names the game's reason; the crash markers show the exception line that follows them.
-gradle_summary_pattern='^> Task |^BUILD FAILED|^FAILURE: |^$|^--$'
-for marker in 'FAILED' 'Mixin apply failed' 'cull pass failed' 'Async particle tick failed' 'Unreported exception' 'Game crashed'; do
-    reason=$(grep -aF -A1 -- "$marker" "$log" | sed 's/\x1b\[[0-9;]*m//g' | grep -avE "$gradle_summary_pattern" | head -n 6 || true)
-    if [ -n "$reason" ]; then
-        echo "boot-release: found '$marker' (log $log):" >&2
-        printf '%s\n' "$reason" >&2
-        failed=1
-    fi
-done
+check_launch_log boot-release "$log" || failed=1
 
 if [ "$failed" -eq 0 ]; then
     echo "boot-release: PASS $target (log $log)"

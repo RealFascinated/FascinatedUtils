@@ -134,7 +134,7 @@ public class HudPanelNode extends AlphaNode {
         }
         finally {
             if (scaled) {
-                renderFrame.popTranslate();
+                renderFrame.popTransform();
                 renderFrame.popTransform();
             }
         }

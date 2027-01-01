@@ -8,8 +8,6 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.systems.config.ConfigManager;
-import cc.fascinated.fascinatedutils.systems.config.impl.config.FascinatedConfig;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
@@ -100,19 +98,6 @@ class ProfileUnknownDataTest {
 	}
 
 	/**
-	 * Creates a profile repository over a directory, with a config in the same temporary directory.
-	 *
-	 * @param profilesDirectory the directory that holds profile files
-	 * @return the repository
-	 * @throws Exception if the config cannot be loaded
-	 */
-	private ProfileRepository createRepository(Path profilesDirectory) throws Exception {
-		ConfigManager<FascinatedConfig> configManager = new ConfigManager<>(temporaryDirectory.resolve("config.json"), FascinatedConfig.class, FascinatedConfig::defaults, Constants.GSON);
-		configManager.load();
-		return new ProfileRepository(profilesDirectory, Constants.GSON, configManager);
-	}
-
-	/**
 	 * Overlays the known module state on a profile and writes it, as a module change does.
 	 *
 	 * @param repository        the repository that writes the profile
@@ -188,7 +173,7 @@ class ProfileUnknownDataTest {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		String futureModule = "{\"enabled\": true, \"version\": 3, \"settings\": {\"x\": 1}}";
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"toggle\": true}}, \"from_future\": " + futureModule + "}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 
 		applyAndSave(repository, profile, profilesDirectory, List.of(zoomModule(toggle("toggle"))));
 
@@ -204,7 +189,7 @@ class ProfileUnknownDataTest {
 	void unknownSettingInKnownModuleSurvivesSave() throws Exception {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"toggle\": false, \"future_setting\": 3}}}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 
 		applyAndSave(repository, profile, profilesDirectory, List.of(zoomModule(toggle("toggle"))));
 
@@ -223,7 +208,7 @@ class ProfileUnknownDataTest {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		String soundSettings = "{\"minecraft:entity.future_sound\": true, \"minecraft:particle.future\": false}";
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"soundfilter\": {\"enabled\": true, \"version\": 1, \"settings\": " + soundSettings + "}}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 		BooleanSetting knownSound = BooleanSetting.builder().id("minecraft:entity.creeper.primed").defaultValue(false).build();
 
 		applyAndSave(repository, profile, profilesDirectory, List.of(new TestModule(ModuleId.SOUND_FILTER, knownSound)));
@@ -243,7 +228,7 @@ class ProfileUnknownDataTest {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		String hudPanels = "{\"fps\": {\"scale\": 1.0, \"future_field\": \"keep\"}, \"future_panel\": {\"x\": 4}}";
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"toggle\": true}, \"hudPanels\": " + hudPanels + "}}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 
 		applyAndSave(repository, profile, profilesDirectory, List.of(zoomModule(toggle("toggle"))));
 
@@ -261,7 +246,7 @@ class ProfileUnknownDataTest {
 	void unknownEnumConstantIsKeptUntilUserPicksValue() throws Exception {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"mode\": \"FUTURE_MODE\"}}}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 		EnumSetting<TestMode> mode = modeSetting();
 		List<Module> modules = List.of(new TestModule(ModuleId.ZOOM, mode));
 
@@ -283,7 +268,7 @@ class ProfileUnknownDataTest {
 	void wrongJsonTypeKeepsRawValueAndOthersLoad() throws Exception {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"toggle\": \"maybe\", \"mode\": \"SECOND\"}}}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 		BooleanSetting toggle = toggle("toggle");
 		EnumSetting<TestMode> mode = modeSetting();
 
@@ -304,7 +289,7 @@ class ProfileUnknownDataTest {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		Profile first = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"toggle\": false, \"future_first\": 1}}}"));
 		Profile second = storeProfile(profilesDirectory, SECOND_PROFILE_ID, profileJson(SECOND_PROFILE_ID, 1, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"toggle\": true, \"future_second\": 2}}}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 		BooleanSetting toggle = toggle("toggle");
 		List<Module> modules = List.of(zoomModule(toggle));
 
@@ -331,7 +316,7 @@ class ProfileUnknownDataTest {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		String newerBlob = "{\"enabled\": false, \"version\": 2, \"settings\": {\"toggle\": false, \"future\": [1, 2]}}";
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{\"zoom\": " + newerBlob + "}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 		BooleanSetting toggle = toggle("toggle");
 
 		applyAndSave(repository, profile, profilesDirectory, List.of(zoomModule(toggle)));
@@ -350,7 +335,7 @@ class ProfileUnknownDataTest {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		String json = profileJson(FIRST_PROFILE_ID, 2, "{\"zoom\": {\"enabled\": true, \"version\": 1, \"settings\": {\"toggle\": false}}}");
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, json);
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 		BooleanSetting toggle = toggle("toggle");
 		List<Module> modules = List.of(zoomModule(toggle));
 
@@ -373,7 +358,7 @@ class ProfileUnknownDataTest {
 	void settingsMissingFromOneRegistrySurviveRoundTrip() throws Exception {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 
 		BooleanSetting zoomToggle = toggle("toggle");
 		BooleanSetting soundToggle = BooleanSetting.builder().id("minecraft:entity.creeper.primed").defaultValue(false).build();
@@ -404,7 +389,7 @@ class ProfileUnknownDataTest {
 	void colourSettingsSurviveRestart() throws Exception {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
 		Profile profile = storeProfile(profilesDirectory, FIRST_PROFILE_ID, profileJson(FIRST_PROFILE_ID, 1, "{}"));
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = ProfileGoldenBytesTest.createRepository(temporaryDirectory, profilesDirectory);
 		ColorSetting deathColor = colorSetting("death_color", new SettingColor(255, 50, 50, 255));
 		ColorSetting outlineColor = colorSetting("outline_color", new SettingColor(255, 255, 255, 255));
 		ColorSetting blockColor = colorSetting("block_color", new SettingColor(255, 255, 255, 80));
@@ -427,9 +412,6 @@ class ProfileUnknownDataTest {
 		Assertions.assertEquals(expectedBlock.toJson(), restoredBlock.getValue().toJson());
 	}
 
-	/**
-	 * Test enum for enum settings.
-	 */
 	enum TestMode {
 		FIRST,
 		SECOND

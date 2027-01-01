@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,7 +26,6 @@ public class StagedJarVerifier {
     private static final String MOD_ID = "alumite";
     private static final String METADATA_ENTRY = "fabric.mod.json";
     private static final String BYTE_ORDER_MARK = "\uFEFF";
-    private static final int DIGEST_BUFFER_BYTES = 64 * 1024;
 
     private final String expectedVersion;
     private final String expectedSha256;
@@ -109,10 +109,7 @@ public class StagedJarVerifier {
         }
         try (InputStream inputStream = Files.newInputStream(jar);
              DigestInputStream digestStream = new DigestInputStream(inputStream, digest)) {
-            byte[] buffer = new byte[DIGEST_BUFFER_BYTES];
-            while (digestStream.read(buffer) != -1) {
-                // The digest updates as the stream is read.
-            }
+            digestStream.transferTo(OutputStream.nullOutputStream());
         }
         return HexFormat.of().formatHex(digest.digest());
     }

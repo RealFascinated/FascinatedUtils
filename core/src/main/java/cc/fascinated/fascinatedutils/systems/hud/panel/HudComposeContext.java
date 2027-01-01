@@ -25,9 +25,7 @@ public class HudComposeContext {
 
     private final HudPanel panel;
     private final TextService textService;
-    private float deltaSeconds;
     private boolean editorMode;
-    private float canvasWidth;
     private float canvasHeight;
     private boolean padded = true;
     private boolean chrome = true;
@@ -38,23 +36,12 @@ public class HudComposeContext {
         this.textService = textService;
     }
 
-    void begin(float deltaSeconds, boolean editorMode, float canvasWidth, float canvasHeight) {
-        this.deltaSeconds = deltaSeconds;
-        this.canvasWidth = canvasWidth;
+    void begin(boolean editorMode, float canvasHeight) {
         this.canvasHeight = canvasHeight;
         this.editorMode = editorMode;
         this.padded = true;
         this.chrome = true;
         this.opacity = OPAQUE;
-    }
-
-    /**
-     * The panel being composed.
-     *
-     * @return the panel
-     */
-    public HudPanel panel() {
-        return panel;
     }
 
     /**
@@ -64,24 +51,6 @@ public class HudComposeContext {
      */
     public HudHostModule host() {
         return panel.hudHostModule();
-    }
-
-    /**
-     * Frame delta in real seconds, for animations.
-     *
-     * @return seconds since the previous frame
-     */
-    public float deltaSeconds() {
-        return deltaSeconds;
-    }
-
-    /**
-     * Width of the HUD canvas this compose pass lays out against.
-     *
-     * @return the canvas width in HUD pixels
-     */
-    public float canvasWidth() {
-        return canvasWidth;
     }
 
     /**

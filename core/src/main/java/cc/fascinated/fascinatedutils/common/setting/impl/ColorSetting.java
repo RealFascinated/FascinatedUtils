@@ -4,9 +4,7 @@ import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.Getter;
 
-@Getter
 public class ColorSetting extends Setting<SettingColor> {
 
     private ColorSetting(Builder builder) {

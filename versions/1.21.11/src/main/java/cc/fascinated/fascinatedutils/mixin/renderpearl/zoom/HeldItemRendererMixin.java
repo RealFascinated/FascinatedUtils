@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hides the first-person hands and held item on 26.2 while the zoom event is cancelled.
+ * Hides the first-person hands and held item on 1.21.11 while the zoom event is cancelled.
  */
 @Mixin(ItemInHandRenderer.class)
 public class HeldItemRendererMixin {
@@ -20,7 +20,7 @@ public class HeldItemRendererMixin {
     private static final HeldItemZoomHooks ALUMITE$HELD_ITEM_ZOOM = new HeldItemZoomHooks();
 
     /**
-     * Cancels the hand submission when a {@link FirstPersonHeldItemRenderEvent} is cancelled by a listener.
+     * Cancels the hand submission when the zoom state hides the held item.
      *
      * @param frameInterp the partial tick of the frame
      * @param poseStack the pose stack the hands are drawn with

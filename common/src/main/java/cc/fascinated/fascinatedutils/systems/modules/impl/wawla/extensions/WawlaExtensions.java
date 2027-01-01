@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions;
 
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaBlockExtension;
-import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.WawlaEntityExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.crop.BeehiveExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.crop.ComposterExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.crop.CropGrowthExtension;
@@ -16,10 +15,10 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.redst
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.redstone.RepeaterExtension;
 import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.extensions.redstone.SculkSensorExtension;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +30,7 @@ import java.util.Map;
 public class WawlaExtensions {
 
     private final Map<Block, WawlaBlockExtension<?>> blockExtensions = new HashMap<>();
-    private final List<WawlaEntityExtension<?>> entityExtensions = new ArrayList<>();
+    private final HealthExtension healthExtension = new HealthExtension();
 
     /**
      * Registers the default block and entity extensions.
@@ -55,8 +54,6 @@ public class WawlaExtensions {
         registerBlockExtension(new SculkSensorExtension((SculkSensorBlock) Blocks.SCULK_SENSOR));
         registerBlockExtension(new SculkSensorExtension((SculkSensorBlock) Blocks.CALIBRATED_SCULK_SENSOR));
         registerBlockExtension(new FarmlandExtension());
-
-        entityExtensions.add(new HealthExtension());
     }
 
     /**
@@ -80,12 +77,12 @@ public class WawlaExtensions {
     }
 
     /**
-     * The extra lines every registered entity extension adds for an entity.
+     * The extra lines the health extension adds for an entity.
      *
      * @param entity the entity under the crosshair
-     * @return the subtitle lines in registration order
+     * @return the subtitle lines, empty when the entity has none
      */
     public List<String> entitySubtitles(Entity entity) {
-        return entityExtensions.stream().filter(extension -> extension.matches(entity)).flatMap(extension -> extension.apply(entity).stream()).toList();
+        return healthExtension.matches(entity) ? healthExtension.getExtension((LivingEntity) entity) : List.of();
     }
 }

@@ -15,7 +15,6 @@ public class RichTextNode extends PositionedNode<RichTextNode> {
     private final TextLine line;
     private final String literal;
     private final boolean shadow;
-    private int colorArgb = DEFAULT_COLOR_ARGB;
 
     private RichTextNode(TextLine line, String literal, boolean shadow) {
         this.line = line;
@@ -58,10 +57,10 @@ public class RichTextNode extends PositionedNode<RichTextNode> {
     @Override
     protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
         if (literal != null) {
-            renderFrame.drawRichLiteral(literal, bounds().positionX(), bounds().positionY(), colorArgb, shadow);
+            renderFrame.drawRichLiteral(literal, bounds().positionX(), bounds().positionY(), DEFAULT_COLOR_ARGB, shadow);
         }
         else {
-            renderFrame.drawTextLine(line, bounds().positionX(), bounds().positionY(), colorArgb, shadow);
+            renderFrame.drawTextLine(line, bounds().positionX(), bounds().positionY(), DEFAULT_COLOR_ARGB, shadow);
         }
     }
 }
