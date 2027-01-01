@@ -22,4 +22,9 @@ public abstract class BlockEntityRenderDispatcherMixin {
             info.setReturnValue(null);
         }
     }
+
+    @Inject(method = "tryExtractRenderState", at = @At("RETURN"))
+    private void alumite$recordBlockEntityExtracted(CallbackInfoReturnable<BlockEntityRenderState> info) {
+        ALUMITE$HOOKS.recordBlockEntityExtracted(info.getReturnValue());
+    }
 }

@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.turboentities;
 
 import cc.fascinated.fascinatedutils.common.culling.CullCounters;
+import cc.fascinated.fascinatedutils.common.culling.visibility.ExtractionCounter;
 import cc.fascinated.fascinatedutils.common.culling.thread.CullThreadLifecycle;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
@@ -22,6 +23,18 @@ public class TurboEntities {
     private static final int CULL_SNAPSHOT_CAPTURE_RATE_TICKS = 5;
 
     public final CullCounters signCounters = new CullCounters();
+
+    /**
+     * Counts the entities vanilla extracts for drawing, published once per frame.
+     */
+    @Getter
+    private final ExtractionCounter entityCounter = new ExtractionCounter();
+
+    /**
+     * Counts the block entities vanilla extracts for drawing, published once per frame.
+     */
+    @Getter
+    private final ExtractionCounter blockEntityCounter = new ExtractionCounter();
 
     private int cullSnapshotTickCounter;
     private long snapshotChunk;
@@ -62,6 +75,14 @@ public class TurboEntities {
 
     public void snapshotAndResetRenderFrameCounters() {
         signCounters.snapshotAndReset();
+    }
+
+    /**
+     * Publishes the finished frame's drawn entity and block entity counts and starts the next frame.
+     */
+    public void advanceExtractionCounters() {
+        entityCounter.advance();
+        blockEntityCounter.advance();
     }
 
     @EventHandler

@@ -54,11 +54,7 @@ public class EntitiesCullTask extends AbstractCullTask {
     @Getter
     private volatile int consideredEntityCount = 0;
     @Getter
-    private volatile int culledEntityCount = 0;
-    @Getter
     private volatile int consideredBlockEntityCount = 0;
-    @Getter
-    private volatile int culledBlockEntityCount = 0;
 
     /**
      * Creates the entity cull task.
@@ -149,13 +145,11 @@ public class EntitiesCullTask extends AbstractCullTask {
     private void cullEntities(List<Entity> snapshot) {
         Minecraft client = Minecraft.getInstance();
         boolean showsScores = client.level != null && client.level.getScoreboard().getDisplayObjective(DisplaySlot.BELOW_NAME) != null;
-        CullTally tally = cullSnapshot(snapshot, "Entity", (entity, cullable) -> {
+        consideredEntityCount = cullSnapshot(snapshot, "Entity", (entity, cullable) -> {
             boolean drawnAnyway = drawsOutsideBox(entity) || client.shouldEntityAppearGlowing(entity) || showsScores && entity instanceof Player;
             cullable.alumite$setCulled(!drawnAnyway && isHidden(client, entity));
             return true;
         });
-        consideredEntityCount = tally.considered();
-        culledEntityCount = tally.culled();
     }
 
     /**
@@ -197,7 +191,7 @@ public class EntitiesCullTask extends AbstractCullTask {
     }
 
     private void cullBlockEntities(List<BlockEntity> snapshot) {
-        CullTally tally = cullSnapshot(snapshot, "Block entity", (blockEntity, cullable) -> {
+        consideredBlockEntityCount = cullSnapshot(snapshot, "Block entity", (blockEntity, cullable) -> {
             BlockEntityRenderer<?, ?> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
             if (renderer == null) {
                 cullable.alumite$setCulled(false);
@@ -212,7 +206,5 @@ public class EntitiesCullTask extends AbstractCullTask {
             cullable.alumite$setCulled(!isVisible(pos.getX() - BLOCK_ENTITY_BOX_MARGIN, pos.getY() - BLOCK_ENTITY_BOX_MARGIN, pos.getZ() - BLOCK_ENTITY_BOX_MARGIN, pos.getX() + BLOCK_ENTITY_BOX_MARGIN, pos.getY() + BLOCK_ENTITY_BOX_MARGIN, pos.getZ() + BLOCK_ENTITY_BOX_MARGIN));
             return true;
         });
-        consideredBlockEntityCount = tally.considered();
-        culledBlockEntityCount = tally.culled();
     }
 }

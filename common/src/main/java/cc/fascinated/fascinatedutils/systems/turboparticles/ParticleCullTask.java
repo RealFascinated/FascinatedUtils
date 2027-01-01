@@ -28,8 +28,6 @@ public class ParticleCullTask extends AbstractCullTask {
     private final CullSnapshotBuffers<Particle> particleSnapshots = new CullSnapshotBuffers<>();
     @Getter
     private volatile int consideredParticleCount = 0;
-    @Getter
-    private volatile int culledParticleCount = 0;
 
     /**
      * Creates the particle cull task.
@@ -53,7 +51,6 @@ public class ParticleCullTask extends AbstractCullTask {
     public void clearSnapshots() {
         particleSnapshots.clear();
         consideredParticleCount = 0;
-        culledParticleCount = 0;
     }
 
     /**
@@ -100,7 +97,7 @@ public class ParticleCullTask extends AbstractCullTask {
     }
 
     private void cullParticles(List<Particle> snapshot) {
-        CullTally tally = cullSnapshot(snapshot, "Particle", (particle, cullable) -> {
+        consideredParticleCount = cullSnapshot(snapshot, "Particle", (particle, cullable) -> {
             // The drawn position, not the bounding box: particles that fly along a path never move their box.
             ParticlePositionAccessor position = (ParticlePositionAccessor) particle;
             double particleX = position.alumite$getX();
@@ -115,7 +112,5 @@ public class ParticleCullTask extends AbstractCullTask {
             cullable.alumite$setCulled(!isVisible(particleX - reachX - halfSize, particleY - reachY - halfSize, particleZ - reachZ - halfSize, particleX + reachX + halfSize, particleY + reachY + halfSize, particleZ + reachZ + halfSize));
             return true;
         });
-        consideredParticleCount = tally.considered();
-        culledParticleCount = tally.culled();
     }
 }

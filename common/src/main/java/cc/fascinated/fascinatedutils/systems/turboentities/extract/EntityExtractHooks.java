@@ -25,10 +25,23 @@ public class EntityExtractHooks {
         if (!turboEntities.isEnabled() || shadowPass.isActive()) {
             return;
         }
+        turboEntities.advanceExtractionCounters();
 
         EntitiesCullTask cullTask = turboEntities.getCullTask();
         if (cullTask != null && cullTask.handOffFrame(camera, frustum)) {
             turboEntities.snapshotAndResetRenderFrameCounters();
         }
+    }
+
+    /**
+     * Counts one entity vanilla extracts for drawing. Vanilla only extracts an entity after it passed every visibility check,
+     * so each call is an entity that is drawn this frame.
+     */
+    public void recordEntityExtracted() {
+        TurboEntities turboEntities = AlumiteRuntime.INSTANCE.getTurboEntities();
+        if (!turboEntities.isEnabled() || shadowPass.isActive()) {
+            return;
+        }
+        turboEntities.getEntityCounter().markExtracted();
     }
 }

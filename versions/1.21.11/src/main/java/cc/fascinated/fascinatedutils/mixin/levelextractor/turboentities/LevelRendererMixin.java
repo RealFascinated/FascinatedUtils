@@ -21,4 +21,9 @@ public class LevelRendererMixin {
     private void alumite$extractVisibleEntities(Camera camera, Frustum frustum, DeltaTracker deltaTracker, LevelRenderState output, CallbackInfo info) {
         ALUMITE$HOOKS.beginVisibleEntities(camera, frustum);
     }
+
+    @Inject(method = "extractEntity", at = @At("HEAD"))
+    private void alumite$recordEntityExtracted(CallbackInfo info) {
+        ALUMITE$HOOKS.recordEntityExtracted();
+    }
 }

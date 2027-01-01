@@ -346,15 +346,6 @@ public abstract class AbstractCullTask implements CullWorker {
     }
 
     /**
-     * Counts from one cull pass over a snapshot.
-     *
-     * @param considered how many subjects took part in the pass
-     * @param culled     how many of those subjects ended up culled
-     */
-    protected record CullTally(int considered, int culled) {
-    }
-
-    /**
      * Culling decision for one snapshot subject.
      *
      * @param <T> the snapshot element type
@@ -382,11 +373,10 @@ public abstract class AbstractCullTask implements CullWorker {
      * @param subjectName the subject name used in the failure log
      * @param decision    the culling decision for one subject
      * @param <T>         the snapshot element type
-     * @return how many subjects were considered and how many of those were culled
+     * @return how many subjects took part in the pass
      */
-    protected <T> CullTally cullSnapshot(List<T> snapshot, String subjectName, CullDecision<T> decision) {
+    protected <T> int cullSnapshot(List<T> snapshot, String subjectName, CullDecision<T> decision) {
         int considered = 0;
-        int culled = 0;
         for (T subject : snapshot) {
             if (!(subject instanceof Cullable cullable)) {
                 continue;
@@ -401,11 +391,8 @@ public abstract class AbstractCullTask implements CullWorker {
                 logFailureOnce(subjectName, exception);
             }
             considered++;
-            if (cullable.alumite$isCulled()) {
-                culled++;
-            }
         }
-        return new CullTally(considered, culled);
+        return considered;
     }
 
     /**

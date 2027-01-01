@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
 import cc.fascinated.fascinatedutils.common.culling.thread.CullThreadLifecycle;
+import cc.fascinated.fascinatedutils.common.culling.visibility.ExtractionCounter;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
@@ -32,6 +33,11 @@ public class TurboParticles {
     private boolean hidingCulled = false;
     @Getter
     private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
+    /**
+     * Counts the particles vanilla extracts for drawing, published once per frame.
+     */
+    @Getter
+    private final ExtractionCounter particleCounter = new ExtractionCounter();
     private final CullThreadLifecycle<ParticleCullTask> cullLifecycle;
 
     /**

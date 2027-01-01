@@ -70,13 +70,13 @@ public class AlumiteDebugLines {
             return List.of(linePrefix + "Turbo Entities " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboEntities().isEnabled()));
         }
         int consideredBlockEntities = cullTask.getConsideredBlockEntityCount();
-        int visibleBlockEntities = consideredBlockEntities - cullTask.getCulledBlockEntityCount();
+        int drawnBlockEntities = turboEntities.getBlockEntityCounter().getDrawnCount();
         int consideredEntities = cullTask.getConsideredEntityCount();
-        int visibleEntities = consideredEntities - cullTask.getCulledEntityCount();
+        int drawnEntities = turboEntities.getEntityCounter().getDrawnCount();
         int consideredSigns = turboEntities.signCounters.getLastConsidered();
         double passMs = smooth("entities.pass", cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double snapshotMs = smooth("entities.snapshot", turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(linePrefix + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
+        return List.of(linePrefix + "Turbo Entities E " + smoothStat("entities.e", drawnEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", drawnBlockEntities, consideredBlockEntities, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
                 String.format(Locale.ENGLISH, linePrefix + "Turbo Entities Pass %.2f ms Snapshot %.2f ms %s", passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
     }
 
@@ -106,10 +106,10 @@ public class AlumiteDebugLines {
             return List.of(linePrefix + "Turbo Particles " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboParticles().isEnabled()));
         }
         int consideredParticles = particleCullTask.getConsideredParticleCount();
-        int visibleParticles = consideredParticles - particleCullTask.getCulledParticleCount();
+        int drawnParticles = particles.getParticleCounter().getDrawnCount();
         double passMs = smooth("particles.pass", particleCullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double tickMs = smooth("particles.tick", particles.getAsyncTicker().getLastTickNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(String.format(Locale.ENGLISH, linePrefix + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", smoothStat("particles.count", visibleParticles, consideredParticles, deltaSeconds), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
+        return List.of(String.format(Locale.ENGLISH, linePrefix + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", smoothStat("particles.count", drawnParticles, consideredParticles, deltaSeconds), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
     }
 
     /**

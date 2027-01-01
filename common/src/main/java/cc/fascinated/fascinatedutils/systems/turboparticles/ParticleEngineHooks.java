@@ -65,6 +65,7 @@ public class ParticleEngineHooks {
         if (!turboParticles.isEnabled()) {
             return;
         }
+        turboParticles.getParticleCounter().advance();
 
         ParticleCullTask cullTask = turboParticles.getCullTask();
         if (cullTask == null) {

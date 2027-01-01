@@ -5,10 +5,13 @@ import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import cc.fascinated.fascinatedutils.common.culling.visibility.ShadowPass;
 import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
+import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Turbo entities' block entity extraction gate. The dispatch mixin only hooks the vanilla extraction and delegates here.
@@ -40,5 +43,19 @@ public class BlockEntityExtractHooks {
 
         BlockEntityRenderer<?, ?> blockEntityRenderer = dispatcher.getRenderer(blockEntity);
         return blockEntityRenderer != null && !blockEntityRenderer.shouldRenderOffScreen();
+    }
+
+    /**
+     * Counts one block entity vanilla extracted for drawing. A null state means the block entity was not extracted, so nothing
+     * is counted.
+     *
+     * @param state the render state vanilla produced, or null when the block entity is not drawn
+     */
+    public void recordBlockEntityExtracted(@Nullable BlockEntityRenderState state) {
+        TurboEntities turboEntities = AlumiteRuntime.INSTANCE.getTurboEntities();
+        if (state == null || !turboEntities.isEnabled() || shadowPass.isActive()) {
+            return;
+        }
+        turboEntities.getBlockEntityCounter().markExtracted();
     }
 }
