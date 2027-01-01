@@ -58,6 +58,7 @@ public class ModuleDetailTab implements SettingsTab {
             module.markUsed();
             ModConfig.profiles().saveModule(module);
         });
+        enabledSwitch.setDisabled(() -> module.getActiveRestriction().isPresent());
         enabledSwitch.setTooltip(() -> context.restrictionReason(module));
         // The title's glyphs stop short of its measured width, so the switch sits one unit left to match the other gaps.
         PositionedNode<?> switchSlot = new PositionedNode<>().size(SwitchNode.TRACK_WIDTH, SettingsLayout.CONTROL_HEIGHT);
