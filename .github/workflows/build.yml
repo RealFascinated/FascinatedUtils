@@ -60,6 +60,12 @@ jobs:
           :versions:${{ matrix.project }}:verifyMixins
           :versions:${{ matrix.project }}:verifyArtifact
 
+      # The runner image ships without EGL.
+      - name: Install EGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0
+
       - name: Run client integration tests
         timeout-minutes: 15
         # 26.3+ create the window through SDL, and GLX under Xvfb has no sRGB visual: startup then blocks on a modal.
