@@ -9,6 +9,7 @@
 - **Account:** a failed token refresh no longer logs you out
 
 ### Other changes
+- **Interface:** the blur behind Alumite screens no longer shows as coloured noise with some launchers `26.3-26.4.1`
 - **Interface:** new icons throughout
 - **Interface:** tooltips are smaller, wrap long text and stay off the screen edge
 - **Interface:** scrolling one step at a time is smooth
