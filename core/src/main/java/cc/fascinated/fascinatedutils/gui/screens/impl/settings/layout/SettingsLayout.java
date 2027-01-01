@@ -37,9 +37,15 @@ public class SettingsLayout {
      */
     private static final int MIN_GRID_CELL_WIDTH = 250;
     private static final int MAX_GRID_COLUMNS = 2;
-    private static final int MAX_WIDTH = 710;
-    private static final int MAX_HEIGHT = 460;
-    private static final int MIN_WIDTH = 560;
+    /**
+     * Largest window size, kept at a 3:2 ratio. Smaller screens scale both sides by the same factor.
+     */
+    private static final int MAX_WIDTH = 780;
+    private static final int MAX_HEIGHT = 520;
+    /**
+     * Smallest window size, also 3:2 so that the floor scales in step with the window.
+     */
+    private static final int MIN_WIDTH = 480;
     private static final int MIN_HEIGHT = 320;
     private static final int SCREEN_MARGIN = 20;
     private final int windowWidth;
@@ -59,8 +65,13 @@ public class SettingsLayout {
      * @param scale the current screen canvas scale
      */
     public SettingsLayout(UiScale scale) {
-        windowWidth = (int) Math.clamp(scale.screenWidth() - 2 * SCREEN_MARGIN, MIN_WIDTH, MAX_WIDTH);
-        windowHeight = (int) Math.clamp(scale.screenHeight() - 2 * SCREEN_MARGIN, MIN_HEIGHT, MAX_HEIGHT);
+        double fitScale = Math.min(1.0, Math.min(
+                (scale.screenWidth() - 2 * SCREEN_MARGIN) / (double) MAX_WIDTH,
+                (scale.screenHeight() - 2 * SCREEN_MARGIN) / (double) MAX_HEIGHT));
+        double minimumScale = Math.max((double) MIN_WIDTH / MAX_WIDTH, (double) MIN_HEIGHT / MAX_HEIGHT);
+        double windowScale = Math.max(minimumScale, fitScale);
+        windowWidth = (int) Math.round(MAX_WIDTH * windowScale);
+        windowHeight = (int) Math.round(MAX_HEIGHT * windowScale);
         mainWidth = windowWidth - SIDEBAR_WIDTH;
         int contentWidth = mainWidth - 2 * CONTENT_PADDING_X;
         contentHeight = windowHeight - UiMetrics.BAR_HEIGHT - DIVIDER_THICKNESS - CONTENT_PADDING_Y;
