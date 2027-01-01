@@ -97,13 +97,6 @@ public abstract class UiNode {
         return getClass().getSimpleName();
     }
 
-    public String debugPath() {
-        if (parent == null) {
-            return debugName();
-        }
-        return parent.debugPath() + "/" + debugName();
-    }
-
     public void setVisible(boolean visible) {
         if (this.visible == visible) {
             return;

@@ -65,24 +65,12 @@ public class AxisConstraints {
         return setStart(value, false, 0, 0f);
     }
 
-    public AxisConstraints startRel(float value) {
-        return setStart(value, true, 0, 0f);
-    }
-
     public AxisConstraints startRel(float value, int offset, float anchor) {
         return setStart(value, true, offset, anchor);
     }
 
     public AxisConstraints endPx(int value) {
         return setEnd(value, false, 0, 0f);
-    }
-
-    public AxisConstraints endRel(float value) {
-        return setEnd(value, true, 0, 0f);
-    }
-
-    public AxisConstraints endRel(float value, int offset, float anchor) {
-        return setEnd(value, true, offset, anchor);
     }
 
     public AxisConstraints sizePx(int value) {

@@ -51,7 +51,6 @@ public class HudManager {
     private float frameDeltaSeconds;
     @Getter
     private boolean editMode;
-    @Getter
     // Layout fingerprint taken when the editor opens, so closing it only writes the profile if something changed.
     private long editSessionSignature;
 
