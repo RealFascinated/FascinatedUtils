@@ -794,7 +794,7 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 | Class | Current responsibility | Destination | Refactoring | Minecraft deps to remove | New abstractions | Per-version implementation | Depends on | Phase |
 |---|---|---|---|---|---|---|---|---|
 | Feature | Feature (from name) | core | `Restriction` uses Adventure text and `ClientView.isSingleplayer()` | none | `ClientView` | none | P3/C2; P3/C4 | P3, P4 |
-| ModuleRestriction | A condition that keeps a module switched off while it holds, together with the reason shown to the player. | core | `Restriction` uses Adventure text and `ClientView.isSingleplayer()` | Minecraft, ClientLevel, Component, MutableComponent | Adventure `Component`/`TextLine`, game-state views, `ClientView` | none | P3/C2; P3/C4 | P3, P4 |
+| ModuleRestriction | A condition that keeps a module switched off while it holds, together with the reason shown to the player. | core | `Restriction` uses Adventure text | Minecraft, ClientLevel, Component, MutableComponent | Adventure `Component`/`TextLine`, game-state views | none | P3/C2; P3/C4 | P3, P4 |
 | Module | Module (from name) | core | `Translator` | I18n, Language | `Translator` | none | P3/C2 | P3, P4 |
 | ModuleCategory | Module Category (from name) | core | `Translator` | I18n | `Translator` | none | P3/C2 | P3, P4 |
 | ModuleIcons | Resolves the white glyph sprite for each module so the module menu has crisp, tintable icons at any size. | core | `AssetId` + `ResourceProbe.exists` | Minecraft, Identifier | `AssetId` | none | P3/C2; P3 invert ModUiTextures, AlumiteMod | P3, P4 |

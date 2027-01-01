@@ -361,20 +361,6 @@ protected void hashInputs(HudInputSignature signature) {
 
 The vanilla iteration and the accessor mixin move into `MinecraftSidebarView` in mc.
 
-`ModuleRestriction`, before:
-
-```java
-return when(() -> isInWorld() && !Minecraft.getInstance().hasSingleplayerServer(),
-        Component.translatable("alumite.module.restriction.singleplayer_only"));
-```
-
-After:
-
-```java
-return when(() -> client.inWorld() && !client.isSingleplayer(),
-        Component.translatable("alumite.module.restriction.singleplayer_only")); // Adventure Component
-```
-
 ### 6.6 Mixin to core
 
 Before (`mixin/camera/CameraMixin.java`):

@@ -135,7 +135,7 @@ public class ModuleRegistry {
         modules.add(new ItemTooltipModule(translator, platform.text()));
         modules.add(new ContainerPreviewModule(translator));
         modules.add(new WaypointsModule(translator, keybinds, screenContext, waypointRepository, platform.player(), platform.playerActions()));
-        modules.add(new WorldSizeModule(translator, platform.client(), platform.install().gameDirectory().resolve("saves")));
+        modules.add(new WorldSizeModule(translator, platform.install().gameDirectory().resolve("saves")));
         modules.add(new MusicModule(translator, platform.client(), platform.sounds()));
 
         Set<String> registeredModuleKeys = new HashSet<>();

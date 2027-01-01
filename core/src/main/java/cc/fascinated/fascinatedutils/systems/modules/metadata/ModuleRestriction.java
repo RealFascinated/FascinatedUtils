@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.modules.metadata;
 
-import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
@@ -52,16 +51,6 @@ public class ModuleRestriction {
      */
     public static ModuleRestriction when(BooleanSupplier violated, Component reason) {
         return new ModuleRestriction(violated, reason, false);
-    }
-
-    /**
-     * Restricts a module to single player. Outside of a world the restriction does not apply.
-     *
-     * @return the restriction
-     */
-    public static ModuleRestriction singleplayerOnly(ClientView clientView) {
-        return when(() -> clientView.inWorld() && !clientView.isSingleplayer(),
-                Component.translatable("alumite.module.restriction.singleplayer_only"));
     }
 
     /**

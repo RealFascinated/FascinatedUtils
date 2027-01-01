@@ -6,7 +6,6 @@ import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
-import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleRestriction;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -16,7 +15,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
-import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 
 public class WorldSizeModule extends Module {
 
@@ -27,13 +25,11 @@ public class WorldSizeModule extends Module {
      * Creates the world size module.
      *
      * @param translator the active translations
-     * @param clientView reports the session type so sizes are only shown for singleplayer worlds
      * @param savesDirectory the folder that holds one directory per world
      */
-    public WorldSizeModule(Translator translator, ClientView clientView, Path savesDirectory) {
+    public WorldSizeModule(Translator translator, Path savesDirectory) {
         super(translator, ModuleId.WORLD_SIZE, ModUiTextures.WORLD, ModuleCategory.GENERAL, true);
         this.savesDirectory = savesDirectory;
-        addRestriction(ModuleRestriction.singleplayerOnly(clientView));
     }
 
     /**

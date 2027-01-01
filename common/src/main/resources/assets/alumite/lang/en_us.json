@@ -46,7 +46,6 @@
   "alumite.setting.category.fog_density": "Fog Density",
   "alumite.setting.category.particle_filter": "Particles",
   "alumite.setting.category.sound_filter": "Sounds",
-  "alumite.module.restriction.singleplayer_only": "Only available in singleplayer",
   "alumite.module.restriction.multiplayer_only": "Only available in multiplayer",
   "alumite.module.restriction.server_only": "Only available on %s",
   "alumite.setting.ui.reset.tooltip": "Reset to default",
