@@ -10,7 +10,6 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.IincInsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
-import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.LookupSwitchInsnNode;
@@ -30,6 +29,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -180,7 +180,7 @@ public class MixinVerifier implements AutoCloseable {
 			} else if (OVERWRITE_ANNOTATION.equals(annotation.desc)) {
 				checkSelectedMethods(simpleName, mixinInternalName, target, List.of(method.name + method.desc), method);
 			} else if (annotation.desc.startsWith(MIXIN_PACKAGE_DESCRIPTOR) || annotation.desc.startsWith(MIXIN_EXTRAS_PACKAGE_DESCRIPTOR)) {
-				if (annotation.values != null && annotationValue(annotation, "method") != null) {
+				if (annotationValue(annotation, "method") != null) {
 					checkInjector(simpleName, mixinInternalName, method, annotation, target);
 				}
 			}
@@ -632,11 +632,7 @@ public class MixinVerifier implements AutoCloseable {
 		try {
 			MessageDigest digest = MessageDigest.getInstance("SHA-256");
 			byte[] hash = digest.digest(text.getBytes(StandardCharsets.UTF_8));
-			StringBuilder hex = new StringBuilder();
-			for (byte hashByte : hash) {
-				hex.append(String.format("%02x", hashByte));
-			}
-			return hex.toString();
+			return HexFormat.of().formatHex(hash);
 		} catch (NoSuchAlgorithmException exception) {
 			throw new IllegalStateException("SHA-256 is required by the JDK", exception);
 		}
@@ -1003,7 +999,7 @@ public class MixinVerifier implements AutoCloseable {
 	}
 
 	/**
-	 * Returns the field name an accessor implies when its annotation names none: {@code getFoo} and {@code isFoo} map to {@code foo}.
+	 * Returns the field name an accessor implies when its annotation names none: {@code getFoo}, {@code setFoo} and {@code isFoo} map to {@code foo}.
 	 *
 	 * @param accessorName the accessor method name
 	 * @return the derived field name
