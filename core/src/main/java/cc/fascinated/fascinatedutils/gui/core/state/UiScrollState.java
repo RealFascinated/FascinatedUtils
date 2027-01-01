@@ -13,5 +13,4 @@ public class UiScrollState {
     private int offset;
     private float visualOffset;
     private int lastLayoutMicros;
-    private boolean hasLastLayout;
 }

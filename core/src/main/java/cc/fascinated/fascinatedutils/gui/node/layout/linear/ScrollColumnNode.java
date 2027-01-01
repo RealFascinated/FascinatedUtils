@@ -41,7 +41,6 @@ public class ScrollColumnNode extends UiNode {
     private int scrollOffset;
     private float visualOffset;
     private int lastLayoutMicros;
-    private boolean hasLastLayout;
     private float wheelRemainder;
     private int contentHeight;
     private boolean reservesScrollbar;
@@ -111,7 +110,6 @@ public class ScrollColumnNode extends UiNode {
             scrollOffset = Math.max(0, scrollPersistState.getOffset());
             visualOffset = scrollPersistState.getVisualOffset();
             lastLayoutMicros = scrollPersistState.getLastLayoutMicros();
-            hasLastLayout = scrollPersistState.isHasLastLayout();
         }
     }
 
@@ -121,7 +119,6 @@ public class ScrollColumnNode extends UiNode {
         scrollOffset = previousColumn.scrollOffset;
         visualOffset = previousColumn.visualOffset;
         lastLayoutMicros = previousColumn.lastLayoutMicros;
-        hasLastLayout = previousColumn.hasLastLayout;
         wheelRemainder = previousColumn.wheelRemainder;
         contentHeight = previousColumn.contentHeight;
         reservesScrollbar = previousColumn.reservesScrollbar;
@@ -365,15 +362,14 @@ public class ScrollColumnNode extends UiNode {
 
     /**
      * Eases the displayed offset toward the target offset using frame-time based exponential smoothing, so wheel
-     * scrolling glides instead of jumping. Snaps once within half a pixel, and on the first layout.
+     * scrolling glides instead of jumping. Snaps once within half a pixel.
      *
      * @param maxScroll the largest valid offset for the current content
      */
     private void advanceVisualOffset(int maxScroll) {
-        int nowMicros = (int) (System.nanoTime() / 1000L);
-        float frameSeconds = hasLastLayout ? Math.clamp((nowMicros - lastLayoutMicros) / 1_000_000f, 0f, MAX_FRAME_SECONDS) : 1f / 60f;
+        int nowMicros = currentMicros();
+        float frameSeconds = Math.clamp((nowMicros - lastLayoutMicros) / 1_000_000f, 0f, MAX_FRAME_SECONDS);
         lastLayoutMicros = nowMicros;
-        hasLastLayout = true;
         visualOffset = Math.clamp(visualOffset, 0f, maxScroll);
         float distance = scrollOffset - visualOffset;
         if (scrollbarDragging || Math.abs(distance) < 0.5f) {
@@ -384,8 +380,11 @@ public class ScrollColumnNode extends UiNode {
         if (scrollPersistState != null) {
             scrollPersistState.setVisualOffset(visualOffset);
             scrollPersistState.setLastLayoutMicros(lastLayoutMicros);
-            scrollPersistState.setHasLastLayout(true);
         }
+    }
+
+    private static int currentMicros() {
+        return (int) (System.nanoTime() / 1000L);
     }
 
     private void updateScrollOffset(int nextOffset) {
@@ -396,12 +395,17 @@ public class ScrollColumnNode extends UiNode {
         if (scrollOffset == nextOffset) {
             return;
         }
+        if (visualOffset == scrollOffset) {
+            // A resting column is not laid out, so without this the first frame would count the whole rest and jump.
+            lastLayoutMicros = currentMicros();
+        }
         scrollOffset = nextOffset;
         if (relayout) {
             markLayoutDirty();
         }
         if (scrollPersistState != null) {
             scrollPersistState.setOffset(scrollOffset);
+            scrollPersistState.setLastLayoutMicros(lastLayoutMicros);
             scrollPersistState.setInitialized(true);
         }
     }
