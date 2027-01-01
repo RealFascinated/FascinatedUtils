@@ -28,7 +28,6 @@ public enum ModuleId {
     HYPIXEL("hypixel"),
     INVENTORY_TWEAKS("inventorytweaks"),
     ITEM_TOOLTIP("itemtooltip"),
-    MCUTILS("mcutils"),
     MEMORY_WIDGET("memorywidget"),
     MOVEMENT("movement"),
     MUSIC("music"),

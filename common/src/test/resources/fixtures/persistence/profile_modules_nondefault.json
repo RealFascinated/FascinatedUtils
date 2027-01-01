@@ -924,48 +924,6 @@
         "continue_music_after_leaving": true
       },
       "version": 1
-    },
-    "mcutils": {
-      "enabled": false,
-      "lastUsed": 0,
-      "settings": {
-        "submit_players": false,
-        "hud_panel_visible_mcutils": true,
-        "background": false,
-        "rounded_corners": false,
-        "show_border": true,
-        "rounding_radius": 7.0,
-        "border_thickness": 3.0,
-        "hud_background_color": {
-          "r": 12,
-          "g": 34,
-          "b": 56,
-          "a": 78,
-          "rainbow": false
-        },
-        "hud_border_color": {
-          "r": 12,
-          "g": 34,
-          "b": 56,
-          "a": 78,
-          "rainbow": false
-        },
-        "remove_min_width": true,
-        "hud_padding": 6.0,
-        "text_shadow": false
-      },
-      "hudPanels": {
-        "mcutils": {
-          "scale": 1.0,
-          "anchor": "TOP_LEFT",
-          "anchor_offset_x": 5.0,
-          "anchor_offset_y": 5.0,
-          "bottom_anchor_right_aligned": false,
-          "last_layout_width": -1.0,
-          "last_layout_height": -1.0
-        }
-      },
-      "version": 1
     }
   }
 }

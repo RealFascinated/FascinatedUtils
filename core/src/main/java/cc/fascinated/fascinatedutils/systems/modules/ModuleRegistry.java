@@ -31,7 +31,6 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.hurtcam.HurtcamModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.hypixel.HypixelModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks.InventoryTweaksModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip.ItemTooltipModule;
-import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.memory.MemoryWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.movement.MovementModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.MusicModule;
@@ -138,7 +137,6 @@ public class ModuleRegistry {
         modules.add(new WaypointsModule(translator, keybinds, screenContext, waypointRepository, platform.player(), platform.playerActions()));
         modules.add(new WorldSizeModule(translator, platform.client(), platform.install().gameDirectory().resolve("saves")));
         modules.add(new MusicModule(translator, platform.client(), platform.sounds()));
-        modules.add(new McUtilsModule(translator, platform.text(), platform.session()));
 
         Set<String> registeredModuleKeys = new HashSet<>();
         for (Module module : modules) {

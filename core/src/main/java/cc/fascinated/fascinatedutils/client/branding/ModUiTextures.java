@@ -58,7 +58,6 @@ public enum ModUiTextures {
     SETTINGS("ui/settings"),
     SHIELD("ui/shield"),
     SPARKLES("ui/sparkles"),
-    TOOLS("ui/tools"),
     TRASH("ui/trash"),
     TYPOGRAPHY("ui/typography"),
     USER_CIRCLE("ui/user-circle"),

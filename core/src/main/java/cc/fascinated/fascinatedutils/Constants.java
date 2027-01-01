@@ -17,7 +17,7 @@ public class Constants {
     public static final ExecutorService EXECUTORS = Executors.newFixedThreadPool(4, Thread.ofPlatform().name("Alumite-worker-", 1).daemon(true).factory());
 
     /**
-     * Shared scheduler for delayed and periodic tasks such as token refresh and the McUtils timers.
+     * Shared scheduler for delayed and periodic tasks such as token refresh.
      */
     public static final ScheduledExecutorService SCHEDULED_POOL = Executors.newScheduledThreadPool(4, Thread.ofPlatform().name("Alumite-scheduler-", 1).daemon(true).factory());
 }

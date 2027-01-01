@@ -39,7 +39,7 @@ public class IntegrationWorldScenario {
     private static final int WORLD_TIMEOUT_TICKS = 12_000;
     private static final int SHOT_TIMEOUT_TICKS = 200;
     private static final int RELOAD_TIMEOUT_TICKS = 60 * 20;
-    private static final Set<ModuleId> NETWORKED_MODULE_IDS = Set.of(ModuleId.MCUTILS, ModuleId.HYPIXEL);
+    private static final Set<ModuleId> NETWORKED_MODULE_IDS = Set.of(ModuleId.HYPIXEL);
 
     private static final List<String> CAMERA_COMMANDS = List.of("gamemode creative", "time set noon", "weather clear", "kill @e[type=!player]", "execute positioned 0 0 0 positioned over world_surface run tp @s ~ ~18 ~ 0 20");
     /**
