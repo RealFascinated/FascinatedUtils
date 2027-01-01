@@ -60,7 +60,7 @@ class AlumiteTokenStoreFixtureTest {
 
 		AlumiteTokenStore.StoredSession session = tokenStore.load(ACCOUNT_KEY);
 
-		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("fake-refresh-token", "fake-access-token", "2099-01-01T00:00:00Z"), session);
+		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("fake-refresh-token", "fake-access-token", "2099-01-01T00:00:00Z", null), session);
 	}
 
 	/**

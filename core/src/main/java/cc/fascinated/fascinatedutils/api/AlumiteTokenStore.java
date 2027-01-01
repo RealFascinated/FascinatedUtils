@@ -10,7 +10,11 @@ import java.nio.file.Path;
 @Slf4j
 class AlumiteTokenStore {
 
-    record StoredSession(String refreshToken, String accessToken, String accessExpiresAt) {}
+    /**
+     * A stored session. {@code retryId} is set while a refresh of {@code refreshToken} is in flight, so that a later
+     * attempt can replay it with the same id; it is null for sessions saved by older versions and once a new pair lands.
+     */
+    record StoredSession(String refreshToken, String accessToken, String accessExpiresAt, String retryId) {}
 
 
     private final Path storeDirectory;
@@ -29,7 +33,7 @@ class AlumiteTokenStore {
             return null;
         }
         try {
-            String[] lines = Files.readString(path).strip().split("\n", 3);
+            String[] lines = Files.readString(path).strip().split("\n", 4);
             if (lines.length < 3) {
                 return null;
             }
@@ -39,18 +43,50 @@ class AlumiteTokenStore {
             if (refreshToken.isEmpty() || accessToken.isEmpty() || accessExpiresAt.isEmpty()) {
                 return null;
             }
-            return new StoredSession(refreshToken, accessToken, accessExpiresAt);
+            String retryId = lines.length == 4 && !lines[3].isBlank() ? lines[3].strip() : null;
+            return new StoredSession(refreshToken, accessToken, accessExpiresAt, retryId);
         } catch (IOException ioException) {
             log.warn("[Alumite] Failed to read session store: {}", ioException.getMessage());
             return null;
         }
     }
 
+    /**
+     * Saves a session pair and clears any retry id, because the pair is the result of a completed refresh.
+     *
+     * @param accountKey the account the session belongs to
+     * @param refreshToken the refresh token of the pair
+     * @param accessToken the access token of the pair
+     * @param accessExpiresAt when the access token expires
+     */
     void save(String accountKey, String refreshToken, String accessToken, String accessExpiresAt) {
+        write(accountKey, refreshToken, accessToken, accessExpiresAt, null);
+    }
+
+    /**
+     * Records the retry id of a refresh about to be sent, keeping the stored session intact. Does nothing when no session
+     * is stored for the refresh token, since there is then no session to resume from.
+     *
+     * @param accountKey the account the session belongs to
+     * @param refreshToken the refresh token being redeemed
+     * @param retryId the retry id the refresh is sent with
+     */
+    void saveRetryId(String accountKey, String refreshToken, String retryId) {
+        StoredSession stored = load(accountKey);
+        if (stored == null || !stored.refreshToken().equals(refreshToken)) {
+            return;
+        }
+        write(accountKey, stored.refreshToken(), stored.accessToken(), stored.accessExpiresAt(), retryId);
+    }
+
+    private void write(String accountKey, String refreshToken, String accessToken, String accessExpiresAt, String retryId) {
         try {
             Path path = storePath(accountKey);
             Files.createDirectories(path.getParent());
             String content = refreshToken + "\n" + (accessToken != null ? accessToken : "") + "\n" + (accessExpiresAt != null ? accessExpiresAt : "");
+            if (retryId != null) {
+                content += "\n" + retryId;
+            }
             AtomicFiles.INSTANCE.writeAtomically(path, content);
         } catch (IOException ioException) {
             log.warn("[Alumite] Failed to save session: {}", ioException.getMessage());

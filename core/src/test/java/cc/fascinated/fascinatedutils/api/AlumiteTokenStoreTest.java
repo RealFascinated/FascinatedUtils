@@ -11,8 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Pins the current on-disk format and failure handling of {@link AlumiteTokenStore}: three newline-separated fields, no
- * trailing newline, the account key mapped to a file name, and a session with any blank field treated as absent.
+ * Pins the current on-disk format and failure handling of {@link AlumiteTokenStore}: three newline-separated fields plus
+ * an optional retry id on a fourth line, no trailing newline, the account key mapped to a file name, and a session with
+ * any blank required field treated as absent.
  */
 class AlumiteTokenStoreTest {
 	private static final String ACCOUNT_KEY = "fake:player/uuid";
@@ -71,7 +72,7 @@ class AlumiteTokenStoreTest {
 		store.save(ACCOUNT_KEY, "refresh", "access", EXPIRY);
 
 		Assertions.assertEquals("refresh\naccess\n" + EXPIRY, Files.readString(sessionFile(), StandardCharsets.UTF_8));
-		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY), store.load(ACCOUNT_KEY));
+		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY, null), store.load(ACCOUNT_KEY));
 	}
 
 	/**
@@ -123,19 +124,54 @@ class AlumiteTokenStoreTest {
 	void crlfFileLoadsEveryField() throws IOException {
 		writeSessionFile("refresh\r\naccess\r\n" + EXPIRY + "\r\n");
 
-		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY), createStore().load(ACCOUNT_KEY));
+		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY, null), createStore().load(ACCOUNT_KEY));
 	}
 
 	/**
-	 * Lines past the third are folded into the expiry field instead of being ignored.
+	 * A fourth line is read as the retry id, and a file from before retry ids loads with none.
 	 *
 	 * @throws IOException if the test files cannot be written
 	 */
 	@Test
-	void extraLinesAreFoldedIntoExpiryField() throws IOException {
-		writeSessionFile("refresh\naccess\n" + EXPIRY + "\nextra");
+	void fourthLineIsReadAsRetryId() throws IOException {
+		writeSessionFile("refresh\naccess\n" + EXPIRY + "\nretry");
 
-		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY + "\nextra"), createStore().load(ACCOUNT_KEY));
+		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY, "retry"), createStore().load(ACCOUNT_KEY));
+	}
+
+	/**
+	 * Recording a retry id keeps the stored pair, and saving a completed pair clears the retry id again.
+	 *
+	 * @throws IOException if the test files cannot be read
+	 */
+	@Test
+	void retryIdRoundTripsAndSaveClearsIt() throws IOException {
+		AlumiteTokenStore store = createStore();
+		store.save(ACCOUNT_KEY, "refresh", "access", EXPIRY);
+
+		store.saveRetryId(ACCOUNT_KEY, "refresh", "retry");
+
+		Assertions.assertEquals("refresh\naccess\n" + EXPIRY + "\nretry", Files.readString(sessionFile(), StandardCharsets.UTF_8));
+		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY, "retry"), store.load(ACCOUNT_KEY));
+
+		store.save(ACCOUNT_KEY, "next-refresh", "next-access", EXPIRY);
+
+		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("next-refresh", "next-access", EXPIRY, null), store.load(ACCOUNT_KEY));
+	}
+
+	/**
+	 * A retry id is only recorded against the refresh token the stored session holds; for any other token nothing is written.
+	 *
+	 * @throws IOException if the test files cannot be read
+	 */
+	@Test
+	void retryIdForAnotherRefreshTokenIsNotRecorded() throws IOException {
+		AlumiteTokenStore store = createStore();
+		store.save(ACCOUNT_KEY, "refresh", "access", EXPIRY);
+
+		store.saveRetryId(ACCOUNT_KEY, "other-refresh", "retry");
+
+		Assertions.assertEquals(new AlumiteTokenStore.StoredSession("refresh", "access", EXPIRY, null), store.load(ACCOUNT_KEY));
 	}
 
 	/**
