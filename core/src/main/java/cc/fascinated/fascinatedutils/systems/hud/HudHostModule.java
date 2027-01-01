@@ -7,7 +7,6 @@ import cc.fascinated.fascinatedutils.systems.hud.appearance.HudWidgetAppearanceB
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
 import cc.fascinated.fascinatedutils.common.setting.Setting;
-import cc.fascinated.fascinatedutils.common.setting.SettingCategoryGrouper;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
@@ -57,7 +56,6 @@ public abstract class HudHostModule extends Module {
         this.textService = textService;
         this.settingsTranslationSuffix = settingsTranslationSuffix;
         this.hudDefaults = defaults;
-        setEnabled(defaults.defaultState());
     }
 
     /**
@@ -199,7 +197,6 @@ public abstract class HudHostModule extends Module {
     @Override
     public void resetToDefault() {
         super.resetToDefault();
-        setEnabled(hudDefaults.defaultState());
         for (HudPanel hudPanel : registeredHudPanelsList) {
             hudPanel.resetPanelLayoutDefaults();
         }
@@ -238,11 +235,6 @@ public abstract class HudHostModule extends Module {
                 }
             }
         }
-    }
-
-    @Override
-    public List<Setting<?>> getSettings() {
-        return SettingCategoryGrouper.topLevelInRegistrationOrder(getAllSettings());
     }
 
 }
