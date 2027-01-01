@@ -9,6 +9,7 @@ import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
 
@@ -34,14 +35,21 @@ public class BackdropBlur {
     private static final int GUI_UNITS_PER_TEXEL = 2;
 
     private RenderTarget target;
-    private boolean requested;
+    private @Nullable PostChain requestedChain;
 
     /**
      * Marks the backdrop as needed this frame and sizes its target to the current GUI size. Called while a panel is
-     * submitted, before {@link #renderIfRequested} runs.
+     * submitted, before {@link #renderIfRequested} runs. When the blur cannot run, the target holds no image and must not
+     * be drawn.
+     *
+     * @return whether the backdrop will be rendered this frame
      */
-    public void request() {
-        requested = true;
+    public boolean request() {
+        requestedChain = Minecraft.getInstance().getShaderManager()
+            .getPostChain(POST_EFFECT_ID, Set.of(BackdropTargets.MAIN_TARGET_ID, BackdropTargets.BACKDROP_TARGET_ID));
+        if (requestedChain == null) {
+            return false;
+        }
         Window window = Minecraft.getInstance().getWindow();
         int width = halfGuiSize(window.getGuiScaledWidth());
         int height = halfGuiSize(window.getGuiScaledHeight());
@@ -51,6 +59,7 @@ public class BackdropBlur {
         else if (target.width != width || target.height != height) {
             target.resize(width, height);
         }
+        return true;
     }
 
     /**
@@ -61,23 +70,18 @@ public class BackdropBlur {
      * @param allocator        the allocator the frame graph runs with
      */
     public void renderIfRequested(RenderTarget mainTarget, GraphicsResourceAllocator allocator) {
-        if (!requested) {
-            return;
-        }
-        requested = false;
-        PostChain chain = Minecraft.getInstance().getShaderManager()
-            .getPostChain(POST_EFFECT_ID, Set.of(BackdropTargets.MAIN_TARGET_ID, BackdropTargets.BACKDROP_TARGET_ID));
-        if (chain == null) {
+        if (requestedChain == null) {
             return;
         }
         FrameGraphBuilder frame = new FrameGraphBuilder();
-        chain.addToFrame(frame, target.width, target.height, new BackdropTargets(frame, mainTarget, target));
+        requestedChain.addToFrame(frame, target.width, target.height, new BackdropTargets(frame, mainTarget, target));
+        requestedChain = null;
         frame.execute(allocator);
     }
 
     /**
      * Texture setup that samples the blurred backdrop with linear filtering and edge clamping. Only valid after
-     * {@link #request()} has sized the target this frame.
+     * {@link #request()} returned {@code true} this frame.
      *
      * @return a texture setup for the backdrop target
      */

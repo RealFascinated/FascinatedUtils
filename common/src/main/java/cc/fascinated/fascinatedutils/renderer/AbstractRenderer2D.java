@@ -321,7 +321,7 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
 
     /**
      * Draws the blurred frame behind a rounded rectangle. The blur is requested for this frame, and the texture covers
-     * the rectangle at the frame position it occupies on screen.
+     * the rectangle at the frame position it occupies on screen. Draws nothing when the blur is unavailable.
      *
      * @param positionX    local left
      * @param positionY    local top
@@ -332,10 +332,9 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
      */
     @Override
     public void backdrop(float positionX, float positionY, float width, float height, float cornerRadius, int tint) {
-        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0 || !BackdropBlur.INSTANCE.request()) {
             return;
         }
-        BackdropBlur.INSTANCE.request();
         Matrix3x2f pose = mesh.pose();
         Vector2f topLeft = pose.transformPosition(positionX, positionY, new Vector2f());
         Vector2f bottomRight = pose.transformPosition(positionX + width, positionY + height, new Vector2f());
