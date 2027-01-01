@@ -291,12 +291,7 @@ public abstract class Module implements GsonSerializable<Module> {
 
     public void resetToDefault() {
         setEnabled(defaultEnabled);
-        for (Setting<?> setting : settings) {
-            if (!setting.isPersisted() || setting.isBound()) {
-                continue;
-            }
-            setting.resetToDefault();
-        }
+        Setting.resetToDefaults(settings);
     }
 
     @Override

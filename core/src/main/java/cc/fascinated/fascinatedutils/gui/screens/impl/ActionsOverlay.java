@@ -15,15 +15,18 @@ import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.screens.impl.screenshot.ScreenshotScreen;
+import cc.fascinated.fascinatedutils.gui.screens.impl.settings.ModSettingsScreen;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
+import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.systems.hud.HudManager;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 
 import java.util.List;
 
 /**
- * Button panel drawn over the pause menu that opens the HUD editor and the screenshot browser. It is not a screen: the
- * pause menu forwards its render and mouse events here.
+ * Button panel drawn over the pause menu that opens the mod settings, the HUD editor and the screenshot browser. It is
+ * not a screen: the pause menu forwards its render and mouse events here.
  */
 public class ActionsOverlay {
 
@@ -41,20 +44,29 @@ public class ActionsOverlay {
     private final UiOverlays uiOverlays;
 
     /**
-     * Creates the pause menu button panel. It is drawn by the pause screen mixin and opens the HUD editor and screenshots.
+     * Creates the pause menu button panel. It is drawn by the pause screen mixin and opens the mod settings, the HUD
+     * editor and screenshots.
      *
-     * @param screenContext the screen host the screenshot browser opens on
+     * @param screenContext the screen host the screens open on
      * @param translator    the translator for button labels
+     * @param buildInfo     the build details the mod settings screen shows
      * @param uiScale       the canvas scale and window the pointer and screen size are read from
      * @param uiOverlays    the overlay registry that supplies the text service
-     * @param hudManager    the HUD whose editor the first button opens
+     * @param hudManager    the HUD whose editor the second button opens
+     * @param settings      the global settings the mod settings screen shows
      */
-    public ActionsOverlay(ScreenContext screenContext, Translator translator, UiScale uiScale,
-                          UiOverlays uiOverlays, HudManager hudManager) {
+    public ActionsOverlay(ScreenContext screenContext, Translator translator, BuildInfo buildInfo, UiScale uiScale,
+                          UiOverlays uiOverlays, HudManager hudManager, Settings settings) {
         this.translator = translator;
         this.uiScale = uiScale;
         this.uiOverlays = uiOverlays;
         this.actions = List.of(
+                new Action(
+                        "mods",
+                        "alumite.actions.mods",
+                        ModUiTextures.SETTINGS.texture(),
+                        () -> screenContext.screens().open(new ModSettingsScreen(screenContext, translator, buildInfo, null, hudManager, settings))
+                ),
                 new Action(
                         "hud-editor",
                         "alumite.actions.hud_editor",

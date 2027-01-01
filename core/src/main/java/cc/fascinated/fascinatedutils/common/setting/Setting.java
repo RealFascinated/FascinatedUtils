@@ -151,6 +151,31 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         setValue(defaultValue);
     }
 
+    /**
+     * Whether the current value equals the registered default, so resetting would change nothing. Settings whose value
+     * is not compared by equality override this.
+     *
+     * @return true when the current value is the default
+     */
+    public boolean isDefault() {
+        return Objects.equals(getValue(), defaultValue);
+    }
+
+    /**
+     * Resets the settings that a reset restores: persisted settings that are not bound to an external value. Keybinds
+     * are skipped because the input system owns them, and bound settings because their source owns the value.
+     *
+     * @param settings the settings to reset, in any order; their sub-settings are reset too
+     */
+    public static void resetToDefaults(List<Setting<?>> settings) {
+        for (Setting<?> setting : settings) {
+            if (setting.isPersisted() && !setting.isBound()) {
+                setting.resetToDefault();
+            }
+            resetToDefaults(setting.getSubSettings());
+        }
+    }
+
     public void addSubSetting(Setting<?> sub) {
         sub.subSetting = true;
         subSettings.add(sub);

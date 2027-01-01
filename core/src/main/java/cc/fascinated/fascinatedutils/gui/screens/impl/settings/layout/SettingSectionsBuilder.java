@@ -8,6 +8,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
+import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.content.ColorField;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
@@ -36,13 +37,11 @@ import java.util.function.Consumer;
 public class SettingSectionsBuilder {
 
     private static final int ROW_HEIGHT = 36;
-    private static final int ROW_GAP = UiMetrics.SPACE_SM;
     private static final int ROW_PADDING = 15;
     private static final int SECTION_GAP = 6;
     private static final int GROUP_GAP = 14;
     private static final int SUB_SETTING_INDENT = UiMetrics.SPACE_MD;
     private static final int SLIDER_WIDTH = 125;
-    private static final int VALUE_WIDTH = 38;
     private static final int HEADING_HEIGHT = 12;
 
     private final Translator translator;
@@ -192,7 +191,7 @@ public class SettingSectionsBuilder {
     }
 
     private PositionedNode<?> buildRow(Setting<?> setting, int depth, boolean expandable, boolean expanded) {
-        PositionedNode<?> row = new PositionedNode<>().setKey(setting).fullWidth().height(ROW_HEIGHT).rowGap(ROW_GAP);
+        PositionedNode<?> row = new PositionedNode<>().setKey(setting).fullWidth().height(ROW_HEIGHT).rowGap(IconSlot.ROW_GAP);
         row.left(ROW_PADDING + depth * SUB_SETTING_INDENT).right(ROW_PADDING);
         TextNode label = new TextNode(() -> setting.getName(translator))
                 .setColorResolver(theme -> depth > 0 ? theme.textMuted() : theme.textPrimary());
@@ -204,16 +203,15 @@ public class SettingSectionsBuilder {
             row.addChild(label);
         }
         row.addChild(new SpacerNode());
+        row.addChild(resetControl(setting));
 
         switch (setting) {
             case BooleanSetting booleanSetting -> row.addChild(booleanControl(booleanSetting));
             case SliderSetting sliderSetting -> {
                 row.addChild(sliderControl(sliderSetting));
-                row.addChild(new TextNode(sliderSetting::formatValueForDisplay)
-                        .setTextSize(TextSize.COMPACT)
+                row.addChild(new SliderValueNode(sliderSetting)
                         .setColorResolver(UiTheme::textMuted)
                         .setTextAlign(1f, 0.5f)
-                        .width(VALUE_WIDTH)
                         .alignY(0.5f));
             }
             case EnumSetting<?> enumSetting -> row.addChild(enumControl(enumSetting));
@@ -228,6 +226,23 @@ public class SettingSectionsBuilder {
         }
         row.setTooltip(() -> setting.getTooltip(translator));
         return row;
+    }
+
+    /**
+     * Builds the reset slot that sits just left of a row's control. The slot is always reserved, so showing or hiding
+     * the icon never moves the control.
+     *
+     * @param setting the setting the row edits
+     * @return the slot holding the reset button
+     */
+    private IconSlot resetControl(Setting<?> setting) {
+        SettingResetButton resetButton = new SettingResetButton(setting, () -> {
+            setting.resetToDefault();
+            save.run();
+            refresh.run();
+        });
+        resetButton.setTooltip(() -> setting.isDefault() ? null : translator.translate("alumite.setting.ui.setting_reset.tooltip"));
+        return new IconSlot(resetButton);
     }
 
     private SwitchNode booleanControl(BooleanSetting setting) {

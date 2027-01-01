@@ -18,6 +18,8 @@ public class SliderNode extends InteractiveNode<SliderNode> {
     private static final int THUMB_SIZE = 10;
     // Pixels the thumb grows by when hovered (3) and pressed (1).
     private static final int MAX_THUMB_GROWTH = 4;
+    // The thumb's travel is inset by half the largest growth on each side, so a fully grown thumb stays inside bounds.
+    private static final int THUMB_TRAVEL_INSET = MAX_THUMB_GROWTH / 2;
     private static final int DEFAULT_STEP_COUNT = 100;
     private static final double SHIFT_STEP_MULTIPLIER = 10.0;
 
@@ -121,9 +123,19 @@ public class SliderNode extends InteractiveNode<SliderNode> {
     }
 
     private void applyPointer(float pointerX) {
-        float usableWidth = Math.max(1, bounds().width() - THUMB_SIZE);
-        float fraction = Math.clamp((pointerX - bounds().positionX() - THUMB_SIZE / 2f) / usableWidth, 0f, 1f);
+        float usableWidth = thumbTravel(bounds().width());
+        float fraction = Math.clamp((pointerX - bounds().positionX() - THUMB_TRAVEL_INSET - THUMB_SIZE / 2f) / usableWidth, 0f, 1f);
         onChange.accept(snap(min + fraction * (max - min)));
+    }
+
+    /**
+     * Returns how far the thumb's base box can travel across a slider of the given width.
+     *
+     * @param width the slider width in pixels
+     * @return the travel distance in pixels, at least one
+     */
+    private static int thumbTravel(int width) {
+        return Math.max(1, width - THUMB_SIZE - MAX_THUMB_GROWTH);
     }
 
     /**
@@ -152,8 +164,8 @@ public class SliderNode extends InteractiveNode<SliderNode> {
 
         double range = max - min;
         float fraction = range <= 0.0 ? 0f : Math.clamp((float) ((valueSupplier.getAsDouble() - min) / range), 0f, 1f);
-        int usableWidth = Math.max(1, width - THUMB_SIZE);
-        int thumbX = positionX + Math.round(fraction * usableWidth);
+        int usableWidth = thumbTravel(width);
+        int thumbX = positionX + THUMB_TRAVEL_INSET + Math.round(fraction * usableWidth);
         int trackY = positionY + (height - TRACK_HEIGHT) / 2;
         int thumbY = positionY + (height - THUMB_SIZE) / 2;
         int accent = disabled ? renderFrame.theme().textDisabled() : renderFrame.theme().accent();

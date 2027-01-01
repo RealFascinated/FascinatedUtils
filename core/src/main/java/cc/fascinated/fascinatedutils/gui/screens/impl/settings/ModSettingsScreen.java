@@ -163,6 +163,9 @@ public class ModSettingsScreen extends UiScreen {
         else if (settingsState.moduleReset().get()) {
             settingsState.moduleReset().set(false);
         }
+        else if (settingsState.settingsReset().get()) {
+            settingsState.settingsReset().set(false);
+        }
         else if (settingsState.profilePopupOpen()) {
             settingsState.closeProfilePopups();
         }

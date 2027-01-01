@@ -59,6 +59,10 @@ public class SettingsState {
         return store.state("module.reset", false);
     }
 
+    public UiState<Boolean> settingsReset() {
+        return store.state("settings.reset", false);
+    }
+
     public UiState<Boolean> profileCreate() {
         return store.state("profile.create", false);
     }

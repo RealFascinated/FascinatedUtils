@@ -7,6 +7,8 @@ import com.google.gson.JsonPrimitive;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 
 @Getter
@@ -59,10 +61,38 @@ public class SliderSetting extends Setting<Number> {
      * {@link NumberUtils#formatCompactByStep(float, float)} with a multiplier suffix.
      */
     public String formatValueForDisplay() {
+        return formatValueForDisplay(getValue());
+    }
+
+    /**
+     * Human-readable string for an arbitrary slider value, so callers can measure what the slider may display without
+     * changing the current value.
+     *
+     * @param value the value to format
+     * @return the display string for the value
+     */
+    public String formatValueForDisplay(Number value) {
         if (valueFormatter != null) {
-            return valueFormatter.apply(getValue());
+            return valueFormatter.apply(value);
         }
-        return NumberUtils.formatCompactByStep(getValue().floatValue(), step) + "×";
+        return NumberUtils.formatCompactByStep(value.floatValue(), step) + "×";
+    }
+
+    /**
+     * Lists every value the slider can hold, in step order, so the widest display string can be found up front.
+     *
+     * @return each snapped value from {@link #min} to {@link #max}, or just the two bounds when there is no step
+     */
+    public List<Float> possibleValues() {
+        if (step <= 0f || Float.isNaN(step)) {
+            return List.of(min, max);
+        }
+        int stepCount = Math.round((max - min) / step);
+        List<Float> values = new ArrayList<>(stepCount + 1);
+        for (int stepIndex = 0; stepIndex <= stepCount; stepIndex++) {
+            values.add(snapValue(min + stepIndex * step, min, max, step));
+        }
+        return values;
     }
 
     /**
@@ -79,10 +109,14 @@ public class SliderSetting extends Setting<Number> {
     }
 
     /**
-     * Is the current value the same as the default value?
+     * Compares the snapped default, because the stored value is always snapped to {@link #step}. Comparing the raw
+     * default would report a whole-number default as changed.
+     *
+     * @return true when the value equals the default after snapping
      */
+    @Override
     public boolean isDefault() {
-        return getValue().equals(getDefaultValue());
+        return getValue().floatValue() == snapValue(getDefaultValue().floatValue(), min, max, step);
     }
 
     @Override

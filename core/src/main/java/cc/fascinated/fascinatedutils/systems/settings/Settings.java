@@ -143,6 +143,13 @@ public class Settings {
     }
 
     /**
+     * Restores every global setting to its default, except the module sort, which is a view preference kept across resets.
+     */
+    public void resetToDefault() {
+        Setting.resetToDefaults(settings.stream().filter(setting -> setting != moduleSort).toList());
+    }
+
+    /**
      * Checks whether this platform provides a capability that a setting depends on.
      *
      * @param capability the capability the setting needs

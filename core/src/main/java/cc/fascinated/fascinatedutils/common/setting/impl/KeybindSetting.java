@@ -32,6 +32,16 @@ public class KeybindSetting extends Setting<String> {
         return false;
     }
 
+    /**
+     * The input system holds the binding, so the binding decides whether this keybind is at its default.
+     *
+     * @return true when the bound input is the registered default
+     */
+    @Override
+    public boolean isDefault() {
+        return binding.isDefault();
+    }
+
     public String currentBindingLabel() {
         return binding.label();
     }
