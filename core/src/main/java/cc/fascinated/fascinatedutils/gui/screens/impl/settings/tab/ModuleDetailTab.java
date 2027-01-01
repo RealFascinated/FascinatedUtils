@@ -7,6 +7,7 @@ import cc.fascinated.fascinatedutils.gui.components.BackButton;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
+import cc.fascinated.fascinatedutils.gui.components.SearchInput;
 import cc.fascinated.fascinatedutils.gui.components.content.EmptyState;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
@@ -14,8 +15,6 @@ import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.control.SwitchNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
 import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.popup.ConfirmPopupNode;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingSectionsBuilder;
@@ -83,13 +82,9 @@ public class ModuleDetailTab implements SettingsTab {
         return context.getLayout().getMainWidth() >= HEADER_SEARCH_MIN_MAIN_WIDTH;
     }
 
-    private TextInputNode<String> searchInput() {
+    private SearchInput searchInput() {
         UiState<String> search = context.getState().detailSearch();
-        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING, context.getTextInput())
-                .setLeadingIcon(ModUiTextures.SEARCH.texture())
-                .setPlaceholder(translator.translate("alumite.setting.shell.search_settings"))
-                .setOnChange(search::set)
-                .setValue(search.get());
+        SearchInput searchInput = new SearchInput(context.getTextInput(), search, translator.translate("alumite.setting.shell.search_settings"));
         searchInput.setNodeId(SEARCH_NODE_ID);
         return searchInput;
     }

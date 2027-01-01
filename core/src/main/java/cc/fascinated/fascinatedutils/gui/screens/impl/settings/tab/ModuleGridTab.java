@@ -5,6 +5,7 @@ import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
+import cc.fascinated.fascinatedutils.gui.components.SearchInput;
 import cc.fascinated.fascinatedutils.gui.components.content.EmptyState;
 import cc.fascinated.fascinatedutils.gui.components.content.ListRow;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
@@ -14,8 +15,6 @@ import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.control.SwitchNode;
 import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
 import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingsLayout;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.ModuleSort;
@@ -57,11 +56,7 @@ public class ModuleGridTab implements SettingsTab {
         UiState<String> search = context.getState().moduleSearch();
         header.addChild(new TextNode(() -> translator.translate(SettingsTabType.MODULES.getTitleKey())).setBold(true).setTextSize(TextSize.TITLE).alignY(0.5f));
         header.addChild(new SpacerNode());
-        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING, context.getTextInput())
-                .setLeadingIcon(ModUiTextures.SEARCH.texture())
-                .setPlaceholder(translator.translate("alumite.setting.shell.search_modules"))
-                .setOnChange(search::set)
-                .setValue(search.get());
+        SearchInput searchInput = new SearchInput(context.getTextInput(), search, translator.translate("alumite.setting.shell.search_modules"));
         searchInput.setNodeId(SEARCH_NODE_ID);
         header.addChild(new InputHost(searchInput, UiMetrics.SEARCH_WIDTH));
     }

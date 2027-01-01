@@ -6,6 +6,7 @@ import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
+import cc.fascinated.fascinatedutils.gui.components.SearchInput;
 import cc.fascinated.fascinatedutils.gui.components.content.EmptyState;
 import cc.fascinated.fascinatedutils.gui.components.content.ListRow;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
@@ -18,8 +19,6 @@ import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
 import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
 import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.popup.ConfirmPopupNode;
 import cc.fascinated.fascinatedutils.gui.theme.TextSize;
@@ -196,11 +195,7 @@ public class WaypointsScreen extends UiScreen {
                 .alignY(0.5f));
         bar.addChild(new SpacerNode());
         if (hasWaypoints) {
-            TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING, textInput)
-                    .setLeadingIcon(ModUiTextures.SEARCH.texture())
-                    .setPlaceholder(translator.translate("alumite.waypoints.search"))
-                    .setOnChange(search::set)
-                    .setValue(search.get());
+            SearchInput searchInput = new SearchInput(textInput, search, translator.translate("alumite.waypoints.search"));
             searchInput.setNodeId(SEARCH_NODE_ID);
             bar.addChild(new InputHost(searchInput, UiMetrics.SEARCH_WIDTH));
             bar.addChild(newWaypointButton());
