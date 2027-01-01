@@ -1,4 +1,5 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Averages a 4x4 grid of main-target samples spread across one output texel, so the half-GUI backdrop keeps every
 // physical pixel it covers instead of aliasing a single bilinear tap.

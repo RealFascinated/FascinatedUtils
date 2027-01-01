@@ -1,4 +1,5 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Separable Gaussian with sigma 6 texels over 37 taps. The backdrop target is half GUI size, so sigma 6 texels is
 // 12 GUI units at every GUI scale. BlurDir selects the axis; Saturation 1 keeps colour, the final pass uses 0.4.
