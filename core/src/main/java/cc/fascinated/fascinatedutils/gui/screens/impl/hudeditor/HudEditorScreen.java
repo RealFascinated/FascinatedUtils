@@ -69,6 +69,7 @@ public class HudEditorScreen extends UiScreen {
 
     private final BuildInfo buildInfo;
     private final BooleanSupplier updateAvailable;
+    private final boolean fromSettings;
 
     /**
      * Creates the HUD editor over the panels of the given HUD.
@@ -92,6 +93,7 @@ public class HudEditorScreen extends UiScreen {
         this.translator = translator;
         this.buildInfo = buildInfo;
         this.updateAvailable = updateAvailable;
+        this.fromSettings = screens.isOpen(ModSettingsScreen.class);
     }
 
     @Override
@@ -148,9 +150,14 @@ public class HudEditorScreen extends UiScreen {
         return true;
     }
 
+    /**
+     * Returns to the mod settings when the editor was opened from there. From anywhere else, closing it returns to the game.
+     *
+     * @return whether the editor was opened from the mod settings
+     */
     @Override
     public boolean retainsPreviousScreen() {
-        return false;
+        return fromSettings;
     }
 
     @Override
