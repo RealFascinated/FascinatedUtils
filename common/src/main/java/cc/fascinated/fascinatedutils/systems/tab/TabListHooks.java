@@ -72,15 +72,4 @@ public class TabListHooks {
     public Component millisecondsPingLabel(TabModule tabModule, int latency) {
         return ((MinecraftTextLine) tabModule.millisecondsPingLine(latency)).getContents();
     }
-
-    /**
-     * Returns the colour the millisecond label is drawn in for a latency.
-     *
-     * @param tabModule the enabled tab module the colour is chosen by
-     * @param latency   the player's latency in milliseconds
-     * @return the ARGB colour of the ping for this latency
-     */
-    public int pingColor(TabModule tabModule, int latency) {
-        return tabModule.pingColor(latency);
-    }
 }
