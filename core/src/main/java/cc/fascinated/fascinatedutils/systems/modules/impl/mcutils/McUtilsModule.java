@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.mcutils;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import lombok.Getter;
@@ -54,7 +55,7 @@ public class McUtilsModule extends HudHostModule {
 
 
     public McUtilsModule(Translator translator, TextService textService, SessionService sessionService) {
-        super(translator, textService, ModuleId.MCUTILS, HudDefaults.builder().defaultState(true).build());
+        super(translator, textService, ModuleId.MCUTILS, ModUiTextures.TOOLS, HudDefaults.builder().defaultState(true).build());
         this.sessionService = sessionService;
         addSetting(submitPlayers);
         addSetting(showHud);

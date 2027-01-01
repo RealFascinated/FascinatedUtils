@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
@@ -49,8 +50,8 @@ public abstract class HudHostModule extends Module {
     /** Measures and lays out text for every panel this module hosts. */
     protected final TextService textService;
 
-    protected HudHostModule(Translator translator, TextService textService, ModuleId moduleId, HudDefaults defaults) {
-        super(translator, moduleId, ModuleCategory.HUD, defaults.defaultState());
+    protected HudHostModule(Translator translator, TextService textService, ModuleId moduleId, ModUiTextures icon, HudDefaults defaults) {
+        super(translator, moduleId, icon, ModuleCategory.HUD, defaults.defaultState());
         this.textService = textService;
         this.hudDefaults = defaults;
     }

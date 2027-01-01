@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.chat;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.chat.ChatDecorator;
 import cc.fascinated.fascinatedutils.platform.client.chat.ChatLog;
 import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
@@ -46,7 +47,7 @@ public class ChatModule extends Module {
     private int duplicateCount = 1;
 
     public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator, ChatLog chatLog, SessionService session, ClientView clientView, Settings settings) {
-        super(translator, ModuleId.CHAT, ModuleCategory.GENERAL);
+        super(translator, ModuleId.CHAT, ModUiTextures.MESSAGES, ModuleCategory.GENERAL);
         this.settings = settings;
         this.chatLog = chatLog;
         this.session = session;

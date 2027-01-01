@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.config.impl.profiles;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
@@ -445,7 +446,7 @@ class ProfileUnknownDataTest {
 		 * @param settings the settings the module knows, in registration order
 		 */
 		TestModule(ModuleId moduleId, Setting<?>... settings) {
-			super(new TestTranslator(), moduleId, ModuleCategory.GENERAL);
+			super(new TestTranslator(), moduleId, ModUiTextures.SETTINGS, ModuleCategory.GENERAL);
 			for (Setting<?> setting : settings) {
 				addSetting(setting);
 			}

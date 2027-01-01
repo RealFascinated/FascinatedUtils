@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.inventorytweaks;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -15,7 +16,7 @@ public class InventoryTweaksModule extends Module {
     private final BooleanSetting autoSwapNextTool = BooleanSetting.builder().id("auto_swap_next_tool").defaultValue(true).build();
 
     public InventoryTweaksModule(Translator translator) {
-        super(translator, ModuleId.INVENTORY_TWEAKS, ModuleCategory.GENERAL);
+        super(translator, ModuleId.INVENTORY_TWEAKS, ModUiTextures.BACKPACK, ModuleCategory.GENERAL);
 
         addSetting(quickMove);
         addSetting(scrollMove);

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.coordinates;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
@@ -17,7 +18,7 @@ public class CoordinatesWidget extends HudHostModule {
     private final SliderSetting blockPrecision = SliderSetting.builder().id("block_precision").defaultValue(0f).minValue(0f).maxValue(3f).step(1f).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public CoordinatesWidget(Translator translator, PlayerView playerView, TextService textService) {
-        super(translator, textService, ModuleId.COORDINATES_WIDGET, HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_LEFT).defaultXOffset(5).defaultYOffset(5).build());
+        super(translator, textService, ModuleId.COORDINATES_WIDGET, ModUiTextures.COMPASS, HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_LEFT).defaultXOffset(5).defaultYOffset(5).build());
         addSetting(layout);
         addSetting(blockPrecision);
         addAppearanceSettings(false);

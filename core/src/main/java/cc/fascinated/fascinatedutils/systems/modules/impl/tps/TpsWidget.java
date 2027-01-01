@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tps;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -27,7 +28,7 @@ public class TpsWidget extends HudHostModule {
 
 
     public TpsWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.TPS_WIDGET, HudDefaults.builder().build());
+        super(translator, textService, ModuleId.TPS_WIDGET, ModUiTextures.ACTIVITY, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(showMspt);
         addSetting(useTpsColor);

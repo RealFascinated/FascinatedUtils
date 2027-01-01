@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.worldsize;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -30,7 +31,7 @@ public class WorldSizeModule extends Module {
      * @param savesDirectory the folder that holds one directory per world
      */
     public WorldSizeModule(Translator translator, ClientView clientView, Path savesDirectory) {
-        super(translator, ModuleId.WORLD_SIZE, ModuleCategory.GENERAL, true);
+        super(translator, ModuleId.WORLD_SIZE, ModUiTextures.WORLD, ModuleCategory.GENERAL, true);
         this.savesDirectory = savesDirectory;
         addRestriction(ModuleRestriction.singleplayerOnly(clientView));
     }

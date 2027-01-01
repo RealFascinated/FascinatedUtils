@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.freelook;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.camera.CameraControl;
 import cc.fascinated.fascinatedutils.platform.input.binding.BindingHandle;
 import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
@@ -25,7 +26,7 @@ public class FreelookModule extends Module {
     private boolean wasActive = false;
 
     public FreelookModule(Translator translator, Keybinds keybinds, CameraControl cameraControl) {
-        super(translator, ModuleId.FREELOOK, ModuleCategory.GENERAL, true);
+        super(translator, ModuleId.FREELOOK, ModUiTextures.EYE, ModuleCategory.GENERAL, true);
         this.cameraControl = cameraControl;
         freelookKeyBinding = keybinds.register("key.alumite.freelook", "key.keyboard.z");
         freelookKeySetting = KeybindSetting.builder().id("freelook_key").defaultValue("").binding(freelookKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();

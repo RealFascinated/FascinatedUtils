@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.movement;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.player.PlayerActions;
 import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
@@ -35,7 +36,7 @@ public class MovementModule extends HudHostModule {
 
 
     public MovementModule(Translator translator, BooleanSupplier sprintHeld, PlayerView playerView, PlayerActions playerActions, TextService textService) {
-        super(translator, textService, ModuleId.MOVEMENT, HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
+        super(translator, textService, ModuleId.MOVEMENT, ModUiTextures.RUN, HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.TOP_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
         this.sprintHeld = sprintHeld;
         this.playerView = playerView;
         toggleSprint = toggleSetting("toggle_sprint", playerActions::toggleSprint, playerActions::setToggleSprint);

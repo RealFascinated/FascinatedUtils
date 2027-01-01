@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
@@ -31,6 +32,7 @@ public abstract class Module implements GsonSerializable<Module> {
 
     private final Translator translator;
     private final ModuleId moduleId;
+    private final ModUiTextures icon;
 
     @Getter(AccessLevel.NONE)
     private String searchableText;
@@ -106,12 +108,14 @@ public abstract class Module implements GsonSerializable<Module> {
      *
      * @param translator the active translations for the UI
      * @param moduleId the module's id; its key is what settings are stored under, so it must stay stable across releases
+     * @param icon the icon shown for the module in the UI
      * @param category the category the module is listed under
      * @param defaultEnabled whether the module is enabled before any saved state is loaded
      */
-    public Module(Translator translator, ModuleId moduleId, ModuleCategory category, boolean defaultEnabled) {
+    public Module(Translator translator, ModuleId moduleId, ModUiTextures icon, ModuleCategory category, boolean defaultEnabled) {
         this.translator = translator;
         this.moduleId = moduleId;
+        this.icon = icon;
         this.category = category;
         this.defaultEnabled = defaultEnabled;
         this.enabled = defaultEnabled;
@@ -122,10 +126,11 @@ public abstract class Module implements GsonSerializable<Module> {
      *
      * @param translator the active translations for the UI
      * @param moduleId the module's id; its key must stay stable across releases
+     * @param icon the icon shown for the module in the UI
      * @param category the category the module is listed under
      */
-    public Module(Translator translator, ModuleId moduleId, ModuleCategory category) {
-        this(translator, moduleId, category, false);
+    public Module(Translator translator, ModuleId moduleId, ModUiTextures icon, ModuleCategory category) {
+        this(translator, moduleId, icon, category, false);
     }
 
     /**

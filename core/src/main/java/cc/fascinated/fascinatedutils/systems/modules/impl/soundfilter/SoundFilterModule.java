@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.soundfilter;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -22,7 +23,7 @@ public class SoundFilterModule extends Module {
      * @param soundIds the id of every registered sound event
      */
     public SoundFilterModule(Translator translator, List<AssetId> soundIds) {
-        super(translator, ModuleId.SOUND_FILTER, ModuleCategory.GENERAL);
+        super(translator, ModuleId.SOUND_FILTER, ModUiTextures.VOLUME, ModuleCategory.GENERAL);
         initSoundToggles(soundIds);
     }
 

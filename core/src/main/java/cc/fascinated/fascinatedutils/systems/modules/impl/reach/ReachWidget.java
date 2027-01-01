@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.reach;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -20,7 +21,7 @@ public class ReachWidget extends HudHostModule {
 
 
     public ReachWidget(Translator translator, ClientView clientView, TextService textService) {
-        super(translator, textService, ModuleId.REACH_WIDGET, HudDefaults.builder().build());
+        super(translator, textService, ModuleId.REACH_WIDGET, ModUiTextures.RULER_MEASURE, HudDefaults.builder().build());
         this.clientView = clientView;
         addAppearanceSettings(true);
         registerHudPanel(new ReachHudPanel(this, textService));

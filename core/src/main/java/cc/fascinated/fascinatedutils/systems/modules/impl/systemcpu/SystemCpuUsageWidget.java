@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -19,7 +20,7 @@ public class SystemCpuUsageWidget extends HudHostModule {
 
 
     public SystemCpuUsageWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.SYSTEM_CPU_USAGE_WIDGET, HudDefaults.builder().build());
+        super(translator, textService, ModuleId.SYSTEM_CPU_USAGE_WIDGET, ModUiTextures.CPU, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(useCpuColor);
         this.operatingSystemBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.memory;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
@@ -16,7 +17,7 @@ public class MemoryWidget extends HudHostModule {
 
 
     public MemoryWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.MEMORY_WIDGET, HudDefaults.builder().build());
+        super(translator, textService, ModuleId.MEMORY_WIDGET, ModUiTextures.DATABASE, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(memoryFormat);
         registerHudPanel(new MemoryHudPanel(this, textService));

@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.platform.gui.texture;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
 import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
-import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleIcons;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.Minecraft;
@@ -33,7 +32,6 @@ public abstract class AbstractMinecraftUiTextureLoader {
         for (ModUiTextures sprite : ModUiTextures.values()) {
             registerSprite(minecraft, MinecraftAsset.identifier(sprite.getAsset()));
         }
-        ModuleIcons.INSTANCE.loadTextures(asset -> registerSprite(minecraft, MinecraftAsset.identifier(asset)));
     }
 
     /**

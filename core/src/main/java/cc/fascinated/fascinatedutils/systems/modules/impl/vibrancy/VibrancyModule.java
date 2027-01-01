@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.platform.capability.ShaderPackStatus;
 import cc.fascinated.fascinatedutils.platform.environment.resource.ResourceReload;
@@ -33,7 +34,7 @@ public class VibrancyModule extends Module {
     private Boolean lastIrisPackInUse;
 
     public VibrancyModule(Translator translator, ShaderPackStatus shaderPackStatus, ResourceReload resourceReload, ToastManager toastManager) {
-        super(translator, ModuleId.VIBRANCY, ModuleCategory.GENERAL);
+        super(translator, ModuleId.VIBRANCY, ModUiTextures.PALETTE, ModuleCategory.GENERAL);
         this.toastManager = toastManager;
         this.shaderPackStatus = shaderPackStatus;
         this.resourceReload = resourceReload;

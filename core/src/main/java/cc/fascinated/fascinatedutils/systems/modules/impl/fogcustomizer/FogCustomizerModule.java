@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.fogcustomizer;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
@@ -18,7 +19,7 @@ public class FogCustomizerModule extends Module {
     private final SliderSetting endFogStrength = SliderSetting.builder().id("end_fog").defaultValue(1f).minValue(0f).maxValue(2f).step(0.1f).categoryDisplayKey(FOG_DENSITY_CATEGORY_KEY).build();
 
     public FogCustomizerModule(Translator translator) {
-        super(translator, ModuleId.FOG_CUSTOMIZER, ModuleCategory.GENERAL);
+        super(translator, ModuleId.FOG_CUSTOMIZER, ModUiTextures.CLOUD, ModuleCategory.GENERAL);
         addSetting(atmosphericFogStrength);
         addSetting(waterFogStrength);
         addSetting(netherFogStrength);

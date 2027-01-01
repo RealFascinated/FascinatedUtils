@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.zoom;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.input.binding.BindingHandle;
 import cc.fascinated.fascinatedutils.platform.input.binding.Keybinds;
@@ -38,7 +39,7 @@ public class ZoomModule extends Module {
     private float appliedZoomScaleTickStart = 1f;
 
     public ZoomModule(Translator translator, Keybinds keybinds, ClientView clientView) {
-        super(translator, ModuleId.ZOOM, ModuleCategory.GENERAL, true);
+        super(translator, ModuleId.ZOOM, ModUiTextures.ZOOM_IN, ModuleCategory.GENERAL, true);
         this.clientView = clientView;
         zoomKeyBinding = keybinds.register("key.alumite.zoom", "key.keyboard.c");
         zoomKeySetting = KeybindSetting.builder().id("zoom_key").defaultValue("").binding(zoomKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();

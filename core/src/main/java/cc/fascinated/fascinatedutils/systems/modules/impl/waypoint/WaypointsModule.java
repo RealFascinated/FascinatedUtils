@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.player.PlayerActions;
 import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
@@ -36,7 +37,7 @@ public class WaypointsModule extends Module {
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
     public WaypointsModule(Translator translator, Keybinds keybinds, ScreenContext screenContext, WaypointRepository waypointRepository, PlayerView playerView, PlayerActions playerActions) {
-        super(translator, ModuleId.WAYPOINTS, ModuleCategory.GENERAL);
+        super(translator, ModuleId.WAYPOINTS, ModUiTextures.MAP_PIN, ModuleCategory.GENERAL);
         this.waypointRepository = waypointRepository;
         this.playerView = playerView;
         waypointsKeybind = new KeybindSetting("waypoints_keybind", keybinds.register(

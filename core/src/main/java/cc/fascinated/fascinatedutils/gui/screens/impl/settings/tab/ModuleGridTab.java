@@ -26,7 +26,6 @@ import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleIcons;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -159,7 +158,7 @@ public class ModuleGridTab implements SettingsTab {
         CardNode tile = new SurfaceCard().width(tileWidth).height(TILE_HEIGHT);
         tile.setContents(content -> {
             content.addChild(new TextureNode()
-                    .setTexture(ModuleIcons.INSTANCE.iconFor(module))
+                    .setTexture(module.getIcon().texture())
                     .setTintResolver(theme -> module.isEnabled() ? theme.textPrimary() : theme.textSubtle())
                     .size(TILE_ICON_SIZE).alignX(0.5f).top(TILE_ICON_TOP));
             content.addChild(new TextNode(module::getDisplayName)

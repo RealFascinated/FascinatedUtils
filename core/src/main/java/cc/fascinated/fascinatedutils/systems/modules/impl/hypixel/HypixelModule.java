@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.hypixel;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -23,7 +24,7 @@ public class HypixelModule extends Module {
     private final BooleanSetting autoGG = BooleanSetting.builder().id("auto_gg").defaultValue(false).build();
 
     public HypixelModule(Translator translator, ClientView clientView, MainThread mainThread, PlayerActions playerActions) {
-        super(translator, ModuleId.HYPIXEL, ModuleCategory.GENERAL);
+        super(translator, ModuleId.HYPIXEL, ModUiTextures.SERVER, ModuleCategory.GENERAL);
         this.clientView = clientView;
         addSetting(autoGG);
         addRestriction(ModuleRestriction.serverOnly("Hypixel", this::isOnHypixel));

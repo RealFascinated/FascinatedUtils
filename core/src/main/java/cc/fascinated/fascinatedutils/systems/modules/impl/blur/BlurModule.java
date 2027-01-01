@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.blur;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
@@ -28,7 +29,7 @@ public class BlurModule extends Module {
     private boolean blurApplied = false;
 
     public BlurModule(Translator translator) {
-        super(translator, ModuleId.BLUR, ModuleCategory.GENERAL);
+        super(translator, ModuleId.BLUR, ModUiTextures.DROPLET, ModuleCategory.GENERAL);
         addSetting(blurStrength);
         addSetting(animationEnabled);
         addSetting(animationSpeed);

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -22,7 +23,7 @@ public class ParticleFilterModule extends Module {
      * @param particleIds the id of every registered particle type
      */
     public ParticleFilterModule(Translator translator, List<AssetId> particleIds) {
-        super(translator, ModuleId.PARTICLE_FILTER, ModuleCategory.GENERAL);
+        super(translator, ModuleId.PARTICLE_FILTER, ModUiTextures.SPARKLES, ModuleCategory.GENERAL);
         initParticleToggles(particleIds);
     }
 

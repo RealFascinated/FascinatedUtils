@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.hud;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
@@ -85,7 +86,7 @@ public class HudPanelTestFixture {
          * Creates a host with default appearance settings.
          */
         public TestHudHost() {
-            super(TRANSLATOR, TEXT_SERVICE, ModuleId.BLUR, HudDefaults.builder().build());
+            super(TRANSLATOR, TEXT_SERVICE, ModuleId.BLUR, ModUiTextures.DROPLET, HudDefaults.builder().build());
             addAppearanceSettings(false);
         }
     }
