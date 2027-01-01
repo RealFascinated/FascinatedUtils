@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
-import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 
@@ -14,10 +13,9 @@ public class BackButton extends ButtonNode {
      *
      * @param onPress runs when the button is pressed
      */
-    public BackButton(Translator translator, Runnable onPress) {
+    public BackButton(Runnable onPress) {
         setIconCenter(ModUiTextures.ARROW_LEFT.texture());
         setVariant(ButtonVariant.GHOST);
         setOnPress(onPress);
-        setTooltip(() -> translator.translate("alumite.common.back"));
     }
 }

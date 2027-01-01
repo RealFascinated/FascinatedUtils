@@ -85,17 +85,13 @@ public class ScreenshotScreen extends UiScreen {
                 buttonRow.addChild(new ButtonNode()
                         .size(BUTTON_SIZE, CELL_BTN_HEIGHT)
                         .setIconCenter(ModUiTextures.COPY.texture())
-                        .setOnPress(() -> screenshot.copyToClipboard(translator, context.toasts()))
-                        .setTooltip(() -> translator.translate("alumite.screenshot.viewer.copy"))
-                        );
+                        .setOnPress(() -> screenshot.copyToClipboard(translator, context.toasts())));
 
                 buttonRow.addChild(new ButtonNode()
                         .size(BUTTON_SIZE, CELL_BTN_HEIGHT)
                         .setIconCenter(ModUiTextures.TRASH.texture())
                         .setVariant(ButtonNode.ButtonVariant.DANGER)
-                        .setOnPress(() -> confirmDeleteIndex.set(viewerIndex))
-                        .setTooltip(() -> translator.translate("alumite.screenshot.viewer.delete"))
-                        );
+                        .setOnPress(() -> confirmDeleteIndex.set(viewerIndex)));
 
                 TextureNode texture = new TextureNode()
                         .setLoadedTextureSupplier(() -> screenshot.getTexture(TEXTURE_MAX_HEIGHT))
@@ -163,7 +159,7 @@ public class ScreenshotScreen extends UiScreen {
                     .height(UiMetrics.CONTROL_HEIGHT)
                     .setOnPress(context.openScreenshotFolder())
                     .alignY(0.5f));
-            header.addChild(new IconSlot(new CloseButton(translator, () -> screens.close(this))));
+            header.addChild(new IconSlot(new CloseButton(() -> screens.close(this))));
         });
         root.addChild(body);
 

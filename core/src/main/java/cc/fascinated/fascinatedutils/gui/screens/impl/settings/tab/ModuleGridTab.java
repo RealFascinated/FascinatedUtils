@@ -199,7 +199,6 @@ public class ModuleGridTab implements SettingsTab {
             ButtonNode gear = new ButtonNode()
                     .setIconCenter(ModUiTextures.SETTINGS.texture())
                     .setOnPress(() -> openModuleDetail(module));
-            gear.setTooltip(() -> translator.translate("alumite.setting.shell.module_options"));
             content.addChild(new IconSlot(gear));
             content.addChild(enabledSwitch);
         });

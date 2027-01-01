@@ -132,8 +132,8 @@ public class ScreenshotViewerScreen extends UiScreen {
         titleSlot.addChild(titleColumn);
         header.addChild(titleSlot);
 
-        header.addChild(new IconSlot(navigationButton(ModUiTextures.CHEVRON_LEFT, "alumite.screenshot.viewer.previous", -1)));
-        header.addChild(new IconSlot(navigationButton(ModUiTextures.CHEVRON_RIGHT, "alumite.screenshot.viewer.next", 1)));
+        header.addChild(new IconSlot(navigationButton(ModUiTextures.CHEVRON_LEFT, -1)));
+        header.addChild(new IconSlot(navigationButton(ModUiTextures.CHEVRON_RIGHT, 1)));
         header.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.copy"))
                 .height(UiMetrics.CONTROL_HEIGHT)
                 .setLeftIcon(ModUiTextures.COPY.texture())
@@ -145,15 +145,14 @@ public class ScreenshotViewerScreen extends UiScreen {
                 .setVariant(ButtonNode.ButtonVariant.DANGER)
                 .setOnPress(() -> confirmDelete.set(true))
                 .alignY(0.5f));
-        header.addChild(new IconSlot(new CloseButton(translator, () -> screens.close(this))));
+        header.addChild(new IconSlot(new CloseButton(() -> screens.close(this))));
     }
 
-    private ButtonNode navigationButton(ModUiTextures icon, String tooltipKey, int delta) {
+    private ButtonNode navigationButton(ModUiTextures icon, int delta) {
         return new ButtonNode()
                 .setIconCenter(icon.texture())
                 .setDisabled(() -> !canNavigate(delta))
-                .setOnPress(() -> navigate(delta))
-                .setTooltip(() -> translator.translate(tooltipKey));
+                .setOnPress(() -> navigate(delta));
     }
 
     private boolean canNavigate(int delta) {

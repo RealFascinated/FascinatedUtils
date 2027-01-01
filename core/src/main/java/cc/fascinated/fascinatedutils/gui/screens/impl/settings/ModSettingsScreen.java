@@ -208,7 +208,7 @@ public class ModSettingsScreen extends UiScreen {
                 .alignY(0.5f)
                 .rowGap(IconSlot.ROW_GAP);
         tab.buildHeader(header);
-        header.addChild(new IconSlot(new CloseButton(translator, this::closeShell)));
+        header.addChild(new IconSlot(new CloseButton(this::closeShell)));
         mainBar.addChild(header);
         barRow.addChild(mainBar);
         return barRow;

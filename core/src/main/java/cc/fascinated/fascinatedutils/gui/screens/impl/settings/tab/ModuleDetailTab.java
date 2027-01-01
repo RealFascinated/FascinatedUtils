@@ -48,7 +48,7 @@ public class ModuleDetailTab implements SettingsTab {
     @Override
     public void buildHeader(PositionedNode<?> header) {
         SettingsState state = context.getState();
-        header.addChild(new IconSlot(new BackButton(translator, () -> state.openModule().set(null))));
+        header.addChild(new IconSlot(new BackButton(() -> state.openModule().set(null))));
         header.addChild(new TextNode(module::getDisplayName).setBold(true).setTextSize(TextSize.TITLE).alignY(0.5f));
         SwitchNode enabledSwitch = new SwitchNode().setChecked(module.isEnabled());
         enabledSwitch.alignY(0.5f);

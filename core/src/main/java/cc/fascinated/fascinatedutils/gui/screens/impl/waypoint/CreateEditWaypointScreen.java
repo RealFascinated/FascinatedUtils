@@ -163,7 +163,7 @@ public class CreateEditWaypointScreen extends UiScreen {
 
         CardNode card = new PanelCard()
                 .setBar(bar -> {
-                    bar.addChild(new IconSlot(new BackButton(translator, this::returnToParent)));
+                    bar.addChild(new IconSlot(new BackButton(this::returnToParent)));
                     bar.addChild(new TextNode(() -> translator.translate(type.getTitleKey()))
                             .setBold(true)
                             .setTextSize(TextSize.TITLE)

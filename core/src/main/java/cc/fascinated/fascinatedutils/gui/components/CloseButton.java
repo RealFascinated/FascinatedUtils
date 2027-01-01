@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.gui.components;
 
-import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 
@@ -14,10 +13,9 @@ public class CloseButton extends ButtonNode {
      *
      * @param onPress runs when the button is pressed
      */
-    public CloseButton(Translator translator, Runnable onPress) {
+    public CloseButton(Runnable onPress) {
         setIconCenter(ModUiTextures.X.texture());
         setVariant(ButtonVariant.GHOST);
         setOnPress(onPress);
-        setTooltip(() -> translator.translate("alumite.common.close"));
     }
 }

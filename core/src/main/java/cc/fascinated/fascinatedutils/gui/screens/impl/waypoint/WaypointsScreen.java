@@ -200,7 +200,7 @@ public class WaypointsScreen extends UiScreen {
             bar.addChild(new InputHost(searchInput, UiMetrics.SEARCH_WIDTH));
             bar.addChild(newWaypointButton());
         }
-        bar.addChild(new IconSlot(new CloseButton(translator, () -> screens.close(this))));
+        bar.addChild(new IconSlot(new CloseButton(() -> screens.close(this))));
     }
 
     private ButtonNode newWaypointButton() {
@@ -265,25 +265,24 @@ public class WaypointsScreen extends UiScreen {
                     .setTextSize(TextSize.SMALL)
                     .setTextAlign(1f, 0.5f)
                     .width(DISTANCE_WIDTH).alignY(0.5f));
-            row.addChild(new IconSlot(rowButton(ModUiTextures.NAVIGATION, "alumite.waypoints.teleport", () -> confirmTeleport.set(waypoint))));
-            row.addChild(new IconSlot(rowButton(ModUiTextures.MESSAGE_CIRCLE, "alumite.waypoints.chat", () -> {
+            row.addChild(new IconSlot(rowButton(ModUiTextures.NAVIGATION, () -> confirmTeleport.set(waypoint))
+                    .setTooltip(() -> translator.translate("alumite.waypoints.teleport"))));
+            row.addChild(new IconSlot(rowButton(ModUiTextures.MESSAGE_CIRCLE, () -> {
                 playerActions.sendChat(translator.translate("alumite.waypoints.chat_message", waypoint.getName(), waypoint.blockX(), waypoint.blockY(), waypoint.blockZ()));
                 screens.close(this);
-            })));
-            row.addChild(new IconSlot(rowButton(ModUiTextures.PENCIL, "alumite.waypoints.edit_action",
+            }).setTooltip(() -> translator.translate("alumite.waypoints.chat"))));
+            row.addChild(new IconSlot(rowButton(ModUiTextures.PENCIL,
                     () -> screens.open(new CreateEditWaypointScreen(context, translator, waypointRepository, playerView, CreateEditWaypointScreen.Type.EDIT, waypoint)))));
-            row.addChild(new IconSlot(rowButton(ModUiTextures.TRASH, "alumite.waypoints.delete", () -> confirmDelete.set(waypoint))
+            row.addChild(new IconSlot(rowButton(ModUiTextures.TRASH, () -> confirmDelete.set(waypoint))
                     .setLabelColorResolver(UiTheme::danger)));
             row.addChild(visibleSwitch);
         });
         return waypointCard;
     }
 
-    private ButtonNode rowButton(ModUiTextures icon, String tooltipKey, Runnable onPress) {
-        ButtonNode button = new ButtonNode()
+    private ButtonNode rowButton(ModUiTextures icon, Runnable onPress) {
+        return new ButtonNode()
                 .setIconCenter(icon.texture())
                 .setOnPress(onPress);
-        button.setTooltip(() -> translator.translate(tooltipKey));
-        return button;
     }
 }

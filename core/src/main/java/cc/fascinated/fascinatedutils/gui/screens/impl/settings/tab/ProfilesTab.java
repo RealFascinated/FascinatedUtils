@@ -97,13 +97,11 @@ public class ProfilesTab implements SettingsTab {
                 ButtonNode rename = new ButtonNode()
                         .setIconCenter(ModUiTextures.PENCIL.texture())
                         .setOnPress(() -> openNamePrompt(open -> state.profileRename().set(open ? profileId : null), profile.getProfileName()));
-                rename.setTooltip(() -> translator.translate("alumite.setting.shell.profile_rename_tooltip"));
                 row.addChild(new IconSlot(rename));
                 ButtonNode delete = new ButtonNode()
                         .setIconCenter(ModUiTextures.TRASH.texture())
                         .setLabelColorResolver(UiTheme::danger)
                         .setOnPress(() -> state.profileDelete().set(profileId));
-                delete.setTooltip(() -> translator.translate("alumite.setting.shell.profile_delete_button"));
                 row.addChild(new IconSlot(delete));
             });
             list.addChild(profileRow);

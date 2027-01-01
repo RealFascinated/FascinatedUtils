@@ -198,7 +198,7 @@ public class HudEditorScreen extends UiScreen {
         for (HudPanel panel : panels) {
             boolean repositionFromAnchor = panel != pointerSession.dragging() && panel != pointerSession.scalingWidget();
             HudPanelNode panelNode = panel.composeNode(deltaSeconds, true, repositionFromAnchor, canvasWidth, canvasHeight);
-            layer.addChild(new HudEditorPanelNode(translator, uiScale, panel, panelNode, pointerSession,
+            layer.addChild(new HudEditorPanelNode(uiScale, panel, panelNode, pointerSession,
                     () -> screens.open(new ModSettingsScreen(context, translator, buildInfo, panel.hudHostModule(), hudManager, settings)), () -> actionOwner, panel == pointerSession.selected()).setNodeId("hud-panel-" + panel.getId()));
         }
         root.addChild(layer);

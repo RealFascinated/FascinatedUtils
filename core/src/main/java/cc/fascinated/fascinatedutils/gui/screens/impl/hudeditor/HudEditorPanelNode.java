@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
-import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
@@ -39,7 +38,6 @@ public class HudEditorPanelNode extends UiNode {
     /**
      * Creates the node for one panel.
      *
-     * @param translator the active translations for the UI
      * @param buildInfo the running mod build
      * @param panel           panel being edited
      * @param panelNode       the panel's node, composed for this frame exactly as the game composes it
@@ -48,7 +46,7 @@ public class HudEditorPanelNode extends UiNode {
      * @param actionOwner     supplies the panel that currently shows the settings and close buttons
      * @param showScaleHandle whether the scale handle is shown
      */
-    public HudEditorPanelNode(Translator translator, UiScale uiScale, HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Runnable openSettings, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
+    public HudEditorPanelNode(UiScale uiScale, HudPanel panel, HudPanelNode panelNode, HudEditorPointerSession session, Runnable openSettings, Supplier<HudPanel> actionOwner, boolean showScaleHandle) {
         this.uiScale = uiScale;
         this.panel = panel;
         this.panelNode = panelNode;
@@ -57,15 +55,13 @@ public class HudEditorPanelNode extends UiNode {
         settingsButton = new ButtonNode()
                 .setIconCenter(ModUiTextures.SETTINGS.texture())
                 .setIconSize(ACTION_ICON_SIZE)
-                .setOnPress(openSettings)
-                .setTooltip(() -> translator.translate("alumite.hud_editor.panel_settings"));
+                .setOnPress(openSettings);
         settingsButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         closeButton = new ButtonNode()
                 .setIconCenter(ModUiTextures.X.texture())
                 .setIconSize(ACTION_ICON_SIZE)
                 .setVariant(ButtonNode.ButtonVariant.DANGER)
-                .setOnPress(() -> session.disable(panel))
-                .setTooltip(() -> translator.translate("alumite.hud_editor.panel_disable"));
+                .setOnPress(() -> session.disable(panel));
         closeButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         addChild(panelNode);
         addChild(settingsButton);
