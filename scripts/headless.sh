@@ -1,7 +1,7 @@
 #!/bin/sh
-# Runs a command on a hidden virtual KDE screen that renders on the real GPU, so client runs open no window on the desktop.
+# Runs a command on a hidden screen that renders on the real GPU, so client runs open no window on the desktop: a virtual KDE screen on Linux, a separate invisible desktop on Windows.
 # Usage: scripts/headless.sh <command> [arguments]
-# Set ALUMITE_VISIBLE=1 to run on the desktop instead. Without kwin_wayland the command also runs on the desktop.
+# Set ALUMITE_VISIBLE=1 to run on the desktop instead. On Linux without kwin_wayland the command also runs on the desktop.
 # Gradle passes these display variables on to the client it launches.
 # Every run takes a machine-wide lock shared by all worktrees, so only one client runs at a time. It waits, with a message, while another run holds it.
 # Set ALUMITE_NO_CLIENT_LOCK=1 to skip the lock for a deliberate second client.
@@ -9,6 +9,46 @@
 
 lock_file="${XDG_RUNTIME_DIR:-/tmp}/alumite-client.lock"
 client_timeout="${ALUMITE_CLIENT_TIMEOUT:-20m}"
+
+# Windows has no KWin or flock: a separate invisible desktop hosts the client, and the helper holds the machine-wide lock.
+case "$(uname -s)" in
+    MINGW* | MSYS*)
+        if [ "${ALUMITE_VISIBLE:-0}" = "1" ]; then
+            exec timeout --foreground --kill-after=15 "$client_timeout" "$@"
+        fi
+        case "$client_timeout" in
+            *h) timeout_seconds=$((${client_timeout%h} * 3600)) ;;
+            *m) timeout_seconds=$((${client_timeout%m} * 60)) ;;
+            *) timeout_seconds=${client_timeout%s} ;;
+        esac
+        state=$(mktemp -d "${TMPDIR:-/tmp}/alumite-headless.XXXXXX") || exit 1
+        trap 'rm -rf "$state"' EXIT
+        {
+            printf 'PATH=%s\nexport PATH\n' "$(printf '%s' "$PATH" | sed "s/'/'\\\\''/g; s/^/'/; s/\$/'/")"
+            printf 'exec'
+            for argument in "$@"; do
+                printf " '%s'" "$(printf '%s' "$argument" | sed "s/'/'\\\\''/g")"
+            done
+            printf " </dev/null >'%s/output.log' 2>&1\n" "$state"
+        } >"$state/session.sh"
+        # A reused Gradle daemon would open the client on the desktop it was started from, so the run gets its own.
+        GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.daemon=false"
+        export GRADLE_OPTS
+        set --
+        if [ "${ALUMITE_NO_CLIENT_LOCK:-0}" = "1" ]; then
+            set -- -NoLock
+        fi
+        helper="$(cygpath -w "$(cd "$(dirname "$0")" && pwd)/lib/hidden-desktop.ps1")"
+        status=0
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$helper" -Shell "$(cygpath -w "$(command -v sh)")" \
+            -Session "$(cygpath -w "$state/session.sh")" -TimeoutSeconds "$timeout_seconds" "$@" || status=$?
+        cat "$state/output.log"
+        if [ "$status" -eq 124 ]; then
+            echo "headless: the command was stopped after the $client_timeout limit" >&2
+        fi
+        exit "$status"
+        ;;
+esac
 
 # A nested call inherits the lock from its parent run, and flock would block on the parent's own lock otherwise.
 if [ "${ALUMITE_CLIENT_LOCK_HELD:-0}" != "1" ] && [ "${ALUMITE_NO_CLIENT_LOCK:-0}" != "1" ]; then
