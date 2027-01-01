@@ -35,7 +35,7 @@ class GlobalSettingsUniformLayoutTest {
 
     /**
      * The shader block must fit the vanilla uniform buffer. The vanilla size is 48 on 26.3 and 26.4.1 but 56 on 26.1.2,
-     * 26.2 and 1.21.11, so only the fit is asserted here; the shared writers fill the first 48 bytes on every target.
+     * 26.2 and 1.21.11, and this test pins the block at 48 bytes, which the shared writers fill on every target.
      */
     @Test
     void globalsBlockFitsInTheVanillaUniformBuffer() throws IOException {

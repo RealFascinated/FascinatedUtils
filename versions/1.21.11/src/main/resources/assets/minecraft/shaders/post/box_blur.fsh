@@ -33,7 +33,6 @@ float actualRadius = Radius >= 0.5 ? Radius: MenuBlurRadius;
 float intR = floor(actualRadius);
 float frac = actualRadius - intR;
 
-// Center pixel
 vec4 blurred = texture(InSampler, texCoord);
 float weight = 1.0;
 

@@ -61,7 +61,7 @@ public class SettingColor {
     }
 
     /**
-     * Randomizes this color's RGB values to random values with full opacity.
+     * Randomizes this color's RGB values; alpha and rainbow are left unchanged.
      */
     public void random() {
         ThreadLocalRandom random = ThreadLocalRandom.current();

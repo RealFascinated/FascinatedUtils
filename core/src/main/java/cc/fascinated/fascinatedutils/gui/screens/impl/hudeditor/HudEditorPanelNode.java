@@ -24,7 +24,7 @@ public class HudEditorPanelNode extends UiNode {
     private static final int ACTION_ICON_SIZE = 10;
 
     /**
-     * Panel edited by this node.
+     * Canvas scale the panel is laid out on.
      */
     @Getter
     private final UiScale uiScale;
@@ -40,7 +40,6 @@ public class HudEditorPanelNode extends UiNode {
      * Creates the node for one panel.
      *
      * @param translator the active translations for the UI
-     * @param buildInfo the running mod build
      * @param panel           panel being edited
      * @param panelNode       the panel's node, composed for this frame exactly as the game composes it
      * @param session         shared editor state

@@ -168,10 +168,6 @@ public class InventoryMouseGestures {
         visitedSlots.clear();
     }
 
-    /**
-     * @param event the mouse event
-     * @return whether the event is the left mouse button
-     */
     private static boolean isLeftButton(MouseButtonEvent event) {
         return MinecraftInput.pointerButton(event.button()) == PointerButton.LEFT;
     }

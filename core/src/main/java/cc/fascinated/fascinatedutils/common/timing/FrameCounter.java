@@ -25,7 +25,6 @@ public class FrameCounter {
     public synchronized void onFrame() {
         long now = System.nanoTime();
 
-        // Record new frame delta
         if (this.lastFrameTime != -1) {
             long delta = now - this.lastFrameTime;
             if (delta <= this.maxFrameDeltaNanos) {
@@ -34,7 +33,6 @@ public class FrameCounter {
         }
         this.lastFrameTime = now;
 
-        // Trim old samples
         while (!this.samples.isEmpty() && now - this.samples.peekFirst().timestamp > this.windowNanos) {
             this.samples.removeFirst();
         }

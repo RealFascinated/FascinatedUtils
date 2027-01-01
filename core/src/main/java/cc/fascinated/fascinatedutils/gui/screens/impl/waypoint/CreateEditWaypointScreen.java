@@ -62,7 +62,7 @@ public class CreateEditWaypointScreen extends UiScreen {
     private final ColorPickerController colorPicker;
 
     /**
-     * Creates the form with no screen to return to; escape closes it.
+     * Creates the form; escape and the back button return to the screen that opened it.
      *
      * @param context the shared screen services
      * @param translator the active translations for the UI
