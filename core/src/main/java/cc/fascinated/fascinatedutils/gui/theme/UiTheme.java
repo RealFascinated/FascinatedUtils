@@ -152,12 +152,30 @@ public class UiTheme {
     }
 
     /**
+     * Neutral fill of a pressed button, row or disclosure that is translucent at rest.
+     *
+     * @return packed ARGB
+     */
+    public int pressedFill() {
+        return SURFACE_ACTIVE;
+    }
+
+    /**
      * Fill of a selected navigation button.
      *
      * @return packed ARGB
      */
     public int selectedFill() {
         return SELECTED_FILL;
+    }
+
+    /**
+     * Fill of a selected navigation button while pressed.
+     *
+     * @return packed ARGB
+     */
+    public int selectedFillPressed() {
+        return 0x3AFFFFFF;
     }
 
     /**
@@ -251,6 +269,15 @@ public class UiTheme {
     }
 
     /**
+     * Track of an off switch while pressed.
+     *
+     * @return packed ARGB
+     */
+    public int switchOffTrackPressed() {
+        return 0x6EFFFFFF;
+    }
+
+    /**
      * Scrollbar track.
      *
      * @return packed ARGB
@@ -284,6 +311,15 @@ public class UiTheme {
      */
     public int dangerFillHover() {
         return 0xFFCC3E56;
+    }
+
+    /**
+     * Pressed variant of {@link #dangerFill()}.
+     *
+     * @return packed ARGB
+     */
+    public int dangerFillPressed() {
+        return 0xFFA93247;
     }
 
     /**
@@ -329,6 +365,15 @@ public class UiTheme {
      */
     public int accentHover() {
         return 0xFFE0E0E0;
+    }
+
+    /**
+     * Accent fill while pressed. Keeps dark content legible on it.
+     *
+     * @return packed ARGB
+     */
+    public int accentPressed() {
+        return 0xFFC4C4C4;
     }
 
     /**

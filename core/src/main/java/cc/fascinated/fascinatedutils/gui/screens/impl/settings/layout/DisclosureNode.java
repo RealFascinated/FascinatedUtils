@@ -49,7 +49,7 @@ public class DisclosureNode extends InteractiveNode<DisclosureNode> {
         int width = bounds().width() + LEFT_OVERHANG;
         if (isHovered()) {
             renderFrame.drawRoundedRect(positionX, bounds().positionY(), width, bounds().height(), UiMetrics.RADIUS,
-                    renderFrame.theme().surfaceRaised());
+                    isPressed() ? renderFrame.theme().pressedFill() : renderFrame.theme().surfaceRaised());
         }
         drawFocusRing(renderFrame, positionX, bounds().positionY(), width, bounds().height(), UiMetrics.RADIUS);
     }

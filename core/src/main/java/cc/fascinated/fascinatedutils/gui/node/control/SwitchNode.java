@@ -62,8 +62,9 @@ public class SwitchNode extends ToggleNode<SwitchNode> {
         int trackX = bounds().positionX() + (bounds().width() - trackWidth) / 2;
         int trackY = bounds().positionY() + (bounds().height() - trackHeight) / 2;
         int radius = trackHeight / 2;
-        int offTrack = Argb.srgbLerp(hover, theme.switchOffTrack(), theme.switchOffTrackHover());
-        int onTrack = disabled ? theme.textDisabled() : Argb.srgbLerp(hover, theme.accent(), theme.accentHover());
+        boolean held = !disabled && isPressed() && isHovered();
+        int offTrack = held ? theme.switchOffTrackPressed() : Argb.srgbLerp(hover, theme.switchOffTrack(), theme.switchOffTrackHover());
+        int onTrack = disabled ? theme.textDisabled() : held ? theme.accentPressed() : Argb.srgbLerp(hover, theme.accent(), theme.accentHover());
         renderFrame.drawRoundedRect(trackX, trackY, trackWidth, trackHeight, radius, Argb.srgbLerp(knobProgress, offTrack, onTrack));
         int knobSize = trackHeight - KNOB_INSET * 2;
         float knobWidth = knobSize + KNOB_STRETCH * travelStretch;

@@ -216,6 +216,7 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         hoverAnim.target(!disabled && (isHovered() || isFocusVisible()) ? 1f : 0f);
         hoverAnim.tick(deltaSeconds);
         float hover = hoverAnim.value();
+        boolean held = !disabled && isPressed() && isHovered();
         int defaultTextColor = switch (variant) {
             case PRIMARY -> theme.onAccent();
             case DANGER -> theme.onDanger();
@@ -228,10 +229,21 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
             if (fill != 0) {
                 renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, fill);
             }
+            if (held) {
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.pressedFill());
+            }
         } else if (disabled) {
             if (variant != ButtonVariant.GHOST && variant != ButtonVariant.PLAIN && variant != ButtonVariant.SELECTED) {
                 renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.surfaceCard());
             }
+        } else if (held) {
+            int pressedFill = switch (variant) {
+                case PRIMARY -> theme.accentPressed();
+                case DANGER -> theme.dangerFillPressed();
+                case SELECTED -> theme.selectedFillPressed();
+                case DEFAULT, GHOST, PLAIN -> theme.pressedFill();
+            };
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, pressedFill);
         } else if (variant == ButtonVariant.GHOST) {
             if (hover > 0.01f) {
                 renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.surfaceRaised() & 0x00FFFFFF, theme.surfaceRaised()));
