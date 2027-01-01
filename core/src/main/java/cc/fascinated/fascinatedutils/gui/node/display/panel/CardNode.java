@@ -16,11 +16,11 @@ public class CardNode extends PositionedNode<CardNode> {
     public static final int HEADER_HEIGHT = UiMetrics.HEADER_HEIGHT;
     public static final int FOOTER_HEIGHT = UiMetrics.HEADER_HEIGHT;
 
-    private static final int CORNER_RADIUS = UiMetrics.RADIUS;
-
     private ToIntFunction<UiTheme> fillResolver = UiTheme::panelFill;
     private ToIntFunction<UiTheme> borderResolver = UiTheme::panelBorder;
     private int borderThickness = 1;
+    private int cornerRadius = UiMetrics.RADIUS;
+    private boolean backdrop;
     private PositionedNode<?> headerNode;
     private PositionedNode<?> footerNode;
     private PositionedNode<?> contentsNode;
@@ -62,6 +62,28 @@ public class CardNode extends PositionedNode<CardNode> {
         return this;
     }
 
+    /**
+     * Sets the corner radius, {@link UiMetrics#RADIUS} by default.
+     *
+     * @param cornerRadius radius in UI pixels
+     * @return this card
+     */
+    public CardNode setCornerRadius(int cornerRadius) {
+        this.cornerRadius = cornerRadius;
+        return this;
+    }
+
+    /**
+     * Turns on the blurred backdrop behind this card, drawn before its fill so a translucent fill reads as glass.
+     *
+     * @param enabled whether the card blurs what is behind it
+     * @return this card
+     */
+    public CardNode setBackdrop(boolean enabled) {
+        this.backdrop = enabled;
+        return this;
+    }
+
     public CardNode setNoBorder() {
         borderResolver = null;
         return this;
@@ -91,11 +113,13 @@ public class CardNode extends PositionedNode<CardNode> {
         int posY = bounds().positionY();
         int width = bounds().width();
         int height = bounds().height();
-        int cornerRadius = CORNER_RADIUS;
 
         int fill = fillResolver != null ? fillResolver.applyAsInt(theme) : 0;
         int border = borderResolver != null ? borderResolver.applyAsInt(theme) : 0;
 
+        if (backdrop) {
+            renderFrame.drawBackdrop(posX, posY, width, height, cornerRadius);
+        }
         if (headerNode == null && footerNode == null) {
             RectNode.drawBox(renderFrame, posX, posY, width, height, cornerRadius, fill, border, borderThickness);
             return;

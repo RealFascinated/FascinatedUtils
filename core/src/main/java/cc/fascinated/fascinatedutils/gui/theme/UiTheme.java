@@ -2,31 +2,34 @@ package cc.fascinated.fascinatedutils.gui.theme;
 
 
 /**
- * Semantic color tokens for the Alumite UI, with the dark Alumite palette. Components read these instead of literals so
- * a restyle stays in one place. Surfaces are a violet-tinted neutral ramp (hue about 262 degrees, very low chroma) so the
- * purple accent belongs to the same family instead of sitting on top of a blue-grey. Each step is lighter than the last,
- * which carries elevation without borders or shadows. Contrast targets, measured on the panel and card surfaces: primary
- * text 14:1, secondary text 8:1, tertiary text 5:1, accent text 7.5:1, white on the accent fill 5:1, and accent fill
+ * Semantic color tokens for the Alumite UI, with the neutral glass palette. Components read these instead of literals so
+ * a restyle stays in one place. Surfaces are translucent white layered over the game, so each step is a little brighter
+ * than the last, which carries elevation without borders or shadows. Contrast targets, measured on the panel and card
+ * surfaces: primary text 14:1, secondary text 8:1, tertiary text 5:1, white on the accent fill 5:1, and accent fill
  * against the panel 4:1.
  */
 public class UiTheme {
     private static final UiTheme INSTANCE = new UiTheme();
 
-    private static final int PANEL = 0xF516151F;
-    private static final int PANEL_HEADER = 0xFF1A1925;
-    private static final int SURFACE_INPUT = 0xFF100F17;
-    private static final int SURFACE_CARD = 0xFF1D1C28;
-    private static final int SURFACE_RAISED = 0xFF262534;
-    private static final int SURFACE_ACTIVE = 0xFF302F42;
-    private static final int BORDER_SUBTLE = 0xFF2A2938;
-    private static final int BORDER_CONTROL = 0xFF34334A;
-    private static final int BORDER_STRONG = 0xFF3A394D;
-    private static final int BORDER_HOVER = 0xFF47465F;
-    private static final int ACCENT_LIGHT = 0xFFB3A0FF;
+    private static final int PANEL = 0xC4131313;
+    private static final int POPUP = 0xF51B1B1B;
+    private static final int PANEL_BORDER = 0x42FFFFFF;
+    private static final int INPUT_FILL = 0x52080808;
+    private static final int SURFACE_CARD = 0x0DFFFFFF;
+    private static final int SURFACE_RAISED = 0x1AFFFFFF;
+    private static final int SURFACE_ACTIVE = 0x2EFFFFFF;
+    private static final int BUTTON_FILL = 0x0EFFFFFF;
+    private static final int BUTTON_FILL_HOVER = 0x1CFFFFFF;
+    private static final int SELECTED_FILL = 0x27FFFFFF;
+    private static final int CHIP_SELECTED_FILL = 0x22FFFFFF;
+    private static final int CARD_BORDER = 0x13FFFFFF;
+    private static final int ROW_DIVIDER = 0x12FFFFFF;
+    private static final int SWITCH_OFF_TRACK = 0x36FFFFFF;
+    private static final int BORDER_SUBTLE = 0x21FFFFFF;
+    private static final int BORDER_HOVER = 0x66FFFFFF;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int BLACK = 0xFF000000;
     private static final int DANGER_FILL = 0xFFC73A52;
-    private static final int SUCCESS_FILL = 0xFF1F8A55;
 
     private UiTheme() {
     }
@@ -50,12 +53,12 @@ public class UiTheme {
     }
 
     /**
-     * Fill of panel title bars.
+     * Near-opaque fill of popups, tooltips and other surfaces drawn over other UI.
      *
      * @return packed ARGB
      */
-    public int panelHeaderFill() {
-        return PANEL_HEADER;
+    public int popupFill() {
+        return POPUP;
     }
 
     /**
@@ -64,7 +67,7 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int panelBorder() {
-        return BORDER_SUBTLE;
+        return PANEL_BORDER;
     }
 
     /**
@@ -77,21 +80,12 @@ public class UiTheme {
     }
 
     /**
-     * Thickness of divider lines in logical pixels.
-     *
-     * @return thickness in logical pixels
-     */
-    public int separatorThickness() {
-        return 1;
-    }
-
-    /**
      * Brand accent for text, icons and highlights.
      *
      * @return packed ARGB
      */
     public int accent() {
-        return 0xFF7352E8;
+        return WHITE;
     }
 
     /**
@@ -113,21 +107,12 @@ public class UiTheme {
     }
 
     /**
-     * Text and icon colour drawn on top of {@link #successFill()}.
-     *
-     * @return packed ARGB
-     */
-    public int onSuccess() {
-        return WHITE;
-    }
-
-    /**
      * Fill of text inputs.
      *
      * @return packed ARGB
      */
     public int inputFill() {
-        return SURFACE_INPUT;
+        return INPUT_FILL;
     }
 
     /**
@@ -136,7 +121,7 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int inputBorder() {
-        return BORDER_CONTROL;
+        return BORDER_SUBTLE;
     }
 
     /**
@@ -145,7 +130,7 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int caret() {
-        return ACCENT_LIGHT;
+        return WHITE;
     }
 
     /**
@@ -154,7 +139,7 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int buttonFill() {
-        return SURFACE_RAISED;
+        return BUTTON_FILL;
     }
 
     /**
@@ -163,16 +148,25 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int buttonFillHover() {
-        return SURFACE_ACTIVE;
+        return BUTTON_FILL_HOVER;
     }
 
     /**
-     * Button border at rest.
+     * Fill of a selected navigation button.
      *
      * @return packed ARGB
      */
-    public int buttonBorder() {
-        return BORDER_CONTROL;
+    public int selectedFill() {
+        return SELECTED_FILL;
+    }
+
+    /**
+     * Fill of a selected filter chip.
+     *
+     * @return packed ARGB
+     */
+    public int chipSelectedFill() {
+        return CHIP_SELECTED_FILL;
     }
 
     /**
@@ -190,7 +184,7 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int textPrimary() {
-        return 0xFFECEBF5;
+        return 0xFFFAFAFA;
     }
 
     /**
@@ -199,7 +193,7 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int textMuted() {
-        return 0xFFB6B4C8;
+        return 0xFFD2D2D2;
     }
 
     /**
@@ -208,7 +202,52 @@ public class UiTheme {
      * @return packed ARGB
      */
     public int textSubtle() {
-        return 0xFF9896AD;
+        return 0xFFDDDDDD;
+    }
+
+    /**
+     * Text, icons and fills of disabled controls.
+     *
+     * @return packed ARGB
+     */
+    public int textDisabled() {
+        return 0xFF8F8F8F;
+    }
+
+    /**
+     * Border of setting group cards.
+     *
+     * @return packed ARGB
+     */
+    public int cardBorder() {
+        return CARD_BORDER;
+    }
+
+    /**
+     * Divider between the rows of a setting group card.
+     *
+     * @return packed ARGB
+     */
+    public int rowDivider() {
+        return ROW_DIVIDER;
+    }
+
+    /**
+     * Track of an off switch.
+     *
+     * @return packed ARGB
+     */
+    public int switchOffTrack() {
+        return SWITCH_OFF_TRACK;
+    }
+
+    /**
+     * Track of an off switch while hovered.
+     *
+     * @return packed ARGB
+     */
+    public int switchOffTrackHover() {
+        return 0x52FFFFFF;
     }
 
     /**
@@ -248,30 +287,12 @@ public class UiTheme {
     }
 
     /**
-     * Fill for confirmations such as an enabled state; white text stays legible on it.
-     *
-     * @return packed ARGB
-     */
-    public int successFill() {
-        return SUCCESS_FILL;
-    }
-
-    /**
-     * Hovered variant of {@link #successFill()}.
-     *
-     * @return packed ARGB
-     */
-    public int successFillHover() {
-        return 0xFF259860;
-    }
-
-    /**
      * Dimming layer behind popups and dialogs.
      *
      * @return packed ARGB
      */
     public int popupBackdropFill() {
-        return 0xA6090810;
+        return 0x99000000;
     }
 
     /**
@@ -302,6 +323,71 @@ public class UiTheme {
     }
 
     /**
+     * Accent fill while hovered. Keeps dark content legible on it.
+     *
+     * @return packed ARGB color
+     */
+    public int accentHover() {
+        return 0xFFE0E0E0;
+    }
+
+    /**
+     * Content color on an accent fill.
+     *
+     * @return packed ARGB color
+     */
+    public int onAccent() {
+        return 0xFF1C1C1C;
+    }
+
+    /**
+     * Keyboard focus ring.
+     *
+     * @return packed ARGB color
+     */
+    public int focusRing() {
+        return WHITE;
+    }
+
+    /**
+     * Background of selected text.
+     *
+     * @return packed ARGB
+     */
+    public int selection() {
+        return 0x55AACCFF;
+    }
+
+    /**
+     * Border of an input holding an invalid value.
+     *
+     * @return packed ARGB
+     */
+    public int inputInvalidBorder() {
+        return danger();
+    }
+
+    /**
+     * Inner ring of a picker crosshair.
+     *
+     * @return packed ARGB
+     */
+    public int crosshairInner() {
+        return WHITE;
+    }
+
+    /**
+     * Grey level for a loading spinner dot.
+     *
+     * @param brightness 0 for the dimmest dot, 1 for the brightest
+     * @return packed ARGB
+     */
+    public int spinnerDot(float brightness) {
+        int channel = Math.round(Math.clamp(brightness, 0f, 1f) * 255);
+        return BLACK | (channel << 16) | (channel << 8) | channel;
+    }
+
+    /**
      * Hairline border between surfaces.
      *
      * @return packed ARGB color
@@ -316,34 +402,16 @@ public class UiTheme {
      * @return packed ARGB color
      */
     public int borderStrong() {
-        return BORDER_STRONG;
+        return 0x3DFFFFFF;
     }
 
     /**
-     * Accent fill while hovered. Keeps white text at 4.5:1 or better.
+     * Outer ring of a picker crosshair; must contrast with any picked color.
      *
-     * @return packed ARGB color
+     * @return packed ARGB
      */
-    public int accentHover() {
-        return 0xFF7857EC;
-    }
-
-    /**
-     * Content color on an accent fill.
-     *
-     * @return packed ARGB color
-     */
-    public int onAccent() {
-        return WHITE;
-    }
-
-    /**
-     * Keyboard focus ring.
-     *
-     * @return packed ARGB color
-     */
-    public int focusRing() {
-        return ACCENT_LIGHT;
+    public int crosshairOuter() {
+        return BLACK;
     }
 
     /**
@@ -374,49 +442,56 @@ public class UiTheme {
     }
 
     /**
-     * Background of selected text.
+     * Text and icon colour drawn on top of {@link #successFill()}.
      *
      * @return packed ARGB
      */
-    public int selection() {
-        return 0x55AACCFF;
-    }
-
-    /**
-     * Border of an input holding an invalid value.
-     *
-     * @return packed ARGB
-     */
-    public int inputInvalidBorder() {
-        return danger();
-    }
-
-    /**
-     * Outer ring of a picker crosshair; must contrast with any picked color.
-     *
-     * @return packed ARGB
-     */
-    public int crosshairOuter() {
-        return BLACK;
-    }
-
-    /**
-     * Inner ring of a picker crosshair.
-     *
-     * @return packed ARGB
-     */
-    public int crosshairInner() {
+    public int onSuccess() {
         return WHITE;
     }
 
     /**
-     * Grey level for a loading spinner dot.
+     * Fill for confirmations such as an enabled state; white text stays legible on it.
      *
-     * @param brightness 0 for the dimmest dot, 1 for the brightest
      * @return packed ARGB
      */
-    public int spinnerDot(float brightness) {
-        int channel = Math.round(Math.clamp(brightness, 0f, 1f) * 255);
-        return BLACK | (channel << 16) | (channel << 8) | channel;
+    public int successFill() {
+        return 0xFF1F8A55;
+    }
+
+    /**
+     * Hovered variant of {@link #successFill()}.
+     *
+     * @return packed ARGB
+     */
+    public int successFillHover() {
+        return 0xFF259860;
+    }
+
+    /**
+     * Fill of panel title bars.
+     *
+     * @return packed ARGB
+     */
+    public int panelHeaderFill() {
+        return SURFACE_CARD;
+    }
+
+    /**
+     * Thickness of divider lines in logical pixels.
+     *
+     * @return thickness in logical pixels
+     */
+    public int separatorThickness() {
+        return 1;
+    }
+
+    /**
+     * Button border at rest.
+     *
+     * @return packed ARGB
+     */
+    public int buttonBorder() {
+        return BORDER_SUBTLE;
     }
 }

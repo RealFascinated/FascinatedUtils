@@ -24,7 +24,6 @@ public class KeybindNode extends ButtonNode {
         super();
         this.keybindSetting = keybindSetting;
         setLabel(() -> listening ? "..." : keybindSetting.currentBindingLabel());
-        setDisabled(keybindSetting::isLocked);
         setOnPress(() -> {
             listening = !listening;
             startedByBinding = UNBOUND;

@@ -8,7 +8,9 @@ import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.render.ClipRegion;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import cc.fascinated.fascinatedutils.platform.input.text.TextInput;
 
 import java.util.Objects;
@@ -19,6 +21,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     private static final int CORNER_RADIUS = UiMetrics.RADIUS;
     private static final long CARET_BLINK_HALF_PERIOD_MS = 530L;
     private static final int DEFAULT_MAX_LENGTH = 256;
+    private static final int LEADING_ICON_SIZE = 14;
 
     private final TextParser<V> parser;
     private Consumer<V> typedSubmit = ignored -> {};
@@ -26,6 +29,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     private final TextInputHandler handler;
     private final TextInput textInput;
     private String placeholder = "";
+    private TextureRef leadingIcon;
     private V composedValue;
     private int scrollOffsetX;
     // The caret stays solid right after any interaction and only then starts blinking.
@@ -65,6 +69,17 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         return this;
     }
 
+    /**
+     * Sets an icon drawn at the start of the input, before the text, such as a search magnifier.
+     *
+     * @param leadingIcon the icon, drawn at 14 pixels square; null draws no icon
+     * @return this input
+     */
+    public TextInputNode<V> setLeadingIcon(TextureRef leadingIcon) {
+        this.leadingIcon = leadingIcon;
+        return this;
+    }
+
     public TextInputNode<V> setMaxLength(int maxLength) {
         handler.setMaxLength(maxLength);
         return this;
@@ -93,7 +108,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
 
     @Override
     protected int intrinsicHeight(AlumiteGuiRenderer renderFrame, int parentHeight, int resolvedWidth) {
-        return Math.max(UiMetrics.INPUT_PAD_Y * 2 + renderFrame.fontHeight(), Math.min(parentHeight, UiMetrics.CONTROL_HEIGHT));
+        return Math.max(UiMetrics.INPUT_PAD_Y * 2 + renderFrame.fontHeight(TextSize.COMPACT), Math.min(parentHeight, UiMetrics.CONTROL_HEIGHT));
     }
 
     @Override
@@ -104,25 +119,35 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
     @Override
     protected void arrangeChildren(AlumiteGuiRenderer renderFrame, int positionX, int positionY, int width, int height) {
         lastRenderFrame = renderFrame;
-        int lineHeight = renderFrame.fontHeight();
-        int textAreaWidth = Math.max(1, width - UiMetrics.INPUT_PAD_X * 2);
+        int lineHeight = renderFrame.fontHeight(TextSize.COMPACT);
+        int textInset = textInset();
+        int textAreaWidth = Math.max(1, width - textInset - UiMetrics.INPUT_PAD_X);
         arrangedCaretIndex = handler.caretIndex();
         arrangedTextLength = handler.length();
         String text = handler.value();
-        int caretPixels = renderFrame.measureTextWidth(text.substring(0, arrangedCaretIndex), false);
+        int caretPixels = renderFrame.measureTextWidth(text.substring(0, arrangedCaretIndex), false, TextSize.COMPACT);
         if (caretPixels < scrollOffsetX) {
             scrollOffsetX = caretPixels;
         } else if (caretPixels > scrollOffsetX + textAreaWidth) {
             scrollOffsetX = caretPixels - textAreaWidth;
         }
         // Shorter text must not leave the view scrolled past its end.
-        int maxScroll = Math.max(0, renderFrame.measureTextWidth(text, false) - textAreaWidth);
+        int maxScroll = Math.max(0, renderFrame.measureTextWidth(text, false, TextSize.COMPACT) - textAreaWidth);
         scrollOffsetX = Math.clamp(scrollOffsetX, 0, maxScroll);
 
         lastLineHeight = lineHeight;
         lastTextAreaWidth = textAreaWidth;
-        lastTextX = positionX + UiMetrics.INPUT_PAD_X;
+        lastTextX = positionX + textInset;
         lastTextY = positionY + (height - lineHeight) / 2;
+    }
+
+    /**
+     * Horizontal distance from the input's left edge to where text starts, which leaves room for a leading icon.
+     *
+     * @return the text inset in pixels
+     */
+    private int textInset() {
+        return leadingIcon == null ? UiMetrics.INPUT_PAD_X : UiMetrics.INPUT_PAD_X + LEADING_ICON_SIZE + UiMetrics.ICON_GAP;
     }
 
     @Override
@@ -255,42 +280,48 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         int posY = bounds().positionY();
         int width = bounds().width();
         int height = bounds().height();
-        int lineHeight = lastLineHeight > 0 ? lastLineHeight : frame.fontHeight();
+        int lineHeight = lastLineHeight > 0 ? lastLineHeight : frame.fontHeight(TextSize.COMPACT);
         String text = handler.value();
         boolean focused = handler.focused();
 
         frame.drawRoundedRect(posX, posY, width, height, CORNER_RADIUS, frame.theme().inputFill());
         int borderColor = !text.isEmpty() && !parser.isValid(text)
-                ? frame.theme().inputInvalidBorder() : focused ? frame.theme().focusRing() : frame.theme().inputBorder();
+                ? frame.theme().inputInvalidBorder() : focused ? frame.theme().focusRing() : isHovered() ? frame.theme().buttonBorderHover() : frame.theme().inputBorder();
         frame.drawRoundedRectFrame(posX, posY, width, height, CORNER_RADIUS, borderColor, 0, 1);
+
+        if (leadingIcon != null) {
+            frame.drawTexture(leadingIcon, posX + UiMetrics.INPUT_PAD_X, posY + (height - LEADING_ICON_SIZE) / 2, LEADING_ICON_SIZE, LEADING_ICON_SIZE, frame.theme().textSubtle());
+        }
 
         if (text.isEmpty()) {
             if (!focused) {
-                frame.drawText(placeholder, lastTextX, lastTextY, frame.theme().textMuted(), false, false);
+                frame.pushClip(new ClipRegion(lastTextX, posY + 1, lastTextAreaWidth, height - 2));
+                frame.drawText(placeholder, lastTextX, lastTextY, frame.theme().textMuted(), false, false, TextSize.COMPACT);
+                frame.popClip();
             } else if (caretPhaseVisible()) {
                 drawCaret(frame, lastTextX, lastTextY, lineHeight);
             }
             return;
         }
 
-        frame.pushClip(new ClipRegion(posX + UiMetrics.INPUT_PAD_X, posY + 1, lastTextAreaWidth, height - 2));
+        frame.pushClip(new ClipRegion(lastTextX, posY + 1, lastTextAreaWidth, height - 2));
 
         if (focused && handler.hasSelection()) {
             int selectionStart = Math.clamp(handler.selectStart(), 0, text.length());
             int selectionEnd = Math.clamp(handler.selectEnd(), 0, text.length());
-            int startPixels = frame.measureTextWidth(text.substring(0, selectionStart), false);
-            int endPixels = frame.measureTextWidth(text.substring(0, selectionEnd), false);
+            int startPixels = frame.measureTextWidth(text.substring(0, selectionStart), false, TextSize.COMPACT);
+            int endPixels = frame.measureTextWidth(text.substring(0, selectionEnd), false, TextSize.COMPACT);
             if (endPixels > startPixels) {
                 frame.drawRect(lastTextX + startPixels - scrollOffsetX, lastTextY, endPixels - startPixels, lineHeight, frame.theme().selection());
             }
         }
 
-        frame.drawText(text, lastTextX - scrollOffsetX, lastTextY, frame.theme().textPrimary(), false, false);
+        frame.drawText(text, lastTextX - scrollOffsetX, lastTextY, frame.theme().textPrimary(), false, false, TextSize.COMPACT);
 
         frame.popClip();
 
         if (focused && !handler.hasSelection() && caretPhaseVisible()) {
-            int caretX = lastTextX + frame.measureTextWidth(text.substring(0, handler.caretIndex()), false) - scrollOffsetX;
+            int caretX = lastTextX + frame.measureTextWidth(text.substring(0, handler.caretIndex()), false, TextSize.COMPACT) - scrollOffsetX;
             drawCaret(frame, caretX, lastTextY, lineHeight);
         }
     }
@@ -319,7 +350,7 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         int high = text.length();
         while (low < high) {
             int middle = (low + high) >>> 1;
-            if (lastRenderFrame.measureTextWidth(text.substring(0, middle), false) < localX) {
+            if (lastRenderFrame.measureTextWidth(text.substring(0, middle), false, TextSize.COMPACT) < localX) {
                 low = middle + 1;
             } else {
                 high = middle;
@@ -333,8 +364,8 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
             return 0;
         }
         int before = text.offsetByCodePoints(after, -1);
-        float afterGap = lastRenderFrame.measureTextWidth(text.substring(0, after), false) - localX;
-        float beforeGap = localX - lastRenderFrame.measureTextWidth(text.substring(0, before), false);
+        float afterGap = lastRenderFrame.measureTextWidth(text.substring(0, after), false, TextSize.COMPACT) - localX;
+        float beforeGap = localX - lastRenderFrame.measureTextWidth(text.substring(0, before), false, TextSize.COMPACT);
         return afterGap < beforeGap ? after : before;
     }
 }

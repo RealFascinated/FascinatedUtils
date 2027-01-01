@@ -18,7 +18,6 @@ import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
-import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
@@ -169,7 +168,6 @@ public class ModuleGridTab implements SettingsTab {
                     .top(TILE_ICON_TOP + TILE_ICON_SIZE + TILE_NAME_GAP));
 
             ButtonNode options = new ButtonNode(() -> translator.translate("alumite.setting.shell.module_options").toUpperCase(Locale.ROOT))
-                    .setCornerMask(RectCornerRoundMask.TOP)
                     .setOnPress(() -> openModuleDetail(module));
             options.size(tileWidth, SettingsLayout.CONTROL_HEIGHT).left(0).bottom(SettingsLayout.CONTROL_HEIGHT);
             content.addChild(options);
@@ -177,8 +175,7 @@ public class ModuleGridTab implements SettingsTab {
             // Enabled is a solid green bar, disabled a solid red one.
             ButtonNode status = new ButtonNode(() -> translator.translate(module.isEnabled()
                     ? "alumite.setting.shell.widget_state.enabled" : "alumite.setting.shell.widget_state.disabled").toUpperCase(Locale.ROOT))
-                    .setCornerMask(RectCornerRoundMask.BOTTOM)
-                    .setVariant(() -> module.isEnabled() ? ButtonNode.ButtonVariant.SUCCESS : ButtonNode.ButtonVariant.DANGER)
+                    .setVariant(() -> module.isEnabled() ? ButtonNode.ButtonVariant.PRIMARY : ButtonNode.ButtonVariant.DANGER)
                     .setOnPress(() -> {
                         module.setEnabled(!module.isEnabled());
                         module.markUsed();

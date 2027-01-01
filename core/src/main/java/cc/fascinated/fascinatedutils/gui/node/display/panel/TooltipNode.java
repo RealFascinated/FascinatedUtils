@@ -41,7 +41,7 @@ public class TooltipNode extends PositionedNode<TooltipNode> {
     @Override
     protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
         UiTheme theme = renderFrame.theme();
-        renderFrame.drawRoundedRectFrame(bounds().positionX(), bounds().positionY(), bounds().width(), bounds().height(), UiMetrics.RADIUS, theme.borderSubtle(), theme.surfaceRaised(), 1);
+        renderFrame.drawRoundedRectFrame(bounds().positionX(), bounds().positionY(), bounds().width(), bounds().height(), UiMetrics.RADIUS, theme.panelBorder(), theme.popupFill(), 1);
         renderFrame.drawText(text, bounds().positionX() + PADDING, bounds().positionY() + PADDING, theme.textPrimary(), false, false);
     }
 }
