@@ -25,6 +25,9 @@ import java.util.function.DoubleSupplier;
  * arranges box and content at that position in unscaled canvas pixels. Drawing scales the whole subtree about the
  * panel's top-left corner. The node's own {@link #bounds()} are the scaled rectangle on the canvas.
  *
+ * <p>Content is always measured and drawn in the vanilla font, so a panel is the same size in the HUD editor, whose
+ * screen uses the mod's GUI font, as it is in game.
+ *
  * <p>The node lays itself out every frame instead of using measure and arrange change tracking, because its size
  * feeds back into the panel state that other panels' placement depends on.
  */
@@ -80,9 +83,12 @@ public class HudPanelNode extends AlphaNode {
 
     @Override
     public void layout(AlumiteGuiRenderer renderFrame, int slotX, int slotY, int slotWidth, int slotHeight) {
-        if (!visible()) {
-            return;
+        if (visible()) {
+            renderFrame.withVanillaFont(() -> layoutPanel(renderFrame));
         }
+    }
+
+    private void layoutPanel(AlumiteGuiRenderer renderFrame) {
         MeasuredSize contentSize = content == null ? null : content.measure(renderFrame, UNBOUNDED, UNBOUNDED);
         int contentWidth = contentSize == null ? 0 : contentSize.width();
         int contentHeight = contentSize == null ? 0 : contentSize.height();
@@ -124,7 +130,7 @@ public class HudPanelNode extends AlphaNode {
             renderFrame.pushTranslate(-originX, -originY);
         }
         try {
-            super.render(renderFrame, deltaSeconds);
+            renderFrame.withVanillaFont(() -> super.render(renderFrame, deltaSeconds));
         }
         finally {
             if (scaled) {

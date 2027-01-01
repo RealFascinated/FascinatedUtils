@@ -386,6 +386,22 @@ public class AlumiteGuiRenderer {
     }
 
     /**
+     * Runs an action with literal text measured and drawn in the vanilla font, then returns to the current font.
+     *
+     * @param action the layout or drawing to run
+     */
+    public void withVanillaFont(Runnable action) {
+        boolean previousGuiFont = guiFont;
+        guiFont = false;
+        try {
+            action.run();
+        }
+        finally {
+            guiFont = previousGuiFont;
+        }
+    }
+
+    /**
      * Height of one line at a {@link TextSize}.
      *
      * @param textSize the size relative to body text
