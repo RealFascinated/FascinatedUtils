@@ -27,6 +27,7 @@ public class AlumiteGuiRenderer {
     private static final TextLineLayout GUI_FONT_WRAPPED_LINES = new TextLineLayout();
     private static final TextLineLayout VANILLA_FONT_WRAPPED_LINES = new TextLineLayout();
     private static final int INITIAL_STACK_DEPTH = 8;
+    private static final int OPAQUE_WHITE_ARGB = 0xFFFFFFFF;
     private static final int CLIP_FLOATS = 4;
     private GuiCanvas canvas;
     private boolean guiFont;
@@ -344,6 +345,19 @@ public class AlumiteGuiRenderer {
 
     public void drawTexture(TextureRef textureId, float positionX, float positionY, float width, float height, int tintArgb) {
         canvas.texture(textureId, positionX, positionY, width, height, withAlpha(tintArgb));
+    }
+
+    /**
+     * Draws the blurred frame behind a rounded rectangle, at the current alpha.
+     *
+     * @param positionX the left edge in local units
+     * @param positionY the top edge in local units
+     * @param width the width in local units
+     * @param height the height in local units
+     * @param cornerRadius the corner radius in local units
+     */
+    public void drawBackdrop(float positionX, float positionY, float width, float height, float cornerRadius) {
+        canvas.backdrop(positionX, positionY, width, height, cornerRadius, withAlpha(OPAQUE_WHITE_ARGB));
     }
 
     public void drawRoundedTexture(TextureRef textureId, float positionX, float positionY, float width, float height, float cornerRadius, int tintArgb, float textureU0, float textureV0, float textureU1, float textureV1) {

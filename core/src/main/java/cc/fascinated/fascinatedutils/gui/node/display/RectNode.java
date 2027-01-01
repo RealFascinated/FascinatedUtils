@@ -13,6 +13,7 @@ public class RectNode extends PositionedNode<RectNode> {
     private ToIntFunction<UiTheme> borderResolver;
     private int borderThickness = 1;
     private int cornerRadius = 0;
+    private boolean backdrop;
 
     public RectNode setFillArgb(int argb) {
         fillResolver = theme -> argb;
@@ -41,6 +42,17 @@ public class RectNode extends PositionedNode<RectNode> {
 
     public RectNode setCornerRadius(int cornerRadius) {
         this.cornerRadius = Math.max(0, cornerRadius);
+        return this;
+    }
+
+    /**
+     * Turns on the blurred backdrop behind this box, drawn before its fill so a translucent fill reads as glass.
+     *
+     * @param enabled whether the box blurs what is behind it
+     * @return this node
+     */
+    public RectNode setBackdrop(boolean enabled) {
+        this.backdrop = enabled;
         return this;
     }
 
@@ -80,6 +92,9 @@ public class RectNode extends PositionedNode<RectNode> {
         UiTheme theme = renderFrame.theme();
         int fill = fillResolver != null ? fillResolver.applyAsInt(theme) : 0;
         int border = borderResolver != null ? borderResolver.applyAsInt(theme) : 0;
+        if (backdrop) {
+            renderFrame.drawBackdrop(bounds().positionX(), bounds().positionY(), bounds().width(), bounds().height(), cornerRadius);
+        }
         drawBox(renderFrame, bounds().positionX(), bounds().positionY(), bounds().width(), bounds().height(), cornerRadius, fill, border, borderThickness);
     }
 }

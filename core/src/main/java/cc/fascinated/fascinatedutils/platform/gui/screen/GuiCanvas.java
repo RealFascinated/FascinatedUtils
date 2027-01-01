@@ -104,6 +104,19 @@ public interface GuiCanvas {
                      int cornerMask, float ringStroke);
 
     /**
+     * Draws the blurred frame behind a rounded rectangle, so translucent panels show the world blurred behind them. The
+     * caller draws its own translucent fill over the result.
+     *
+     * @param positionX the left edge in local units
+     * @param positionY the top edge in local units
+     * @param width the width in local units
+     * @param height the height in local units
+     * @param radius the corner radius in local units
+     * @param tint the ARGB tint; its alpha fades the backdrop
+     */
+    void backdrop(float positionX, float positionY, float width, float height, float radius, int tint);
+
+    /**
      * Draws a resolved texture.
      *
      * @param texture the resolved texture to draw

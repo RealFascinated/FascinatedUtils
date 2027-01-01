@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.renderer;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import cc.fascinated.fascinatedutils.renderer.backdrop.BackdropBlur;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.GlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.TextVariant;
 import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
@@ -11,6 +12,7 @@ import cc.fascinated.fascinatedutils.platform.gui.item.ItemIcon;
 import cc.fascinated.fascinatedutils.platform.gui.texture.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -20,6 +22,8 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 
 /**
  * Version-independent GUI draw primitives. Geometry goes through an {@link AbstractMeshRenderer}; text, sprites, items
@@ -289,6 +293,33 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
             return;
         }
         mesh.roundedTexturedRect(linearTextureSetup(texture), positionX, positionY, width, height, cornerRadius, tint, textureU0, textureV0, textureU1, textureV1);
+    }
+
+    /**
+     * Draws the blurred frame behind a rounded rectangle. The blur is requested for this frame, and the texture covers
+     * the rectangle at the frame position it occupies on screen.
+     *
+     * @param positionX    local left
+     * @param positionY    local top
+     * @param width        local width
+     * @param height       local height
+     * @param cornerRadius corner radius
+     * @param tint         packed ARGB tint whose alpha fades the backdrop
+     */
+    @Override
+    public void backdrop(float positionX, float positionY, float width, float height, float cornerRadius, int tint) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0) {
+            return;
+        }
+        BackdropBlur.INSTANCE.request();
+        Matrix3x2f pose = mesh.pose();
+        Vector2f topLeft = pose.transformPosition(positionX, positionY, new Vector2f());
+        Vector2f bottomRight = pose.transformPosition(positionX + width, positionY + height, new Vector2f());
+        Window window = Minecraft.getInstance().getWindow();
+        float guiWidth = window.getGuiScaledWidth();
+        float guiHeight = window.getGuiScaledHeight();
+        mesh.roundedTexturedRect(BackdropBlur.INSTANCE.textureSetup(), positionX, positionY, width, height, cornerRadius, tint,
+            topLeft.x / guiWidth, 1f - topLeft.y / guiHeight, bottomRight.x / guiWidth, 1f - bottomRight.y / guiHeight);
     }
 
     /**
