@@ -149,7 +149,7 @@ public class ModuleGridTab implements SettingsTab {
     }
 
     /**
-     * Builds one category filter chip. The selected chip gets a tinted fill and bold text; the others are plain text.
+     * Builds one category filter chip. The selected chip gets a tinted fill; the others are plain text.
      *
      * @param label supplies the chip text
      * @param category the category the chip filters by, or {@code null} for all modules

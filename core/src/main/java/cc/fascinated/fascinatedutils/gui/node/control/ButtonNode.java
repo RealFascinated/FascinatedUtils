@@ -190,7 +190,7 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
      */
     public int minimumWidth(AlumiteGuiRenderer renderFrame) {
         int iconCount = (leftIcon != null ? 1 : 0) + (rightIcon != null ? 1 : 0);
-        return renderFrame.measureTextWidth(label(), variantSupplier.get() == ButtonVariant.SELECTED, textSize)
+        return renderFrame.measureTextWidth(label(), false, textSize)
                 + iconCount * (iconSize + ICON_GAP) + 2 * horizontalPadding;
     }
 
@@ -214,7 +214,6 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         boolean disabled = isDisabled();
         UiTheme theme = renderFrame.theme();
         ButtonVariant variant = variantSupplier.get();
-        boolean bold = variant == ButtonVariant.SELECTED;
         hoverAnim.target(!disabled && (isHovered() || isFocusVisible()) ? 1f : 0f);
         hoverAnim.tick(deltaSeconds);
         float hover = hoverAnim.value();
@@ -286,7 +285,7 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         if (label.isEmpty()) {
             return;
         }
-        int textWidth = renderFrame.measureTextWidth(label, bold, textSize);
+        int textWidth = renderFrame.measureTextWidth(label, false, textSize);
         int leftTextInset = leftIcon != null ? horizontalPadding + iconSize + ICON_GAP : 0;
         int textAreaWidth = Math.max(0, width - leftTextInset);
         int textX;
@@ -297,6 +296,6 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         } else {
             textX = positionX + (textAreaWidth - textWidth) / 2;
         }
-        renderFrame.drawText(label, textX, positionY + (height - renderFrame.fontHeight(textSize)) / 2, textColor, false, bold, textSize);
+        renderFrame.drawText(label, textX, positionY + (height - renderFrame.fontHeight(textSize)) / 2, textColor, false, false, textSize);
     }
 }
