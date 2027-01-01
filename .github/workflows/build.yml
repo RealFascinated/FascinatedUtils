@@ -5,9 +5,20 @@ permissions:
 
 on:
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   push:
     branches:
       - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+# A newer PR update cancels the older run of the same ref. Runs on main get a group per commit, so none is cancelled or dropped while queued.
+concurrency:
+  group: build-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   prepare:
@@ -50,7 +61,12 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "25"
-          cache: gradle
+
+      # Basic provider: the v6 default (enhanced) uses the proprietary gradle-actions-caching library.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Build and verify
         run: >-
