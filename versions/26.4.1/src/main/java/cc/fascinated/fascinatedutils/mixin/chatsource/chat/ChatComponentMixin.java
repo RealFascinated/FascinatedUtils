@@ -69,11 +69,6 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
     }
 
     @Override
-    public void alumite$refreshTrimmedMessages() {
-        refreshTrimmedMessages();
-    }
-
-    @Override
     public void alumite$removeNewestMessage() {
         GuiMessage newest = allMessages.removeFirst();
         // The newest message's wrapped lines sit at the front, so only those are dropped instead of re-wrapping the whole chat.

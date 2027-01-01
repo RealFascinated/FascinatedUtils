@@ -17,8 +17,6 @@ public interface ChatComponentAccess {
      */
     List<GuiMessage> alumite$getAllMessages();
 
-    void alumite$refreshTrimmedMessages();
-
     /**
      * Removes the newest stored message and its wrapped lines from the visible chat, without re-wrapping older messages.
      */

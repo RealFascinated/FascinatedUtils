@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.waypoint;
 
-import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
