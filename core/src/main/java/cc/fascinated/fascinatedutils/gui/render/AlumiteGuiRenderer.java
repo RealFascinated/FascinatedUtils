@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.texture.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.gui.core.TextLineLayout;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
@@ -288,6 +289,29 @@ public class AlumiteGuiRenderer {
     }
 
     /**
+     * Draws text at a {@link TextSize}. Body size draws unscaled; any other size scales the whole run about its origin,
+     * which is rounded to whole logical pixels first.
+     *
+     * @param text      the text to draw
+     * @param positionX left origin in logical pixels
+     * @param positionY layout line top in logical pixels
+     * @param argbColor packed ARGB text color
+     * @param shadow    whether to draw vanilla text shadow
+     * @param bold      whether the text is bold
+     * @param textSize  the size relative to body text
+     */
+    public void drawText(String text, float positionX, float positionY, int argbColor, boolean shadow, boolean bold, TextSize textSize) {
+        if (textSize == TextSize.BODY) {
+            drawText(text, positionX, positionY, argbColor, shadow, bold);
+            return;
+        }
+        float scale = textSize.getScale();
+        pushTransform(Math.round(positionX), Math.round(positionY), scale, scale);
+        drawText(text, 0, 0, argbColor, shadow, bold);
+        popTransform();
+    }
+
+    /**
      * Draws a prepared {@link TextLine} with the current text alpha applied.
      *
      * @param text      rich text to draw
@@ -310,6 +334,18 @@ public class AlumiteGuiRenderer {
      */
     public int measureTextWidth(String text, boolean bold) {
         return textService.width(text, bold, guiFont);
+    }
+
+    /**
+     * Measures plain text width at a {@link TextSize}, rounded up so the scaled run never overlaps what follows it.
+     *
+     * @param text     the text to measure
+     * @param bold     whether the text is measured bold
+     * @param textSize the size relative to body text
+     * @return the width in logical pixels
+     */
+    public int measureTextWidth(String text, boolean bold, TextSize textSize) {
+        return (int) Math.ceil(measureTextWidth(text, bold) * textSize.getScale());
     }
 
     public int measureTextWidth(TextLine text) {
@@ -339,8 +375,23 @@ public class AlumiteGuiRenderer {
         return layout.wrapLines(text, maxWidth, bold, maxLines, line -> textService.width(line, bold, guiFont));
     }
 
+    /**
+     * Height of one line of body text.
+     *
+     * @return the line height in logical pixels
+     */
     public int fontHeight() {
-        return textService.lineHeight();
+        return fontHeight(TextSize.BODY);
+    }
+
+    /**
+     * Height of one line at a {@link TextSize}.
+     *
+     * @param textSize the size relative to body text
+     * @return the line height in logical pixels
+     */
+    public int fontHeight(TextSize textSize) {
+        return Math.round(textService.lineHeight(guiFont) * textSize.getScale());
     }
 
     public void drawTexture(TextureRef textureId, float positionX, float positionY, float width, float height, int tintArgb) {

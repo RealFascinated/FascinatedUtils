@@ -65,7 +65,7 @@ public class ScoreboardHudPanel extends HudPanel {
             TextLine score = hideScores || row.score().plain().isEmpty() ? null : row.score();
             nodeRows.add(new SidebarNode.Row(row.name(), score));
         }
-        SidebarNode node = new SidebarNode(sidebar.title(), nodeRows, valueSeparator, textService.lineHeight(), context.textShadow());
+        SidebarNode node = new SidebarNode(sidebar.title(), nodeRows, valueSeparator, textService.lineHeight(false), context.textShadow());
         if (node.advanceWidth() <= 0) {
             context.chrome(false);
         }

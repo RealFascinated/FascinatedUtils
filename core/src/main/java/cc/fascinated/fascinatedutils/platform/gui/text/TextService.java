@@ -35,9 +35,10 @@ public interface TextService {
     /**
      * Reads the height of a single line.
      *
+     * @param guiFont whether the line is set in the mod's GUI font rather than the vanilla font
      * @return the height in GUI units
      */
-    int lineHeight();
+    int lineHeight(boolean guiFont);
 
     /**
      * Discards cached text layouts and measurements.

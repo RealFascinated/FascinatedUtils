@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.renderer;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import cc.fascinated.fascinatedutils.renderer.text.atlas.AbstractGlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.backdrop.BackdropBlur;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.GlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.TextVariant;
@@ -37,6 +38,10 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
     private static final int ITEM_BAR_BACKGROUND = 0xFF000000;
     private static final int ITEM_COOLDOWN_OVERLAY = 0x7FFFFFFF;
+    /**
+     * Distance from the vanilla layout line top down to its baseline, in local units before any scale.
+     */
+    private static final float VANILLA_BASELINE_OFFSET = 8f;
     /**
      * Alpha multiplier captured by {@code GuiItemRenderState} instances created right now. Only non-default between
      * the set and reset around an item submission in this class.
@@ -210,14 +215,20 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
         if (isTextInvisible(color)) {
             return;
         }
-        if (guiFont) {
-            GlyphAtlas atlas = GlyphAtlas.get(bold);
-            if (atlas.canRender(text)) {
-                atlas.draw(mesh, text, positionX, positionY, color);
-                return;
-            }
+        if (!guiFont) {
+            drawSequence(textService.literalSequence(TextVariant.of(false, bold), text), positionX, positionY, color, shadow);
+            return;
         }
-        drawSequence(textService.literalSequence(TextVariant.of(guiFont, bold), text), positionX, positionY, color, shadow);
+        GlyphAtlas atlas = GlyphAtlas.get(bold);
+        if (atlas.canRender(text)) {
+            atlas.draw(mesh, text, positionX, positionY, color);
+            return;
+        }
+        // The vanilla sequence is drawn at the atlas size, moving it so its baseline lands on the atlas baseline.
+        float translateY = Math.round(positionY) + AbstractGlyphAtlas.BASELINE_OFFSET - VANILLA_BASELINE_OFFSET * AbstractGlyphAtlas.VANILLA_FALLBACK_SCALE;
+        pushTransform(Math.round(positionX), translateY, AbstractGlyphAtlas.VANILLA_FALLBACK_SCALE, AbstractGlyphAtlas.VANILLA_FALLBACK_SCALE);
+        drawSequence(textService.literalSequence(TextVariant.of(true, bold), text), 0, 0, color, shadow);
+        popTransform();
     }
 
     @Override

@@ -35,15 +35,30 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public abstract class AbstractGlyphAtlas {
+    /**
+     * Height of one GUI font line, in logical pixels. Larger than the glyph em so accents and descenders have room.
+     */
+    public static final int LINE_HEIGHT = 16;
+    /**
+     * Distance from the layout line top down to the text baseline, in logical pixels.
+     */
+    public static final float BASELINE_OFFSET = 13f;
+    /**
+     * Scale that takes the vanilla font sequence up to the GUI font size when the atlas cannot draw a string.
+     */
+    public static final float VANILLA_FALLBACK_SCALE = 1.5f;
     private static final int ATLAS_SIZE = 1024;
-    private static final float EM_LOGICAL_PX = 10f;
-    private static final float TEXELS_PER_LOGICAL_PX = 3f;
-    private static final float BASELINE_OFFSET = 8f;
+    private static final float EM_LOGICAL_PX = 14.4f;
+    private static final float TEXELS_PER_LOGICAL_PX = 2.5f;
     private static final double COVERAGE_GAMMA = 0.8;
-    private static final int[][] RANGES = {{32, 95}, {160, 96}};
+    /**
+     * First code point and length of each baked range: ASCII, Latin-1, and dashes, quotes, bullet and ellipsis.
+     */
+    private static final int[][] RANGES = {{32, 95}, {160, 96}, {0x2013, 20}};
+    private static final int GLYPH_TABLE_SIZE = 0x2027;
 
     private final String resourcePath;
-    private final Glyph[] glyphs = new Glyph[256];
+    private final Glyph[] glyphs = new Glyph[GLYPH_TABLE_SIZE];
     private boolean baked;
     private boolean failed;
     @Nullable

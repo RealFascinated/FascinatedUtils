@@ -60,7 +60,7 @@ public class HudPanelTestFixture {
         }
 
         @Override
-        public int lineHeight() {
+        public int lineHeight(boolean guiFont) {
             return 9;
         }
 
