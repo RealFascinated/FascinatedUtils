@@ -16,7 +16,6 @@ public enum ModUiTextures {
     BOLT("ui/bolt"),
     BULB("ui/bulb"),
     CALENDAR("ui/calendar"),
-    CHECK("ui/check"),
     CHEVRON_DOWN("ui/chevron-down"),
     CHEVRON_LEFT("ui/chevron-left"),
     CHEVRON_RIGHT("ui/chevron-right"),

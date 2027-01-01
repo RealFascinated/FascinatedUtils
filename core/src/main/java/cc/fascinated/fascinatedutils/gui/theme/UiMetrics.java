@@ -110,19 +110,4 @@ public class UiMetrics {
      * Corner radius of toasts.
      */
     public static final int TOAST_RADIUS = 8;
-
-    /**
-     * Height of card title bars and footers; leaves {@link #SPACE_XS} around a control on every side.
-     */
-    public static final int HEADER_HEIGHT = CONTROL_HEIGHT + 2 * SPACE_XS;
-
-    /**
-     * Corner radius of checkboxes.
-     */
-    public static final int CHECKBOX_RADIUS = 4;
-
-    /**
-     * Inset of card content from the card edge.
-     */
-    public static final int CARD_INSET = 12;
 }
