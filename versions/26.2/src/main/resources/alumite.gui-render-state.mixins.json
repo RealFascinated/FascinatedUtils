@@ -7,7 +7,6 @@
 		"gui.state.GuiItemRenderStateMixin",
 		"gui.renderer.GuiSpriteBlitInvoker",
 		"gui.renderer.GuiRendererMixin",
-		"gui.state.GuiRenderStateMixin",
 		"blur.ScreenMixin",
 		"inventorytweaks.GuiGraphicsExtractorTooltipInvoker",
 		"worldsize.WorldListEntryMixin"

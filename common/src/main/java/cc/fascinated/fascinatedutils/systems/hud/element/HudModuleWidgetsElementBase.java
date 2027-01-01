@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.hud.element;
 
-import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiScreens;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
@@ -48,13 +47,6 @@ public abstract class HudModuleWidgetsElementBase<G> {
     protected abstract void rebindCanvas(G graphics);
 
     /**
-     * Opens a new render stratum on the graphics, so the HUD's submissions draw above or below the world in order.
-     *
-     * @param graphics the graphics of the current frame
-     */
-    protected abstract void nextStratum(G graphics);
-
-    /**
      * Draws the module widgets for one frame, unless the debug options screen, edit mode or the debug overlay hides them.
      *
      * @param graphics             the graphics of the current frame
@@ -78,15 +70,8 @@ public abstract class HudModuleWidgetsElementBase<G> {
         }
         float canvasWidth = HudLayoutCanvas.width(uiScale);
         float canvasHeight = HudLayoutCanvas.height(uiScale);
-        HudFrameProfiler hudProfiler = HudFrameProfiler.INSTANCE;
         rebindCanvas(graphics);
-        if (hudProfiler.beginFrame()) {
-            nextStratum(graphics);
-        }
-        long renderNanos = hudManager.renderHud(canvas, canvasWidth, canvasHeight, Math.clamp(deltaSeconds, 0f, 1f));
-        if (hudProfiler.endSubmit(renderNanos)) {
-            nextStratum(graphics);
-        }
+        hudManager.renderHud(canvas, canvasWidth, canvasHeight, Math.clamp(deltaSeconds, 0f, 1f));
         profiler.pop();
     }
 }

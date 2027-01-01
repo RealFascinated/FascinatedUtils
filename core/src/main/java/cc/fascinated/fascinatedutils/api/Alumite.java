@@ -29,8 +29,15 @@ public class Alumite {
         this.http = new AlumiteHttpClient(httpClient, AlumiteEnvironment.userAgent(buildInfo), Constants.GSON, authManager::accessToken, authManager::tryRefreshActive);
     }
 
-    public RefreshResponseDTO refreshTokens(String refreshToken) {
-        return http.post("/auth/refresh").unauthenticated().body(new RefreshRequestDTO(refreshToken)).execute(RefreshResponseDTO.class);
+    /**
+     * Redeems a refresh token. A retry id lets the server recognise a replay of a refresh whose response was lost.
+     *
+     * @param refreshToken the refresh token to redeem
+     * @param retryId the id this refresh and its retries are sent with
+     * @return the new token pair
+     */
+    public RefreshResponseDTO refreshTokens(String refreshToken, String retryId) {
+        return http.post("/auth/refresh").unauthenticated().body(new RefreshRequestDTO(refreshToken, retryId)).execute(RefreshResponseDTO.class);
     }
 
     public ChallengeResponseDTO requestChallenge() {

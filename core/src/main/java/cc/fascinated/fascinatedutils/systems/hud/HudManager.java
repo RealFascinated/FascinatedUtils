@@ -124,13 +124,10 @@ public class HudManager {
      * @param canvasWidth  HUD canvas width in UI pixels
      * @param canvasHeight HUD canvas height in UI pixels
      * @param deltaSeconds real seconds since the previous frame
-     * @return the nanoseconds spent drawing, for the HUD render profiler
      */
-    public long renderHud(GuiCanvas canvas, float canvasWidth, float canvasHeight, float deltaSeconds) {
-        long renderStart = System.nanoTime();
+    public void renderHud(GuiCanvas canvas, float canvasWidth, float canvasHeight, float deltaSeconds) {
         frameDeltaSeconds = deltaSeconds;
         overlay.render(canvas, canvasWidth, canvasHeight, 0f, 0f, deltaSeconds);
-        return System.nanoTime() - renderStart;
     }
 
     /**

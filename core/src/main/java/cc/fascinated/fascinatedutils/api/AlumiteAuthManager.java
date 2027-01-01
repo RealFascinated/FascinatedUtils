@@ -8,7 +8,9 @@ import cc.fascinated.fascinatedutils.api.auth.json.VerifyResponseDTO;
 import cc.fascinated.fascinatedutils.platform.client.session.SessionService;
 import lombok.extern.slf4j.Slf4j;
 
+import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -19,6 +21,7 @@ class AlumiteAuthManager {
 
     private static final int MAX_NETWORK_ATTEMPTS = 3;
     private static final long NETWORK_BACKOFF_MS = 1_000L;
+    private static final SecureRandom RETRY_ID_RANDOM = new SecureRandom();
 
     record SessionState(String accountKey, String accessToken, String refreshToken) {}
 
@@ -119,7 +122,8 @@ class AlumiteAuthManager {
                 return active.accessToken() != null ? RefreshOutcome.REFRESHED : RefreshOutcome.TRANSIENT_FAILURE;
             }
             try {
-                RefreshResponseDTO refreshResponse = withNetworkRetry(() -> alumite.refreshTokens(refreshToken));
+                String retryId = retryIdFor(accountKey, refreshToken);
+                RefreshResponseDTO refreshResponse = withNetworkRetry(() -> alumite.refreshTokens(refreshToken, retryId));
                 session.set(new SessionState(accountKey, refreshResponse.accessToken(), refreshResponse.refreshToken()));
                 tokenStore.save(accountKey, refreshResponse.refreshToken(), refreshResponse.accessToken(), refreshResponse.accessExpiresAt());
                 scheduleTokenRefresh(refreshResponse.accessExpiresAt());
@@ -141,6 +145,36 @@ class AlumiteAuthManager {
                 return RefreshOutcome.REJECTED;
             }
         }
+    }
+
+    /**
+     * Returns the retry id for redeeming a refresh token. The id already stored for that token is reused, so a retry
+     * after a lost response or after a restart reaches the server with the id it already saw. A new id is written to
+     * disk before the refresh is sent.
+     *
+     * @param accountKey the account the session belongs to
+     * @param refreshToken the refresh token about to be redeemed
+     * @return the retry id to send with the refresh
+     */
+    private String retryIdFor(String accountKey, String refreshToken) {
+        AlumiteTokenStore.StoredSession stored = tokenStore.load(accountKey);
+        if (stored != null && refreshToken.equals(stored.refreshToken()) && stored.retryId() != null) {
+            return stored.retryId();
+        }
+        String retryId = newRetryId();
+        tokenStore.saveRetryId(accountKey, refreshToken, retryId);
+        return retryId;
+    }
+
+    /**
+     * Creates a random 256-bit retry id.
+     *
+     * @return the retry id, base64url encoded without padding
+     */
+    private static String newRetryId() {
+        byte[] bytes = new byte[32];
+        RETRY_ID_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     /**

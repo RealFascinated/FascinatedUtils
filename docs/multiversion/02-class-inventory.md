@@ -205,7 +205,6 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 | Class | Current responsibility | Destination | Refactoring | Minecraft deps to remove | New abstractions | Per-version implementation | Depends on | Phase |
 |---|---|---|---|---|---|---|---|---|
 | AlumiteDebugScreenEntry | Alumite Debug Screen Entry (from name) | mc/draw-extractor | Vanilla debug screen / GuiRenderState internals | none (stays Minecraft-side) | - | `mc/draw-extractor`; other flavour: P5 26.4.1, P8 1.21.11 | - | P4 |
-| HudFrameProfiler | Measures what the HUD really costs, beyond the time spent building it. | mc/draw-extractor | Vanilla debug screen / GuiRenderState internals | none (stays Minecraft-side) | - | `mc/draw-extractor`; other flavour: P5 26.4.1, P8 1.21.11 | - | P4 |
 
 ### debug.perf
 
@@ -750,7 +749,7 @@ Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) sect
 | ModuleHudState | Module Hud State (from name) | core | move unchanged | none (transitive only) | - | none | P3/S3 | P3, P4 |
 | HudElementRegistrar | Registers the mod's HUD elements with Fabric's HUD element registry. | mc/draw-extractor | Fabric HUD registry | none (stays Minecraft-side) | - | `mc/draw-extractor`; other flavour: P5 26.4.1, P8 1.21.11 | - | P4 |
 | HudModuleWidgetsElement | Hud Module Widgets Element (from name) | mc/draw-extractor | Calls `HudManager.render(canvas, w, h, dt)`; `gui.screen()` does not exist on 26.1.2; ask through a platform contract | none (stays Minecraft-side) | - | `mc/draw-extractor`; other flavour: P5 26.4.1, P8 1.21.11 | P3/C5 | P3, P4 |
-| HudManager | Hud Manager (from name) | core | Takes `GuiCanvas`; debug-overlay and current-screen checks via `ClientView` | Minecraft, Gui, GuiGraphicsExtractor, DebugScreenEntryList, Screen, GuiRenderState | `UiScreen`/`Screens`, `GuiCanvas`, `ClientView` | none | P3/C5; P3 invert HudFrameProfiler | P3, P4 |
+| HudManager | Hud Manager (from name) | core | Takes `GuiCanvas`; debug-overlay and current-screen checks via `ClientView` | Minecraft, Gui, GuiGraphicsExtractor, DebugScreenEntryList, Screen, GuiRenderState | `UiScreen`/`Screens`, `GuiCanvas`, `ClientView` | none | P3/C5 | P3, P4 |
 | HudWidgetAppearanceBuilders | Hud Widget Appearance Builders (from name) | core | `Translator` | I18n, Language | `Translator` | none | P3/C2 | P3, P4 |
 
 ### systems.hud.anchor
@@ -977,8 +976,7 @@ Mixin rows are summarised here; compatibility and validation are in [03-mixin-ma
 | fullbright.LightmapRenderStateExtractorMixin | Hooks LightmapRenderState, LightmapRenderStateExtractor; calls FullbrightModule, ModuleRegistry, SliderSetting | mc/render-submit | keep | none (stays Minecraft-side) | - | P8: 1.21.11 (`LightTexture.updateLightTexture`) | P3 hooks | P4, P8 |
 | gui.ContainerEventHandlerMixin | Hooks ContainerEventHandler, MouseButtonEvent, PauseScreen; calls ActionsOverlay | deleted (P3) | replace with `ScreenMouseEvents.allowMouseClick/Release` on `PauseScreen` | none (stays Minecraft-side) | - | none (Fabric event) | P3 hooks | P3 |
 | gui.GuiItemRenderStateMixin | Hooks GuiItemRenderState; calls GuiItemRenderStateAlpha, Renderer2D | mc/gui-render-state | keep | none (stays Minecraft-side) | - | P8: 1.21.11 (package rename) | P3 hooks | P4, P8 |
-| gui.GuiRenderStateMixin | Hooks BlitRenderState, GuiElementRenderState, GuiItemRenderState, GuiRenderState +2; calls HudFrameProfiler | mc/gui-render-state | keep; profiler only | none (stays Minecraft-side) | - | P8: 1.21.11 (package rename, re-check synthetic lambda) | P3 hooks | P4, P8 |
-| gui.GuiRendererMixin | Hooks GuiElementRenderState, GuiItemAtlas, GuiItemRenderState, GuiRenderer +6; calls GuiItemRenderStateAlpha, HudFrameProfiler, PerfProbe | versions/26.3 | split: item-alpha `@ModifyArg` (needed) from `HudFrameProfiler` hooks (debug) | none (stays Minecraft-side) | - | P5: 26.4.1; P6: 26.2; P7: 26.1.2; P8: 1.21.11 (each differs) | P3 hooks | P3, P4, P5, P6, P7, P8 |
+| gui.GuiRendererMixin | Hooks GuiElementRenderState, GuiItemAtlas, GuiItemRenderState, GuiRenderer +6; calls GuiItemRenderStateAlpha, PerfProbe | versions/26.3 | item-alpha `@ModifyArg` only (HUD profiler hooks removed) | none (stays Minecraft-side) | - | P5: 26.4.1; P6: 26.2; P7: 26.1.2; P8: 1.21.11 (each differs) | P3 hooks | P3, P4, P5, P6, P7, P8 |
 | gui.JoinMultiplayerScreenMixin | Hooks Gui, JoinMultiplayerScreen, LocalPlayer, Minecraft +1 | mc/common | keep; P3: close through `Screens` instead of `gui.setScreen` (†) | none (stays Minecraft-side) | - | none | P3 hooks | P3, P4 |
 | input.MouseHandlerMixin | Hooks InputConstants, Minecraft, MouseButtonInfo, MouseHandler +1; calls FascinatedEventBus, FreelookModule, ICancellable, Module, ModuleRegistry, MouseClickEvent, MouseScrollEvent, UiOverlays, ZoomModule | mc/common | keep; translate to `PointerButton` at the boundary, turn scaling in core | none (stays Minecraft-side) | - | none | P3 hooks | P3, P4 |
 | interaction.MultiPlayerGameModeMixin | Hooks BlockPos, Entity, EntityHitResult, InteractionHand +3; calls ModuleRegistry, MultiPlayerGameModeAccess, ReachWidget | mc/common | reach to `AttackEntityCallback`/`UseEntityCallback`; shadow to `@Accessor` (1.21.11 unverified) | none (stays Minecraft-side) | - | none | P3 hooks | P3, P4 |

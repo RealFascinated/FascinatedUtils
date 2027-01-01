@@ -5,6 +5,7 @@ import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
 import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 
 /**
@@ -135,6 +136,24 @@ public abstract class AbstractMinecraftInput {
      */
     public UiEvent.PointerRelease pointerRelease(float pointerX, float pointerY, int button) {
         return new UiEvent.PointerRelease(pointerX, pointerY, pointerButton(button), mouseBinding(button));
+    }
+
+    /**
+     * Checks whether the vanilla sprint key is held, for the flight speed boost. With toggle sprint off, the sprint key mapping's
+     * held state is the physical state, so it is read directly. With toggle sprint on, that state means "toggled", so the bound
+     * key is polled instead.
+     *
+     * @param client the Minecraft client
+     * @return whether the sprint key is held
+     */
+    public static boolean isSprintPhysicallyHeld(Minecraft client) {
+        if (client.options == null) {
+            return false;
+        }
+        if (!client.options.toggleSprint().get()) {
+            return client.options.keySprint.isDown();
+        }
+        return MinecraftInput.isBoundKeyPhysicallyHeld(client.options.keySprint);
     }
 
     /**
