@@ -38,7 +38,6 @@ public abstract class GlobalSettingsUniformMixin {
      *
      * @param width the framebuffer width
      * @param height the framebuffer height
-     * @param glintAlpha the glint alpha
      * @param gameTime the game time in ticks
      * @param deltaTracker the frame's delta tracker, used for the sub-tick time
      * @param menuBlurRadius the vanilla menu blur radius

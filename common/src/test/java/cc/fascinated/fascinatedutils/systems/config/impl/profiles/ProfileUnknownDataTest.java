@@ -426,9 +426,6 @@ class ProfileUnknownDataTest {
 		Assertions.assertEquals(expectedBlock.toJson(), restoredBlock.getValue().toJson());
 	}
 
-	/**
-	 * Test enum for enum settings.
-	 */
 	enum TestMode {
 		FIRST,
 		SECOND

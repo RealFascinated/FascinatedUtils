@@ -156,7 +156,6 @@ public class WaypointLabelLayer {
             double relativeY = (waypoint.getY() + 1.8) - cameraPosition.y;
             double relativeZ = waypoint.getZ() - cameraPosition.z;
 
-            // Transform world-relative position into camera space
             Vector3f cameraSpacePosition = new Vector3f((float) relativeX, (float) relativeY, (float) relativeZ);
             inverseCameraRotation.transform(cameraSpacePosition);
 

@@ -99,7 +99,6 @@ public class ScreenshotViewerScreen extends UiScreen {
                 .height(12)
                 .setTextAlign(0.5f, 0.5f));
 
-        // Screenshot image
         PositionedNode<?> imageArea = new PositionedNode<>()
                 .left(PADDING)
                 .right(PADDING)
@@ -112,7 +111,6 @@ public class ScreenshotViewerScreen extends UiScreen {
                 .setFit(TextureNode.FitMode.CONTAIN)
                 .full());
 
-        // Bottom bar
         PositionedNode<?> barRow = new PositionedNode<>()
                 .left(PADDING)
                 .right(PADDING)

@@ -20,7 +20,7 @@ public class HeldItemRendererMixin {
     private static final HeldItemZoomHooks ALUMITE$HELD_ITEM_ZOOM = new HeldItemZoomHooks();
 
     /**
-     * Cancels the hand submission when a {@link FirstPersonHeldItemRenderEvent} is cancelled by a listener.
+     * Cancels the hand submission when the zoom state hides the held item.
      *
      * @param frameInterp the partial tick of the frame
      * @param poseStack the pose stack the hands are drawn with

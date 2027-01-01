@@ -86,7 +86,7 @@ public class MinecraftTargetProbe implements TargetProbe {
             Entity entity = entityHit.getEntity();
             float health = entity instanceof LivingEntity livingEntity ? livingEntity.getHealth() : 0f;
             float maxHealth = entity instanceof LivingEntity livingEntity ? livingEntity.getMaxHealth() : 0f;
-            // The name and extension lines are compared every frame, as the Wawla panel did before this probe cached them, so a renamed entity or new extension state rebuilds the content.
+            // Name and extension lines can change without a health change, so they are compared every frame and a change rebuilds the content.
             String displayName = entity.getName().getString();
             List<String> subtitles = wawlaExtensions.entitySubtitles(entity);
             if (contentKey != entity || Float.compare(contentHealth, health) != 0 || Float.compare(contentMaxHealth, maxHealth) != 0
