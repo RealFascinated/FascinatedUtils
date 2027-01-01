@@ -140,10 +140,20 @@ public class CreateEditWaypointScreen extends UiScreen {
         UiState<Double> zState = stateStore.state("waypoint.create.z", initialZ);
         UiState<SettingColor> colorState = stateStore.state("waypoint.create.color", initialColor);
 
-        TextInputNode<String> nameInput = new TextInputNode<>(TextParser.STRING, textInput).setMaxLength(MAX_NAME_LENGTH).setOnChange(nameState::set).setValue(nameState.get());
-        TextInputNode<Double> xInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(xState::set).setValue(xState.get());
-        TextInputNode<Double> yInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(yState::set).setValue(yState.get());
-        TextInputNode<Double> zInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(zState::set).setValue(zState.get());
+        // Enter in any input and the Save button share one action, so both follow the same savable rule.
+        Runnable saveIfSavable = () -> {
+            if (isSavable(nameState.get(), xState.get(), zState.get())) {
+                save(nameState.get().trim(), xState.get(), Math.clamp(yState.get(), minY, maxY), zState.get(), colorState.get());
+            }
+        };
+        TextInputNode<String> nameInput = new TextInputNode<>(TextParser.STRING, textInput).setMaxLength(MAX_NAME_LENGTH).setOnChange(nameState::set).setValue(nameState.get())
+                .setOnSubmit(ignored -> saveIfSavable.run());
+        TextInputNode<Double> xInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(xState::set).setValue(xState.get())
+                .setOnSubmit(ignored -> saveIfSavable.run());
+        TextInputNode<Double> yInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(yState::set).setValue(yState.get())
+                .setOnSubmit(ignored -> saveIfSavable.run());
+        TextInputNode<Double> zInput = new TextInputNode<>(TextParser.DOUBLE, textInput).setOnChange(zState::set).setValue(zState.get())
+                .setOnSubmit(ignored -> saveIfSavable.run());
 
         PositionedNode<?> colorRow = new PositionedNode<>().fullWidth().height(INPUT_HEIGHT);
         colorRow.addChild(new ColorField(() -> colorState.get().getResolvedArgb(),
@@ -188,7 +198,7 @@ public class CreateEditWaypointScreen extends UiScreen {
                 .setLabel(translator.translate("alumite.waypoints.save"))
                 .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                 .setDisabled(() -> !isSavable(nameState.get(), xState.get(), zState.get()))
-                .setOnPress(() -> save(nameState.get().trim(), xState.get(), Math.clamp(yState.get(), minY, maxY), zState.get(), colorState.get())));
+                .setOnPress(saveIfSavable));
         card.addChild(footer);
 
         PositionedNode<?> root = new PositionedNode<>().full();

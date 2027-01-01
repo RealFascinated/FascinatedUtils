@@ -44,6 +44,7 @@ public class TextPromptPopupNode extends DialogPopupNode<TextPromptPopupNode> {
         setConfirmLabel(confirmLabel);
         setConfirmDisabled(confirmDisabled);
 
+        input.setOnSubmit(ignored -> confirm());
         PositionedNode<?> inputHost = new PositionedNode<>().fullWidth().height(UiMetrics.CONTROL_HEIGHT);
         inputHost.addChild(input);
         TextNode errorNode = new TextNode(() -> errorSupplier.get());

@@ -44,7 +44,7 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
         cancelButton.size(UiMetrics.DIALOG_BUTTON_WIDTH, UiMetrics.CONTROL_HEIGHT);
         confirmButton = new ButtonNode(() -> confirmLabelSupplier.get())
                 .setVariant(ButtonNode.ButtonVariant.PRIMARY)
-                .setOnPress(() -> onConfirm.run());
+                .setOnPress(this::confirm);
         confirmButton.size(UiMetrics.DIALOG_BUTTON_WIDTH, UiMetrics.CONTROL_HEIGHT);
 
         PositionedNode<?> buttonRow = new PositionedNode<>().height(UiMetrics.CONTROL_HEIGHT).rowGap(BUTTON_GAP).right(PADDING).bottom(PADDING);
@@ -137,6 +137,16 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
     public T setOnConfirm(Runnable onConfirm) {
         this.onConfirm = onConfirm == null ? () -> {} : onConfirm;
         return self();
+    }
+
+    /**
+     * Runs the confirm action the same way the confirm button does, and does nothing while confirming is disabled.
+     * Subclasses call this for other triggers such as pressing Enter in an input.
+     */
+    protected void confirm() {
+        if (!confirmButton.isDisabled()) {
+            onConfirm.run();
+        }
     }
 
     /**
