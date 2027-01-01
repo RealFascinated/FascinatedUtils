@@ -12,7 +12,6 @@ import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudHorizontalAlignment;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
-import cc.fascinated.fascinatedutils.systems.modules.Module;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.jspecify.annotations.Nullable;
@@ -67,15 +66,6 @@ public abstract class HudPanel {
      * @return the host module
      */
     public HudHostModule hudHostModule() {
-        return host;
-    }
-
-    /**
-     * Navigation target opened from the HUD editor's settings button.
-     *
-     * @return the module whose settings to open, the host module
-     */
-    public Module hudSettingsNavigationTarget() {
         return host;
     }
 
