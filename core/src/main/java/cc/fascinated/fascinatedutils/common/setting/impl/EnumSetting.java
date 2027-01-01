@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.common.setting.impl;
 
-import cc.fascinated.fascinatedutils.common.util.EnumUtils;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -40,7 +40,7 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
         if (valueFormatter != null) {
             return valueFormatter.apply(value);
         }
-        return EnumUtils.formatEnumName(value);
+        return formatEnumName(value);
     }
 
     /**
@@ -50,6 +50,34 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
      */
     public String formatValueForDisplay() {
         return formatValueForDisplay(getValue());
+    }
+
+    /**
+     * Title-case words split on underscores, used when no value formatter is set.
+     *
+     * @param choice the constant to format, or null
+     * @return the formatted name, or an empty string for null
+     */
+    private static String formatEnumName(Enum<?> choice) {
+        if (choice == null) {
+            return "";
+        }
+        String[] parts = choice.name().split("_");
+        StringBuilder builder = new StringBuilder();
+        for (int partIndex = 0; partIndex < parts.length; partIndex++) {
+            if (partIndex > 0) {
+                builder.append(' ');
+            }
+            String part = parts[partIndex];
+            if (part.isEmpty()) {
+                continue;
+            }
+            builder.append(Character.toUpperCase(part.charAt(0)));
+            if (part.length() > 1) {
+                builder.append(part.substring(1).toLowerCase(Locale.ROOT));
+            }
+        }
+        return builder.toString();
     }
 
     /**
