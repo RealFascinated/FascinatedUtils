@@ -3,9 +3,6 @@ package cc.fascinated.fascinatedutils.platform.client;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.levelgen.presets.WorldPreset;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /**
  * Reads client state through the accessors of Minecraft 26.4.1. Each version project has its own class with the same
@@ -44,14 +41,5 @@ public class ClientAccess {
      */
     public static RenderTarget mainRenderTarget() {
         return Minecraft.getInstance().gameRenderer.mainRenderTarget();
-    }
-
-    /**
-     * Returns the preset that a flat world is created with, which spans every dimension on this version.
-     *
-     * @return the flat world preset key
-     */
-    public static ResourceKey<WorldPreset> flatWorldPreset() {
-        return WorldPresets.FLAT_ALL_DIMENSIONS;
     }
 }

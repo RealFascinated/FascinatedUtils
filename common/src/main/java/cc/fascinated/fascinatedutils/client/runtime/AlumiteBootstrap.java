@@ -206,7 +206,7 @@ public class AlumiteBootstrap {
                 name -> Profiler.get().push(name), () -> Profiler.get().pop());
         ActionsOverlay actionsOverlay = new ActionsOverlay(screenContext, translator, uiScale, uiOverlays, hudManager);
         HudModuleWidgetsElement hudModuleWidgets = new HudModuleWidgetsElement(hudManager, uiScale, textService);
-        new AlumiteRuntime(uiScale, uiOverlays, settings, hudManager, hudModuleWidgets, actionsOverlay, alumite,
+        new AlumiteRuntime(uiScale, uiOverlays, settings, hudManager, hudModuleWidgets, actionsOverlay,
                 waypointRepository, toastManager, turboEntities, turboParticles, textService, textureManager);
         WaypointLabelHudElement waypointLabels = new WaypointLabelHudElement(uiOverlays, uiScale, textService, waypointRepository);
 

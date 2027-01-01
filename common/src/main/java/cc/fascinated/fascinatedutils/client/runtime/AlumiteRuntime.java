@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.client.runtime;
 
-import cc.fascinated.fascinatedutils.api.Alumite;
 import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.gui.core.overlay.UiOverlays;
 import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
@@ -33,7 +32,6 @@ public class AlumiteRuntime {
     private final HudManager hudManager;
     private final HudModuleWidgetsElement hudModuleWidgets;
     private final ActionsOverlay actionsOverlay;
-    private final Alumite alumite;
     private final WaypointRepository waypointRepository;
     private final ToastManager toastManager;
     private final TurboEntities turboEntities;
@@ -50,7 +48,6 @@ public class AlumiteRuntime {
      * @param hudManager       the HUD that draws every panel
      * @param hudModuleWidgets the element that draws the module HUD widgets
      * @param actionsOverlay   the pause menu button panel
-     * @param alumite          the Alumite account and API client
      * @param waypointRepository the waypoint store for the current world
      * @param toastManager     the toast stack shown above the game
      * @param turboEntities    the entity culling pass
@@ -59,7 +56,7 @@ public class AlumiteRuntime {
      * @param textureManager   the texture manager that loads images for the screens and screenshots
      */
     public AlumiteRuntime(UiScale uiScale, UiOverlays uiOverlays, Settings settings, HudManager hudManager,
-                          HudModuleWidgetsElement hudModuleWidgets, ActionsOverlay actionsOverlay, Alumite alumite, WaypointRepository waypointRepository,
+                          HudModuleWidgetsElement hudModuleWidgets, ActionsOverlay actionsOverlay, WaypointRepository waypointRepository,
                           ToastManager toastManager, TurboEntities turboEntities, TurboParticles turboParticles,
                           MinecraftTextService textService, TextureManager textureManager) {
         this.uiScale = uiScale;
@@ -68,7 +65,6 @@ public class AlumiteRuntime {
         this.hudManager = hudManager;
         this.hudModuleWidgets = hudModuleWidgets;
         this.actionsOverlay = actionsOverlay;
-        this.alumite = alumite;
         this.waypointRepository = waypointRepository;
         this.toastManager = toastManager;
         this.turboEntities = turboEntities;

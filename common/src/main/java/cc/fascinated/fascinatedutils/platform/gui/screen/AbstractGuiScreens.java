@@ -35,7 +35,6 @@ public abstract class AbstractGuiScreens implements Screens, TextInput {
 
     @Override
     public void open(UiScreen screen) {
-        Minecraft minecraft = Minecraft.getInstance();
         if (screen.retainsPreviousScreen()) {
             openNative(new HostScreen(screen, visibleScreen(), scale, input, textService));
         } else {

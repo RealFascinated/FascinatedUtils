@@ -18,8 +18,6 @@ public interface ChatComponentAccess {
      */
     List<GuiMessage> alumite$getAllMessages();
 
-    void alumite$refreshTrimmedMessages();
-
     /**
      * Hides stored messages that fail the filter from the visible chat, and re-wraps the visible lines.
      *

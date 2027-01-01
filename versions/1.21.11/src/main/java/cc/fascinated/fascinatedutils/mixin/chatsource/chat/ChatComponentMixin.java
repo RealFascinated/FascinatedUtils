@@ -75,11 +75,6 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
     }
 
     @Override
-    public void alumite$refreshTrimmedMessages() {
-        refreshTrimmedMessages();
-    }
-
-    @Override
     public void alumite$setVisibleMessageFilter(Predicate<GuiMessage> messageFilter) {
         alumite$visibleMessageFilter = messageFilter;
         refreshTrimmedMessages();
