@@ -1,5 +1,7 @@
 # P3-T16 move list (seam checkpoint)
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](README.md) and [DECISIONS.md](DECISIONS.md).
+
 Generated from the 26.3 and core source trees after `sh ./gradlew -Pmc=26.3 :core:testClasses :versions:26.3:testClasses`, using [02-class-inventory.md](02-class-inventory.md) for destinations and a transitive game-reach walk over the compiled class graph plus the source-token scan from `scripts/dependency-cycle.py`. P4-T01..T04 execute from this list. Each core file has one P4 task.
 
 ## Result

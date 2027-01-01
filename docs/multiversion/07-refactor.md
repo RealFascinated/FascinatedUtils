@@ -1,5 +1,7 @@
 # Maintainability refactor: audit inventory and task plan
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](README.md) and [DECISIONS.md](DECISIONS.md).
+
 Status: plan only. Nothing here has been built or changed by this document. Audit baseline `d44dad4e` (read-only audit); findings were read against `1c6b0517`.
 Paths: `C` = `core/src/main/java/cc/fascinated/fascinatedutils`; `mc/x` = `mc/x/src/main/java/cc/fascinated/fascinatedutils`; `V/x` = `versions/<v>/src/main/java/cc/fascinated/fascinatedutils`.
 "Gate" below means the commands in section 2. IDs (`D1`, `S1`, `P3`...) are the rows of section 3.
@@ -128,28 +130,30 @@ Order follows the brief. Dependencies are explicit. Every task ends with the Gat
 
 ## 5. Suspected bugs (recorded, NOT fixed here)
 
+Status as of 2027-01-01: B1-B13, B15, B18-B20 fixed; B14 partial; B16 open; B17 not reproduced.
+
 Each gets its own commit after the refactor step it needs. Source of each claim is in brackets.
 
-- B1 Chat history is wiped: one invalid UTF-8 byte or IO error in `readAllLines` (`ChatHistory:153,169`) logs only; the next save writes this session's lines. Confirmed by reading (A9 #1, A1 B2).
-- B2 Auth: any refresh failure nulls the refresh token; startup failure then clears the stored file; refresh retried after a lost response may hit `refresh_token_reused` (`AlumiteAuthManager:73-118`; A9 #2, A1 B1/B5).
-- B3 `config.json` IOException: backup copy can fail, defaults still written; unknown keys lost (`ConfigManager:71-88`; A9 F3).
-- B4 Unloadable Default profile is replaced by a new empty Default (`ModConfig:29-31`, `ProfileRepository:148`; A9 F4, A1 B3).
-- B5 Throwing setting values are overwritten by defaults at next save; one bad `lastUsed` or HUD value aborts the module (`ColorSetting:53`, `ProfileRepository:68`, `ModuleHudState:56`; A9 F5).
-- B6 One `.corrupt` slot per file; fixed `<name>.tmp`, no fsync; token file mode set after move (`AtomicFiles:67-87`, `AlumiteTokenStore:56`; A9 F6-F7).
-- B7 Updater batch script written as UTF-8, read by cmd.exe as OEM code page (`Updater:443-465`; A1 B4).
-- B8 Profile case-only rename blocked by the profile itself (`ProfileRepository:197`; A2 B1).
-- B9 `ScreenshotViewerScreen.dispatch` consumes arrows before the popup (`:211`; A2 B2).
-- B10 Hard-coded English in UI (CoordinatesWidget, MemoryWidget.Format, SystemCpuUsageHudPanel, TPS lines); `delete_popup.title` may be missing a setTitle (A2 B3, A6).
-- B11 1.21.11 waypoint labels use the hand FOV (`GameRendererFovMixin:27-32`; `WaypointLabelHudElement:76`). Fix: ignore `!changingFov()` (A4 B1, high confidence, not run).
-- B12 1.21.11 blur has no `box_blur.fsh`, so a fractional radius shakes (A7 bug 1). Output changes; land as its own fix.
-- B13 Vibrancy replaces spectator post-effects on 1.21.11 and 26.2 (`VibrancyGameRendererMixin:34-51`; A7 bug 2).
-- B14 1.21.11 has no frame instrumentation, so perf runs there report empty frame/HUD data (A7 bug 3).
-- B15 1.21.11 + Iris: `debugFilledBox()` has no `assignPipeline` (`FascinatedWorldRenderTypes`; A3 bug 1).
-- B16 GLFW: scancode-only sprint binding is never held (`MinecraftInput`; A3 bug 2).
-- B17 26.4.1 HUD dereferences `frameDeltaTracker` before `update()` (A3 bug 3, unlikely).
-- B18 Release: `create-release.yml` runs no `:core:test`, and `workflow_dispatch` has no main-branch guard (A5 B1, B3).
-- B19 26.1.2 `fingerprinted_hooks` omits `GlobalSettingsUniformMixin` (A5 B2; check 26.2 too).
-- B20 `McUtilsModule` schedules work from its constructor on the shared pool; reads `enabled` off-thread (`McUtilsModule:62-75`; A10 #7). Move start to ClientStarted in its own commit. `WindowMixin:23` unguarded `INSTANCE` is unverified.
+- B1 [fixed] Chat history is wiped: one invalid UTF-8 byte or IO error in `readAllLines` (`ChatHistory:153,169`) logs only; the next save writes this session's lines. Confirmed by reading (A9 #1, A1 B2).
+- B2 [fixed] Auth: any refresh failure nulls the refresh token; startup failure then clears the stored file; refresh retried after a lost response may hit `refresh_token_reused` (`AlumiteAuthManager:73-118`; A9 #2, A1 B1/B5).
+- B3 [fixed] `config.json` IOException: backup copy can fail, defaults still written; unknown keys lost (`ConfigManager:71-88`; A9 F3).
+- B4 [fixed] Unloadable Default profile is replaced by a new empty Default (`ModConfig:29-31`, `ProfileRepository:148`; A9 F4, A1 B3).
+- B5 [fixed] Throwing setting values are overwritten by defaults at next save; one bad `lastUsed` or HUD value aborts the module (`ColorSetting:53`, `ProfileRepository:68`, `ModuleHudState:56`; A9 F5).
+- B6 [fixed] One `.corrupt` slot per file; fixed `<name>.tmp`, no fsync; token file mode set after move (`AtomicFiles:67-87`, `AlumiteTokenStore:56`; A9 F6-F7).
+- B7 [fixed] Updater batch script written as UTF-8, read by cmd.exe as OEM code page (`Updater:443-465`; A1 B4).
+- B8 [fixed] Profile case-only rename blocked by the profile itself (`ProfileRepository:197`; A2 B1).
+- B9 [fixed] `ScreenshotViewerScreen.dispatch` consumes arrows before the popup (`:211`; A2 B2).
+- B10 [fixed] Hard-coded English in UI (CoordinatesWidget, MemoryWidget.Format, SystemCpuUsageHudPanel, TPS lines); `delete_popup.title` may be missing a setTitle (A2 B3, A6).
+- B11 [fixed] 1.21.11 waypoint labels use the hand FOV (`GameRendererFovMixin:27-32`; `WaypointLabelHudElement:76`). Fix: ignore `!changingFov()` (A4 B1, high confidence, not run).
+- B12 [fixed] 1.21.11 blur has no `box_blur.fsh`, so a fractional radius shakes (A7 bug 1). Output changes; land as its own fix.
+- B13 [fixed] Vibrancy replaces spectator post-effects on 1.21.11 and 26.2 (`VibrancyGameRendererMixin:34-51`; A7 bug 2).
+- B14 [partial] 1.21.11 has no frame instrumentation, so perf runs there report empty frame/HUD data (A7 bug 3).
+- B15 [fixed] 1.21.11 + Iris: `debugFilledBox()` has no `assignPipeline` (`FascinatedWorldRenderTypes`; A3 bug 1).
+- B16 [open] GLFW: scancode-only sprint binding is never held (`MinecraftInput`; A3 bug 2).
+- B17 [not reproduced] 26.4.1 HUD dereferences `frameDeltaTracker` before `update()` (A3 bug 3, unlikely).
+- B18 [fixed] Release: `create-release.yml` runs no `:core:test`, and `workflow_dispatch` has no main-branch guard (A5 B1, B3).
+- B19 [fixed] 26.1.2 `fingerprinted_hooks` omits `GlobalSettingsUniformMixin` (A5 B2; check 26.2 too).
+- B20 [fixed] `McUtilsModule` schedules work from its constructor on the shared pool; reads `enabled` off-thread (`McUtilsModule:62-75`; A10 #7). Move start to ClientStarted in its own commit. `WindowMixin:23` unguarded `INSTANCE` is unverified.
 
 ## 6. Intentionally retained / not doing
 

@@ -5,9 +5,8 @@ import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.ChatComponent;
 
 /**
- * Reads the in-game HUD components through the accessors of Minecraft 26.2 and later. The 26.1.2 variant in
- * {@code mc/hud-gui} exposes the same methods, so shared code calls this class and never the vanilla accessors that
- * moved.
+ * Reads the in-game HUD components through the accessors of Minecraft 26.3. Each version project has its own class
+ * with the same methods, so shared code calls this class and never the vanilla accessors that moved between versions.
  */
 public class HudAccess {
     /**

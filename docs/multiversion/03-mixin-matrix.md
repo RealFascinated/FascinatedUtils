@@ -1,5 +1,7 @@
 # Mixin migration matrix
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](README.md) and [DECISIONS.md](DECISIONS.md).
+
 Spec 19F. Compatibility from [research/02](research/02-mixins.md) (structural check of commit `85ac389`, nothing launched), re-expressed in the layout of [DECISIONS.md](DECISIONS.md). All 69 entries of `alumite.mixins.json` appear exactly once, in configuration order. Class paths are relative to `cc.fascinated.fascinatedutils.mixin`. Targets and core calls per mixin are in [02-class-inventory.md](02-class-inventory.md).
 
 ✓ applies structurally today, ✗ fails. **Owner** is where the current (26.3) source goes in P4; **Variants** are the other implementations each port phase writes. 26.1 and 26.1.1 behave as 26.1.2, 26.4 as 26.4.1, in the structural check.

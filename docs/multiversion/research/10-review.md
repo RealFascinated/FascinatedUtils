@@ -1,5 +1,7 @@
 # 10 Review of 01-05
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](../README.md) and [DECISIONS.md](../DECISIONS.md).
+
 Paths are relative to `docs/multiversion/`. Line numbers are as of this review; apply bottom-up per file so they stay valid.
 
 Spec 19A-K: all covered (A-C, E, G in 01; D in 02; F in 03; H in 04; I-K in 05). Not re-checked: the Gradle files in 01 G against research/05, the Fabric/Iris versions against research/04, the capability enum against research/08 section 4. No build was run.

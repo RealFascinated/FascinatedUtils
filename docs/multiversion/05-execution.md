@@ -1,5 +1,7 @@
 # 05 - Execution, completion criteria, risks
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](README.md) and [DECISIONS.md](DECISIONS.md).
+
 Companion to [04-tasks.md](04-tasks.md). [DECISIONS.md](DECISIONS.md) is binding.
 
 ## 1. Agent order

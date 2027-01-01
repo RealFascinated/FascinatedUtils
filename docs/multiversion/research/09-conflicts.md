@@ -1,4 +1,6 @@
 # 09 Conflicts and open decisions (R01-R08 = reports; * = recommendation; [O] = owner's call)
+
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](../README.md) and [DECISIONS.md](../DECISIONS.md).
 1. Layout: `core`+`shared`,`shared-26` (R05) / `mc-common`+capability dirs (R03) / `mc/<subsystem>` (R06) / `platforms/<mc>` (R08) / `mc` (R01). *`core/`, `mc/<capability>/` (incl. `mc/common`), `versions/<mc>/`, path `:versions:<mc>`; drop "shared" as a name (R07 uses it for compiled core).
 2. Version projects: 26.1.2 and 26.4.1 (R03,R05,R08) vs shared jar compiled against the lowest patch, 26.1/26.4 (R04§2). *Projects `1.21.11,26.1.2,26.2,26.3,26.4.1`; jar ranges `>=26.1 <=26.1.2`, `>=26.4 <=26.4.1`; boot the lower patch before listing it. R05 templates one exact version (R05 fixtures).
 3. Source groups differ per report: 5 render-shell groups (R03§4), canvas "1.21.11/26.1/26.2+" (R01§6.2), many mixin groups such as 26.2-26.4 and 26.1-26.3 (R02§3). *One dir per capability actually needed (input-glfw/sdl at 26.3, screen at 26.2, HUD/extraction at 26.4), listed per version; no inheritance, duplicates fail. R03 wins over R01's canvas guess.

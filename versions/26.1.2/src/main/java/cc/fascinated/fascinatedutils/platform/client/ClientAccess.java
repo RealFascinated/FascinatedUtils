@@ -8,9 +8,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /**
- * Reads client state through the accessors of Minecraft 26.1.2. The 26.2 and later variant in
- * {@code mc/client-access} exposes the same methods, so shared code calls this class and never the vanilla
- * accessors that moved.
+ * Reads client state through the accessors of Minecraft 26.1.2. Each version project has its own class with the same
+ * methods, so shared code calls this class and never the vanilla accessors that moved between versions.
  */
 public class ClientAccess {
     /**
