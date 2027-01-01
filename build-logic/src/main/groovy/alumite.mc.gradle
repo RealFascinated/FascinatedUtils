@@ -407,7 +407,7 @@ tasks.register('verifyMixins', VerifyMixinsTask) {
     // Every public method of a shared *Hooks class in common must be called by each version's compiled classes.
     def commonJavaRoot = rootProject.file('common/src/main/java')
     sharedHookClassNames = rootProject.fileTree(commonJavaRoot).matching { include '**/*Hooks.java' }.files.collect { hookFile ->
-        commonJavaRoot.toPath().relativize(hookFile.toPath()).toString().replace('/', '.').replaceAll(/\.java$/, '')
+        commonJavaRoot.toPath().relativize(hookFile.toPath()).toString().replace(File.separator, '.').replaceAll(/\.java$/, '')
     }
 }
 
