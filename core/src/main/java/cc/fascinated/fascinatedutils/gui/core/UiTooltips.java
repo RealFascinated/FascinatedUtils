@@ -14,7 +14,7 @@ import java.util.Map;
 public class UiTooltips {
     private static final long HOVER_DELAY_MILLIS = 450L;
     private static final int POINTER_OFFSET = 12;
-    private static final int EDGE_MARGIN = 2;
+    private static final int EDGE_MARGIN = 8;
 
     private final TooltipNode bubble = new TooltipNode();
     private UiNode tooltipNode;
@@ -89,10 +89,13 @@ public class UiTooltips {
         }
         bubble.setText(text);
         MeasuredSize size = bubble.measure(renderFrame, screenWidth, screenHeight);
-        int boxX = Math.max(EDGE_MARGIN, Math.min(Math.round(pointerX) + POINTER_OFFSET, screenWidth - size.width() - EDGE_MARGIN));
+        int boxX = Math.round(pointerX) + POINTER_OFFSET;
+        if (boxX + size.width() > screenWidth - EDGE_MARGIN) {
+            boxX = Math.max(EDGE_MARGIN, Math.round(pointerX) - size.width() - POINTER_OFFSET);
+        }
         int boxY = Math.round(pointerY) + POINTER_OFFSET;
         if (boxY + size.height() > screenHeight - EDGE_MARGIN) {
-            boxY = Math.round(pointerY) - size.height() - EDGE_MARGIN;
+            boxY = Math.max(EDGE_MARGIN, Math.round(pointerY) - size.height() - POINTER_OFFSET);
         }
         bubble.arrange(renderFrame, boxX, boxY, size.width(), size.height());
         bubble.render(renderFrame, 0f);
