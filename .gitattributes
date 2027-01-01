@@ -1,2 +1,3 @@
 # Byte-for-byte test fixtures keep the line endings the mod writes.
 core/src/test/resources/fixtures/** text eol=lf
+common/src/test/resources/fixtures/** text eol=lf
