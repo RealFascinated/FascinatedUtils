@@ -205,7 +205,7 @@ public class AlumiteBootstrap {
         WaypointRepository waypointRepository = new WaypointRepository(install.dataDirectory().resolve("waypoints.json"), platform.client(), platform.world());
         hudManager = new HudManager(screenContext, translator, buildInfo, updater::isHasUpdate, uiScale, uiOverlays, settings,
                 name -> Profiler.get().push(name), () -> Profiler.get().pop());
-        ActionsOverlay actionsOverlay = new ActionsOverlay(screenContext, translator, uiScale, uiOverlays, hudManager);
+        ActionsOverlay actionsOverlay = new ActionsOverlay(screenContext, translator, buildInfo, uiScale, uiOverlays, hudManager, settings);
         HudModuleWidgetsElement hudModuleWidgets = new HudModuleWidgetsElement(hudManager, uiScale, textService);
         new AlumiteRuntime(uiScale, uiOverlays, settings, hudManager, hudModuleWidgets, actionsOverlay,
                 waypointRepository, toastManager, turboEntities, turboParticles, textService, textureManager);
