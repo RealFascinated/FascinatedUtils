@@ -39,6 +39,14 @@
 - **Flight:** the flight speed boost uses your sprint binding
 - **Window:** the window title starts with Alumite and the mod version
 - **Mod list:** Alumite shows its own icon
+- **Settings:** the settings menu is larger and keeps the same shape on every screen
+- **Settings:** hovering a module in the list shows what it does
+- **Settings:** new buttons reset a single setting or all settings to default
+- **Settings:** module and setting descriptions are rewritten in plain language, and tooltips that only repeated the name are gone
+- **Pause menu:** a new Mods button
+- **Pause menu:** the Alumite buttons fill their frame
+- **Debug screen:** the [Alumite] prefix is no longer repeated on each line `26.4.1`
+- **McUtils:** the module is removed
 
 ## 2026-12-31
 
