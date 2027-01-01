@@ -83,7 +83,7 @@ jobs:
       - name: Build and verify
         run: >-
           sh ./gradlew -Pmc="$PROJECT" -Pbuild_id="$BUILD"
-          :core:test
+          :core:check
           :versions:"$PROJECT":build
           :versions:"$PROJECT":verifyMixins
           :versions:"$PROJECT":verifyArtifact

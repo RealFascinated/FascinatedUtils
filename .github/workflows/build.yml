@@ -71,7 +71,7 @@ jobs:
       - name: Build and verify
         run: >-
           sh ./gradlew -Pmc=${{ matrix.project }}
-          :core:test
+          :core:check
           :versions:${{ matrix.project }}:build
           :versions:${{ matrix.project }}:verifyMixins
           :versions:${{ matrix.project }}:verifyArtifact
