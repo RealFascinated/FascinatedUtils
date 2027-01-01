@@ -14,7 +14,6 @@ import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ClickOverlayNode;
-import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
 import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.GridNode;
@@ -41,7 +40,6 @@ public class ScreenshotScreen extends UiScreen {
     private static final int TEXTURE_MAX_HEIGHT = 300;
     private static final int CELL_BTN_HEIGHT = 18;
     private static final int CELL_FOOTER_HEIGHT = LABEL_HEIGHT + 4;
-    private static final int DIVIDER_HEIGHT = 1;
 
     public ScreenshotScreen(ScreenContext context, Translator translator) {
         super(context);
@@ -62,23 +60,6 @@ public class ScreenshotScreen extends UiScreen {
     protected UiNode composeContent() {
         List<Screenshot> screenshots = ScreenshotManager.getScreenshots();
         UiState<Integer> confirmDeleteIndex = stateStore.state("confirmDeleteIndex", -1);
-
-        // Square full-screen sheet: a header row, a 1px divider and the thumbnail grid below.
-        PositionedNode<?> header = new PositionedNode<>()
-                .left(PanelCard.INSET).right(PanelCard.INSET).top(0).height(UiMetrics.BAR_HEIGHT)
-                .rowGap(IconSlot.ROW_GAP);
-        header.addChild(new TextNode(() -> translator.translate(screenshots.size() == 1 ? "alumite.screenshot.screen.title_one" : "alumite.screenshot.screen.title_fmt",
-                        NumberUtils.formatWithCommas(screenshots.size())))
-                .setBold(true)
-                .setTextSize(TextSize.TITLE)
-                .alignY(0.5f));
-        header.addChild(new SpacerNode());
-        header.addChild(new ButtonNode()
-                .setLabel(translator.translate("alumite.screenshot.screen.open_folder"))
-                .height(UiMetrics.CONTROL_HEIGHT)
-                .setOnPress(context.openScreenshotFolder())
-                .alignY(0.5f));
-        header.addChild(new IconSlot(new CloseButton(translator, () -> screens.close(this))));
 
         ScrollColumnNode scrollColumn = new ScrollColumnNode()
                 .setContentBottomPadding(PanelCard.INSET)
@@ -154,7 +135,7 @@ public class ScreenshotScreen extends UiScreen {
             gridSlot.addChild(grid);
             scrollColumn.addChild(gridSlot);
         }
-        PositionedNode<?> body = new PositionedNode<>().fullWidth().top(UiMetrics.BAR_HEIGHT + DIVIDER_HEIGHT).bottom(0);
+        PositionedNode<?> body = new PositionedNode<>().fullWidth().top(ScreenshotSheet.CONTENT_TOP).bottom(0);
         if (screenshots.isEmpty()) {
             body.addChild(new EmptyState(null,
                     () -> translator.translate("alumite.screenshot.screen.empty"),
@@ -169,10 +150,20 @@ public class ScreenshotScreen extends UiScreen {
             body.addChild(gridArea);
         }
 
-        PositionedNode<?> root = new PositionedNode<>().full();
-        root.addChild(new RectNode().full().setFillResolver(UiTheme::panelFill));
-        root.addChild(header);
-        root.addChild(new RectNode().fullWidth().top(UiMetrics.BAR_HEIGHT).height(DIVIDER_HEIGHT).setFillResolver(UiTheme::divider));
+        ScreenshotSheet root = new ScreenshotSheet(header -> {
+            header.addChild(new TextNode(() -> translator.translate(screenshots.size() == 1 ? "alumite.screenshot.screen.title_one" : "alumite.screenshot.screen.title_fmt",
+                            NumberUtils.formatWithCommas(screenshots.size())))
+                    .setBold(true)
+                    .setTextSize(TextSize.TITLE)
+                    .alignY(0.5f));
+            header.addChild(new SpacerNode());
+            header.addChild(new ButtonNode()
+                    .setLabel(translator.translate("alumite.screenshot.screen.open_folder"))
+                    .height(UiMetrics.CONTROL_HEIGHT)
+                    .setOnPress(context.openScreenshotFolder())
+                    .alignY(0.5f));
+            header.addChild(new IconSlot(new CloseButton(translator, () -> screens.close(this))));
+        });
         root.addChild(body);
 
         int deleteIdx = confirmDeleteIndex.get();
