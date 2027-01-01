@@ -11,7 +11,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.wawla.hud.WawlaHudPane
 public class WawlaWidget extends HudHostModule {
 
     public WawlaWidget(Translator translator, TargetProbe targetProbe, TextService textService) {
-        super(translator, textService, ModuleId.WAWLA_WIDGET, "wawla", "WAWLA", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.WAWLA_WIDGET, HudDefaults.builder().build());
         addAppearanceSettings(false);
 
         registerHudPanel(new WawlaHudPanel(this, textService, targetProbe));

@@ -22,7 +22,7 @@ public class MusicModule extends Module {
     private volatile boolean disconnectMusicRetainActive;
 
     public MusicModule(Translator translator, ClientView clientView, SoundControl soundControl) {
-        super(translator, ModuleId.MUSIC, "Music", ModuleCategory.GENERAL);
+        super(translator, ModuleId.MUSIC, ModuleCategory.GENERAL);
         this.clientView = clientView;
         this.soundControl = soundControl;
         addSetting(legacyMusicOnly);

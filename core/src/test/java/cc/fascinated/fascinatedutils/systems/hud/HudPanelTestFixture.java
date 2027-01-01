@@ -85,7 +85,7 @@ public class HudPanelTestFixture {
          * Creates a host with default appearance settings.
          */
         public TestHudHost() {
-            super(TRANSLATOR, TEXT_SERVICE, ModuleId.BLUR, "test", "Test", HudDefaults.builder().build());
+            super(TRANSLATOR, TEXT_SERVICE, ModuleId.BLUR, HudDefaults.builder().build());
             addAppearanceSettings(false);
         }
     }

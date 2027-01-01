@@ -33,7 +33,7 @@ public class VibrancyModule extends Module {
     private Boolean lastIrisPackInUse;
 
     public VibrancyModule(Translator translator, ShaderPackStatus shaderPackStatus, ResourceReload resourceReload, ToastManager toastManager) {
-        super(translator, ModuleId.VIBRANCY, "Vibrancy", ModuleCategory.GENERAL);
+        super(translator, ModuleId.VIBRANCY, ModuleCategory.GENERAL);
         this.toastManager = toastManager;
         this.shaderPackStatus = shaderPackStatus;
         this.resourceReload = resourceReload;

@@ -30,7 +30,7 @@ public class WorldSizeModule extends Module {
      * @param savesDirectory the folder that holds one directory per world
      */
     public WorldSizeModule(Translator translator, ClientView clientView, Path savesDirectory) {
-        super(translator, ModuleId.WORLD_SIZE, "World Size", ModuleCategory.GENERAL, true);
+        super(translator, ModuleId.WORLD_SIZE, ModuleCategory.GENERAL, true);
         this.savesDirectory = savesDirectory;
         addRestriction(ModuleRestriction.singleplayerOnly(clientView));
     }

@@ -32,7 +32,7 @@ public class CoordinatesHudPanel extends HudPanel {
     private static final int COLUMN_GAP = 4;
     private static final String[] COMPASS_DIRECTIONS = {"S", "SE", "E", "NE", "N", "NW", "W", "SW"};
     private static final int PREVIEW_COMPASS_INDEX = 2;
-    private static final String COMPASS_TRANSLATION_PREFIX = "alumite.module.coordinates.compass.";
+    private static final String COMPASS_TRANSLATION_PREFIX = "alumite.module.coordinateswidget.compass.";
     private static final String PREVIEW_BIOME_ID = "minecraft:river";
     private final PlayerView playerView;
 
@@ -121,9 +121,9 @@ public class CoordinatesHudPanel extends HudPanel {
             return null;
         }
         int decimals = Math.round(coordinatesWidget.coordinatesHudBlockDecimals());
-        RichTextNode xLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.x") + NumberUtils.formatNumber(coordX, decimals));
-        RichTextNode yLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.y") + NumberUtils.formatNumber(coordY, decimals));
-        RichTextNode zLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.z") + NumberUtils.formatNumber(coordZ, decimals));
+        RichTextNode xLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinateswidget.label.x") + NumberUtils.formatNumber(coordX, decimals));
+        RichTextNode yLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinateswidget.label.y") + NumberUtils.formatNumber(coordY, decimals));
+        RichTextNode zLine = plainLine(context, coordinatesWidget.getTranslator().translate("alumite.module.coordinateswidget.label.z") + NumberUtils.formatNumber(coordZ, decimals));
         String[] compassLabels = translatedCompassLabels();
         // The compass column is as wide as the widest direction so the panel does not resize while turning.
         List<RichTextNode> compassCandidates = new ArrayList<>(compassLabels.length);
@@ -144,7 +144,7 @@ public class CoordinatesHudPanel extends HudPanel {
             lines.addChild(xLine);
             lines.addChild(yLine);
             lines.addChild(zLine);
-            lines.addChild(context.text(coordinatesWidget.getTranslator().translate("alumite.module.coordinates.label.biome") + biomeColoredMiniMessage(biomeId)));
+            lines.addChild(context.text(coordinatesWidget.getTranslator().translate("alumite.module.coordinateswidget.label.biome") + biomeColoredMiniMessage(biomeId)));
             row.addChild(lines);
         }
         row.addChild(compassColumn);

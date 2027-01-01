@@ -22,7 +22,7 @@ public class SoundFilterModule extends Module {
      * @param soundIds the id of every registered sound event
      */
     public SoundFilterModule(Translator translator, List<AssetId> soundIds) {
-        super(translator, ModuleId.SOUND_FILTER, "Sound Filter", ModuleCategory.GENERAL);
+        super(translator, ModuleId.SOUND_FILTER, ModuleCategory.GENERAL);
         initSoundToggles(soundIds);
     }
 

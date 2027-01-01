@@ -12,7 +12,7 @@ public class TitlesModule extends Module {
     private final SliderSetting scaleTitleAndSubtitle = SliderSetting.builder().id("scale_title_and_subtitle").defaultValue(1f).step(0.1f).minValue(0.1f).maxValue(1f).build();
 
     public TitlesModule(Translator translator) {
-        super(translator, ModuleId.TITLES, "Titles", ModuleCategory.GENERAL);
+        super(translator, ModuleId.TITLES, ModuleCategory.GENERAL);
         addSetting(scaleTitleAndSubtitle);
     }
 }

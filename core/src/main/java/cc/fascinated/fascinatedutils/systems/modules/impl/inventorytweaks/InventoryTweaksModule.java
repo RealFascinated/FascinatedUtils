@@ -15,7 +15,7 @@ public class InventoryTweaksModule extends Module {
     private final BooleanSetting autoSwapNextTool = BooleanSetting.builder().id("auto_swap_next_tool").defaultValue(true).build();
 
     public InventoryTweaksModule(Translator translator) {
-        super(translator, ModuleId.INVENTORY_TWEAKS, "Inventory Tweaks", ModuleCategory.GENERAL);
+        super(translator, ModuleId.INVENTORY_TWEAKS, ModuleCategory.GENERAL);
 
         addSetting(quickMove);
         addSetting(scrollMove);

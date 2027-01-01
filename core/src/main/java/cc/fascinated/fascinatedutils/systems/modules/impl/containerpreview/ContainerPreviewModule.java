@@ -8,6 +8,6 @@ import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
 public class ContainerPreviewModule extends Module {
 
     public ContainerPreviewModule(Translator translator) {
-        super(translator, ModuleId.CONTAINER_PREVIEW, "Container Preview", ModuleCategory.GENERAL);
+        super(translator, ModuleId.CONTAINER_PREVIEW, ModuleCategory.GENERAL);
     }
 }

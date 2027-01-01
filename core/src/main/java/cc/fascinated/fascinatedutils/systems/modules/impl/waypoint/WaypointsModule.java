@@ -36,7 +36,7 @@ public class WaypointsModule extends Module {
     private final ColorSetting deathColor = ColorSetting.builder().id("death_color").defaultValue(new SettingColor(255, 50, 50, 255)).build();
 
     public WaypointsModule(Translator translator, Keybinds keybinds, ScreenContext screenContext, WaypointRepository waypointRepository, PlayerView playerView, PlayerActions playerActions) {
-        super(translator, ModuleId.WAYPOINTS, "Waypoints", ModuleCategory.GENERAL);
+        super(translator, ModuleId.WAYPOINTS, ModuleCategory.GENERAL);
         this.waypointRepository = waypointRepository;
         this.playerView = playerView;
         waypointsKeybind = new KeybindSetting("waypoints_keybind", keybinds.register(

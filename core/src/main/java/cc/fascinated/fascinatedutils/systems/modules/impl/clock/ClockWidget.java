@@ -18,7 +18,7 @@ public class ClockWidget extends HudHostModule {
     private final BooleanSetting showSeconds = BooleanSetting.builder().id("show_seconds").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public ClockWidget(Translator translator, Settings settings, TextService textService) {
-        super(translator, textService, ModuleId.CLOCK_WIDGET, "clock", "Clock", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.CLOCK_WIDGET, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(clockFormat);
         addSetting(showSeconds);
@@ -64,7 +64,7 @@ public class ClockWidget extends HudHostModule {
          */
         public String displayName(Translator translator) {
             if (datePattern.isEmpty()) {
-                return translator.translate("alumite.module.clock.clock_format.time_only");
+                return translator.translate("alumite.module.clockwidget.clock_format.time_only");
             }
             return datePattern;
         }

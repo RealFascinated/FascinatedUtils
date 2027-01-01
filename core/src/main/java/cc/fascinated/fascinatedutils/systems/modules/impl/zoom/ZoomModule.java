@@ -38,7 +38,7 @@ public class ZoomModule extends Module {
     private float appliedZoomScaleTickStart = 1f;
 
     public ZoomModule(Translator translator, Keybinds keybinds, ClientView clientView) {
-        super(translator, ModuleId.ZOOM, "Zoom", ModuleCategory.GENERAL, true);
+        super(translator, ModuleId.ZOOM, ModuleCategory.GENERAL, true);
         this.clientView = clientView;
         zoomKeyBinding = keybinds.register("key.alumite.zoom", "key.keyboard.c");
         zoomKeySetting = KeybindSetting.builder().id("zoom_key").defaultValue("").binding(zoomKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();

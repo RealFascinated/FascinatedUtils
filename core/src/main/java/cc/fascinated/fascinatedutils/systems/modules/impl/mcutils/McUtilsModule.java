@@ -54,7 +54,7 @@ public class McUtilsModule extends HudHostModule {
 
 
     public McUtilsModule(Translator translator, TextService textService, SessionService sessionService) {
-        super(translator, textService, ModuleId.MCUTILS, "mcutils", "McUtils", HudDefaults.builder().defaultState(true).build());
+        super(translator, textService, ModuleId.MCUTILS, HudDefaults.builder().defaultState(true).build());
         this.sessionService = sessionService;
         addSetting(submitPlayers);
         addSetting(showHud);

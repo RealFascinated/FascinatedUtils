@@ -35,7 +35,7 @@ public class TabModule extends Module {
      * @param textService the service that lays out the ping labels
      */
     public TabModule(Translator translator, TextService textService) {
-        super(translator, ModuleId.TAB, "Tab", ModuleCategory.GENERAL);
+        super(translator, ModuleId.TAB, ModuleCategory.GENERAL);
         this.textService = textService;
         addSetting(pingMode);
         addSetting(coloredPing);

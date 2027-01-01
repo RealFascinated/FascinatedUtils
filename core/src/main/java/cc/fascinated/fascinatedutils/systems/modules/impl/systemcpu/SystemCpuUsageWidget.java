@@ -19,7 +19,7 @@ public class SystemCpuUsageWidget extends HudHostModule {
 
 
     public SystemCpuUsageWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.SYSTEM_CPU_USAGE_WIDGET, "system_cpu", "System CPU Usage", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.SYSTEM_CPU_USAGE_WIDGET, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(useCpuColor);
         this.operatingSystemBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();

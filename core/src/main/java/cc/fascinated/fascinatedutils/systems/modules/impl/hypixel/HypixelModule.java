@@ -23,7 +23,7 @@ public class HypixelModule extends Module {
     private final BooleanSetting autoGG = BooleanSetting.builder().id("auto_gg").defaultValue(false).build();
 
     public HypixelModule(Translator translator, ClientView clientView, MainThread mainThread, PlayerActions playerActions) {
-        super(translator, ModuleId.HYPIXEL, "Hypixel", ModuleCategory.GENERAL);
+        super(translator, ModuleId.HYPIXEL, ModuleCategory.GENERAL);
         this.clientView = clientView;
         addSetting(autoGG);
         addRestriction(ModuleRestriction.serverOnly("Hypixel", this::isOnHypixel));

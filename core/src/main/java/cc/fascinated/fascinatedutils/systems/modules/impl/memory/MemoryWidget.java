@@ -16,7 +16,7 @@ public class MemoryWidget extends HudHostModule {
 
 
     public MemoryWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.MEMORY_WIDGET, "process_memory", "Process Memory", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.MEMORY_WIDGET, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(memoryFormat);
         registerHudPanel(new MemoryHudPanel(this, textService));
@@ -29,7 +29,7 @@ public class MemoryWidget extends HudHostModule {
     @Getter
     @AllArgsConstructor
     public enum Format {
-        FULL("alumite.module.process_memory.memory_format.full"), PERCENT("alumite.module.process_memory.memory_format.percent");
+        FULL("alumite.module.memorywidget.memory_format.full"), PERCENT("alumite.module.memorywidget.memory_format.percent");
 
         private final String translationKey;
     }

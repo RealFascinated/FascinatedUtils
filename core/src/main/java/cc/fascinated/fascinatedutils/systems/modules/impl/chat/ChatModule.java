@@ -46,7 +46,7 @@ public class ChatModule extends Module {
     private int duplicateCount = 1;
 
     public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator, ChatLog chatLog, SessionService session, ClientView clientView, Settings settings) {
-        super(translator, ModuleId.CHAT, "Chat", ModuleCategory.GENERAL);
+        super(translator, ModuleId.CHAT, ModuleCategory.GENERAL);
         this.settings = settings;
         this.chatLog = chatLog;
         this.session = session;

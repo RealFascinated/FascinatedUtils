@@ -20,7 +20,7 @@ public class BlockOutlineModule extends Module {
     private final BooleanSetting showBlockColor = BooleanSetting.builder().id("show_block_color").defaultValue(false).build();
 
     public BlockOutlineModule(Translator translator) {
-        super(translator, ModuleId.BLOCK_OUTLINE, "Block Outline", ModuleCategory.GENERAL);
+        super(translator, ModuleId.BLOCK_OUTLINE, ModuleCategory.GENERAL);
         showOutline.addSubSetting(outlineColor);
         showBlockColor.addSubSetting(blockColor);
         addSetting(showOutline);

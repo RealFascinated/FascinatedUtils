@@ -16,7 +16,7 @@ public class TimeChangerModule extends Module {
     private final SliderSetting worldTime;
 
     public TimeChangerModule(Translator translator, Settings settings) {
-        super(translator, ModuleId.TIME_CHANGER, "Time Changer", ModuleCategory.GENERAL);
+        super(translator, ModuleId.TIME_CHANGER, ModuleCategory.GENERAL);
         worldTime = SliderSetting.builder().id("world_time").defaultValue(8000f).minValue(0f).maxValue(23999f).step(500f).valueFormatter((value) -> {
             int ticks = value.intValue();
             // Minecraft day time 0 is 06:00, not midnight.

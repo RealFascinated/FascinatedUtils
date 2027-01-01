@@ -18,7 +18,7 @@ public class FpsWidget extends HudHostModule {
 
 
     public FpsWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.FPS_WIDGET, "fps", "FPS", defaults());
+        super(translator, textService, ModuleId.FPS_WIDGET, defaults());
         addAppearanceSettings(true);
         addSetting(showOnePercentLows);
         addSetting(showPointOnePercentLows);

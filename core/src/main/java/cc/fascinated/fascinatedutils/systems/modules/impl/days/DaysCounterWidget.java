@@ -13,7 +13,7 @@ public class DaysCounterWidget extends HudHostModule {
 
 
     public DaysCounterWidget(Translator translator, ClientView clientView, PlayerView playerView, TextService textService) {
-        super(translator, textService, ModuleId.DAYS_COUNTER_WIDGET, "days_counter", "Days Counter", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.DAYS_COUNTER_WIDGET, HudDefaults.builder().build());
         addAppearanceSettings(true);
         registerHudPanel(new DaysHudPanel(this, textService, clientView, playerView));
     }

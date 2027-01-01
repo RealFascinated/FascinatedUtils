@@ -31,7 +31,6 @@ public abstract class Module implements GsonSerializable<Module> {
 
     private final Translator translator;
     private final ModuleId moduleId;
-    private final String displayName;
 
     @Getter(AccessLevel.NONE)
     private String searchableText;
@@ -72,11 +71,25 @@ public abstract class Module implements GsonSerializable<Module> {
         return moduleId.getKey();
     }
 
+    /**
+     * Returns the module's name in the active language.
+     *
+     * @return the translated name
+     */
     public String getDisplayName() {
-        String key = "alumite.module." + getModuleKey() + ".name";
-        String translated = translator.translate(key);
-        return translated.equals(key) ? displayName : translated;
+        return translator.translate(translationKey("name"));
     }
+
+    /**
+     * Builds a translation key below this module's prefix.
+     *
+     * @param name key suffix, such as {@code hud.cps}
+     * @return {@code alumite.module.<module key>.<name>}
+     */
+    public String translationKey(String name) {
+        return "alumite.module." + getModuleKey() + "." + name;
+    }
+
     private final List<Setting<?>> settings = new ArrayList<>();
     private final Map<String, Setting<?>> settingsByKey = new HashMap<>();
     private final ModuleCategory category;
@@ -93,14 +106,12 @@ public abstract class Module implements GsonSerializable<Module> {
      *
      * @param translator the active translations for the UI
      * @param moduleId the module's id; its key is what settings are stored under, so it must stay stable across releases
-     * @param displayName the fallback name shown when no translation exists
      * @param category the category the module is listed under
      * @param defaultEnabled whether the module is enabled before any saved state is loaded
      */
-    public Module(Translator translator, ModuleId moduleId, String displayName, ModuleCategory category, boolean defaultEnabled) {
+    public Module(Translator translator, ModuleId moduleId, ModuleCategory category, boolean defaultEnabled) {
         this.translator = translator;
         this.moduleId = moduleId;
-        this.displayName = displayName;
         this.category = category;
         this.defaultEnabled = defaultEnabled;
         this.enabled = defaultEnabled;
@@ -111,11 +122,10 @@ public abstract class Module implements GsonSerializable<Module> {
      *
      * @param translator the active translations for the UI
      * @param moduleId the module's id; its key must stay stable across releases
-     * @param displayName the fallback name shown when no translation exists
      * @param category the category the module is listed under
      */
-    public Module(Translator translator, ModuleId moduleId, String displayName, ModuleCategory category) {
-        this(translator, moduleId, displayName, category, false);
+    public Module(Translator translator, ModuleId moduleId, ModuleCategory category) {
+        this(translator, moduleId, category, false);
     }
 
     /**
@@ -142,7 +152,7 @@ public abstract class Module implements GsonSerializable<Module> {
     }
 
     private void applyTranslationPrefix(Setting<?> setting) {
-        setting.setTranslationKeyPrefix(settingTranslationKeyPrefix(setting));
+        setting.setTranslationKeyPrefix("alumite.module." + getModuleKey());
         for (Setting<?> sub : setting.getSubSettings()) {
             applyTranslationPrefix(sub);
         }
@@ -314,9 +324,5 @@ public abstract class Module implements GsonSerializable<Module> {
         JsonObject settingsJson = root.has("settings") && root.get("settings").isJsonObject() ? root.get("settings").getAsJsonObject() : new JsonObject();
         SettingsJsonCodec.INSTANCE.deserialize(settingsJson, settings, gson, "module " + getModuleKey());
         return this;
-    }
-
-    protected String settingTranslationKeyPrefix(Setting<?> setting) {
-        return "alumite.module." + getModuleKey();
     }
 }

@@ -22,7 +22,7 @@ public class ParticleFilterModule extends Module {
      * @param particleIds the id of every registered particle type
      */
     public ParticleFilterModule(Translator translator, List<AssetId> particleIds) {
-        super(translator, ModuleId.PARTICLE_FILTER, "Particle Filter", ModuleCategory.GENERAL);
+        super(translator, ModuleId.PARTICLE_FILTER, ModuleCategory.GENERAL);
         initParticleToggles(particleIds);
     }
 

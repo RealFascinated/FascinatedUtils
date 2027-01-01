@@ -25,7 +25,7 @@ public class FreelookModule extends Module {
     private boolean wasActive = false;
 
     public FreelookModule(Translator translator, Keybinds keybinds, CameraControl cameraControl) {
-        super(translator, ModuleId.FREELOOK, "Freelook", ModuleCategory.GENERAL, true);
+        super(translator, ModuleId.FREELOOK, ModuleCategory.GENERAL, true);
         this.cameraControl = cameraControl;
         freelookKeyBinding = keybinds.register("key.alumite.freelook", "key.keyboard.z");
         freelookKeySetting = KeybindSetting.builder().id("freelook_key").defaultValue("").binding(freelookKeyBinding).categoryDisplayKey("alumite.setting.category.controls").build();

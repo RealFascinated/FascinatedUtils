@@ -6,7 +6,6 @@ import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
 import cc.fascinated.fascinatedutils.systems.hud.appearance.HudWidgetAppearanceBuilders;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
-import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
@@ -36,7 +35,6 @@ public abstract class HudHostModule extends Module {
 
     @Getter
     private final HudDefaults hudDefaults;
-    private final String settingsTranslationSuffix;
     private final List<HudPanel> registeredHudPanelsList = new ArrayList<>();
     private BooleanSetting showBackground;
     private BooleanSetting roundedCorners;
@@ -51,10 +49,9 @@ public abstract class HudHostModule extends Module {
     /** Measures and lays out text for every panel this module hosts. */
     protected final TextService textService;
 
-    protected HudHostModule(Translator translator, TextService textService, ModuleId moduleId, String settingsTranslationSuffix, String displayName, HudDefaults defaults) {
-        super(translator, moduleId, displayName, ModuleCategory.HUD, defaults.defaultState());
+    protected HudHostModule(Translator translator, TextService textService, ModuleId moduleId, HudDefaults defaults) {
+        super(translator, moduleId, ModuleCategory.HUD, defaults.defaultState());
         this.textService = textService;
-        this.settingsTranslationSuffix = settingsTranslationSuffix;
         this.hudDefaults = defaults;
     }
 
@@ -109,16 +106,6 @@ public abstract class HudHostModule extends Module {
         }
         addSetting(padding);
         addSetting(textShadow);
-    }
-
-    /**
-     * Builds a translation key below this host's module prefix.
-     *
-     * @param name key suffix, such as {@code hud.cps}
-     * @return {@code alumite.module.<host>.<name>}
-     */
-    public String translationKey(String name) {
-        return "alumite.module." + settingsTranslationSuffix + "." + name;
     }
 
     /**
@@ -187,11 +174,6 @@ public abstract class HudHostModule extends Module {
      */
     public boolean drawsPanelChrome() {
         return showBackground.isEnabled() || showBorder.isEnabled();
-    }
-
-    @Override
-    protected String settingTranslationKeyPrefix(Setting<?> setting) {
-        return "alumite.module." + settingsTranslationSuffix;
     }
 
     @Override

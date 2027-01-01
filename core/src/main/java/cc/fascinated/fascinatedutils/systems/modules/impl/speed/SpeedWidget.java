@@ -37,7 +37,7 @@ public class SpeedWidget extends HudHostModule {
 
 
     public SpeedWidget(Translator translator, ClientView clientView, PlayerView playerView, TextService textService) {
-        super(translator, textService, ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.SPEED_WIDGET, HudDefaults.builder().build());
         this.clientView = clientView;
         this.playerView = playerView;
         addAppearanceSettings(true);

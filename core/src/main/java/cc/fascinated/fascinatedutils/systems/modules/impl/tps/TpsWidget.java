@@ -27,7 +27,7 @@ public class TpsWidget extends HudHostModule {
 
 
     public TpsWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.TPS_WIDGET, "tps", "TPS", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.TPS_WIDGET, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(showMspt);
         addSetting(useTpsColor);

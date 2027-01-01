@@ -13,7 +13,7 @@ public class HurtcamModule extends Module {
     private final BooleanSetting cancelHurtcamAnimation = BooleanSetting.builder().id("cancel_hurtcam_animation").defaultValue(false).build();
 
     public HurtcamModule(Translator translator) {
-        super(translator, ModuleId.HURTCAM, "Hurtcam", ModuleCategory.GENERAL);
+        super(translator, ModuleId.HURTCAM, ModuleCategory.GENERAL);
 
         addSetting(cancelHurtcamAnimation);
     }

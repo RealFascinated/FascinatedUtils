@@ -18,7 +18,7 @@ public class PingWidget extends HudHostModule {
 
 
     public PingWidget(Translator translator, ClientView clientView, TextService textService) {
-        super(translator, textService, ModuleId.PING_WIDGET, "ping", "Ping", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.PING_WIDGET, HudDefaults.builder().build());
         this.clientView = clientView;
         addAppearanceSettings(true);
         addSetting(usePingColor);

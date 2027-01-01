@@ -445,7 +445,7 @@ class ProfileUnknownDataTest {
 		 * @param settings the settings the module knows, in registration order
 		 */
 		TestModule(ModuleId moduleId, Setting<?>... settings) {
-			super(new TestTranslator(), moduleId, moduleId.getKey(), ModuleCategory.GENERAL);
+			super(new TestTranslator(), moduleId, ModuleCategory.GENERAL);
 			for (Setting<?> setting : settings) {
 				addSetting(setting);
 			}

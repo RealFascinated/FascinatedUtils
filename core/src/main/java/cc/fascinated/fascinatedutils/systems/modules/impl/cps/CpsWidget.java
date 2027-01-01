@@ -18,7 +18,7 @@ public class CpsWidget extends HudHostModule {
 
 
     public CpsWidget(Translator translator, ClientView clientView, TextService textService) {
-        super(translator, textService, ModuleId.CPS_WIDGET, "cps", "CPS", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.CPS_WIDGET, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(splitMouseButtons);
         MouseClickRateTracker mouseClickRateTracker = new MouseClickRateTracker(clientView);

@@ -20,7 +20,7 @@ public class ReachWidget extends HudHostModule {
 
 
     public ReachWidget(Translator translator, ClientView clientView, TextService textService) {
-        super(translator, textService, ModuleId.REACH_WIDGET, "reach", "Reach", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.REACH_WIDGET, HudDefaults.builder().build());
         this.clientView = clientView;
         addAppearanceSettings(true);
         registerHudPanel(new ReachHudPanel(this, textService));

@@ -18,7 +18,7 @@ public class FogCustomizerModule extends Module {
     private final SliderSetting endFogStrength = SliderSetting.builder().id("end_fog").defaultValue(1f).minValue(0f).maxValue(2f).step(0.1f).categoryDisplayKey(FOG_DENSITY_CATEGORY_KEY).build();
 
     public FogCustomizerModule(Translator translator) {
-        super(translator, ModuleId.FOG_CUSTOMIZER, "Fog Customizer", ModuleCategory.GENERAL);
+        super(translator, ModuleId.FOG_CUSTOMIZER, ModuleCategory.GENERAL);
         addSetting(atmosphericFogStrength);
         addSetting(waterFogStrength);
         addSetting(netherFogStrength);

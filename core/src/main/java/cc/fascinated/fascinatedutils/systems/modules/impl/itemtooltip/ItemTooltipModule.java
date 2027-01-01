@@ -35,7 +35,7 @@ public class ItemTooltipModule extends Module {
      * @param textService the service that lays out the size label
      */
     public ItemTooltipModule(Translator translator, TextService textService) {
-        super(translator, ModuleId.ITEM_TOOLTIP, "Item Tooltip", ModuleCategory.GENERAL);
+        super(translator, ModuleId.ITEM_TOOLTIP, ModuleCategory.GENERAL);
         this.textService = textService;
         addSetting(gapAboveInfo);
         addSetting(showItemSize);
