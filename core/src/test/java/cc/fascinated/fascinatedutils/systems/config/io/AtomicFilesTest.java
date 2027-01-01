@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.config.io;
 
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -91,7 +90,7 @@ class AtomicFilesTest {
 	}
 
 	/**
-	 * A world perf scenario writes nothing, so a scenario never touches the user's files. The target and temporary file
+	 * A client integration test writes nothing, so a scenario never touches the user's files. The target and temporary file
 	 * are both left absent.
 	 *
 	 * @throws IOException if the test files cannot be checked
@@ -99,11 +98,11 @@ class AtomicFilesTest {
 	@Test
 	void worldScenarioWritesNothing() throws IOException {
 		Path target = temporaryDirectory.resolve("state.txt");
-		System.setProperty(PerfMode.WORLD_PROPERTY, "true");
+		System.setProperty("alumite.integration.scenario", "true");
 		try {
 			AtomicFiles.INSTANCE.writeAtomically(target, "never written");
 		} finally {
-			System.clearProperty(PerfMode.WORLD_PROPERTY);
+			System.clearProperty("alumite.integration.scenario");
 		}
 
 		Assertions.assertFalse(Files.exists(target));

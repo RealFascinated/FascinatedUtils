@@ -105,7 +105,7 @@ dependencies {
 
 configurations.implementation.extendsFrom(configurations.bundled)
 
-// The devtools source set holds the perf harness, coverage and smoke tooling. It compiles against the release code and
+// The devtools source set holds the client integration tests and screenshot tooling. It compiles against the release code and
 // loads only in dev runs as the alumite-devtools mod (loom.mods below), so its classes never enter the release jar.
 // A version's own devtools classes live in versions/<project>/src/devtools/java and compile beside the shared ones.
 sourceSets {
@@ -140,6 +140,9 @@ loom {
     runs {
         client {
             sourceSet.set('devtools')
+            if (System.getProperty('alumite.integration.scenario') || System.getProperty('alumite.integration.manifest')) {
+                runDirectory.set(project.layout.buildDirectory.dir('integration-run'))
+            }
         }
     }
 }
@@ -228,19 +231,12 @@ jar {
     }
 }
 
-// Forward perf-suite properties from the Gradle command line to the game, e.g.
-// ./gradlew :versions:26.3:runClient -Dalumite.perf.run=after -Dalumite.perf.compare=before -Dalumite.perf.exit=true
-// ./gradlew :versions:26.3:runClient -Dalumite.perf.world=after -Dalumite.perf.exit=true
+// Forward integration test options to the game.
 tasks.matching { it.name == 'runClient' }.configureEach { task ->
     System.properties.each { key, value ->
-        if (key.toString().startsWith('alumite.perf.')) {
+        if (key.toString().startsWith('alumite.integration.')) {
             task.systemProperty key.toString(), value.toString()
         }
-    }
-    // -Palumite.perf.lowEnd=true runs the game like a 2-core, 2 GB machine so low-end behaviour can be profiled.
-    if (findProperty('alumite.perf.lowEnd')?.toString() == 'true') {
-        task.jvmArgs '-XX:ActiveProcessorCount=2', '-Xmx2G'
-        task.systemProperty 'alumite.perf.lowEnd', 'true'
     }
 }
 
@@ -249,7 +245,7 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
 tasks.matching { it.name == 'runClient' }.configureEach { task ->
     task.doFirst {
         File optionsFile = new File(loom.runs.getByName('client').runDirectory.get().asFile, 'options.txt')
-        List<String> existingLines = optionsFile.exists() ? optionsFile.readLines() : []
+        List<String> existingLines = optionsFile.exists() ? optionsFile.readLines() : ["version:${project.minecraft_data_version}"]
         boolean flagFound = false
         List<String> updatedLines = existingLines.collect { String line ->
             if (line.startsWith('onboardAccessibility:')) {
@@ -284,7 +280,7 @@ tasks.register('syncDevRuntimeMods', Copy) {
     group = 'alumite'
     description = 'Copies the dev client mods from Modrinth Maven into run/mods.'
     from configurations.devRuntimeMods
-    into layout.projectDirectory.dir('run/mods')
+    into loom.runs.getByName('client').runDirectory.dir('mods')
 }
 
 tasks.matching { it.name == 'runClient' }.configureEach { task ->
@@ -342,7 +338,7 @@ tasks.register('bootReleaseClient', ClientProductionRunTask) {
     runDir = layout.buildDirectory.dir('boot-release/game')
     mods.from(configurations.releaseCheckMods)
     mods.from(tasks.named(devtoolsCheckJarTaskName))
-    jvmArgs.addAll(['-Dalumite.perf.scenario=quick', '-Dalumite.perf.exit=true', '-Dalumite.perf.mixinAudit=true'])
+    jvmArgs.addAll(['-Dalumite.integration.scenario=quick'])
     dependsOn devtoolsCheckJarTaskName
     // A fresh game directory gets options.txt in the game's own data version (minecraft_data_version). A file without
     // that version is migrated on load, and the migration turns the accessibility onboarding back on, which replaces the

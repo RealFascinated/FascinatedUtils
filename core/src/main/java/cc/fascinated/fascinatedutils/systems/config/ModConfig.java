@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.config;
 
 import cc.fascinated.fascinatedutils.Constants;
-import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
 import cc.fascinated.fascinatedutils.systems.config.impl.config.ConfigRepository;
@@ -42,7 +41,7 @@ public class ModConfig {
 
     @EventHandler
     private void alumite$onClientStopping(ClientStoppingEvent event) {
-        if (PerfMode.isWorldScenario()) {
+        if (System.getProperty("alumite.integration.scenario") != null) {
             return;
         }
         profileRepository.saveActiveProfile();

@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.config.io;
 
-import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
@@ -23,7 +22,7 @@ public class AtomicFiles {
 
     /**
      * Writes UTF-8 text to a temporary sibling, syncs it to disk and then moves it over the target, so readers never see a
-     * partial file and a crash cannot leave an empty one. Does nothing during a world perf scenario so the scenario never
+     * partial file and a crash cannot leave an empty one. Does nothing during a client integration test so the scenario never
      * touches user files.
      *
      * @param target  the file to replace
@@ -31,7 +30,7 @@ public class AtomicFiles {
      * @throws IOException if the file could not be written or moved into place
      */
     public void writeAtomically(Path target, String content) throws IOException {
-        if (PerfMode.isWorldScenario()) {
+        if (System.getProperty("alumite.integration.scenario") != null) {
             return;
         }
         writeThenMove(target, writer -> writer.write(content));
@@ -48,7 +47,7 @@ public class AtomicFiles {
      * @throws IOException if the file could not be written or moved into place
      */
     public void writeAtomically(Path target, JsonElement json, Gson gson) throws IOException {
-        if (PerfMode.isWorldScenario()) {
+        if (System.getProperty("alumite.integration.scenario") != null) {
             return;
         }
         writeThenMove(target, writer -> {

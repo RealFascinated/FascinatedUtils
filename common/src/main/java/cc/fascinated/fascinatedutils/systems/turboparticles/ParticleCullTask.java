@@ -4,7 +4,6 @@ import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers;
 import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import cc.fascinated.fascinatedutils.mixin.common.turboparticles.ParticleGroupAccessor;
 import lombok.Getter;
@@ -22,8 +21,6 @@ import java.util.function.BooleanSupplier;
 public class ParticleCullTask extends AbstractCullTask {
     private static final int SLEEP_DELAY = 20;
     private static final long FRUSTUM_COPY_INTERVAL_NANOS = 20_000_000L;
-    private static final PerfProbe.Section PUBLISH_SECTION = PerfProbe.INSTANCE.section("turbo_particles.publish");
-    private static final PerfProbe.Section CULL_PASS_SECTION = PerfProbe.INSTANCE.section("turbo_particles.cull_pass");
 
     private final CullSnapshotBuffers<Particle> particleSnapshots = new CullSnapshotBuffers<>();
     @Getter
@@ -39,7 +36,7 @@ public class ParticleCullTask extends AbstractCullTask {
      * @param paused  whether the game is paused
      */
     public ParticleCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused) {
-        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS, CULL_PASS_SECTION);
+        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS);
     }
 
     @Override
@@ -55,11 +52,6 @@ public class ParticleCullTask extends AbstractCullTask {
         particleSnapshots.clear();
         consideredParticleCount = 0;
         culledParticleCount = 0;
-    }
-
-    @Override
-    protected long newestSnapshotPublishNanos() {
-        return particleSnapshots.getPublishedNanos();
     }
 
     /**
@@ -94,7 +86,6 @@ public class ParticleCullTask extends AbstractCullTask {
      * @param groups the particle engine's render groups
      */
     public void publishParticleCullSnapshotFromGroups(Collection<ParticleGroup<?>> groups) {
-        long publishStart = PUBLISH_SECTION.begin();
         ArrayList<Particle> snapshot = particleSnapshots.beginPublish();
         for (ParticleGroup<?> group : groups) {
             try {
@@ -104,7 +95,6 @@ public class ParticleCullTask extends AbstractCullTask {
             }
         }
         particleSnapshots.publish(snapshot);
-        PUBLISH_SECTION.end(publishStart);
     }
 
     private void cullParticles(List<Particle> snapshot) {

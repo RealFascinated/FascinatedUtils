@@ -48,7 +48,7 @@ rm -f "$out_abs"
 
 gradle_status=0
 sh "$headless" sh ./gradlew ":versions:$target:runClient" --offline \
-    -Dalumite.perf.manifest="$out_abs" -Dalumite.perf.exit=true > "$log" 2>&1 || gradle_status=$?
+    -Dalumite.integration.manifest="$out_abs" > "$log" 2>&1 || gradle_status=$?
 if [ "$gradle_status" -ne 0 ]; then
     echo "manifest: gradle exited $gradle_status (the log decides the result)" >&2
 fi
@@ -58,8 +58,8 @@ if [ ! -s "$out_abs" ]; then
     echo "manifest: no manifest written to $out_abs (log $log)" >&2
     failed=1
 fi
-if ! grep -aq 'ALUMITE_PERF_DONE' "$log"; then
-    echo "manifest: ALUMITE_PERF_DONE missing (log $log)" >&2
+if ! grep -aq 'ALUMITE_INTEGRATION_DONE' "$log"; then
+    echo "manifest: ALUMITE_INTEGRATION_DONE missing (log $log)" >&2
     failed=1
 fi
 if grep -aq 'FAILED manifest' "$log"; then

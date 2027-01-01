@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.mixin.frameextract;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.systems.frame.FrameHooks;
@@ -26,18 +25,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hooks the vanilla frame for the blur animation, the hurtcam cancel, the perf probes and the mod's GUI overlay pass.
+ * Hooks the vanilla frame for the blur animation, the hurtcam cancel and the mod's GUI overlay pass.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-    @Unique
-    private static final PerfProbe.Section ALUMITE$OVERLAY_PASS = PerfProbe.INSTANCE.section("gui.overlay_pass");
-    @Unique
-    private static final PerfProbe.Section ALUMITE$FRAME_CPU = PerfProbe.INSTANCE.section("frame.cpu");
-    @Unique
-    private static final PerfProbe.Section ALUMITE$FRAME_EXTRACT = PerfProbe.INSTANCE.section("frame.extract");
-    @Unique
-    private static final PerfProbe.Section ALUMITE$LEVEL_RENDER = PerfProbe.INSTANCE.section("level.render");
     @Unique
     private static final FrameHooks ALUMITE$FRAME_HOOKS = new FrameHooks();
     @Unique
@@ -50,15 +41,6 @@ public abstract class GameRendererMixin {
     @Shadow
     @Final
     private FogRenderer fogRenderer;
-
-    @Unique
-    private long alumite$frameStart;
-    @Unique
-    private long alumite$frameAllocStart;
-    @Unique
-    private long alumite$extractStart;
-    @Unique
-    private long alumite$levelStart;
 
     @Inject(method = "extract", at = @At("HEAD"))
     private void alumite$blurFrameBegin(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callbackInfo) {
@@ -77,44 +59,10 @@ public abstract class GameRendererMixin {
         }
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
-    private void alumite$frameBegin(CallbackInfo callbackInfo) {
-        PerfProbe.INSTANCE.markFrame();
-        alumite$frameStart = PerfProbe.INSTANCE.begin();
-        alumite$frameAllocStart = PerfProbe.INSTANCE.beginAllocation();
-    }
-
-    @Inject(method = "render", at = @At("RETURN"))
-    private void alumite$frameEnd(CallbackInfo callbackInfo) {
-        PerfProbe.INSTANCE.endFrameCpu(alumite$frameStart);
-        ALUMITE$FRAME_CPU.endAllocation(alumite$frameAllocStart);
-    }
-
-    @Inject(method = "extract", at = @At("HEAD"))
-    private void alumite$extractBegin(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callbackInfo) {
-        alumite$extractStart = PerfProbe.INSTANCE.begin();
-    }
-
-    @Inject(method = "extract", at = @At("RETURN"))
-    private void alumite$extractEnd(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callbackInfo) {
-        ALUMITE$FRAME_EXTRACT.end(alumite$extractStart);
-    }
-
-    @Inject(method = "renderLevel", at = @At("HEAD"))
-    private void alumite$levelBegin(CallbackInfo callbackInfo) {
-        alumite$levelStart = PerfProbe.INSTANCE.begin();
-    }
-
-    @Inject(method = "renderLevel", at = @At("RETURN"))
-    private void alumite$levelEnd(CallbackInfo callbackInfo) {
-        ALUMITE$LEVEL_RENDER.end(alumite$levelStart);
-    }
-
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = At.Shift.AFTER))
     private void alumite$onRenderGui(CallbackInfo callbackInfo) {
         Minecraft minecraft = Minecraft.getInstance();
         DeltaTracker deltaTracker = minecraft.getDeltaTracker();
-        long overlayStart = ALUMITE$OVERLAY_PASS.begin();
         ALUMITE$OVERLAY_HOOKS.countFrame();
 
         float deltaSeconds = ALUMITE$OVERLAY_HOOKS.deltaSeconds(deltaTracker);
@@ -138,7 +86,6 @@ public abstract class GameRendererMixin {
             }
             guiRenderer.render(fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
         }
-        ALUMITE$OVERLAY_PASS.end(overlayStart);
     }
 
     /**

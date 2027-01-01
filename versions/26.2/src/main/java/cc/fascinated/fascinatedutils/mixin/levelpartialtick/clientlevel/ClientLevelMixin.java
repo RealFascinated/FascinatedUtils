@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.mixin.levelpartialtick.clientlevel;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.level.ClientLevelHooks;
 import cc.fascinated.fascinatedutils.systems.level.MirroredCommonTickLevelHooks;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,31 +19,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientLevel.class)
 public class ClientLevelMixin {
     @Unique
-    private static final PerfProbe.Section ALUMITE$BLOCK_EFFECT = PerfProbe.INSTANCE.section("particlefilter.block_effect");
-    @Unique
     private static final ClientLevelHooks ALUMITE$HOOKS = new MirroredCommonTickLevelHooks();
 
     @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)
     private void alumite$onAddDestroyBlockEffect(BlockPos pos, BlockState state, CallbackInfo ci) {
-        long start = ALUMITE$BLOCK_EFFECT.begin();
-        try {
-            if (ALUMITE$HOOKS.cancelsBlockEffect(ParticleTypes.BLOCK_CRUMBLE)) {
-                ci.cancel();
-            }
-        } finally {
-            ALUMITE$BLOCK_EFFECT.end(start);
+        if (ALUMITE$HOOKS.cancelsBlockEffect(ParticleTypes.BLOCK_CRUMBLE)) {
+            ci.cancel();
         }
     }
 
     @Inject(method = "addBreakingBlockEffect", at = @At("HEAD"), cancellable = true)
     private void alumite$onAddBreakingBlockEffect(BlockPos pos, Direction direction, CallbackInfo ci) {
-        long start = ALUMITE$BLOCK_EFFECT.begin();
-        try {
-            if (ALUMITE$HOOKS.cancelsBlockEffect(ParticleTypes.BLOCK)) {
-                ci.cancel();
-            }
-        } finally {
-            ALUMITE$BLOCK_EFFECT.end(start);
+        if (ALUMITE$HOOKS.cancelsBlockEffect(ParticleTypes.BLOCK)) {
+            ci.cancel();
         }
     }
 

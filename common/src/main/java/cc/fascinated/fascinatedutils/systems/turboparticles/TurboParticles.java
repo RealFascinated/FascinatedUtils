@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.systems.turboparticles;
 
 import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.thread.CullThreadLifecycle;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
@@ -21,8 +20,6 @@ public class TurboParticles {
     // Particles move every tick, but their occlusion state changes slowly, so a pass every other tick halves the cull
     // cost with at most one tick of extra latency.
     private static final int CULL_SNAPSHOT_CAPTURE_RATE_TICKS = 2;
-    private static final PerfProbe.Counter PARTICLES_CONSIDERED_COUNTER = PerfProbe.INSTANCE.counter("turbo_particles.considered");
-    private static final PerfProbe.Counter PARTICLES_CULLED_COUNTER = PerfProbe.INSTANCE.counter("turbo_particles.culled");
 
     private int tickCounter;
     private int snapshotTick = -1;
@@ -83,12 +80,6 @@ public class TurboParticles {
     private void alumite$onClientTick(ClientTickEvent event) {
         tickCounter++;
         cullLifecycle.onClientTick();
-
-        ParticleCullTask cullTask = cullLifecycle.getTask();
-        if (cullTask != null && cullLifecycle.isEnabled()) {
-            PARTICLES_CONSIDERED_COUNTER.add(cullTask.getConsideredParticleCount());
-            PARTICLES_CULLED_COUNTER.add(cullTask.getCulledParticleCount());
-        }
     }
 
     @EventHandler

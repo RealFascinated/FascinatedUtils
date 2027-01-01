@@ -7,7 +7,6 @@ import cc.fascinated.fascinatedutils.gui.core.input.UiInputRouter;
 
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,10 +14,6 @@ import lombok.experimental.Accessors;
 
 public class UiHost {
     private static final long RECOMPOSE_INTERVAL_NANOS = 1_000_000_000L;
-
-    private static final PerfProbe.Section COMPOSE_SECTION = PerfProbe.INSTANCE.section("ui.compose");
-    private static final PerfProbe.Section LAYOUT_SECTION = PerfProbe.INSTANCE.section("ui.layout");
-    private static final PerfProbe.Section RENDER_SECTION = PerfProbe.INSTANCE.section("ui.render");
 
     private final UiTooltips tooltips = new UiTooltips();
     private final UiInputRouter inputRouter = new UiInputRouter(tooltips);
@@ -47,21 +42,13 @@ public class UiHost {
     private boolean recomposeEveryFrame;
 
     public void layout(int positionX, int positionY, int width, int height, AlumiteGuiRenderer renderFrame) {
-        long composeToken = COMPOSE_SECTION.begin();
-        long composeAllocationToken = PerfProbe.INSTANCE.beginAllocation();
         recompose();
-        COMPOSE_SECTION.end(composeToken);
-        COMPOSE_SECTION.endAllocation(composeAllocationToken);
         if (root == null) {
             return;
         }
-        long layoutToken = LAYOUT_SECTION.begin();
-        long layoutAllocationToken = PerfProbe.INSTANCE.beginAllocation();
         // Clean subtrees are skipped by layout itself; this only flags nodes whose content changed since last frame.
         root.validateLayout(renderFrame);
         root.layout(renderFrame, positionX, positionY, width, height);
-        LAYOUT_SECTION.end(layoutToken);
-        LAYOUT_SECTION.endAllocation(layoutAllocationToken);
         if (recomposedSinceLayout) {
             recomposedSinceLayout = false;
             // New nodes under the pointer must hover now, not after the next pointer move.
@@ -73,12 +60,8 @@ public class UiHost {
         if (root == null) {
             return;
         }
-        long renderToken = RENDER_SECTION.begin();
-        long renderAllocationToken = PerfProbe.INSTANCE.beginAllocation();
         root.render(renderFrame, deltaSeconds);
         tooltips.render(renderFrame, root.bounds().positionX() + root.bounds().width(), root.bounds().positionY() + root.bounds().height());
-        RENDER_SECTION.end(renderToken);
-        RENDER_SECTION.endAllocation(renderAllocationToken);
     }
 
     public boolean dispatch(UiEvent event) {

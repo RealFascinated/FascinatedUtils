@@ -4,7 +4,6 @@ import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullCounters;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.thread.CullThreadLifecycle;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
@@ -64,13 +63,6 @@ public class TurboEntities {
 
     // Rebuild entity + block-entity cull snapshots only every N client ticks to spread chunk/entity scan cost.
     private static final int CULL_SNAPSHOT_CAPTURE_RATE_TICKS = 5;
-    private static final PerfProbe.Section SNAPSHOT_SECTION = PerfProbe.INSTANCE.section("turbo_entities.snapshot");
-    private static final PerfProbe.Counter ENTITIES_CONSIDERED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.considered");
-    private static final PerfProbe.Counter ENTITIES_CULLED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.culled");
-    private static final PerfProbe.Counter BLOCK_ENTITIES_CONSIDERED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.block_considered");
-    private static final PerfProbe.Counter BLOCK_ENTITIES_CULLED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.block_culled");
-    private static final PerfProbe.Counter BACKFACE_CONSIDERED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.backface_considered");
-    private static final PerfProbe.Counter BACKFACE_CULLED_COUNTER = PerfProbe.INSTANCE.counter("turbo_entities.backface_culled");
 
     public final CullCounters itemFrameCounters = new CullCounters();
     public final CullCounters signCounters = new CullCounters();
@@ -138,8 +130,6 @@ public class TurboEntities {
     public void snapshotAndResetRenderFrameCounters() {
         itemFrameCounters.snapshotAndReset();
         signCounters.snapshotAndReset();
-        BACKFACE_CONSIDERED_COUNTER.add(itemFrameCounters.getLastConsidered() + signCounters.getLastConsidered());
-        BACKFACE_CULLED_COUNTER.add(itemFrameCounters.getLastCulled() + signCounters.getLastCulled());
     }
 
     @EventHandler
@@ -158,18 +148,11 @@ public class TurboEntities {
 
         EntitiesCullTask cullTask = cullLifecycle.getTask();
         if (cullTask != null && cullLifecycle.isEnabled()) {
-            // Gauges: each tick records the totals of the latest occlusion pass.
-            ENTITIES_CONSIDERED_COUNTER.add(cullTask.getConsideredEntityCount());
-            ENTITIES_CULLED_COUNTER.add(cullTask.getCulledEntityCount());
-            BLOCK_ENTITIES_CONSIDERED_COUNTER.add(cullTask.getConsideredBlockEntityCount());
-            BLOCK_ENTITIES_CULLED_COUNTER.add(cullTask.getCulledBlockEntityCount());
             if (cullSnapshotTickCounter++ % CULL_SNAPSHOT_CAPTURE_RATE_TICKS == 0) {
                 Minecraft client = Minecraft.getInstance();
                 long snapshotNanosStart = System.nanoTime();
-                long snapshotStart = SNAPSHOT_SECTION.begin();
                 cullTask.publishEntityCullSnapshotFromWorld(client);
                 cullTask.publishBlockEntityCullSnapshotFromWorld(client, BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP);
-                SNAPSHOT_SECTION.end(snapshotStart);
                 lastSnapshotNanos = System.nanoTime() - snapshotNanosStart;
                 // Only fresh snapshot data needs a pass; the worker picks up camera motion on its own, so asking
                 // every tick would just re-cull the same positions four times out of five.

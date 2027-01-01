@@ -8,7 +8,6 @@ import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
 import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
@@ -36,7 +35,6 @@ public abstract class HudPanel {
     public static final float MAX_SCALE = 4.0f;
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     private static final float DEFAULT_MIN_HEIGHT = 16f;
-    private static final String WIDGET_SECTION_PREFIX = "hud.widget.";
     private static final String WIDGET_PROFILER_PREFIX = "widget-";
 
     private final HudHostModule host;
@@ -46,7 +44,6 @@ public abstract class HudPanel {
     @Getter
     private final ModuleHudState hudState = new ModuleHudState();
     private final String profilerName;
-    private final PerfProbe.Section perfSection;
     private final HudComposeContext composeContext;
     private final HudInputSignature inputSignature = new HudInputSignature();
     private @Nullable HudPanelNode composedNode;
@@ -61,7 +58,6 @@ public abstract class HudPanel {
         this.id = panelId;
         this.minWidth = minWidth;
         this.profilerName = WIDGET_PROFILER_PREFIX + panelId;
-        this.perfSection = PerfProbe.INSTANCE.section(WIDGET_SECTION_PREFIX + panelId);
         applyHudDefaults(hostModule.getHudDefaults());
     }
 
@@ -148,7 +144,7 @@ public abstract class HudPanel {
     }
 
     /**
-     * Returns this panel's node for the current HUD frame under its own profiler scope and perf section. The node is
+     * Returns this panel's node for the current HUD frame under its own profiler scope. The node is
      * only composed again when {@link #hashInputs} reports a different fingerprint than the one it was built from, so
      * an unchanged panel keeps its node tree, measure cache and layout. A panel with nothing to show returns
      * {@code null} but still keeps its anchored position up to date.
@@ -163,8 +159,6 @@ public abstract class HudPanel {
     public final @Nullable HudPanelNode frameNode(float deltaSeconds, float canvasWidth, float canvasHeight,
                                                   Consumer<String> profilerPush, Runnable profilerPop) {
         profilerPush.accept(profilerName);
-        long allocationStart = PerfProbe.INSTANCE.beginAllocation();
-        long composeStart = System.nanoTime();
         tick(deltaSeconds, false);
         long signature = currentInputSignature(canvasWidth, canvasHeight);
         if (!composedValid || signature != composedSignature) {
@@ -176,8 +170,6 @@ public abstract class HudPanel {
             recordHudContentSkipped();
             applyHudAnchorToPosition(canvasWidth, canvasHeight);
         }
-        perfSection.record(System.nanoTime() - composeStart);
-        perfSection.endAllocation(allocationStart);
         profilerPop.run();
         return composedNode;
     }

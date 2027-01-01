@@ -121,18 +121,9 @@ tasks.register('verifyArtifact') {
                 }
             }
 
-            // Dev harness classes never ship: the perf package keeps only the release hooks, and no devtools mixin config or
-            // mixin package is present (D20).
-            String perfPackagePath = 'cc/fascinated/fascinatedutils/debug/perf/'
-            Set<String> releasePerfClasses = ['PerfMode', 'core/NanoSamples', 'core/allocation/PerfAllocation', 'core/PerfProbe', 'core/PerfStartup'] as Set
-            entryNames.findAll { it.startsWith(perfPackagePath) && it.endsWith('.class') }.each { String perfEntryName ->
-                String perfClassName = perfEntryName.substring(perfPackagePath.length(), perfEntryName.length() - '.class'.length()).replaceAll('\\$.*$', '')
-                if (!releasePerfClasses.contains(perfClassName)) {
-                    problems << "release jar ships dev harness class ${perfEntryName}"
-                }
-            }
-            entryNames.findAll { it.startsWith('cc/fascinated/fascinatedutils/mixin/perf/') }.each { String harnessMixinEntry ->
-                problems << "release jar ships dev harness mixin ${harnessMixinEntry}"
+            entryNames.findAll { it.startsWith('cc/fascinated/fascinatedutils/debug/integration/') ||
+                    it.startsWith('cc/fascinated/fascinatedutils/mixin/devtools/') }.each { String entry ->
+                problems << "release jar ships dev harness class ${entry}"
             }
             if (entryNames.contains('alumite.devtools.mixins.json')) {
                 problems << 'release jar ships alumite.devtools.mixins.json'

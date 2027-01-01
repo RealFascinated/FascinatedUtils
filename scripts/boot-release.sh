@@ -1,6 +1,6 @@
 #!/bin/sh
 # Boots one target's shipped release jar in a real client, runs the devtools quick scenario (it joins a world and runs the
-# idle, entity and particle checks), and passes only when the log reached ALUMITE_PERF_DONE, reported a passing mixin
+# idle, entity and particle checks), and passes only when the log reached ALUMITE_INTEGRATION_DONE, reported a passing mixin
 # audit and carried no error markers. Gradle's exit status is not the pass rule: the log is.
 #
 # Usage: scripts/boot-release.sh --target <mc> [--log <file>]
@@ -67,8 +67,8 @@ fi
 [ -f "$log" ] || { echo "boot-release: no log at $log" >&2; exit 1; }
 
 failed=0
-if ! grep -aq 'ALUMITE_PERF_DONE' "$log"; then
-    echo "boot-release: ALUMITE_PERF_DONE missing (log $log)" >&2
+if ! grep -aq 'ALUMITE_INTEGRATION_DONE' "$log"; then
+    echo "boot-release: ALUMITE_INTEGRATION_DONE missing (log $log)" >&2
     failed=1
 fi
 if ! grep -aq 'mixin audit passed' "$log"; then

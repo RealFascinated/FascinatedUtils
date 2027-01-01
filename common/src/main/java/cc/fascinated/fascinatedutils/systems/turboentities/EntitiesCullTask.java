@@ -4,7 +4,6 @@ import net.minecraft.core.SectionPos;
 import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
@@ -27,7 +26,6 @@ import java.util.function.BooleanSupplier;
 public class EntitiesCullTask extends AbstractCullTask {
     private static final int SLEEP_DELAY = 10;
     private static final long FRUSTUM_COPY_INTERVAL_NANOS = 10_000_000L;
-    private static final PerfProbe.Section CULL_PASS_SECTION = PerfProbe.INSTANCE.section("turbo_entities.cull_pass");
 
     private final CullSnapshotBuffers<Entity> entitySnapshots = new CullSnapshotBuffers<>();
     private final CullSnapshotBuffers<BlockEntity> blockEntitySnapshots = new CullSnapshotBuffers<>();
@@ -48,7 +46,7 @@ public class EntitiesCullTask extends AbstractCullTask {
      * @param paused  whether the game is paused
      */
     public EntitiesCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused) {
-        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS, CULL_PASS_SECTION);
+        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS);
     }
 
     @Override
@@ -76,11 +74,6 @@ public class EntitiesCullTask extends AbstractCullTask {
     protected void resetCulledFlags() {
         uncullPublished(entitySnapshots);
         uncullPublished(blockEntitySnapshots);
-    }
-
-    @Override
-    protected long newestSnapshotPublishNanos() {
-        return Math.max(entitySnapshots.getPublishedNanos(), blockEntitySnapshots.getPublishedNanos());
     }
 
     /**

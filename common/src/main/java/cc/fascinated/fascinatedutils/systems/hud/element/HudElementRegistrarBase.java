@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.hud.element;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.titles.TitleScaleHooks;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
@@ -21,8 +20,6 @@ import java.util.function.BooleanSupplier;
  * render method differs between game versions.
  */
 public abstract class HudElementRegistrarBase {
-    private static final PerfProbe.Section SIDEBAR = PerfProbe.INSTANCE.section("scoreboard.sidebar");
-    private static final PerfProbe.Section STATUS_EFFECTS = PerfProbe.INSTANCE.section("statuseffects.render");
     private static final TitleScaleHooks TITLE_SCALE = new TitleScaleHooks();
 
     /**
@@ -60,8 +57,8 @@ public abstract class HudElementRegistrarBase {
         HudElementRegistry.attachElementAfter(moduleHudWidgetsId, waypointLabelsId, waypointLabels);
 
         HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, vanilla -> wrapVanilla(vanilla, () -> ModuleRegistry.INSTANCE.isEnabled(BossbarModule.class)));
-        HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, vanilla -> hideWhenModuleEnabled(vanilla, ScoreboardModule.class, SIDEBAR));
-        HudElementRegistry.replaceElement(mobEffectsId, vanilla -> hideWhenModuleEnabled(vanilla, StatusEffectsModule.class, STATUS_EFFECTS));
+        HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, vanilla -> hideWhenModuleEnabled(vanilla, ScoreboardModule.class));
+        HudElementRegistry.replaceElement(mobEffectsId, vanilla -> hideWhenModuleEnabled(vanilla, StatusEffectsModule.class));
         HudElementRegistry.replaceElement(VanillaHudElements.TITLE_AND_SUBTITLE, vanilla -> wrapTitle(vanilla, TITLE_SCALE));
     }
 
@@ -70,17 +67,9 @@ public abstract class HudElementRegistrarBase {
      *
      * @param vanilla     the vanilla element being replaced
      * @param moduleClass the module whose enabled state hides the element
-     * @param section     the profiler section timing the enabled check
      * @return the wrapped element
      */
-    private HudElement hideWhenModuleEnabled(HudElement vanilla, Class<? extends Module> moduleClass, PerfProbe.Section section) {
-        return wrapVanilla(vanilla, () -> {
-            long start = section.begin();
-            try {
-                return ModuleRegistry.INSTANCE.isEnabled(moduleClass);
-            } finally {
-                section.end(start);
-            }
-        });
+    private HudElement hideWhenModuleEnabled(HudElement vanilla, Class<? extends Module> moduleClass) {
+        return wrapVanilla(vanilla, () -> ModuleRegistry.INSTANCE.isEnabled(moduleClass));
     }
 }

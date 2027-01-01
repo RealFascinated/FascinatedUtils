@@ -1,15 +1,17 @@
 #!/bin/sh
-# Launches the quick perf scenario for one target and passes only when the game reached ALUMITE_PERF_DONE with no
+# Launches the client integration suite for one target and passes only when the game reached ALUMITE_INTEGRATION_DONE with no
 # error markers in its log. Gradle's exit status is not the pass rule: the log is.
 #
-# Usage: scripts/smoke.sh --target <mc> [--log <file>]
+# Usage: scripts/smoke.sh --target <mc> [--suite quick|gui|full] [--scenes <ids>] [--log <file>]
 #
 #   --target  the version project to launch, e.g. 26.3 (a versions/targets.json entry); required
+#   --suite   quick (default), gui for screens and input, or full for every scene
+#   --scenes  run only these comma-separated scene ids, overriding suite selection
 #   --log     check this existing log instead of launching the game
 #
 # The launch log is written to ${TMPDIR:-/tmp}/alumite-smoke-<mc>.log.
 #
-# Exit 0 pass, 1 failed (the log names the missing ALUMITE_PERF_DONE or the marker found), 2 usage error.
+# Exit 0 pass, 1 failed (the log names the missing ALUMITE_INTEGRATION_DONE or the marker found), 2 usage error.
 
 # Client runs happen on a hidden screen; see scripts/headless.sh.
 headless="$(cd "$(dirname "$0")" && pwd)/headless.sh"
@@ -20,10 +22,14 @@ usage() {
     exit 2
 }
 
+suite=quick
+scenes=""
 target=""
 log_file=""
 while [ $# -gt 0 ]; do
     case "$1" in
+        --scenes) [ "$#" -ge 2 ] && [ -n "$2" ] || usage; scenes="$2"; shift 2 ;;
+        --suite) [ "$#" -ge 2 ] || usage; suite="$2"; shift 2 ;;
         --target | --log)
             [ $# -ge 2 ] || usage
             if [ "$1" = --target ]; then
@@ -37,6 +43,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 [ -n "$target" ] || usage
+case "$suite" in quick|gui|full) ;; *) usage ;; esac
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_root"
@@ -47,8 +54,13 @@ if [ -n "$log_file" ]; then
 else
     log="${TMPDIR:-/tmp}/alumite-smoke-$target.log"
     gradle_status=0
-    sh "$headless" sh ./gradlew ":versions:$target:runClient" --offline \
-        -Dalumite.perf.scenario=quick -Dalumite.perf.exit=true -Dalumite.perf.mixinAudit=true > "$log" 2>&1 || gradle_status=$?
+    set -- "-Dalumite.integration.scenario=$suite"
+    if [ -n "$scenes" ]; then
+        set -- "$@" "-Dalumite.integration.scenes=$scenes"
+    fi
+    # Keep the real sound engine running on machines without an audio device.
+    ALSOFT_DRIVERS=null sh "$headless" sh ./gradlew "-Pmc=$target" ":versions:$target:runClient" \
+        "$@" > "$log" 2>&1 || gradle_status=$?
     if [ "$gradle_status" -ne 0 ]; then
         echo "smoke: gradle exited $gradle_status (the log decides the result)" >&2
     fi
@@ -57,11 +69,11 @@ fi
 [ -f "$log" ] || { echo "smoke: no log at $log" >&2; exit 1; }
 
 failed=0
-if ! grep -aq 'ALUMITE_PERF_DONE' "$log"; then
-    echo "smoke: ALUMITE_PERF_DONE missing (log $log)" >&2
+if ! grep -aq 'ALUMITE_INTEGRATION_DONE' "$log"; then
+    echo "smoke: ALUMITE_INTEGRATION_DONE missing (log $log)" >&2
     failed=1
 fi
-# The launch audits every mixin (-Dalumite.perf.mixinAudit); a log without its pass line is not a green run.
+# The launch audits every mixin; a log without its pass line is not a green run.
 if ! grep -aq 'mixin audit passed' "$log"; then
     echo "smoke: 'mixin audit passed' missing (log $log)" >&2
     failed=1

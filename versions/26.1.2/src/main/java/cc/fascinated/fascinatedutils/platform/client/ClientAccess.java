@@ -31,7 +31,7 @@ public class ClientAccess {
     }
 
     /**
-     * Removes every toast from the toast stack, used by the perf harness before it takes a screenshot.
+     * Removes every toast from the toast stack, used by the integration harness before it takes a screenshot.
      */
     public static void clearToasts() {
         Minecraft.getInstance().getToastManager().clear();

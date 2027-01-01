@@ -10,8 +10,6 @@ import cc.fascinated.fascinatedutils.systems.hud.layout.HudLayoutCanvas;
 
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
-import cc.fascinated.fascinatedutils.debug.perf.PerfMode;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
@@ -43,8 +41,6 @@ public class HudManager {
     private final Settings settings;
     private final Consumer<String> profilerPush;
     private final Runnable profilerPop;
-
-    private static final PerfProbe.Section RENDER_SECTION = PerfProbe.INSTANCE.section("hud.render");
 
     private final List<HudPanel> widgets = new ArrayList<>();
     private final List<HudPanel> widgetsView = Collections.unmodifiableList(widgets);
@@ -132,13 +128,9 @@ public class HudManager {
      */
     public long renderHud(GuiCanvas canvas, float canvasWidth, float canvasHeight, float deltaSeconds) {
         long renderStart = System.nanoTime();
-        long renderAllocStart = PerfProbe.INSTANCE.beginAllocation();
         frameDeltaSeconds = deltaSeconds;
         overlay.render(canvas, canvasWidth, canvasHeight, 0f, 0f, deltaSeconds);
-        long renderNanos = System.nanoTime() - renderStart;
-        RENDER_SECTION.record(renderNanos);
-        RENDER_SECTION.endAllocation(renderAllocStart);
-        return renderNanos;
+        return System.nanoTime() - renderStart;
     }
 
     /**
@@ -188,7 +180,7 @@ public class HudManager {
 
     /**
      * Lists the HUD panels that want to render this frame. Allocates a new list, so it is meant for the
-     * perf tests that need a stable snapshot ({@code HudPanelMergerPerfTest}), not for per-frame code.
+     * callers that need a stable snapshot, not for per-frame code.
      *
      * @return a new list of the visible panels
      */
@@ -286,7 +278,7 @@ public class HudManager {
 
     @EventHandler
     private void alumite$onClientStopping(ClientStoppingEvent event) {
-        if (PerfMode.isWorldScenario()) {
+        if (System.getProperty("alumite.integration.scenario") != null) {
             return;
         }
         saveAll();

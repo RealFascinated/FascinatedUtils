@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.mixin.chatsource.chat;
 
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.mixininterface.gui.ChatComponentAccess;
 import cc.fascinated.fascinatedutils.systems.chat.ChatMessageHooks;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -32,9 +31,6 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
     private List<GuiMessage.Line> trimmedMessages;
 
     @Unique
-    private static final PerfProbe.Section ALUMITE$ADD_MESSAGE = PerfProbe.INSTANCE.section("chat.add_message");
-
-    @Unique
     private final ChatMessageHooks alumite$chatMessageHooks = new ChatMessageHooks();
 
     @Shadow
@@ -45,35 +41,25 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
 
     @Inject(method = "addMessage", at = @At("HEAD"), cancellable = true)
     private void alumite$onAddMessage(Component contents, @Nullable MessageSignature signature, GuiMessageSource source, @Nullable GuiMessageTag tag, CallbackInfo ci) {
-        long start = ALUMITE$ADD_MESSAGE.begin();
-        try {
-            ChatMessageHooks.AddMessageOutcome outcome = alumite$chatMessageHooks.beforeAddMessage(contents);
-            if (outcome == ChatMessageHooks.AddMessageOutcome.CANCEL) {
-                ci.cancel();
-                return;
+        ChatMessageHooks.AddMessageOutcome outcome = alumite$chatMessageHooks.beforeAddMessage(contents);
+        if (outcome == ChatMessageHooks.AddMessageOutcome.CANCEL) {
+            ci.cancel();
+            return;
+        }
+        if (outcome == ChatMessageHooks.AddMessageOutcome.REPLACE) {
+            try {
+                addMessage(alumite$chatMessageHooks.replacementContents(), signature, source, tag);
+            } finally {
+                alumite$chatMessageHooks.endReplacement();
             }
-            if (outcome == ChatMessageHooks.AddMessageOutcome.REPLACE) {
-                try {
-                    addMessage(alumite$chatMessageHooks.replacementContents(), signature, source, tag);
-                } finally {
-                    alumite$chatMessageHooks.endReplacement();
-                }
-                ci.cancel();
-            }
-        } finally {
-            ALUMITE$ADD_MESSAGE.end(start);
+            ci.cancel();
         }
     }
 
     @Inject(method = "addMessage", at = @At("RETURN"))
     private void alumite$afterAddMessage(Component contents, @Nullable MessageSignature signature, GuiMessageSource source, @Nullable GuiMessageTag tag, CallbackInfo ci) {
-        long start = ALUMITE$ADD_MESSAGE.begin();
-        try {
-            if (alumite$chatMessageHooks.afterAddMessage()) {
-                refreshTrimmedMessages();
-            }
-        } finally {
-            ALUMITE$ADD_MESSAGE.end(start);
+        if (alumite$chatMessageHooks.afterAddMessage()) {
+            refreshTrimmedMessages();
         }
     }
 

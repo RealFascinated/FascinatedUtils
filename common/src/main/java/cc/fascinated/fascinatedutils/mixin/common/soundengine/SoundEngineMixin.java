@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.common.soundengine;
 
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.MusicModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.music.feature.LegacyMusicFeature;
@@ -16,9 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SoundEngine.class)
 public class SoundEngineMixin {
-
-    @Unique
-    private static final PerfProbe.Section ALUMITE$PLAY = PerfProbe.INSTANCE.section("soundfilter.play");
 
     @Unique
     private SoundFilterModule alumite$soundFilter;
@@ -42,14 +38,9 @@ public class SoundEngineMixin {
         if (alumite$soundFilter == null || !alumite$soundFilter.isEnabled()) {
             return;
         }
-        long start = ALUMITE$PLAY.begin();
-        try {
-            BooleanSetting toggle = alumite$soundFilter.getTogglesById().get(instance.getIdentifier().toString());
-            if (toggle != null && !toggle.getValue()) {
-                cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
-            }
-        } finally {
-            ALUMITE$PLAY.end(start);
+        BooleanSetting toggle = alumite$soundFilter.getTogglesById().get(instance.getIdentifier().toString());
+        if (toggle != null && !toggle.getValue()) {
+            cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
         }
     }
 

@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.titles;
 
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.titles.TitlesModule;
 import org.joml.Matrix3x2fStack;
@@ -14,7 +13,6 @@ import java.util.Optional;
  * written once for every game version.
  */
 public class TitleScaleHooks {
-    private static final PerfProbe.Section TITLE = PerfProbe.INSTANCE.section("title.render");
 
     /**
      * Returns the factor the title and subtitle are scaled by. It is 1 when the titles module is disabled or the setting is
@@ -23,17 +21,12 @@ public class TitleScaleHooks {
      * @return the uniform scale factor applied to the title and subtitle
      */
     public float titleScale() {
-        long start = TITLE.begin();
-        try {
-            Optional<TitlesModule> titlesOptional = ModuleRegistry.INSTANCE.getModule(TitlesModule.class);
-            if (titlesOptional.isEmpty() || !titlesOptional.get().isEnabled()) {
-                return 1.0F;
-            }
-            SliderSetting scaleTitleAndSubtitle = titlesOptional.get().getScaleTitleAndSubtitle();
-            return scaleTitleAndSubtitle.isDefault() ? 1.0F : scaleTitleAndSubtitle.getValue().floatValue();
-        } finally {
-            TITLE.end(start);
+        Optional<TitlesModule> titlesOptional = ModuleRegistry.INSTANCE.getModule(TitlesModule.class);
+        if (titlesOptional.isEmpty() || !titlesOptional.get().isEnabled()) {
+            return 1.0F;
         }
+        SliderSetting scaleTitleAndSubtitle = titlesOptional.get().getScaleTitleAndSubtitle();
+        return scaleTitleAndSubtitle.isDefault() ? 1.0F : scaleTitleAndSubtitle.getValue().floatValue();
     }
 
     /**

@@ -1,7 +1,5 @@
 package cc.fascinated.fascinatedutils.common.culling.snapshot;
 
-import lombok.Getter;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,8 +19,6 @@ public class CullSnapshotBuffers<T> {
     private final ArrayList<T> secondBuffer = new ArrayList<>();
     private volatile List<T> published = List.of();
     private volatile List<T> inUse = null;
-    @Getter
-    private volatile long publishedNanos = 0L;
 
     /**
      * Cull thread: returns the published snapshot and marks it as in use until {@link #release()}.
@@ -75,7 +71,6 @@ public class CullSnapshotBuffers<T> {
      * @param snapshot the filled list, which the caller must no longer modify
      */
     public void publish(List<T> snapshot) {
-        publishedNanos = System.nanoTime();
         published = snapshot;
     }
 
@@ -84,7 +79,6 @@ public class CullSnapshotBuffers<T> {
      * thread is not reading.
      */
     public void clear() {
-        publishedNanos = System.nanoTime();
         published = List.of();
         List<T> reading = inUse;
         if (reading != firstBuffer) {

@@ -5,9 +5,7 @@ import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers
 import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import cc.fascinated.fascinatedutils.common.culling.visibility.FrustumView;
 import cc.fascinated.fascinatedutils.common.culling.visibility.OcclusionProvider;
-import cc.fascinated.fascinatedutils.debug.perf.core.allocation.PerfAllocation;
 import cc.fascinated.fascinatedutils.mixin.common.culling.FrustumAccess;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import com.logisticscraft.occlusionculling.cache.ArrayOcclusionCache;
 import com.logisticscraft.occlusionculling.util.Vec3d;
@@ -43,9 +41,6 @@ public abstract class AbstractCullTask implements CullWorker {
     private final Vec3d cameraVec3d = new Vec3d(0, 0, 0);
     private final long sleepMillis;
     private final long frustumCopyIntervalNanos;
-    private final PerfProbe.Section cullPassSection;
-    private final PerfProbe.Section cullCpuSection;
-    private final PerfProbe.Section cullLatencySection;
     private final Set<String> loggedFailures = ConcurrentHashMap.newKeySet();
     private volatile boolean running = true;
     private final AtomicBoolean requestCull = new AtomicBoolean(false);
@@ -67,17 +62,13 @@ public abstract class AbstractCullTask implements CullWorker {
      * @param paused                  whether the game is paused; the worker keeps its last culled flags while paused
      * @param sleepMillis             how long the worker sleeps between camera checks
      * @param frustumCopyIntervalNanos minimum time between frustum copies taken from the render thread
-     * @param cullPassSection         the perf section that times one pass
      */
-    protected AbstractCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused, int sleepMillis, long frustumCopyIntervalNanos, PerfProbe.Section cullPassSection) {
+    protected AbstractCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused, int sleepMillis, long frustumCopyIntervalNanos) {
         this.culling = culling;
         this.inWorld = inWorld;
         this.paused = paused;
         this.sleepMillis = sleepMillis;
         this.frustumCopyIntervalNanos = frustumCopyIntervalNanos;
-        this.cullPassSection = cullPassSection;
-        this.cullCpuSection = PerfProbe.INSTANCE.section(cullPassSection.getName() + "_cpu");
-        this.cullLatencySection = PerfProbe.INSTANCE.section(cullPassSection.getName().replace("cull_pass", "cull_latency"));
     }
 
     /**
@@ -148,22 +139,10 @@ public abstract class AbstractCullTask implements CullWorker {
         passFrustum = frustum == null ? null : (minX, minY, minZ, maxX, maxY, maxZ) -> ((FrustumAccess) frustum).alumite$cubeInFrustum(minX, minY, minZ, maxX, maxY, maxZ);
         lastCameraPos = cameraPosition;
         cameraVec3d.set(cameraPosition.x, cameraPosition.y, cameraPosition.z);
-        boolean recording = PerfProbe.INSTANCE.isRecording();
-        long cpuStart = recording ? PerfAllocation.INSTANCE.currentThreadCpuNanos() : -1;
-        long allocStart = PerfProbe.INSTANCE.beginAllocation();
         long passStart = System.nanoTime();
         cullSnapshots();
         long passEnd = System.nanoTime();
         lastPassNanos = passEnd - passStart;
-        cullPassSection.record(lastPassNanos);
-        long newestPublishNanos = newestSnapshotPublishNanos();
-        if (newestPublishNanos > 0) {
-            cullLatencySection.record(passEnd - newestPublishNanos);
-        }
-        cullPassSection.endAllocation(allocStart);
-        if (cpuStart >= 0) {
-            cullCpuSection.record(PerfAllocation.INSTANCE.currentThreadCpuNanos() - cpuStart);
-        }
     }
 
     /**
@@ -194,13 +173,6 @@ public abstract class AbstractCullTask implements CullWorker {
             buffers.release();
         }
     }
-
-    /**
-     * Returns when the newest snapshot this task culls was published, for measuring how stale the culled data is.
-     *
-     * @return the {@link System#nanoTime()} of the most recent publish, or 0 when nothing was published yet
-     */
-    protected abstract long newestSnapshotPublishNanos();
 
     /**
      * Hands the cull thread the camera and, for frustum-testing tasks, a private copy of the frustum taken at most once

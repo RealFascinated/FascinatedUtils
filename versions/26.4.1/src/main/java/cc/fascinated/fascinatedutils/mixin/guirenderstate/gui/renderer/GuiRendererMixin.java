@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.mixin.guirenderstate.gui.renderer;
 
 import cc.fascinated.fascinatedutils.debug.HudFrameProfiler;
 import cc.fascinated.fascinatedutils.debug.HudMeshRunTimer;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
 import cc.fascinated.fascinatedutils.mixininterface.render.GuiItemRenderStateAlpha;
 import cc.fascinated.fascinatedutils.systems.itemicon.ItemIconFadeHooks;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -25,13 +24,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiRenderer.class)
 public abstract class GuiRendererMixin {
     @Unique
-    private static final PerfProbe.Section ALUMITE$PREPARE_SECTION = PerfProbe.INSTANCE.section("gui.prepare");
-    @Unique
     private static final ItemIconFadeHooks ALUMITE$ITEM_ICON_FADE = new ItemIconFadeHooks();
     @Unique
     private final HudMeshRunTimer alumite$hudMeshRunTimer = new HudMeshRunTimer();
-    @Unique
-    private long alumite$prepareToken;
     @Unique
     private long alumite$stateStart;
 
@@ -53,13 +48,7 @@ public abstract class GuiRendererMixin {
 
     @Inject(method = "prepare", at = @At("HEAD"))
     private void alumite$beginHudPrepare(CallbackInfo callbackInfo) {
-        alumite$prepareToken = ALUMITE$PREPARE_SECTION.begin();
         HudFrameProfiler.INSTANCE.beginPrepare();
-    }
-
-    @Inject(method = "prepare", at = @At("RETURN"))
-    private void alumite$endPrepare(CallbackInfo callbackInfo) {
-        ALUMITE$PREPARE_SECTION.end(alumite$prepareToken);
     }
 
     @Inject(method = "addElementsToMeshes", at = @At("HEAD"))

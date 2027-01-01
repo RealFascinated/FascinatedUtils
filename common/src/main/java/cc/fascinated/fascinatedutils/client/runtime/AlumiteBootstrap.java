@@ -50,8 +50,6 @@ import cc.fascinated.fascinatedutils.debug.AlumiteDebugScreenEntry;
 import cc.fascinated.fascinatedutils.client.keybind.KeybindsWrapper;
 import cc.fascinated.fascinatedutils.platform.input.binding.MinecraftInput;
 import cc.fascinated.fascinatedutils.common.color.RainbowColors;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfProbe;
-import cc.fascinated.fascinatedutils.debug.perf.core.PerfStartup;
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
@@ -95,7 +93,6 @@ import java.util.Optional;
  */
 @Slf4j
 public class AlumiteBootstrap {
-    private static final PerfProbe.Section CLIENT_TICK_SECTION = PerfProbe.INSTANCE.section("client.tick");
     private final VersionHooks versionHooks;
     private Settings settings;
     private HudManager hudManager;
@@ -122,13 +119,8 @@ public class AlumiteBootstrap {
      * Runs the mod's end-of-client-tick work: keybind callbacks, then the {@link ClientTickEvent} post.
      */
     public static void dispatchEndClientTick() {
-        long tickStart = CLIENT_TICK_SECTION.begin();
-        try {
-            KeybindsWrapper.dispatchRegisteredCallbacks();
-            FascinatedEventBus.INSTANCE.post(new ClientTickEvent());
-        } finally {
-            CLIENT_TICK_SECTION.end(tickStart);
-        }
+        KeybindsWrapper.dispatchRegisteredCallbacks();
+        FascinatedEventBus.INSTANCE.post(new ClientTickEvent());
     }
 
     /**
@@ -167,7 +159,6 @@ public class AlumiteBootstrap {
      * entrypoint, during client initialization.
      */
     public void initialize() {
-        PerfStartup.INSTANCE.markInitStart();
         System.setProperty("java.awt.headless", "false");
         FabricLoader loader = FabricLoader.getInstance();
         Optional<ModContainer> modContainer = loader.getModContainer(BuildInfo.MOD_ID);
@@ -256,6 +247,5 @@ public class AlumiteBootstrap {
 
         // Starts the periodic update check; staged updates are applied on shutdown.
         updater.start();
-        PerfStartup.INSTANCE.markInitEnd();
     }
 }

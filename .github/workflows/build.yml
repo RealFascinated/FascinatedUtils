@@ -59,3 +59,13 @@ jobs:
           :versions:${{ matrix.project }}:build
           :versions:${{ matrix.project }}:verifyMixins
           :versions:${{ matrix.project }}:verifyArtifact
+
+      - name: Run client integration tests
+        timeout-minutes: 15
+        run: xvfb-run -a sh scripts/smoke.sh --target "${{ matrix.project }}" --suite full
+
+      - name: Show client log on failure
+        if: failure()
+        run: |
+          log="${TMPDIR:-/tmp}/alumite-smoke-${{ matrix.project }}.log"
+          if [ -f "$log" ]; then tail -n 100 "$log"; fi

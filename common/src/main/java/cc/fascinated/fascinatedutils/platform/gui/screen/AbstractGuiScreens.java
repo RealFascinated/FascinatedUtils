@@ -75,9 +75,9 @@ public abstract class AbstractGuiScreens implements Screens, TextInput {
     }
 
     /**
-     * Creates a host without a return destination for perf scenes and tests that open mod screens outside game navigation.
+     * Creates a host without a return destination for integration tests that open mod screens outside game navigation.
      *
-     * @param screen the mod screen under measurement
+     * @param screen the mod screen to open
      * @return a new standalone host
      */
     public HostScreen hostStandalone(UiScreen screen) {
