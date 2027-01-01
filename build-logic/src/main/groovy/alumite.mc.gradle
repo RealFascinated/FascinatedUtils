@@ -218,17 +218,20 @@ java {
     withSourcesJar()
 }
 
+// The core's jar is unpacked at configuration time as a lazy tree: a from-closure would reach the script's zipTree at
+// execution time, which the configuration cache rejects. The provider keeps the core's jar task as this jar's dependency.
+def bundledCoreJar = project(':core').tasks.named('jar', Jar).flatMap { coreJarTask -> coreJarTask.archiveFile }
+// Notices are copied under a name carrying the archive base name; captured here so the rename closures skip the script's project.
+def noticeNameSuffix = "_${project.archives_base_name}"
 jar {
     inputs.files(configurations.bundled)
-    from {
-        configurations.bundled.collect { zipTree(it) }
-    }
+    from(zipTree(bundledCoreJar))
     duplicatesStrategy = DuplicatesStrategy.FAIL
     from(rootProject.file("LICENSE.txt")) {
-        rename { "${it}_${project.archives_base_name}" }
+        rename { "${it}${noticeNameSuffix}" }
     }
     from(rootProject.file("THIRD-PARTY-NOTICES.txt")) {
-        rename { "${it}_${project.archives_base_name}" }
+        rename { "${it}${noticeNameSuffix}" }
     }
 }
 
@@ -244,9 +247,11 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
 // Dev clients skip the accessibility onboarding screen, which Minecraft shows while options.txt lacks
 // onboardAccessibility:false. Only that line is set here; every other option is left as it is.
 tasks.matching { it.name == 'runClient' }.configureEach { task ->
+    def clientRunDirectory = loom.runs.getByName('client').runDirectory
+    def defaultOptionsLine = "version:${project.minecraft_data_version}"
     task.doFirst {
-        File optionsFile = new File(loom.runs.getByName('client').runDirectory.get().asFile, 'options.txt')
-        List<String> existingLines = optionsFile.exists() ? optionsFile.readLines() : ["version:${project.minecraft_data_version}"]
+        File optionsFile = new File(clientRunDirectory.get().asFile, 'options.txt')
+        List<String> existingLines = optionsFile.exists() ? optionsFile.readLines() : [defaultOptionsLine]
         boolean flagFound = false
         List<String> updatedLines = existingLines.collect { String line ->
             if (line.startsWith('onboardAccessibility:')) {
@@ -344,10 +349,12 @@ tasks.register('bootReleaseClient', ClientProductionRunTask) {
     // A fresh game directory gets options.txt in the game's own data version (minecraft_data_version). A file without
     // that version is migrated on load, and the migration turns the accessibility onboarding back on, which replaces the
     // title screen the harness waits for. The onboarding line is the one the dev run task sets as well.
+    def bootOptionsFileProvider = layout.buildDirectory.file('boot-release/game/options.txt')
+    def bootDataVersion = project.minecraft_data_version
     doFirst {
-        File bootOptionsFile = layout.buildDirectory.file('boot-release/game/options.txt').get().asFile
+        File bootOptionsFile = bootOptionsFileProvider.get().asFile
         bootOptionsFile.parentFile.mkdirs()
-        bootOptionsFile.text = "version:${project.minecraft_data_version}\nonboardAccessibility:false\n"
+        bootOptionsFile.text = "version:${bootDataVersion}\nonboardAccessibility:false\n"
     }
 }
 
@@ -410,11 +417,16 @@ tasks.register('verifyMixins', VerifyMixinsTask) {
 // mixin-count.txt records. Without this, deleting a config entry (or a source's entry) passes with a lower count.
 // The common and version source roots join the source sets when alumite.mc-common applies, after this script runs, so they are read lazily.
 def mixinCountFile = file('mixin-count.txt')
+// The source roots are collected once every plugin has added its roots, so the task holds a resolved collection instead of the source sets.
+def mixinSourceRootFiles = objects.fileCollection()
+project.afterEvaluate {
+    mixinSourceRootFiles.from(sourceSets.main.java.srcDirs + sourceSets.devtools.java.srcDirs)
+}
 tasks.named('verifyMixins') {
-    inputs.files({ sourceSets.main.java.srcDirs + sourceSets.devtools.java.srcDirs }).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(mixinSourceRootFiles).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(mixinCountFile)
     doFirst {
-        Set<File> mixinSourceRoots = (sourceSets.main.java.srcDirs + sourceSets.devtools.java.srcDirs).findAll { File sourceRoot -> sourceRoot.isDirectory() }
+        Set<File> mixinSourceRoots = mixinSourceRootFiles.files.findAll { File sourceRoot -> sourceRoot.isDirectory() }
         if (!mixinCountFile.isFile()) {
             throw new GradleException("verifyMixins: ${mixinCountFile.name} is missing; write the number of mixins in the config to it")
         }
