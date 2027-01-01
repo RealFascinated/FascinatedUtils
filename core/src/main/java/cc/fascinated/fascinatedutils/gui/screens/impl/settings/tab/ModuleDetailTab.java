@@ -115,7 +115,7 @@ public class ModuleDetailTab implements SettingsTab {
                 .setTitle(translator.translate("alumite.setting.shell.module_reset_popup_title"))
                 .setDescription(translator.translate("alumite.setting.shell.module_reset_popup_message", module.getDisplayName()))
                 .setConfirmLabel(translator.translate("alumite.setting.shell.module_reset_popup_confirm"))
-                .setConfirmLabelColorResolver(UiTheme::danger)
+                .setDestructive()
                 .setOnCancel(() -> resetOpen.set(false))
                 .setOnConfirm(() -> {
                     resetOpen.set(false);

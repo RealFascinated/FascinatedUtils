@@ -3,42 +3,32 @@ package cc.fascinated.fascinatedutils.gui.node.popup;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 
-import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
-
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
-import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import java.util.function.ToIntFunction;
 
 /**
- * A popup with a centred title, a column of content and a cancel and confirm button row. Dismissing the popup, by
- * clicking outside or pressing Escape, counts as cancelling. The popup sizes itself to its content between a minimum
- * that fits the buttons and a maximum width.
+ * A popup with a left-aligned title, a column of content and a cancel and confirm button row at the bottom right.
+ * Dismissing the popup, by clicking outside or pressing Escape, counts as cancelling. The popup has a fixed width
+ * and is as tall as its content.
  *
  * @param <T> the concrete popup type, returned from fluent setters
  */
 public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends PopupNode<T> {
-    protected static final int PAD_SIDE = 16;
-    protected static final int PAD_TOP = 16;
-    protected static final int PAD_BOTTOM = 12;
-    protected static final int BODY_GAP = 6;
-    private static final int BODY_BUTTON_GAP = 10;
-    private static final int BUTTON_GAP = 8;
-    private static final int MIN_WIDTH = UiMetrics.DIALOG_BUTTON_WIDTH * 2 + BUTTON_GAP + PAD_SIDE * 2;
-    private static final int MAX_WIDTH = 320;
+    private static final int WIDTH = 280;
 
     private Supplier<String> titleSupplier = () -> "";
     private final Translator translator;
     private Supplier<String> confirmLabelSupplier;
     private Runnable onCancel = () -> {};
     private Runnable onConfirm = () -> {};
+    private int footerGap = PADDING;
 
-    private final PositionedNode<?> body = new PositionedNode<>().left(PAD_SIDE).right(PAD_SIDE).top(PAD_TOP).columnGap(BODY_GAP);
+    private final PositionedNode<?> body = new PositionedNode<>().left(PADDING).right(PADDING).top(PADDING).columnGap(TITLE_GAP);
     private final ButtonNode confirmButton;
 
     protected DialogPopupNode(Translator translator) {
@@ -46,17 +36,18 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
         this.confirmLabelSupplier = () -> translator.translate("alumite.common.confirm");
         setOnDismiss(() -> onCancel.run());
 
-        TextNode titleNode = new TextNode(() -> titleSupplier.get());
-        titleNode.setBold(true).setColorResolver(UiTheme::textPrimary).alignX(0.5f);
-        body.addChild(titleNode);
+        body.addChild(createTitle(() -> titleSupplier.get()));
         addChild(body);
 
-        ButtonNode cancelButton = new ButtonNode(() -> translator.translate("alumite.common.cancel")).setOnPress(() -> onCancel.run());
+        ButtonNode cancelButton = new ButtonNode(() -> translator.translate("alumite.common.cancel"))
+                .setOnPress(() -> onCancel.run());
         cancelButton.size(UiMetrics.DIALOG_BUTTON_WIDTH, UiMetrics.CONTROL_HEIGHT);
-        confirmButton = new ButtonNode(() -> confirmLabelSupplier.get()).setOnPress(() -> onConfirm.run());
+        confirmButton = new ButtonNode(() -> confirmLabelSupplier.get())
+                .setVariant(ButtonNode.ButtonVariant.PRIMARY)
+                .setOnPress(() -> onConfirm.run());
         confirmButton.size(UiMetrics.DIALOG_BUTTON_WIDTH, UiMetrics.CONTROL_HEIGHT);
 
-        PositionedNode<?> buttonRow = new PositionedNode<>().size(UiMetrics.DIALOG_BUTTON_WIDTH * 2 + BUTTON_GAP, UiMetrics.CONTROL_HEIGHT).rowGap(BUTTON_GAP).alignX(0.5f).bottom(PAD_BOTTOM);
+        PositionedNode<?> buttonRow = new PositionedNode<>().height(UiMetrics.CONTROL_HEIGHT).rowGap(BUTTON_GAP).right(PADDING).bottom(PADDING);
         buttonRow.addChild(cancelButton);
         buttonRow.addChild(confirmButton);
         addChild(buttonRow);
@@ -106,13 +97,12 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
     }
 
     /**
-     * Sets the confirm button label colour from the active theme each frame.
+     * Marks the action as destructive by filling the confirm button with the danger tone.
      *
-     * @param colorResolver resolves the colour; null restores the default
      * @return this popup
      */
-    public T setConfirmLabelColorResolver(ToIntFunction<UiTheme> colorResolver) {
-        confirmButton.setLabelColorResolver(colorResolver);
+    public T setDestructive() {
+        confirmButton.setVariant(ButtonNode.ButtonVariant.DANGER);
         return self();
     }
 
@@ -159,23 +149,19 @@ public abstract class DialogPopupNode<T extends DialogPopupNode<T>> extends Popu
     }
 
     /**
-     * The width the content would like, excluding the side padding. Defaults to the title's width.
+     * Sets the space between the content and the buttons, for content whose last row is already a spacer.
      *
-     * @param renderFrame the active renderer, used to measure text
-     * @return the preferred content width in pixels
+     * @param footerGap the gap in pixels
      */
-    protected int preferredContentWidth(AlumiteGuiRenderer renderFrame) {
-        return renderFrame.measureTextWidth(titleSupplier.get(), true);
+    protected void setFooterGap(int footerGap) {
+        this.footerGap = footerGap;
     }
 
     @Override
     protected void configurePopup(AlumiteGuiRenderer renderFrame, int availableWidth, int availableHeight) {
-        int width = Math.clamp(preferredContentWidth(renderFrame) + PAD_SIDE * 2, MIN_WIDTH, MAX_WIDTH);
-        if (availableWidth > 0) {
-            width = Math.min(width, availableWidth);
-        }
+        int width = availableWidth > 0 ? Math.min(WIDTH, availableWidth) : WIDTH;
         int bodyHeight = body.measure(renderFrame, width, availableHeight).height();
         setPopupWidth(width);
-        setPopupHeight(PAD_TOP + bodyHeight + BODY_BUTTON_GAP + UiMetrics.CONTROL_HEIGHT + PAD_BOTTOM);
+        setPopupHeight(PADDING + bodyHeight + footerGap + UiMetrics.CONTROL_HEIGHT + PADDING);
     }
 }

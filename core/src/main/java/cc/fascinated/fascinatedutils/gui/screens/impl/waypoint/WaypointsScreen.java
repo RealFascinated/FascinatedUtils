@@ -193,7 +193,7 @@ public class WaypointsScreen extends UiScreen {
                     .setTitle(translator.translate("alumite.waypoints.remove_popup.title"))
                     .setDescription(translator.translate("alumite.waypoints.delete_popup.message", pendingDelete.getName()))
                     .setConfirmLabel(translator.translate("alumite.waypoints.remove"))
-                    .setConfirmLabelColorResolver(UiTheme::danger)
+                    .setDestructive()
                     .setOnCancel(() -> confirmDelete.set(null))
                     .setOnConfirm(() -> {
                         confirmDelete.set(null);

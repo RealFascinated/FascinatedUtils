@@ -162,7 +162,7 @@ public class ProfilesTab implements SettingsTab {
                     .setTitle(translator.translate("alumite.setting.shell.profile_delete_popup_title"))
                     .setDescription(translator.translate("alumite.setting.shell.profile_delete_popup_message", profileNameOf(deleting)))
                     .setConfirmLabel(translator.translate("alumite.setting.shell.profile_delete_button"))
-                    .setConfirmLabelColorResolver(UiTheme::danger)
+                    .setDestructive()
                     .setOnCancel(() -> state.profileDelete().set(null))
                     .setOnConfirm(() -> {
                         ModConfig.profiles().deleteProfile(deleting);

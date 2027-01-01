@@ -238,23 +238,24 @@ public class AlumiteGuiRenderer {
         canvas.roundedRect(positionX, positionY, width, height, cornerRadius, color, color, cornerRoundMask, 0f);
     }
 
+    /**
+     * Draws a rounded rectangle shaded from one colour at the top to another at the bottom.
+     *
+     * @param positionX       the left edge in local units
+     * @param positionY       the top edge in local units
+     * @param width           the width in local units
+     * @param height          the height in local units
+     * @param cornerRadius    the corner radius in local units
+     * @param topArgbColor    packed ARGB at the top edge
+     * @param bottomArgbColor packed ARGB at the bottom edge
+     */
+    public void drawRoundedVerticalGradient(float positionX, float positionY, float width, float height, float cornerRadius, int topArgbColor, int bottomArgbColor) {
+        canvas.roundedRect(positionX, positionY, width, height, cornerRadius, withAlpha(topArgbColor), withAlpha(bottomArgbColor), RectCornerRoundMask.ALL, 0f);
+    }
+
     public void drawRoundedRectFrame(float positionX, float positionY, float width, float height, float cornerRadius, int borderArgbColor, int fillArgbColor, float borderThickness) {
         fillRoundedRect(positionX, positionY, width, height, cornerRadius, fillArgbColor, RectCornerRoundMask.ALL);
         fillRoundedRectBorderRing(positionX, positionY, width, height, cornerRadius, borderThickness, borderArgbColor, RectCornerRoundMask.ALL);
-    }
-
-    public void fillRoundedRectFrame(float positionX, float positionY, float width, float height, float cornerRadius, int borderArgb, int fillArgb, float borderThicknessX, float borderThicknessY, int cornerRoundMask) {
-        if (width < 1e-3f || height < 1e-3f) {
-            return;
-        }
-        float thickness = Math.max(1f, Math.round(Math.min(borderThicknessX, borderThicknessY)));
-        fillRoundedRect(positionX, positionY, width, height, cornerRadius, borderArgb, cornerRoundMask);
-        float innerWidth = width - 2f * thickness;
-        float innerHeight = height - 2f * thickness;
-        if (innerWidth > 0.5f && innerHeight > 0.5f) {
-            fillRoundedRect(positionX + thickness, positionY + thickness, innerWidth, innerHeight,
-                    Math.max(0f, cornerRadius - thickness), fillArgb, cornerRoundMask);
-        }
     }
 
     /**

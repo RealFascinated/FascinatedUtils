@@ -6,6 +6,10 @@ import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
 
 import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
+import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
+import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
@@ -14,8 +18,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 
+import java.util.function.Supplier;
+
 /**
- * A modal panel centred over a dimmed backdrop. Children added with {@link #addChild} are laid out inside the panel,
+ * A modal glass panel centred over a dimmed backdrop. Children added with {@link #addChild} are laid out inside the panel,
  * relative to its top-left corner, and the panel is clamped to the available space. Pressing and releasing the
  * pointer outside the panel, or pressing Escape, dismisses the popup.
  *
@@ -24,14 +30,29 @@ import lombok.experimental.Accessors;
 @Accessors(fluent = true)
 public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
 
+    /**
+     * Inner padding of every popup.
+     */
+    protected static final int PADDING = 16;
+    /**
+     * Space under a popup's title.
+     */
+    protected static final int TITLE_GAP = UiMetrics.SPACE_SM;
+    /**
+     * Space between a popup's footer buttons.
+     */
+    protected static final int BUTTON_GAP = UiMetrics.SPACE_SM;
+
     private static final int DEFAULT_POPUP_WIDTH = 220;
     private static final int DEFAULT_POPUP_HEIGHT = 100;
 
     private Runnable onDismiss = () -> {};
+    private int requestedWidth = DEFAULT_POPUP_WIDTH;
+    private int requestedHeight = DEFAULT_POPUP_HEIGHT;
     @Getter(AccessLevel.PROTECTED)
-    private int popupWidth = DEFAULT_POPUP_WIDTH;
+    private int popupWidth;
     @Getter(AccessLevel.PROTECTED)
-    private int popupHeight = DEFAULT_POPUP_HEIGHT;
+    private int popupHeight;
     @Getter(AccessLevel.PROTECTED)
     private int popupX;
     @Getter(AccessLevel.PROTECTED)
@@ -47,16 +68,30 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
         backdropNode.setFillResolver(theme -> theme.popupBackdropFill());
         addChild(backdropNode);
         panelNode.full();
+        panelNode.setFillResolver(UiTheme::panelFill);
+        panelNode.setBorderResolver(UiTheme::panelBorder);
+        panelNode.setCornerRadius(UiMetrics.PANEL_RADIUS);
+        panelNode.setBackdrop(true);
         addChild(panelNode);
     }
 
+    /**
+     * Creates the heading every popup starts with: bold title-sized text, aligned left across its slot.
+     *
+     * @param titleSupplier supplies the heading text each frame
+     * @return the heading node
+     */
+    protected static TextNode createTitle(Supplier<String> titleSupplier) {
+        return new TextNode(titleSupplier).setBold(true).setTextSize(TextSize.TITLE).setTextAlign(0f, 0.5f).fullWidth();
+    }
+
     public T setPopupWidth(int popupWidth) {
-        this.popupWidth = Math.max(1, popupWidth);
+        requestedWidth = popupWidth;
         return self();
     }
 
     public T setPopupHeight(int popupHeight) {
-        this.popupHeight = Math.max(1, popupHeight);
+        requestedHeight = popupHeight;
         return self();
     }
 
@@ -131,8 +166,8 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
 
     private void sizePopup(AlumiteGuiRenderer renderFrame, int availableWidth, int availableHeight) {
         configurePopup(renderFrame, availableWidth, availableHeight);
-        popupWidth = Math.max(1, Math.min(popupWidth, availableWidth));
-        popupHeight = Math.max(1, Math.min(popupHeight, availableHeight));
+        popupWidth = Math.max(1, Math.min(requestedWidth, availableWidth));
+        popupHeight = Math.max(1, Math.min(requestedHeight, availableHeight));
     }
 
     @Override
@@ -141,11 +176,12 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
         popupX = positionX + (width - popupWidth) / 2;
         popupY = positionY + (height - popupHeight) / 2;
         backdropNode.layout(renderFrame, positionX, positionY, width, height);
+        panelNode.layout(renderFrame, popupX, popupY, popupWidth, popupHeight);
         arrangePopupChildren(renderFrame, popupX, popupY, popupWidth, popupHeight);
     }
 
     /**
-     * Lays out the panel and the popup's content. The default gives the panel and every other child the whole panel
+     * Lays out the popup's content over the already placed panel. The default gives every child the whole panel
      * rectangle as its slot; override to place content explicitly.
      *
      * @param renderFrame the active renderer
@@ -156,7 +192,7 @@ public class PopupNode<T extends PopupNode<T>> extends PositionedNode<T> {
      */
     protected void arrangePopupChildren(AlumiteGuiRenderer renderFrame, int panelX, int panelY, int panelWidth, int panelHeight) {
         for (UiNode childNode : childrenView()) {
-            if (childNode.visible() && childNode != backdropNode) {
+            if (childNode.visible() && childNode != backdropNode && childNode != panelNode) {
                 childNode.layout(renderFrame, panelX, panelY, panelWidth, panelHeight);
             }
         }
