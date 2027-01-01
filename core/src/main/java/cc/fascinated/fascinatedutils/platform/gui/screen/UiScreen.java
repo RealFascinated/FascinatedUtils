@@ -115,11 +115,13 @@ public abstract class UiScreen {
     public void onClose() {}
 
     /**
-     * Disposes the composed tree whenever the host is removed, including when a child screen opens.
+     * Unmounts the composed tree whenever the host is removed, including when a child screen opens over it. Scroll
+     * offsets and state values are kept so returning to this screen restores them; a screen that is really closed is
+     * discarded along with its state.
      */
     public void removed() {
         onClose();
-        host.dispose();
+        host.suspend();
         initialized = false;
     }
 }
