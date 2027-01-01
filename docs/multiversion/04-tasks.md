@@ -1,5 +1,7 @@
 # 04 - Implementation tasks
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](README.md) and [DECISIONS.md](DECISIONS.md).
+
 [DECISIONS.md](DECISIONS.md) is binding and overrides `research/`. Ownership, briefing template, definitions of done, risks and effort are in [05-execution.md](05-execution.md).
 
 Each task is one reviewable change that leaves the build green. Commit only when the owner asks.

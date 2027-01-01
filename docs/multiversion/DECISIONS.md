@@ -4,11 +4,11 @@ These override anything that differs in `research/`. The research reports are ev
 
 ## Layout and build
 
-- D1. `core/` is a Minecraft-free Gradle project (`--release 21`). `mc/<capability>/` are source directories, not Gradle projects (including `mc/common`). `versions/<mc>/` are thin Loom projects with path `:versions:<mc>`. No `shared`, `api` or `platform` module.
+- D1. `core/` is a Minecraft-free Gradle project (`--release 21`). `common/src/main` and `common/src/devtools` are source roots, not Gradle projects: `common/src/main` compiles identically into every version, and `common/src/devtools` is the devtools source set. `versions/<mc>/` are thin Loom projects with path `:versions:<mc>`. No `shared`, `api` or `platform` module.
 - D2. Version projects: `1.21.11`, `26.1.2`, `26.2`, `26.3`, `26.4.1`. Jar ranges: 1.21.11; `>=26.1 <=26.1.2`; 26.2; 26.3; `>=26.4 <=26.4.1`. A lower patch is listed only after it boots.
-- D3. An `mc/<capability>` directory exists only where versions really differ, split at that subsystem's own boundary. Each version lists the directories it compiles. No inheritance or override chains; duplicate classes or resources fail the build.
+- D3. Code that is identical across targets lives in `common/`. Code that differs lives in `versions/<mc>/` as a per-version class behind a contract from `core` or `common`. No version-range folders, no inheritance or override chains; duplicate classes or resources fail the build.
 - D4. No Stonecutter or preprocessor.
-- D5. `core` classes are merged into each `jar` (no jar-in-jar, shadow or source merge). `core` and `mc/common` stay Java 21 compatible.
+- D5. `core` classes are merged into each `jar` (no jar-in-jar, shadow or source merge). `core` and `common/src/main` stay Java 21 compatible.
 - D6. Base package stays `cc.fascinated.fascinatedutils`; mod id stays `alumite`. A rename is a separate task.
 - D7. Per-version dependency versions live in `versions/<mc>/gradle.properties`. `versions/targets.json` holds only project id, tested Minecraft list and Java level, and drives settings, `depends`, CI and the release manifest.
 - D8. Use Adventure Platform 7.1.1 on 26.2. Bump 26.3 Fabric API and Iris to the current matrix versions before the perf baseline.
@@ -24,10 +24,10 @@ These override anything that differs in `research/`. The research reports are ev
 - D11. Draw contracts follow report 03 (`TextureRef`/`SpriteRef` + `GuiAssets`, `TextLine` + `TextService`, duck `ItemIcon`, `pushScissor`, `beginStratum`). One `TextLine` with `width()` and `plain()`. Clip, alpha and transform stacks stay in `AlumiteGuiRenderer`. No per-draw lookup or wrapper.
 - D12. Screens: `UiScreen`, `Screens`, `HostScreen`. Input: report 03 types (`Key`, `PointerButton`, `InputBinding`, `BindingHandle`), stable names, physical and shortcut key, explicit text-input start/stop.
 - D13. `Translator` and `WindowMetrics` are the union of the report 01 and 03 methods. `Clipboard` uses `read`/`write`.
-- D14. `core` compiles against `adventure-api` 4.25.0 and its tests also run on 4.26 and 5.2. Native text conversion stays in `mc`.
+- D14. `core` compiles against `adventure-api` 4.25.0 and its tests also run on 4.26 and 5.2. Native text conversion stays in the version projects.
 - D15. `PlatformCapabilities` (report 08 §4) is part of `Platform`. All 39 modules are instantiated and all keybinds registered on every target; only the effect is gated. Stored settings are kept. No stubs, no `require = 0`.
 - D16. Module ids are an enum `ModuleId` next to `Module`, one constant per module holding today's persisted key. No per-version module subclasses.
-- D17. One mixin JSON and package per source directory, named by capability, with templated `compatibilityLevel`. Version-named layers only when truly single-version. Replace mixins with Fabric events on 26.3, with a behaviour check, before porting.
+- D17. Mixin configs are named by capability (`alumite.<capability>.mixins.json`), live in `common/` or in the one version that needs them, and use a templated `compatibilityLevel`. Version-named layers only when truly single-version. Replace mixins with Fabric events on 26.3, with a behaviour check, before porting.
 
 ## Release and verification
 
@@ -43,7 +43,7 @@ Phase ids, used by every plan document. Task ids are `P<n>-T<nn>`.
 - P1: safety net: dependency bump, perf and screenshot baselines, config fixtures, JUnit, explicit module ids.
 - P2: build skeleton: build logic, `versions/26.3`, near-empty `core`, verify tasks, Maven dependencies, CI.
 - P3: seams in place inside `versions/26.3`: break the 267-class cycle, contracts, input types, draw contracts, data preservation, Fabric events.
-- P4: move classes into `core` and `mc/<capability>`.
+- P4: move classes into `core` and `common/`, and version-only classes into `versions/<mc>`.
 - P5: 26.4.1. P6: 26.2. P7: 26.1.2. P8: 1.21.11.
 - P9: release matrix, manifest and updater client. It must be complete before more than one jar is published, and may run in parallel from P2.
 

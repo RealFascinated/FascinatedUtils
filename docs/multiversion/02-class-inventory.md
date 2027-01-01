@@ -1,5 +1,7 @@
 # Class migration inventory
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](README.md) and [DECISIONS.md](DECISIONS.md).
+
 Spec 19D. Generated from [research/01](research/01-dependency-inventory.md) section 9 and the source tree, in the layout of [DECISIONS.md](DECISIONS.md), which wins on any difference. All 492 `.java` files under `src/` appear exactly once. Package paths are relative to `cc.fascinated.fascinatedutils` (`orbit` is `meteordevelopment.orbit`).
 
 ## How to read it

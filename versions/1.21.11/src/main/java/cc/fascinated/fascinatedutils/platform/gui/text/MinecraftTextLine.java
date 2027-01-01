@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.platform.gui.text;
 
-import cc.fascinated.fascinatedutils.mixin.guirenderstate.gui.state.GuiGraphicsRenderStateAccessor;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.TextCaches;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
@@ -94,7 +93,7 @@ public class MinecraftTextLine implements TextLine {
             drawState = new GuiTextRenderState(Minecraft.getInstance().font, sequence, new Matrix3x2f(pose),
                     positionX, positionY, color, 0, shadow, false, scissor);
         }
-        ((GuiGraphicsRenderStateAccessor) graphics).alumite$guiRenderState().submitText(drawState);
+        graphics.guiRenderState.submitText(drawState);
     }
 
     @Override

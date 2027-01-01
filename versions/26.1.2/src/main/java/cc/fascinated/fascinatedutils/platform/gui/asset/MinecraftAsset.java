@@ -66,17 +66,6 @@ public class MinecraftAsset implements TextureRef, SpriteRef {
         return Identifier.fromNamespaceAndPath(assetId.namespace(), assetId.path());
     }
 
-    /**
-     * Reads a game asset name without changing Minecraft's identifier parsing rules.
-     *
-     * @param source the name, with an optional namespace
-     * @return the asset name, or null if the name is invalid
-     */
-    public static AssetId parse(String source) {
-        Identifier identifier = Identifier.tryParse(source);
-        return identifier == null ? null : id(identifier);
-    }
-
     public static AssetId id(Identifier identifier) {
         return new AssetId(identifier.getNamespace(), identifier.getPath());
     }

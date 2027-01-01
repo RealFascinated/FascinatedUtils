@@ -35,17 +35,4 @@ public class ValueSmoother {
         return smoothed;
     }
 
-    /**
-     * Returns the last smoothed value without updating it.
-     */
-    public double get() {
-        return Double.isNaN(smoothed) ? 0.0 : smoothed;
-    }
-
-    /**
-     * Resets the smoother so the next sample is adopted instantly.
-     */
-    public void reset() {
-        smoothed = Double.NaN;
-    }
 }

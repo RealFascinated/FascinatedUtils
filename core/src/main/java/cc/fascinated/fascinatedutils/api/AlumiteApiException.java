@@ -17,12 +17,4 @@ public class AlumiteApiException extends RuntimeException {
         this.statusCode = statusCode;
     }
 
-    /**
-     * Whether retrying the same request later could succeed.
-     *
-     * @return true for network failures, rate limiting and server errors
-     */
-    public boolean isTransient() {
-        return statusCode == 0 || statusCode == 429 || statusCode >= 500;
-    }
 }

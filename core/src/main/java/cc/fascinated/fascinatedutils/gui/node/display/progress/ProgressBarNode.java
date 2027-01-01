@@ -37,11 +37,6 @@ public class ProgressBarNode extends PositionedNode<ProgressBarNode> {
         return this;
     }
 
-    public ProgressBarNode setCornerRadius(float cornerRadius) {
-        this.cornerRadius = Math.max(0f, cornerRadius);
-        return this;
-    }
-
     @Override
     protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
         float barX = bounds().positionX();

@@ -52,18 +52,8 @@ public class CardNode extends PositionedNode<CardNode> {
         return this;
     }
 
-    public CardNode setFillArgb(int argb) {
-        fillResolver = theme -> argb;
-        return this;
-    }
-
     public CardNode setFillResolver(ToIntFunction<UiTheme> resolver) {
         fillResolver = resolver;
-        return this;
-    }
-
-    public CardNode setBorderArgb(int argb) {
-        borderResolver = theme -> argb;
         return this;
     }
 
@@ -74,11 +64,6 @@ public class CardNode extends PositionedNode<CardNode> {
 
     public CardNode setNoBorder() {
         borderResolver = null;
-        return this;
-    }
-
-    public CardNode setBorderThickness(int borderThickness) {
-        this.borderThickness = Math.max(1, borderThickness);
         return this;
     }
 

@@ -1,32 +1,25 @@
-// Adds the shared mc/common directory and the mc/<capability> directories named in mc_dirs (comma separated) to the
-// main source set. A capability directory holds one variant of one subsystem; its mixin config is discovered from its
-// resources, so no other file lists it.
+// Adds the shared common directory (sources that every version compiles identically) to the main source set. Code that
+// differs between versions lives in the version's own src/main, so no other source root is needed.
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
-def mcDirectories = ['common'] + (project.findProperty('mc_dirs') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
-def mcSourceRoots = mcDirectories.collect { rootProject.file("mc/${it}/src/main") }
-mcSourceRoots.each { sourceRoot ->
-    if (!sourceRoot.isDirectory()) {
-        throw new GradleException("Unknown source directory ${sourceRoot.relativeTo(rootProject.projectDir)}")
-    }
-}
+def commonSourceRoot = rootProject.file('common/src/main')
 
 sourceSets {
     main {
         java {
-            mcSourceRoots.each { sourceRoot -> srcDir new File(sourceRoot, 'java') }
+            srcDir new File(commonSourceRoot, 'java')
         }
         resources {
-            mcSourceRoots.each { sourceRoot -> srcDir new File(sourceRoot, 'resources') }
+            srcDir new File(commonSourceRoot, 'resources')
             // Language files are merged by mergeLang, which rejects duplicate keys.
             exclude 'assets/*/lang/*.json'
         }
     }
 }
 
-// Every version project's language files: each mc source root plus the project's own resources.
-def langRoots = mcSourceRoots.collect { new File(it, 'resources') } + [file('src/main/resources')]
+// Every version project's language files: the common resources plus the project's own resources.
+def langRoots = [new File(commonSourceRoot, 'resources'), file('src/main/resources')]
 def langOutput = layout.buildDirectory.dir('generated/lang')
 def mergeLang = tasks.register('mergeLang') {
     group = 'build'
@@ -60,4 +53,16 @@ def mergeLang = tasks.register('mergeLang') {
 // classes and resources directories, so a separate directory leaves every translation key untranslated in them.
 tasks.named('processResources') {
     from(mergeLang)
+}
+
+// Version-side tests shared by every version project: they compile against that version's game and run on each target.
+sourceSets {
+    test {
+        java {
+            srcDir rootProject.file('common/src/test/java')
+        }
+        resources {
+            srcDir rootProject.file('common/src/test/resources')
+        }
+    }
 }

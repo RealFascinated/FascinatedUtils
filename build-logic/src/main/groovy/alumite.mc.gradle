@@ -81,7 +81,6 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     add(modConfigurationName, "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
     add(modConfigurationName, include("net.kyori:adventure-platform-fabric:${project.adventure_version}"))
-    implementation(include("org.yaml:snakeyaml:2.7"))
     implementation(include("org.sejda.imageio:webp-imageio:0.1.6"))
     implementation(include("com.logisticscraft:occlusionculling:0.0.8-SNAPSHOT"))
 
@@ -109,21 +108,13 @@ configurations.implementation.extendsFrom(configurations.bundled)
 // The devtools source set holds the perf harness, coverage and smoke tooling. It compiles against the release code and
 // loads only in dev runs as the alumite-devtools mod (loom.mods below), so its classes never enter the release jar.
 // A version's own devtools classes live in versions/<project>/src/devtools/java and compile beside the shared ones.
-// devtools_shared_excludes (comma-separated paths under mc/devtools/src/main/java) drops shared files that the version
-// replaces with its own copy in src/devtools/java, or does not port. The exclusion applies to the shared directory only.
-def devtoolsSharedDirectory = rootProject.file('mc/devtools/src/main/java')
-List<String> devtoolsSharedExcludes = (findProperty('devtools_shared_excludes') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
 sourceSets {
     devtools {
-        java.setSrcDirs([devtoolsSharedDirectory, project.file('src/devtools/java')])
-        resources.setSrcDirs([rootProject.file('mc/devtools/src/main/resources')])
+        java.setSrcDirs([rootProject.file('common/src/devtools/java'), project.file('src/devtools/java')])
+        resources.setSrcDirs([rootProject.file('common/src/devtools/resources')])
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
         runtimeClasspath += sourceSets.main.runtimeClasspath
     }
-}
-// Drops the excluded shared files by their absolute path, so a version's copy with the same relative path still compiles.
-tasks.named('compileDevtoolsJava', JavaCompile) {
-    source = source.filter { File sourceFile -> devtoolsSharedExcludes.every { excluded -> sourceFile.path != devtoolsSharedDirectory.toPath().resolve(excluded).toString() } }
 }
 
 configurations {
@@ -163,14 +154,10 @@ test {
     }
 }
 
-// Mixin configs of every compiled source root: mc/common and the directories listed in mc_dirs. Each capability
-// directory ships its own alumite.<directory>.mixins.json, so this list (and fabric.mod.json) never names one by hand.
-// The version's own source root may hold configs for mixins that only this version compiles (see versions/<project>/src).
-def mcMixinConfigFiles = (['common'] + (findProperty('mc_dirs') ?: '').toString().split(',').collect { it.trim() }.findAll { it })
-        .collectMany { directory ->
-            (rootProject.file("mc/${directory}/src/main/resources").listFiles() ?: [] as File[])
-                    .findAll { it.name ==~ /alumite\..+\.mixins\.json/ }
-        }
+// Mixin configs of the common source root and of the version's own source root. Each capability ships its own
+// alumite.<capability>.mixins.json, so this list (and fabric.mod.json) never names one by hand.
+def mcMixinConfigFiles = (rootProject.file('common/src/main/resources').listFiles() ?: [] as File[])
+        .findAll { it.name ==~ /alumite\..+\.mixins\.json/ }
         .plus((project.file('src/main/resources').listFiles() ?: [] as File[]).findAll { it.name ==~ /alumite\..+\.mixins\.json/ })
         .sort { it.name }
 def mixinConfigNames = mcMixinConfigFiles*.name
@@ -386,7 +373,7 @@ project.afterEvaluate {
 
 // Every mixin listed in the config is checked against this target's named classes before the build passes.
 // The fingerprint file holds the reviewed bytecode of the methods that replacement hooks inject into.
-def mixinConfigs = (mcMixinConfigFiles + [rootProject.file('mc/devtools/src/main/resources/alumite.devtools.mixins.json')]).collect { mixinConfigFile ->
+def mixinConfigs = (mcMixinConfigFiles + [rootProject.file('common/src/devtools/resources/alumite.devtools.mixins.json')]).collect { mixinConfigFile ->
     new JsonSlurper().parse(mixinConfigFile)
 }
 tasks.register('verifyMixins', VerifyMixinsTask) {
@@ -415,8 +402,48 @@ tasks.register('verifyMixins', VerifyMixinsTask) {
         matches[0]
     }
     fingerprintFile = file('mixin-fingerprints.txt')
+    // Every public method of a shared *Hooks class in common must be called by each version's compiled classes.
+    def commonJavaRoot = rootProject.file('common/src/main/java')
+    sharedHookClassNames = rootProject.fileTree(commonJavaRoot).matching { include '**/*Hooks.java' }.files.collect { hookFile ->
+        commonJavaRoot.toPath().relativize(hookFile.toPath()).toString().replace('/', '.').replaceAll(/\.java$/, '')
+    }
 }
 
+// A mixin source compiled into this target must be listed in a config, and the config must hold the count that
+// mixin-count.txt records. Without this, deleting a config entry (or a source's entry) passes with a lower count.
+// The common and version source roots join the source sets when alumite.mc-common applies, after this script runs, so they are read lazily.
+def mixinCountFile = file('mixin-count.txt')
+tasks.named('verifyMixins') {
+    inputs.files({ sourceSets.main.java.srcDirs + sourceSets.devtools.java.srcDirs }).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(mixinCountFile)
+    doFirst {
+        Set<File> mixinSourceRoots = (sourceSets.main.java.srcDirs + sourceSets.devtools.java.srcDirs).findAll { File sourceRoot -> sourceRoot.isDirectory() }
+        if (!mixinCountFile.isFile()) {
+            throw new GradleException("verifyMixins: ${mixinCountFile.name} is missing; write the number of mixins in the config to it")
+        }
+        Set<String> configuredMixinNames = mixinClassNames.get() as Set<String>
+        List<String> orphanMixinNames = []
+        mixinSourceRoots.each { File sourceRoot ->
+            sourceRoot.eachFileRecurse(groovy.io.FileType.FILES) { File sourceFile ->
+                if (!sourceFile.name.endsWith('.java') || !(sourceFile.text =~ /(?m)^@Mixin\(/).find()) {
+                    return
+                }
+                String relativePath = sourceRoot.toPath().relativize(sourceFile.toPath()).toString().replace('\\', '/')
+                String className = relativePath.substring(0, relativePath.length() - '.java'.length()).replace('/', '.')
+                if (!configuredMixinNames.contains(className)) {
+                    orphanMixinNames.add(className)
+                }
+            }
+        }
+        if (!orphanMixinNames.isEmpty()) {
+            throw new GradleException("verifyMixins: ${orphanMixinNames.size()} mixin source(s) are listed in no mixin config:\n - " + orphanMixinNames.sort().join('\n - '))
+        }
+        int expectedMixinCount = mixinCountFile.text.trim() as int
+        if (mixinClassNames.get().size() != expectedMixinCount) {
+            throw new GradleException("verifyMixins: the configs list ${mixinClassNames.get().size()} mixins but ${mixinCountFile.name} expects ${expectedMixinCount}; update the file when a mixin is added or removed")
+        }
+    }
+}
 tasks.named('check') {
     dependsOn 'verifyMixins'
 }

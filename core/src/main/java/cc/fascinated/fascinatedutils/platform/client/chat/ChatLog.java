@@ -11,11 +11,6 @@ import java.util.Optional;
 public interface ChatLog {
 
     /**
-     * Re-wraps the visible chat lines after the stored messages change.
-     */
-    void refresh();
-
-    /**
      * Removes the newest stored message and its wrapped lines from view, without re-wrapping older messages.
      */
     void removeNewest();

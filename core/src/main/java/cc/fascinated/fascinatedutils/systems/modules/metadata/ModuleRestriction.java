@@ -65,16 +65,6 @@ public class ModuleRestriction {
     }
 
     /**
-     * Restricts a module to multiplayer. Outside of a world the restriction does not apply.
-     *
-     * @return the restriction
-     */
-    public static ModuleRestriction multiplayerOnly(ClientView clientView) {
-        return when(() -> clientView.inWorld() && clientView.isSingleplayer(),
-                Component.translatable("alumite.module.restriction.multiplayer_only"));
-    }
-
-    /**
      * Restricts a module to one server. The module is hidden from the settings screen while elsewhere.
      *
      * @param serverName  display name of the server

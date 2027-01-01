@@ -1,5 +1,7 @@
 # 01 — Architecture
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](README.md) and [DECISIONS.md](DECISIONS.md).
+
 Covers spec sections 19A (decision), 19B (structure), 19C (compatibility matrix), 19E (contracts), 19G (Gradle) and the questions in section 7. [`DECISIONS.md`](DECISIONS.md) (D1–D20) is binding. Evidence is in [`research/`](research/) (R01–R09). Placement of each class is in [`02-class-inventory.md`](02-class-inventory.md), of each mixin in [`03-mixin-matrix.md`](03-mixin-matrix.md), and the phase order in [`04-tasks.md`](04-tasks.md); they are not repeated here.
 
 Evidence labels:

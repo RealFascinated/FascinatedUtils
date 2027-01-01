@@ -25,12 +25,6 @@ public class ParagraphNode extends PositionedNode<ParagraphNode> {
         this.textSupplier = textSupplier == null ? () -> "" : textSupplier;
     }
 
-    public ParagraphNode setColorArgb(int colorArgb) {
-        this.colorOverrideArgb = colorArgb;
-        this.colorResolver = null;
-        return this;
-    }
-
     public ParagraphNode setColorResolver(Function<UiTheme, Integer> colorResolver) {
         this.colorResolver = colorResolver;
         this.colorOverrideArgb = null;

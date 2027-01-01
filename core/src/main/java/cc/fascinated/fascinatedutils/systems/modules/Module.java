@@ -308,7 +308,8 @@ public abstract class Module implements GsonSerializable<Module> {
                 setEnabled(enabledEl.getAsBoolean());
             }
         }
-        if (root.has("lastUsed") && root.get("lastUsed").isJsonPrimitive()) {
+        // A timestamp that is not a number is skipped, so it cannot stop the settings below from loading.
+        if (root.has("lastUsed") && root.get("lastUsed").isJsonPrimitive() && root.get("lastUsed").getAsJsonPrimitive().isNumber()) {
             lastUsedMillis = root.get("lastUsed").getAsLong();
         }
         JsonObject settingsJson = root.has("settings") && root.get("settings").isJsonObject() ? root.get("settings").getAsJsonObject() : new JsonObject();

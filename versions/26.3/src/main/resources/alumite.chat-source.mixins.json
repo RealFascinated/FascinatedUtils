@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin.chatsource",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"chat.ChatComponentMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

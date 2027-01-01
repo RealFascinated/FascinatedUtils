@@ -80,32 +80,10 @@ public class TextInputNode<V> extends PositionedNode<TextInputNode<V>> {
         return this;
     }
 
-    public TextInputNode<V> setOnCancel(Runnable onCancel) {
-        handler.setOnCancel(onCancel);
-        return this;
-    }
-
     public TextInputNode<V> setValue(V value) {
         composedValue = value;
         handler.setValue(value == null ? "" : parser.format(value));
         return this;
-    }
-
-    public V value() {
-        return parser.parse(handler.value());
-    }
-
-    public void clear() {
-        handler.clear();
-        scrollOffsetX = 0;
-    }
-
-    public void submit() {
-        handler.submit();
-    }
-
-    public void cancel() {
-        handler.cancel();
     }
 
     @Override

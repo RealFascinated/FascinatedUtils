@@ -22,10 +22,6 @@ public class PadNode extends PositionedNode<PadNode> {
         return padding(allSides, allSides, allSides, allSides);
     }
 
-    public PadNode padding(int vertical, int horizontal) {
-        return padding(vertical, horizontal, vertical, horizontal);
-    }
-
     public PadNode padding(int top, int right, int bottom, int left) {
         this.paddingTop = Math.max(0, top);
         this.paddingRight = Math.max(0, right);

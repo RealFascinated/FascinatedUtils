@@ -207,9 +207,16 @@ public class ScreenshotViewerScreen extends UiScreen {
         }
     }
 
+    /**
+     * Routes arrow keys to screenshot navigation unless the delete popup is open.
+     * Navigating while the popup is open would rebuild it around a different screenshot.
+     *
+     * @param event the input event to dispatch
+     * @return true when the event was consumed
+     */
     @Override
     public boolean dispatch(UiEvent event) {
-        if (event instanceof UiEvent.KeyPress press) {
+        if (event instanceof UiEvent.KeyPress press && !stateStore.state("confirmDelete", false).get()) {
             if (press.key() == Key.LEFT) {
                 navigate(-1);
                 return true;

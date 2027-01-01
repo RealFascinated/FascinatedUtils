@@ -1,11 +1,12 @@
 package cc.fascinated.fascinatedutils.mixin.guirenderstate.gui.renderer;
 
 import cc.fascinated.fascinatedutils.mixininterface.render.GuiItemRenderStateAlpha;
+import cc.fascinated.fascinatedutils.systems.itemicon.ItemIconFadeHooks;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.state.GuiItemRenderState;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
@@ -17,10 +18,12 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  */
 @Mixin(GuiRenderer.class)
 public abstract class GuiRendererMixin {
+    @Unique
+    private static final ItemIconFadeHooks ALUMITE$ITEM_ICON_FADE = new ItemIconFadeHooks();
 
     /**
      * Replaces the hardcoded white tint on item atlas blits with the alpha captured at submit time, so item icons fade
-     * with the rest of the GUI. The blit pipeline is premultiplied, so every channel is scaled by the alpha.
+     * with the rest of the GUI.
      *
      * @param color     the vanilla tint (always opaque white)
      * @param itemState the item being blitted
@@ -28,11 +31,6 @@ public abstract class GuiRendererMixin {
      */
     @ModifyArg(method = "submitBlitFromItemAtlas", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/state/BlitRenderState;<init>(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/gui/render/TextureSetup;Lorg/joml/Matrix3x2f;IIIIFFFFILnet/minecraft/client/gui/navigation/ScreenRectangle;Lnet/minecraft/client/gui/navigation/ScreenRectangle;)V"), index = 11)
     private int alumite$fadeItemAtlasBlit(int color, @Local(argsOnly = true) GuiItemRenderState itemState) {
-        float alpha = ((GuiItemRenderStateAlpha) (Object) itemState).alumite$getAlpha();
-        if (alpha >= 1f) {
-            return color;
-        }
-        int channel = Math.clamp(Mth.floor(alpha * 255f), 0, 255);
-        return (channel << 24) | (channel << 16) | (channel << 8) | channel;
+        return ALUMITE$ITEM_ICON_FADE.premultipliedTint(color, ((GuiItemRenderStateAlpha) (Object) itemState).alumite$getAlpha());
     }
 }

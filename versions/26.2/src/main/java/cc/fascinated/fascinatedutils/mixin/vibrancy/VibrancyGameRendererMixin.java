@@ -4,8 +4,12 @@ import cc.fascinated.fascinatedutils.platform.gui.asset.MinecraftAsset;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy.VibrancyModule;
+import com.mojang.blaze3d.resource.CrossFrameResourcePool;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.LevelTargetBundle;
+import net.minecraft.client.renderer.PostChain;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -14,9 +18,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Holds the renderer's single post-effect slot for vibrancy on 26.2, where only one post effect is active at a time.
- * Each client tick the slot is taken while the module is enabled, re-enabled after vanilla's F4 toggle switches it
- * off, and cleared only while it still holds vibrancy.
+ * Runs the vibrancy post chain over the world on 1.21.11. The renderer keeps a single post-effect slot, so vibrancy
+ * must not take it: that would replace the spectator post effects vanilla sets there.
  */
 @Mixin(GameRenderer.class)
 public abstract class VibrancyGameRendererMixin {
@@ -24,30 +27,31 @@ public abstract class VibrancyGameRendererMixin {
     private static final MinecraftAsset ALUMITE$VIBRANCY_EFFECT = new MinecraftAsset(VibrancyModule.POST_EFFECT_ID);
 
     @Shadow
-    private boolean effectActive;
+    @Final
+    private Minecraft minecraft;
 
-    // Private setter on the renderer; Mixin ignores this body and only binds the call to the vanilla method.
     @Shadow
-    private void setPostEffect(Identifier postEffectId) {
-    }
+    @Final
+    private CrossFrameResourcePool resourcePool;
 
-    @Inject(method = "tick", at = @At("RETURN"))
-    private void alumite$holdVibrancySlot(CallbackInfo callbackInfo) {
-        GameRenderer gameRenderer = (GameRenderer) (Object) this;
-        Identifier vibrancyId = ALUMITE$VIBRANCY_EFFECT.identifier();
-        boolean slotIsVibrancy = vibrancyId.equals(gameRenderer.currentPostEffect());
-        boolean vibrancyEnabled = ModuleRegistry.INSTANCE.getModule(VibrancyModule.class).filter(Module::isEnabled).isPresent();
-        if (!vibrancyEnabled) {
-            if (slotIsVibrancy) {
-                gameRenderer.clearPostEffect();
-            }
+    /**
+     * Applies vibrancy after the entity outline pass, so the world's own post effect (blur, spectator shaders) is drawn on top of it.
+     *
+     * @param callbackInfo the mixin callback info
+     */
+    @Inject(
+        method = "render",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;doEntityOutline()V", shift = At.Shift.AFTER)
+    )
+    private void alumite$applyVibrancy(CallbackInfo callbackInfo) {
+        if (ModuleRegistry.INSTANCE.getModule(VibrancyModule.class).filter(Module::isEnabled).isEmpty()) {
             return;
         }
-        if (slotIsVibrancy) {
-            // Vanilla F4 toggles effectActive, which would switch vibrancy off.
-            this.effectActive = true;
-            return;
+
+        PostChain vibrancyChain = this.minecraft.getShaderManager()
+            .getPostChain(ALUMITE$VIBRANCY_EFFECT.identifier(), LevelTargetBundle.MAIN_TARGETS);
+        if (vibrancyChain != null) {
+            vibrancyChain.process(((GameRenderer) (Object) this).mainRenderTarget(), this.resourcePool);
         }
-        this.setPostEffect(vibrancyId);
     }
 }

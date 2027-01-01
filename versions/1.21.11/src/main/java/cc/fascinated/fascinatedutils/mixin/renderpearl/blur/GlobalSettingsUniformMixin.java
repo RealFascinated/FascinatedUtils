@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.renderpearl.blur;
 
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.blur.BlurModule;
+import cc.fascinated.fascinatedutils.systems.blur.BlurUniformHooks;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
@@ -12,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.system.MemoryStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,6 +24,8 @@ import java.nio.ByteBuffer;
  */
 @Mixin(GlobalSettingsUniform.class)
 public abstract class GlobalSettingsUniformMixin {
+    @Unique
+    private static final BlurUniformHooks ALUMITE$BLUR = new BlurUniformHooks();
     // std140 size of the Globals block in globals.glsl: 0 ivec3, 12 float, 16 vec3, 28 float, 32 vec2, 40 float, 44 int.
     private static final int GLOBALS_BLOCK_SIZE = 48;
 
@@ -48,8 +50,7 @@ public abstract class GlobalSettingsUniformMixin {
     @Inject(method = "update", at = @At("HEAD"), cancellable = true)
     private void alumite$writeFloatBlurRadius(int width, int height, double glintAlpha, long gameTime, DeltaTracker deltaTracker, int menuBlurRadius, Camera camera, boolean useRgss, CallbackInfo callbackInfo) {
         Vec3 cameraPos = camera.position();
-        BlurModule module = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
-        float floatRadius = (module != null && module.isEnabled()) ? module.getBlurStrength().getValue().floatValue() * module.getProgress() : (float) menuBlurRadius;
+        float floatRadius = ALUMITE$BLUR.floatBlurRadius(menuBlurRadius);
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
             int cameraX = Mth.floor(cameraPos.x);

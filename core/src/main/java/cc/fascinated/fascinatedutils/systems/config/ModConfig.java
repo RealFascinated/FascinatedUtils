@@ -26,9 +26,7 @@ public class ModConfig {
 
         profileRepository = new ProfileRepository(dataDirectory.resolve("profiles"), Constants.GSON, configManager);
         profileRepository.refreshCache();
-        if (!profileRepository.profileNameExists(ProfileRepository.DEFAULT_PROFILE_NAME)) {
-            profileRepository.createProfile(ProfileRepository.DEFAULT_PROFILE_NAME);
-        }
+        profileRepository.ensureDefaultProfile();
 
         configRepository = new ConfigRepository(configManager, settings);
         instance = this;

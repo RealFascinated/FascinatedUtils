@@ -22,14 +22,15 @@ public class TpsHudPanel extends MiniMessageHudPanel {
         this.tpsWidget = tpsWidget;
     }
 
-    private static List<String> formatLine(float tps, float mspt, boolean approximate, boolean showMspt, boolean useTpsColor) {
+    private List<String> formatLine(float tps, float mspt, boolean approximate, boolean showMspt, boolean useTpsColor) {
         String formattedTps = String.format(Locale.ENGLISH, "%.2f", tps);
         String tpsToken = useTpsColor ? String.format(Locale.ENGLISH, "<color:%s>%s</color>", Colors.rgbHex(TpsColors.getTpsColor(tps)), formattedTps) : formattedTps;
+        String tpsLine = tpsToken + " " + hudText("tps");
         if (!showMspt) {
-            return List.of(String.format(Locale.ENGLISH, "%s TPS", tpsToken));
+            return List.of(tpsLine);
         }
         int roundedMspt = Math.round(mspt);
-        return List.of(String.format(Locale.ENGLISH, approximate ? "%s TPS (~%dms)" : "%s TPS (%dms)", tpsToken, roundedMspt));
+        return List.of(tpsLine + " " + hudHostModule().getTranslator().translate(hudHostModule().translationKey(approximate ? "hud.mspt_approximate" : "hud.mspt"), roundedMspt));
     }
 
     @Override

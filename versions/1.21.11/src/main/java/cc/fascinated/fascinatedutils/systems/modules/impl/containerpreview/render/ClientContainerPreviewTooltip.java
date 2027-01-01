@@ -1,36 +1,25 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.containerpreview.render;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-public class ClientContainerPreviewTooltip implements ClientTooltipComponent {
-    private static final Identifier SLOT_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("container/bundle/slot_background");
-    private static final int SLOT_SIZE = 24;
-    private static final int COLUMNS = 9;
+/**
+ * The Container Preview tooltip on this game version: the shared grid layout, with each slot drawn through the
+ * version's graphics.
+ */
+public class ClientContainerPreviewTooltip extends ContainerPreviewTooltipBase {
 
-    private final List<ItemStack> contents;
-
-    @Override
-    public int getHeight(Font font) {
-        return ((contents.size() + COLUMNS - 1) / COLUMNS) * SLOT_SIZE;
-    }
-
-    @Override
-    public int getWidth(Font font) {
-        return Math.min(COLUMNS, contents.size()) * SLOT_SIZE;
-    }
-
-    @Override
-    public boolean showTooltipWithItemInHand() {
-        return true;
+    /**
+     * Creates the tooltip for a container's contents.
+     *
+     * @param contents the stacks the grid shows, in slot order
+     */
+    public ClientContainerPreviewTooltip(List<ItemStack> contents) {
+        super(contents);
     }
 
     @Override

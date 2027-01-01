@@ -1,0 +1,28 @@
+package cc.fascinated.fascinatedutils.systems.modules.impl.fullbright;
+
+import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+
+/**
+ * Reads the fullbright module's state for the lightmap hooks, which force the lightmap to a fixed brightness while the
+ * module is enabled.
+ */
+public class FullbrightLighting {
+
+    /**
+     * Returns whether the fullbright module is enabled.
+     *
+     * @return true while fullbright forces the lightmap to full brightness
+     */
+    public boolean isEnabled() {
+        return ModuleRegistry.INSTANCE.isEnabled(FullbrightModule.class);
+    }
+
+    /**
+     * Returns the brightness fullbright applies to the lightmap, or full brightness when the module is absent.
+     *
+     * @return the brightness from 0 to 1 that replaces the ambient light
+     */
+    public float brightness() {
+        return ModuleRegistry.INSTANCE.getModule(FullbrightModule.class).map(module -> module.getBrightness().getValue().floatValue()).orElse(1.0F);
+    }
+}

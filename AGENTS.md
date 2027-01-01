@@ -15,6 +15,16 @@
 - **Changes:** Match surrounding code; keep diffs focused on the task; no drive-by refactors or unsolicited new docs.
 - **Translations:** Always add `en_us.json` entries for every new setting, keybind, or user-facing string you introduce. Use the correct translation key prefix for the context (`fascinatedutils.module.<id>.<setting_id>.display_name` / `.description` for module settings, `key.fascinatedutils.<name>` for keybinds).
 
+## Layout and versions
+
+- `core/`: Minecraft-free Java 21 code with no game types. Contracts that each version implements live here.
+- `common/src/main`: shared client code that compiles identically into every version. `common/src/devtools`: the devtools source set (perf harness, debug mixins), never in release jars.
+- `versions/<mc>/`: one Loom project per Minecraft version. It holds that version's implementations of the contracts (for example `platform/client/ClientAccess`), its version-only mixins and resources. `versions/targets.json` lists every version project.
+- No version-range folders, no preprocessor (Stonecutter), no `mc/` directories. A difference between versions is a per-version class behind a shared contract.
+- Mixins only hook and delegate: capture or change a vanilla call, then forward to a shared class. Logic lives in `core` or `common`.
+- Prefer Fabric API events, vanilla code, or a maintained library over code we write ourselves. Check existing dependencies first.
+- Adding a version: see [docs/multiversion/README.md](docs/multiversion/README.md).
+
 ## For Agents
 
 ### 1. Think Before Coding

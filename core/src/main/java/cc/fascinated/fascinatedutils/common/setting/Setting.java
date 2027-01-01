@@ -46,7 +46,7 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
     protected Setting(Builder<T, ?> builder) {
         this.settingKey = Objects.requireNonNull(builder.id, "setting id is required");
         this.defaultValue = Objects.requireNonNull(builder.defaultValue, "default value is required");
-        this.value = builder.value != null ? builder.value : this.defaultValue;
+        this.value = this.defaultValue;
         this.boundGetter = builder.boundGetter;
         this.boundSetter = builder.boundSetter;
         this.categoryDisplayKey = builder.categoryDisplayKey;
@@ -149,10 +149,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         return locked != null && Boolean.TRUE.equals(locked.get());
     }
 
-    public boolean isAtDefault() {
-        return Objects.equals(getValue(), defaultValue);
-    }
-
     public void resetToDefault() {
         setValue(defaultValue);
     }
@@ -223,14 +219,28 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         if (isBound()) {
             return this;
         }
-        rejectedValue = deserializeValue(data) ? null : data.deepCopy();
+        rejectedValue = acceptsStoredValue(data) ? null : data.deepCopy();
         return this;
+    }
+
+    /**
+     * Applies a stored value, treating a value that throws while it is applied the same as one this build rejects, so
+     * the raw JSON is kept for the next save instead of being replaced by the default.
+     *
+     * @param data the stored value
+     * @return true when the value was applied, false when it was rejected or could not be read
+     */
+    private boolean acceptsStoredValue(JsonElement data) {
+        try {
+            return deserializeValue(data);
+        } catch (RuntimeException exception) {
+            return false;
+        }
     }
 
     public static abstract class Builder<T, B extends Builder<T, B>> {
         private String id;
         private T defaultValue;
-        private T value;
         private @Nullable String categoryDisplayKey;
         private @Nullable Supplier<T> boundGetter;
         private @Nullable Consumer<T> boundSetter;
@@ -246,11 +256,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
 
         public B defaultValue(T defaultValue) {
             this.defaultValue = defaultValue;
-            return self();
-        }
-
-        public B value(T value) {
-            this.value = value;
             return self();
         }
 
@@ -295,11 +300,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
 
         public B tooltip(Supplier<@Nullable String> tooltipProvider) {
             this.tooltipProvider = tooltipProvider;
-            return self();
-        }
-
-        public B tooltip(String tooltip) {
-            this.tooltipProvider = () -> tooltip;
             return self();
         }
 

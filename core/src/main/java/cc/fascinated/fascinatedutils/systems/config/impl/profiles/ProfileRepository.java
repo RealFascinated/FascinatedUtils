@@ -34,6 +34,13 @@ public class ProfileRepository {
     private List<Profile> cachedProfiles = new ArrayList<>();
     private boolean profileLoadInProgress;
 
+    /**
+     * True when the active profile's file is on disk but could not be loaded. It is then left alone, and no other profile
+     * is created or made active in its place.
+     */
+    @Getter
+    private boolean activeProfileUnloadable;
+
     public void loadActiveProfile() {
         Optional<Profile> activeProfile = getActiveProfile();
         if (activeProfile.isEmpty()) {
@@ -149,13 +156,24 @@ public class ProfileRepository {
         cachedProfiles = loadAllFromDisk();
         UUID activeId = getActiveProfileId().orElse(null);
         boolean activeMissing = activeId == null || cachedProfiles.stream().noneMatch(profile -> profile.getProfileId().equals(activeId));
-        if (activeMissing && activeId != null && Files.exists(profilesDirectory.resolve(activeId + ".json"))) {
+        activeProfileUnloadable = activeMissing && activeId != null && Files.exists(profilesDirectory.resolve(activeId + ".json"));
+        if (activeProfileUnloadable) {
             // The active profile file exists but failed to load; keep the file and the active id untouched.
             log.error("Active profile {} exists on disk but could not be loaded; leaving it untouched", activeId);
             return;
         }
         if (!cachedProfiles.isEmpty() && activeMissing) {
             setActiveProfileId(cachedProfiles.getFirst().getProfileId());
+        }
+    }
+
+    /**
+     * Creates the {@code Default} profile when no profile has that name. Nothing is created while the active profile is
+     * on disk but unreadable, because a new profile would take its place as the active one.
+     */
+    public void ensureDefaultProfile() {
+        if (!activeProfileUnloadable && !profileNameExists(DEFAULT_PROFILE_NAME)) {
+            createProfile(DEFAULT_PROFILE_NAME);
         }
     }
 
@@ -194,12 +212,43 @@ public class ProfileRepository {
         return cachedProfiles.stream().anyMatch(profile -> profile.getProfileId().equals(profileId) && DEFAULT_PROFILE_NAME.equals(profile.getProfileName()));
     }
 
+    /**
+     * Whether any profile already has this name, ignoring case and surrounding spaces.
+     *
+     * @param profileName the name to look for
+     * @return true when a profile has the name
+     */
     public boolean profileNameExists(String profileName) {
+        return nameMatchesAnyProfile(profileName, null);
+    }
+
+    /**
+     * Whether a profile other than the given one already has this name, ignoring case and surrounding spaces. A profile
+     * may therefore be renamed to another capitalisation of its own name.
+     *
+     * @param profileName the name to look for
+     * @param profileId   the profile being renamed, which is not counted as a clash
+     * @return true when a different profile has the name
+     */
+    public boolean profileNameTakenByOtherProfile(String profileName, UUID profileId) {
+        return nameMatchesAnyProfile(profileName, profileId);
+    }
+
+    /**
+     * Compares a name with every cached profile except the one with the ignored id.
+     *
+     * @param profileName the name to look for, which may be null
+     * @param ignoredId   the profile id to skip, or null to skip none
+     * @return true when a compared profile has the same name
+     */
+    private boolean nameMatchesAnyProfile(String profileName, UUID ignoredId) {
         if (profileName == null) {
             return false;
         }
         String normalized = profileName.trim().toLowerCase(java.util.Locale.ROOT);
-        return cachedProfiles.stream().anyMatch(profile -> profile.getProfileName().trim().toLowerCase(java.util.Locale.ROOT).equals(normalized));
+        return cachedProfiles.stream()
+                .filter(profile -> ignoredId == null || !profile.getProfileId().equals(ignoredId))
+                .anyMatch(profile -> profile.getProfileName().trim().toLowerCase(java.util.Locale.ROOT).equals(normalized));
     }
 
     public Profile createProfile(String requestedName) {
@@ -207,7 +256,7 @@ public class ProfileRepository {
         Profile created = new Profile(UUID.randomUUID(), profileName, 1, new JsonObject());
         saveProfile(created);
         UUID activeId = configManager.getCurrent().activeProfileId();
-        if (activeId == null || cachedProfiles.stream().noneMatch(profile -> profile.getProfileId().equals(activeId))) {
+        if (!activeProfileUnloadable && (activeId == null || cachedProfiles.stream().noneMatch(profile -> profile.getProfileId().equals(activeId)))) {
             setActiveProfileId(created.getProfileId());
         }
         cachedProfiles = new ArrayList<>(cachedProfiles);
@@ -217,7 +266,7 @@ public class ProfileRepository {
     }
 
     public boolean renameProfile(UUID profileId, String newName) {
-        if (newName == null || newName.isBlank()) {
+        if (newName == null || newName.isBlank() || profileNameTakenByOtherProfile(newName, profileId)) {
             return false;
         }
         for (Profile profile : cachedProfiles) {

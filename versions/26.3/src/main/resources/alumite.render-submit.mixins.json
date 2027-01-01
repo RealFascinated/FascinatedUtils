@@ -1,0 +1,20 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin.rendersubmit",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"camera.CameraMixin",
+		"fullbright.LightmapRenderStateExtractorMixin",
+		"particleengine.ParticleEngineMixin",
+		"turboentities.BlockDisplayRendererMixin",
+		"turboentities.ItemFrameBackCullingMixin",
+		"turboentities.SignBackCullingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

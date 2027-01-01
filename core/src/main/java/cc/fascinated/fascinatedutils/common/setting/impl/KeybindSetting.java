@@ -26,11 +26,6 @@ public class KeybindSetting extends Setting<String> {
         return binding.label();
     }
 
-    @Override
-    public boolean isAtDefault() {
-        return binding.isDefault();
-    }
-
     public void applyBinding(InputBinding nextKey) {
         if (nextKey == null) {
             return;

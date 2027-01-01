@@ -1,5 +1,7 @@
 # 06 — Prior art for multi-version architecture
 
+> **Historical.** This planning record predates the current layout (`core/`, `common/`, `versions/<mc>/`). Paths such as `mc/<capability>`, `mc_dirs` and `devtools_dirs` are kept as written at the time. For the current layout see [README.md](../README.md) and [DECISIONS.md](../DECISIONS.md).
+
 Scope: task prompt sections 2 and 5. Method: shallow clones read on 2026-12-31. No third-party build was run, so every statement about a project is "this is what its source and build files say", not "this was seen to work". Counts are `rg`/`find` approximations (marker-line counts include closing markers where the syntax has them).
 
 ## Recommendation

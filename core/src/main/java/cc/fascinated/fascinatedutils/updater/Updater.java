@@ -447,7 +447,29 @@ public class Updater {
             log.error("Refusing to run Windows update helper for path containing a quote");
             return;
         }
-        String script = "@echo off\r\n"
+        String script = buildWindowsUpdaterScript(stagedText, currentText);
+        try {
+            Path batchFile = Files.createTempFile("FascinatedUtils-update-", ".bat");
+            Files.writeString(batchFile, script, StandardCharsets.UTF_8);
+            new ProcessBuilder("cmd", "/c", "start", "", "/min", batchFile.toString()).start();
+            log.info("Spawned detached update helper: {} -> {}", staged, current);
+        } catch (Exception exception) {
+            log.error("Failed to spawn Windows update helper", exception);
+        }
+    }
+
+    /**
+     * Builds the cmd.exe script that moves the staged jar over the installed one, retrying while the old jar is locked.
+     * The script is written as UTF-8, so it switches cmd.exe to code page 65001 before it reads any path; otherwise
+     * non-ASCII paths are read in the OEM code page and the move fails.
+     *
+     * @param stagedText the path of the staged jar
+     * @param currentText the path of the installed jar to replace
+     * @return the batch script text
+     */
+    String buildWindowsUpdaterScript(String stagedText, String currentText) {
+        return "@echo off\r\n"
+                + "chcp 65001 >nul\r\n"
                 + "set /a attempts=0\r\n"
                 + ":retry\r\n"
                 + "move /Y \"" + escapeBatchPath(stagedText) + "\" \"" + escapeBatchPath(currentText) + "\" >nul 2>&1 && goto done\r\n"
@@ -457,13 +479,5 @@ public class Updater {
                 + "goto retry\r\n"
                 + ":done\r\n"
                 + "(goto) 2>nul & del \"%~f0\"\r\n";
-        try {
-            Path batchFile = Files.createTempFile("FascinatedUtils-update-", ".bat");
-            Files.writeString(batchFile, script, StandardCharsets.UTF_8);
-            new ProcessBuilder("cmd", "/c", "start", "", "/min", batchFile.toString()).start();
-            log.info("Spawned detached update helper: {} -> {}", staged, current);
-        } catch (Exception exception) {
-            log.error("Failed to spawn Windows update helper", exception);
-        }
     }
 }

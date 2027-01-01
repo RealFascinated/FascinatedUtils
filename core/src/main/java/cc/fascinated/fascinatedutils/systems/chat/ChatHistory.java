@@ -14,6 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 import meteordevelopment.orbit.EventHandler;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +40,10 @@ public class ChatHistory {
     private int lastConnectionGeneration;
     private boolean dirty;
     private int ticksSinceFlush;
+    /**
+     * Set when the history file holds bytes this build could not read and could not be backed up, so saving would destroy them.
+     */
+    private boolean overwriteBlocked;
 
     /**
      * True while saved messages are being re-added to chat, so they are not transformed or recorded again.
@@ -128,6 +135,9 @@ public class ChatHistory {
     }
 
     private void save() {
+        if (overwriteBlocked) {
+            return;
+        }
         dirty = false;
         ticksSinceFlush = 0;
         StringBuilder content = new StringBuilder();
@@ -145,29 +155,92 @@ public class ChatHistory {
     }
 
     private void load() {
-        Path path = historyPath;
-        if (!Files.exists(path)) {
+        if (!Files.exists(historyPath)) {
             return;
         }
+        boolean fullyReadable;
         try {
-            for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
-                if (line.isBlank()) {
-                    continue;
-                }
-                try {
-                    chatLog.decode(line).ifPresentOrElse(entries::add, () -> {
-                        unparsedLines.add(line);
-                        log.warn("Skipping unreadable chat history line");
-                    });
-                } catch (RuntimeException exception) {
-                    // Kept and written back on save so one bad line neither aborts the load nor erases the rest of the history.
-                    unparsedLines.add(line);
-                    log.warn("Skipping unreadable chat history line: {}", exception.toString());
-                }
-            }
-            trim();
+            fullyReadable = loadBytes(Files.readAllBytes(historyPath));
         } catch (IOException exception) {
             log.warn("Failed to load chat history: {}", exception.toString());
+            fullyReadable = false;
+        }
+        if (!fullyReadable) {
+            preserveOriginalFile();
+        }
+        trim();
+    }
+
+    /**
+     * Reads each line on its own, so one line that is not valid UTF-8 does not hide the lines around it.
+     *
+     * @param bytes the raw history file content
+     * @return false when any line could not be decoded
+     */
+    private boolean loadBytes(byte[] bytes) {
+        boolean fullyReadable = true;
+        int lineStart = 0;
+        for (int index = 0; index <= bytes.length; index++) {
+            if (index < bytes.length && bytes[index] != '\n') {
+                continue;
+            }
+            int lineEnd = index;
+            if (lineEnd > lineStart && bytes[lineEnd - 1] == '\r') {
+                lineEnd--;
+            }
+            fullyReadable &= loadLine(bytes, lineStart, lineEnd);
+            lineStart = index + 1;
+        }
+        return fullyReadable;
+    }
+
+    /**
+     * Decodes one line of the history file and adds it to the entries, or keeps it as unparsed text.
+     *
+     * @param bytes     the raw history file content
+     * @param lineStart the index of the line's first byte
+     * @param lineEnd   the index after the line's last byte, excluding the line break
+     * @return false when the line is not valid UTF-8
+     */
+    private boolean loadLine(byte[] bytes, int lineStart, int lineEnd) {
+        String line;
+        try {
+            line = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes, lineStart, lineEnd - lineStart))
+                    .toString();
+        } catch (CharacterCodingException exception) {
+            log.warn("Skipping chat history line that is not valid UTF-8");
+            return false;
+        }
+        if (line.isBlank()) {
+            return true;
+        }
+        try {
+            chatLog.decode(line).ifPresentOrElse(entries::add, () -> {
+                unparsedLines.add(line);
+                log.warn("Skipping unreadable chat history line");
+            });
+        } catch (RuntimeException exception) {
+            // Kept and written back on save so one bad line neither aborts the load nor erases the rest of the history.
+            unparsedLines.add(line);
+            log.warn("Skipping unreadable chat history line: {}", exception.toString());
+        }
+        return true;
+    }
+
+    /**
+     * Copies the history file to a {@code .corrupt} backup before the next save replaces it. When the copy fails, saving
+     * is blocked so the original file is never overwritten.
+     */
+    private void preserveOriginalFile() {
+        try {
+            Path backupPath = AtomicFiles.INSTANCE.quarantine(historyPath, true);
+            log.warn("Chat history had unreadable content; original saved to {}", backupPath);
+        } catch (IOException exception) {
+            overwriteBlocked = true;
+            log.warn("Chat history had unreadable content and could not be backed up; not overwriting it: {}", exception.toString());
         }
     }
 }

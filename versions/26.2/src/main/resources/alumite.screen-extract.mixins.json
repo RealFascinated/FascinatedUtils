@@ -6,7 +6,6 @@
 	"client": [
 		"chat.ChatScreenMixin",
 		"PauseScreenMixin",
-		"inventorytweaks.AbstractContainerScreenMixin",
 		"tab.PlayerTabOverlayMixin"
 	],
 	"injectors": {

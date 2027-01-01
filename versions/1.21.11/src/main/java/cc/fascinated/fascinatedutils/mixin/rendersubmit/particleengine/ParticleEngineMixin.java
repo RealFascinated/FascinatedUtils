@@ -1,11 +1,7 @@
 package cc.fascinated.fascinatedutils.mixin.rendersubmit.particleengine;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.mixininterface.render.ParticleEngineAccess;
-import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.MinecraftParticleFilter;
-import cc.fascinated.fascinatedutils.systems.modules.impl.particlefilter.ParticleFilterModule;
-import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleCullTask;
+import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleEngineHooks;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Camera;
@@ -37,6 +33,9 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Mixin(ParticleEngine.class)
 public class ParticleEngineMixin implements ParticleEngineAccess {
+    @Unique
+    private static final ParticleEngineHooks ALUMITE$HOOKS = new ParticleEngineHooks();
+
     @Shadow
     @Final
     @Mutable
@@ -56,9 +55,6 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
     @Mutable
     private RandomSource random;
 
-    @Unique
-    private MinecraftParticleFilter alumite$particleFilter;
-
     @Override
     public Map<ParticleRenderType, ParticleGroup<?>> getParticles() {
         return particles;
@@ -66,13 +62,7 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
 
     @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
     private void alumite$onCreateParticle(ParticleOptions options, double x, double y, double z, double vx, double vy, double vz, CallbackInfoReturnable<Particle> cir) {
-        if (alumite$particleFilter == null) {
-            alumite$particleFilter = ModuleRegistry.INSTANCE.getModule(ParticleFilterModule.class).map(MinecraftParticleFilter::new).orElse(null);
-        }
-        if (alumite$particleFilter == null || !alumite$particleFilter.isEnabled()) {
-            return;
-        }
-        if (alumite$particleFilter.isParticleTypeBlocked(options.getType())) {
+        if (ALUMITE$HOOKS.blocksParticle(options)) {
             cir.setReturnValue(null);
         }
     }
@@ -88,12 +78,7 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
 
     @WrapMethod(method = "tick")
     private void alumite$tickAsync(Operation<Void> original) {
-        if (!AlumiteRuntime.INSTANCE.getTurboParticles().isEnabled()) {
-            AlumiteRuntime.INSTANCE.getTurboParticles().getAsyncTicker().await();
-            AlumiteRuntime.INSTANCE.getTurboParticles().getAsyncTicker().timed(original::call);
-            return;
-        }
-        AlumiteRuntime.INSTANCE.getTurboParticles().getAsyncTicker().submit(original::call);
+        ALUMITE$HOOKS.tick(original);
     }
 
     // The particle limit counters are touched by the tick worker and by main-thread spawns.
@@ -113,37 +98,16 @@ public class ParticleEngineMixin implements ParticleEngineAccess {
 
     @Inject(method = {"setLevel", "clearParticles"}, at = @At("HEAD"))
     private void alumite$awaitTickBeforeStateAccess(CallbackInfo ci) {
-        AlumiteRuntime.INSTANCE.getTurboParticles().getAsyncTicker().await();
+        ALUMITE$HOOKS.awaitTick();
     }
 
     @Inject(method = "countParticles", at = @At("HEAD"))
     private void alumite$awaitTickBeforeCount(CallbackInfoReturnable<String> cir) {
-        AlumiteRuntime.INSTANCE.getTurboParticles().getAsyncTicker().await();
+        ALUMITE$HOOKS.awaitTick();
     }
 
     @Inject(method = "extract", at = @At("HEAD"))
     private void alumite$onExtractHead(ParticlesRenderState particlesRenderState, Frustum frustum, Camera camera, float partialTickTime, CallbackInfo ci) {
-        // Rendering reads every particle, so the async tick must be finished first.
-        AlumiteRuntime.INSTANCE.getTurboParticles().getAsyncTicker().await();
-        if (!AlumiteRuntime.INSTANCE.getTurboParticles().isEnabled()) {
-            return;
-        }
-
-        ParticleCullTask cullTask = AlumiteRuntime.INSTANCE.getTurboParticles().getCullTask();
-        if (cullTask == null) {
-            return;
-        }
-
-        if (!cullTask.handOffFrame(camera, frustum)) {
-            cullTask.clearSnapshots();
-            return;
-        }
-
-        // Particles only move on client ticks, so a snapshot is published and a pass requested on the cadence set by
-        // the module instead of every frame.
-        if (AlumiteRuntime.INSTANCE.getTurboParticles().claimTickSnapshot()) {
-            cullTask.publishParticleCullSnapshotFromGroups(particles.values());
-            cullTask.requestCull();
-        }
+        ALUMITE$HOOKS.extract(camera, frustum, particles);
     }
 }

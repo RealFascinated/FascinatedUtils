@@ -45,17 +45,6 @@ public class RichTextNode extends PositionedNode<RichTextNode> {
         return new RichTextNode(null, text, shadow);
     }
 
-    /**
-     * Sets the base color of the text.
-     *
-     * @param colorArgb packed ARGB color
-     * @return this node
-     */
-    public RichTextNode setColorArgb(int colorArgb) {
-        this.colorArgb = colorArgb;
-        return this;
-    }
-
     @Override
     protected int intrinsicWidth(AlumiteGuiRenderer renderFrame, int parentWidth) {
         return literal != null ? renderFrame.measureRichLiteralWidth(literal) : renderFrame.measureTextWidth(line);

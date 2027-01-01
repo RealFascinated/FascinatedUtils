@@ -5,7 +5,7 @@ description: Measure the Alumite mod's performance and get before/after numbers 
 
 # Alumite performance suite
 
-Code lives in `versions/26.3/src/main/java/cc/fascinated/fascinatedutils/debug/perf/` (see the package map below). It measures mod
+Code lives in `common/src/devtools/java/cc/fascinated/fascinatedutils/debug/perf/` (see the package map below); each version adds its own part under `versions/<mc>/src/devtools/java/`. It measures mod
 code in two ways and saves JSON reports so runs can be compared:
 
 - **Micro tests** run real mod code in a tight loop on the title screen (config save, MiniMessage parse, module
@@ -28,7 +28,7 @@ Every result is a perf number only; nothing asserts.
 - `command/`: `PerfCommand` (`/perf`)
 - `tests/<area>/`: the built-in tests, by area: `calibration`, `config`, `entity`, `event`, `hud`, `module`, `particle`, `text`
 
-Also: `mixin/perf/` (frame and tick probes, `MouseHandlerPerfInvoker`), `scripts/perf-compare.sh`.
+Also: `mixin/devtools/perf/` under `common/src/devtools/java/` (frame and tick probes, `MouseHandlerPerfInvoker`), `scripts/perf-compare.sh`.
 
 ## Targets
 
@@ -66,7 +66,7 @@ For a world run replace `run=` with `scenario=<preset>` (and optionally `world=<
 
 ## Properties
 
-All are `-D` on the gradle command; `build.gradle` forwards every `alumite.perf.*` property to the game.
+All are `-D` on the gradle command; the `alumite.mc` build-logic plugin forwards every `alumite.perf.*` property to the game.
 
 | Property | Meaning |
 | --- | --- |
