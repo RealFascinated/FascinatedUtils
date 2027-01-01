@@ -6,6 +6,12 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.List;
 
 public class HealthExtension {
+    /**
+     * Reports whether this extension has health to show for the entity.
+     *
+     * @param entity the targeted entity
+     * @return whether the entity is a living entity
+     */
     public boolean matches(Entity entity) {
         return entity instanceof LivingEntity;
     }
