@@ -47,7 +47,7 @@ log="${TMPDIR:-/tmp}/alumite-manifest-$target.log"
 rm -f "$out_abs"
 
 gradle_status=0
-sh "$headless" sh ./gradlew ":versions:$target:runClient" --offline \
+sh "$headless" sh ./gradlew "-Pmc=$target" ":versions:$target:runClient" --offline \
     -Dalumite.integration.manifest="$out_abs" > "$log" 2>&1 || gradle_status=$?
 if [ "$gradle_status" -ne 0 ]; then
     echo "manifest: gradle exited $gradle_status (the log decides the result)" >&2

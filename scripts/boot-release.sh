@@ -57,7 +57,7 @@ else
     # The production run's game directory is fresh per boot; bootReleaseClient writes its options.txt.
     rm -rf "$repo_root/versions/$target/build/boot-release/game"
     game_status=0
-    sh "$headless" timeout --kill-after=15 "$boot_timeout" sh ./gradlew ":versions:$target:bootReleaseClient" \
+    sh "$headless" timeout --kill-after=15 "$boot_timeout" sh ./gradlew "-Pmc=$target" ":versions:$target:bootReleaseClient" \
         > "$log" 2>&1 || game_status=$?
     if [ "$game_status" -ne 0 ]; then
         echo "boot-release: the client exited $game_status (the log decides the result)" >&2
