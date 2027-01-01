@@ -2,7 +2,6 @@ package cc.fascinated.fascinatedutils.gui.screens.impl.hudeditor;
 
 import cc.fascinated.fascinatedutils.gui.theme.UiColor;
 import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
-import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,22 +23,6 @@ public class HudEditorChrome {
     public static final int SELECTED_COLOR = UiColor.argb("#913de2");
     public static final int SCALE_HANDLE_FILL = UiColor.argb("#ede4fa");
 
-    /** True when the scale handle sits on the right edge of the widget for the given anchor. */
-    private static boolean handleOnRight(HUDWidgetAnchor anchor) {
-        return switch (anchor) {
-            case TOP_RIGHT, BOTTOM_RIGHT, RIGHT -> false;
-            default -> true;
-        };
-    }
-
-    /** True when the scale handle sits on the bottom edge of the widget for the given anchor. */
-    private static boolean handleOnBottom(HUDWidgetAnchor anchor) {
-        return switch (anchor) {
-            case BOTTOM_LEFT, BOTTOM_RIGHT, BOTTOM -> false;
-            default -> true;
-        };
-    }
-
     /**
      * X of the fixed corner used as the reference point for scale drag math.
      * This is the corner diagonally opposite the scale handle.
@@ -48,7 +31,7 @@ public class HudEditorChrome {
      * @return reference X in logical space
      */
     public static float scaleDragOriginX(HudPanel widget) {
-        return handleOnRight(widget.getHudState().getHudAnchor())
+        return widget.getHudState().getHudAnchor().scaleHandleOnRight()
             ? widget.getHudState().getPositionX()
             : widget.getHudState().getPositionX() + widget.getScaledWidth();
     }
@@ -60,7 +43,7 @@ public class HudEditorChrome {
      * @return reference Y in logical space
      */
     public static float scaleDragOriginY(HudPanel widget) {
-        return handleOnBottom(widget.getHudState().getHudAnchor())
+        return widget.getHudState().getHudAnchor().scaleHandleOnBottom()
             ? widget.getHudState().getPositionY()
             : widget.getHudState().getPositionY() + widget.getScaledHeight();
     }
@@ -82,7 +65,7 @@ public class HudEditorChrome {
      */
     public static float scaleHandleLeft(HudPanel widget) {
         float widgetX = widget.getHudState().getPositionX();
-        return (float) Math.floor(handleOnRight(widget.getHudState().getHudAnchor())
+        return (float) Math.floor(widget.getHudState().getHudAnchor().scaleHandleOnRight()
             ? widgetX + widget.getScaledWidth() - scaleHandleSize()
             : widgetX);
     }
@@ -95,7 +78,7 @@ public class HudEditorChrome {
      */
     public static float scaleHandleTop(HudPanel widget) {
         float widgetY = widget.getHudState().getPositionY();
-        return (float) Math.floor(handleOnBottom(widget.getHudState().getHudAnchor())
+        return (float) Math.floor(widget.getHudState().getHudAnchor().scaleHandleOnBottom()
             ? widgetY + widget.getScaledHeight() - scaleHandleSize()
             : widgetY);
     }

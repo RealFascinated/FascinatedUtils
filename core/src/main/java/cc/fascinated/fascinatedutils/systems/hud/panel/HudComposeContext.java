@@ -6,7 +6,7 @@ import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
 import cc.fascinated.fascinatedutils.gui.node.display.text.RichTextNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.linear.ColumnNode;
-import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
+import cc.fascinated.fascinatedutils.systems.hud.anchor.HudHorizontalAlignment;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorLayout;
 
 import java.util.List;
@@ -131,7 +131,7 @@ public class HudComposeContext {
         return alignment(panel.hudContentHorizontalAlignment());
     }
 
-    private static float alignment(HudAnchorContentAlignment.Horizontal horizontal) {
+    private static float alignment(HudHorizontalAlignment horizontal) {
         return switch (horizontal) {
             case LEFT -> 0f;
             case CENTER -> 0.5f;

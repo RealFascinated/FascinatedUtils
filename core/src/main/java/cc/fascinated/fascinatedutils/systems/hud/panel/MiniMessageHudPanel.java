@@ -4,7 +4,7 @@ import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.hud.HudInputSignature;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 
-import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
+import cc.fascinated.fascinatedutils.systems.hud.anchor.HudHorizontalAlignment;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import org.jspecify.annotations.Nullable;
 
@@ -73,7 +73,7 @@ public abstract class MiniMessageHudPanel extends HudPanel {
      *
      * @return alignment override, or {@code null} for default
      */
-    protected HudAnchorContentAlignment.@Nullable Horizontal textLineHorizontalAlignmentOverrideForPanel() {
+    protected @Nullable HudHorizontalAlignment textLineHorizontalAlignmentOverrideForPanel() {
         return null;
     }
 
@@ -129,7 +129,7 @@ public abstract class MiniMessageHudPanel extends HudPanel {
     }
 
     @Override
-    protected HudAnchorContentAlignment.@Nullable Horizontal hudTextLineHorizontalAlignmentOverride() {
+    protected @Nullable HudHorizontalAlignment hudTextLineHorizontalAlignmentOverride() {
         return textLineHorizontalAlignmentOverrideForPanel();
     }
 }
