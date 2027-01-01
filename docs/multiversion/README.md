@@ -6,7 +6,7 @@ This is the current layout and how to add a Minecraft version. Binding decisions
 
 - `core/`: Minecraft-free Gradle project (`--release 21`). Holds the contracts that each version implements.
 - `common/src/main/{java,resources}`: shared sources compiled identically into every version.
-- `common/src/devtools/{java,resources}`: devtools source set (perf harness and debug mixins). Not part of release jars.
+- `common/src/devtools/{java,resources}`: devtools source set (integration test harness and debug mixins). Not part of release jars.
 - `versions/<mc>/`: one Loom project per Minecraft version (`:versions:<mc>`). Holds that version's implementations of the contracts (for example `platform/client/ClientAccess`), its version-only mixins and resources, its `src/devtools` part, and `gradle.properties` (Minecraft, Fabric API, Adventure, Iris and Sodium versions).
 - `versions/targets.json`: one entry per version project with the project id, tested Minecraft versions and Java release. `settings.gradle` includes every entry; `-Pmc=<version>` builds only one.
 
