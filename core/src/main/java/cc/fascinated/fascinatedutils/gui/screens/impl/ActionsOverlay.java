@@ -112,7 +112,8 @@ public class ActionsOverlay {
                 .setIconSize(ICON_SIZE)
                 .setHorizontalPadding(BUTTON_PADDING)
                 .setCornerRadius(BUTTON_RADIUS)
-                .setOnPress(action.onClick());
+                .setOnPress(action.onClick())
+                .full();
         node.setNodeId(action.id());
         frame.addChild(node);
         return frame;
