@@ -20,7 +20,10 @@ import java.util.Map;
  * flicker between samples.
  */
 public class AlumiteDebugLines {
-    private static final String PREFIX = "§7[Alumite]§r ";
+    /**
+     * The Alumite tag prepended to each F3 line of a version whose group header does not already name Alumite.
+     */
+    public static final String LINE_PREFIX = "§7[Alumite]§r ";
     private static final String DISABLED = "§7Disabled";
     private static final String STOPPED = "§cStopped";
     private static final String PAUSED = "§ePaused";
@@ -55,15 +58,16 @@ public class AlumiteDebugLines {
     /**
      * Builds the F3 lines of the turbo entities section.
      *
+     * @param linePrefix the tag prepended to each line, empty when the F3 group header already names Alumite
      * @param deltaSeconds the elapsed real time in seconds since the last display
      * @return the lines of the section
      */
-    public static List<String> turboEntitiesLines(double deltaSeconds) {
+    public static List<String> turboEntitiesLines(String linePrefix, double deltaSeconds) {
         TurboEntities turboEntities = AlumiteRuntime.INSTANCE.getTurboEntities();
         EntitiesCullTask cullTask = turboEntities.getCullTask();
         if (cullTask == null) {
             resetSmoothers("entities.");
-            return List.of(PREFIX + "Turbo Entities " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboEntities().isEnabled()));
+            return List.of(linePrefix + "Turbo Entities " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboEntities().isEnabled()));
         }
         int consideredBlockEntities = cullTask.getConsideredBlockEntityCount();
         int visibleBlockEntities = consideredBlockEntities - cullTask.getCulledBlockEntityCount();
@@ -72,8 +76,8 @@ public class AlumiteDebugLines {
         int consideredSigns = turboEntities.signCounters.getLastConsidered();
         double passMs = smooth("entities.pass", cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double snapshotMs = smooth("entities.snapshot", turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(PREFIX + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
-                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Pass %.2f ms Snapshot %.2f ms %s", passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
+        return List.of(linePrefix + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
+                String.format(Locale.ENGLISH, linePrefix + "Turbo Entities Pass %.2f ms Snapshot %.2f ms %s", passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
     }
 
     private static String threadStatus(boolean alive) {
@@ -90,33 +94,35 @@ public class AlumiteDebugLines {
     /**
      * Builds the F3 lines of the turbo particles section.
      *
+     * @param linePrefix the tag prepended to each line, empty when the F3 group header already names Alumite
      * @param deltaSeconds the elapsed real time in seconds since the last display
      * @return the lines of the section
      */
-    public static List<String> turboParticlesLines(double deltaSeconds) {
+    public static List<String> turboParticlesLines(String linePrefix, double deltaSeconds) {
         TurboParticles particles = AlumiteRuntime.INSTANCE.getTurboParticles();
         ParticleCullTask particleCullTask = particles.getCullTask();
         if (particleCullTask == null) {
             resetSmoothers("particles.");
-            return List.of(PREFIX + "Turbo Particles " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboParticles().isEnabled()));
+            return List.of(linePrefix + "Turbo Particles " + inactiveStatus(AlumiteRuntime.INSTANCE.getSettings().getTurboParticles().isEnabled()));
         }
         int consideredParticles = particleCullTask.getConsideredParticleCount();
         int visibleParticles = consideredParticles - particleCullTask.getCulledParticleCount();
         double passMs = smooth("particles.pass", particleCullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double tickMs = smooth("particles.tick", particles.getAsyncTicker().getLastTickNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(String.format(Locale.ENGLISH, PREFIX + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", smoothStat("particles.count", visibleParticles, consideredParticles, deltaSeconds), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
+        return List.of(String.format(Locale.ENGLISH, linePrefix + "Turbo Particles %s Pass %.2f ms Tick %.2f ms %s", smoothStat("particles.count", visibleParticles, consideredParticles, deltaSeconds), passMs, tickMs, threadStatus(particles.isCullThreadAlive())));
     }
 
     /**
      * Builds the F3 line of the texture cache section.
      *
+     * @param linePrefix the tag prepended to each line, empty when the F3 group header already names Alumite
      * @param textureManager the texture manager whose cache is reported
      * @param deltaSeconds the elapsed real time in seconds since the last display
      * @return the lines of the section
      */
-    public static List<String> textureLines(TextureManager textureManager, double deltaSeconds) {
+    public static List<String> textureLines(String linePrefix, TextureManager textureManager, double deltaSeconds) {
         long textureCount = smoothCount("textures.count", textureManager.loadedTextures(), deltaSeconds);
         long textureBytes = smoothCount("textures.bytes", textureManager.loadedTextureTotalSize(), deltaSeconds);
-        return List.of(PREFIX + "Cached Textures " + textureCount + " (" + ByteUtils.formatBytes(textureBytes, 2) + ")");
+        return List.of(linePrefix + "Cached Textures " + textureCount + " (" + ByteUtils.formatBytes(textureBytes, 2) + ")");
     }
 }

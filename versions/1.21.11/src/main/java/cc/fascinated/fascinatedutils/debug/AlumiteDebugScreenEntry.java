@@ -30,9 +30,9 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
      * @param textureManager the texture manager whose cache the texture section reports
      */
     public static void register(TextureManager textureManager) {
-        registerEntry("alumite_turbo_entities", AlumiteDebugLines::turboEntitiesLines);
-        registerEntry("alumite_turbo_particles", AlumiteDebugLines::turboParticlesLines);
-        registerEntry("alumite_textures", deltaSeconds -> AlumiteDebugLines.textureLines(textureManager, deltaSeconds));
+        registerEntry("alumite_turbo_entities", deltaSeconds -> AlumiteDebugLines.turboEntitiesLines(AlumiteDebugLines.LINE_PREFIX, deltaSeconds));
+        registerEntry("alumite_turbo_particles", deltaSeconds -> AlumiteDebugLines.turboParticlesLines(AlumiteDebugLines.LINE_PREFIX, deltaSeconds));
+        registerEntry("alumite_textures", deltaSeconds -> AlumiteDebugLines.textureLines(AlumiteDebugLines.LINE_PREFIX, textureManager, deltaSeconds));
     }
 
     private static void registerEntry(String path, DoubleFunction<List<String>> lineBuilder) {
