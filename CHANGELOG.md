@@ -3,9 +3,29 @@
 ## 2027-01-01
 
 ### Highlights
+- **Interface:** every Alumite screen has a new neutral glass design that blurs the game behind it
+- **Interface:** menus follow your GUI scale, so controls are the same size as Minecraft's own
+- **Settings:** the settings screen is redesigned with clearer groups and collapsed sub-settings
 - **Account:** a failed token refresh no longer logs you out
 
 ### Other changes
+- **Interface:** new icons throughout
+- **Interface:** tooltips are smaller, wrap long text and stay off the screen edge
+- **Interface:** scrolling one step at a time is smooth
+- **Interface:** Escape clears a search before it closes the screen
+- **Interface:** clicking a disabled control no longer activates the row behind it
+- **Interface:** switches no longer animate by mistake when rows appear or disappear
+- **Settings:** your scroll position and search are kept when you come back from another screen
+- **Settings:** HUD settings have their own group
+- **Colour picker:** redesigned, and the right end of the hue bar gives red again
+- **HUD editor:** redesigned, and closing it returns to settings when you opened it from there
+- **Waypoints:** the waypoint screens are redesigned
+- **Waypoints:** Enter saves a waypoint or a profile name
+- **Screenshots:** the gallery opens full screen and long names are shortened
+- **Pause menu:** the Alumite buttons are redesigned
+- **Toasts:** notifications are redesigned
+- **World size:** the size is no longer cut off in the world list
+- **Scoreboard:** sidebars with a custom server frame are laid out correctly
 - **Turbo rendering:** the Turbo Weather option is removed
 - **Flight:** the flight speed boost uses your sprint binding
 - **Window:** the window title starts with Alumite and the mod version
