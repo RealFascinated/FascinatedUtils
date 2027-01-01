@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.config.io;
 
 import cc.fascinated.fascinatedutils.common.setting.Setting;
-import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -14,7 +13,8 @@ public class SettingsJsonCodec {
     public static final SettingsJsonCodec INSTANCE = new SettingsJsonCodec();
 
     /**
-     * Writes each setting under its key. Keybinds are skipped and settings that serialise to JSON null are omitted.
+     * Writes each setting under its key. Settings that are not persisted are skipped, and settings that serialise to JSON
+     * null are omitted.
      *
      * @param settings the settings to write
      * @param gson     the Gson instance used to serialise values
@@ -23,7 +23,7 @@ public class SettingsJsonCodec {
     public JsonObject serialize(List<Setting<?>> settings, Gson gson) {
         JsonObject json = new JsonObject();
         for (Setting<?> setting : settings) {
-            if (setting instanceof KeybindSetting) {
+            if (!setting.isPersisted()) {
                 continue;
             }
             JsonElement serialized = setting.serialize(gson);
@@ -46,7 +46,7 @@ public class SettingsJsonCodec {
     public void deserialize(JsonObject json, List<Setting<?>> settings, Gson gson, String owner) {
         for (Setting<?> setting : settings) {
             JsonElement value = json.get(setting.getSettingKey());
-            if (value == null || value.isJsonNull()) {
+            if (!setting.isPersisted() || value == null || value.isJsonNull()) {
                 continue;
             }
             try {

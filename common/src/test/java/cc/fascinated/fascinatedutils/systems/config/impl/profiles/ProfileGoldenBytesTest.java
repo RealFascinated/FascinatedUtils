@@ -5,7 +5,6 @@ import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
-import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.systems.config.ConfigManager;
@@ -87,7 +86,7 @@ class ProfileGoldenBytesTest {
 	 */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void changeFromDefault(Setting<?> setting) {
-		if (setting instanceof KeybindSetting || setting.isBound()) {
+		if (!setting.isPersisted() || setting.isBound()) {
 			return;
 		}
 		if (setting instanceof BooleanSetting booleanSetting) {

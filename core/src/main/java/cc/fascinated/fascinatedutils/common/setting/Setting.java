@@ -166,6 +166,16 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         return !subSettings.isEmpty();
     }
 
+    /**
+     * Whether this setting is saved in Alumite's config and restored by a module reset. Keybinds are not, because
+     * the input system owns their binding.
+     *
+     * @return true when the setting is saved and reset with its module
+     */
+    public boolean isPersisted() {
+        return true;
+    }
+
     public @Nullable JsonElement serializeValue() {
         return null;
     }

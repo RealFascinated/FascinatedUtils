@@ -4,7 +4,6 @@ import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategoryGrouper;
-import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.systems.config.ConfigVersion;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 import cc.fascinated.fascinatedutils.systems.config.io.SettingsJsonCodec;
@@ -269,7 +268,7 @@ public abstract class Module implements GsonSerializable<Module> {
     public void resetToDefault() {
         setEnabled(defaultEnabled);
         for (Setting<?> setting : settings) {
-            if (setting instanceof KeybindSetting || setting.isBound()) {
+            if (!setting.isPersisted() || setting.isBound()) {
                 continue;
             }
             setting.resetToDefault();
