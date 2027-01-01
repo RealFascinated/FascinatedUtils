@@ -35,6 +35,10 @@ import org.joml.Vector2f;
  * rounded to whole local units.
  */
 public abstract class AbstractRenderer2D implements GuiCanvas {
+    /**
+     * Keeps float error on an edge that sits exactly on a pixel from growing the clip by one.
+     */
+    private static final float SCISSOR_EPSILON = 1e-3f;
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
     private static final int ITEM_BAR_BACKGROUND = 0xFF000000;
     private static final int ITEM_COOLDOWN_OVERLAY = 0x7FFFFFFF;
@@ -111,7 +115,16 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
 
     @Override
     public void pushScissor(int left, int top, int right, int bottom) {
-        enableScissor(left, top, right, bottom);
+        // Vanilla clips in whole GUI pixels and rounds both the position and the size down, which cuts off the right and
+        // bottom edges under a fractional pose. Rounding outward instead keeps everything inside the clip visible.
+        Matrix3x2f pose = mesh.pose();
+        Vector2f topLeft = pose.transformPosition(left, top, new Vector2f());
+        Vector2f bottomRight = pose.transformPosition(right, bottom, new Vector2f());
+        pushPose();
+        resetPose();
+        enableScissor(Mth.floor(topLeft.x + SCISSOR_EPSILON), Mth.floor(topLeft.y + SCISSOR_EPSILON),
+                Mth.ceil(bottomRight.x - SCISSOR_EPSILON), Mth.ceil(bottomRight.y - SCISSOR_EPSILON));
+        popPose();
     }
 
     @Override
@@ -381,9 +394,9 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
         if (asset.scaling() instanceof GuiSpriteScaling.Stretch) {
             blitSpriteRegion(sprite, textureWidth, textureHeight, sourceX, sourceY, drawWidth, drawHeight, OPAQUE_WHITE);
         } else {
-            enableScissor(0, 0, drawWidth, drawHeight);
+            pushScissor(0, 0, drawWidth, drawHeight);
             blitSprite(asset, -sourceX, -sourceY, textureWidth, textureHeight, OPAQUE_WHITE);
-            disableScissor();
+            popScissor();
         }
         popPose();
     }

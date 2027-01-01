@@ -7,16 +7,18 @@ import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
 
 /**
- * Snaps GUI geometry to whole local units and hands each element to a version-specific submit hook. Every element is
+ * Snaps GUI geometry to whole framebuffer pixels and hands each element to a version-specific submit hook. Every element is
  * submitted straight into the active GUI render state with the pose and scissor captured at call time, so paint order is
  * call order and vanilla sorts and merges elements that share a pipeline, scissor and texture setup.
  *
- * <p>Rectangles are snapped by rounding both edges, so a one unit line stays one unit and abutting rectangles never
- * overlap or leave a gap. Each version's {@code MeshRenderer} extends this class and implements the hooks with its
- * own vanilla element types.
+ * <p>Edges are rounded to whole local units and then to whole pixels, so abutting rectangles never overlap or leave a
+ * gap, and borders stay sharp on every side when a unit is not a whole number of pixels. Each version's
+ * {@code MeshRenderer} extends this class and implements the hooks with its own vanilla element types.
  */
 public abstract class AbstractMeshRenderer {
     private Matrix3x2f sharedPose;
+    private Matrix3x2f pixelPose = new Matrix3x2f();
+    private int pixelPoseGuiScale = 1;
 
     /**
      * The scissor in screen space that every element submitted right now is clipped to.
@@ -41,8 +43,7 @@ public abstract class AbstractMeshRenderer {
     }
 
     /**
-     * Fills a rectangle with a vertical gradient. One unit lines are snapped to framebuffer pixels: at a fractional scale
-     * they would otherwise cover a different number of pixel rows depending on where they land.
+     * Fills a rectangle with a vertical gradient.
      *
      * @param positionX   local left
      * @param positionY   local top
@@ -52,20 +53,8 @@ public abstract class AbstractMeshRenderer {
      * @param colorBottom packed ARGB at the bottom edge
      */
     public void fillRect(float positionX, float positionY, float width, float height, int colorTop, int colorBottom) {
-        int left = Math.round(positionX);
-        int top = Math.round(positionY);
-        int right = Math.max(left + 1, Math.round(positionX + width));
-        int bottom = Math.max(top + 1, Math.round(positionY + height));
-        Matrix3x2f pose = pose();
-        boolean line = right - left == 1 || bottom - top == 1;
-        if (line && pose.m01() == 0f && pose.m10() == 0f) {
-            int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
-            Span horizontal = right - left == 1 ? Span.ofLine(left, pose.m00() * guiScale, pose.m20() * guiScale) : new Span(left, right);
-            Span vertical = bottom - top == 1 ? Span.ofLine(top, pose.m11() * guiScale, pose.m21() * guiScale) : new Span(top, bottom);
-            submitRoundedRect(horizontal.start(), vertical.start(), horizontal.end(), vertical.end(), colorTop, colorBottom, 0f, RectCornerRoundMask.NONE, 0f);
-            return;
-        }
-        submitColoredRect(left, top, right, bottom, colorTop, colorBottom);
+        Placed placed = place(snapEdges(positionX, positionY, width, height));
+        submitColoredRect(placed.pose(), placed.left(), placed.top(), placed.right(), placed.bottom(), colorTop, colorBottom);
     }
 
     /**
@@ -79,11 +68,8 @@ public abstract class AbstractMeshRenderer {
      * @param color     packed ARGB
      */
     public void border(float positionX, float positionY, float width, float height, float thickness, int color) {
-        int left = Math.round(positionX);
-        int top = Math.round(positionY);
-        int right = Math.max(left + 1, Math.round(positionX + width));
-        int bottom = Math.max(top + 1, Math.round(positionY + height));
-        submitFrame(left, top, right, bottom, Math.max(1, Math.round(thickness)), color);
+        Placed placed = place(snapEdges(positionX, positionY, width, height));
+        submitFrame(placed.pose(), placed.left(), placed.top(), placed.right(), placed.bottom(), placed.thickness(Math.max(1, Math.round(thickness))), color);
     }
 
     /**
@@ -122,8 +108,9 @@ public abstract class AbstractMeshRenderer {
             }
             return;
         }
-        Snapped bounds = snapShape(positionX, positionY, width, height);
-        submitRoundedRect(bounds.left(), bounds.top(), bounds.right(), bounds.bottom(), colorTop, colorBottom, cornerRadius, cornerMask, ringStroke);
+        Placed placed = place(snapShape(positionX, positionY, width, height));
+        submitRoundedRect(placed.pose(), placed.left(), placed.top(), placed.right(), placed.bottom(), colorTop, colorBottom,
+                cornerRadius * placed.pixelsPerUnit(), cornerMask, ringStroke > 0f ? placed.thickness(ringStroke) : 0);
     }
 
     /**
@@ -137,11 +124,8 @@ public abstract class AbstractMeshRenderer {
      * @param tint         packed ARGB tint
      */
     public void texturedRect(TextureSetup textureSetup, float positionX, float positionY, float width, float height, int tint) {
-        int left = Math.round(positionX);
-        int top = Math.round(positionY);
-        int right = Math.max(left + 1, Math.round(positionX + width));
-        int bottom = Math.max(top + 1, Math.round(positionY + height));
-        submitBlit(textureSetup, left, top, right, bottom, tint);
+        Placed placed = place(snapEdges(positionX, positionY, width, height));
+        submitRoundedTexturedRect(textureSetup, placed.pose(), placed.left(), placed.top(), placed.right(), placed.bottom(), 0f, tint, 0f, 0f, 1f, 1f);
     }
 
     /**
@@ -160,8 +144,9 @@ public abstract class AbstractMeshRenderer {
      * @param textureV1    texture v at the bottom edge
      */
     public void roundedTexturedRect(TextureSetup textureSetup, float positionX, float positionY, float width, float height, float cornerRadius, int tint, float textureU0, float textureV0, float textureU1, float textureV1) {
-        Snapped bounds = snapShape(positionX, positionY, width, height);
-        submitRoundedTexturedRect(textureSetup, bounds.left(), bounds.top(), bounds.right(), bounds.bottom(), cornerRadius, tint, textureU0, textureV0, textureU1, textureV1);
+        Placed placed = place(snapShape(positionX, positionY, width, height));
+        submitRoundedTexturedRect(textureSetup, placed.pose(), placed.left(), placed.top(), placed.right(), placed.bottom(),
+                cornerRadius * placed.pixelsPerUnit(), tint, textureU0, textureV0, textureU1, textureV1);
     }
 
     /**
@@ -191,8 +176,9 @@ public abstract class AbstractMeshRenderer {
     protected abstract Matrix3x2f livePose();
 
     /**
-     * Submits a solid or vertical-gradient rectangle at the current pose and scissor.
+     * Submits a solid or vertical-gradient rectangle at the given pose and the current scissor.
      *
+     * @param pose        transform of the given edges; never mutate it
      * @param left        rounded left edge
      * @param top         rounded top edge
      * @param right       rounded right edge
@@ -200,11 +186,12 @@ public abstract class AbstractMeshRenderer {
      * @param colorTop    packed ARGB at the top edge
      * @param colorBottom packed ARGB at the bottom edge
      */
-    protected abstract void submitColoredRect(int left, int top, int right, int bottom, int colorTop, int colorBottom);
+    protected abstract void submitColoredRect(Matrix3x2f pose, int left, int top, int right, int bottom, int colorTop, int colorBottom);
 
     /**
-     * Submits a square-cornered frame at the current pose and scissor.
+     * Submits a square-cornered frame at the given pose and the current scissor.
      *
+     * @param pose      transform of the given edges; never mutate it
      * @param left      rounded left edge
      * @param top       rounded top edge
      * @param right     rounded right edge
@@ -212,7 +199,7 @@ public abstract class AbstractMeshRenderer {
      * @param thickness frame thickness, at least one
      * @param color     packed ARGB
      */
-    protected abstract void submitFrame(int left, int top, int right, int bottom, int thickness, int color);
+    protected abstract void submitFrame(Matrix3x2f pose, int left, int top, int right, int bottom, int thickness, int color);
 
     /**
      * Submits a dotted outline at the current pose and scissor.
@@ -226,48 +213,38 @@ public abstract class AbstractMeshRenderer {
     protected abstract void submitDottedOutline(int width, int height, int dotSize, int step, int color);
 
     /**
-     * Submits a solid or ring rounded rectangle at the current pose and scissor.
+     * Submits a solid or ring rounded rectangle at the given pose and the current scissor.
      *
+     * @param pose         transform of the given edges; never mutate it
      * @param left         snapped left edge
      * @param top          snapped top edge
      * @param right        snapped right edge
      * @param bottom       snapped bottom edge
      * @param colorTop     packed ARGB at the top
      * @param colorBottom  packed ARGB at the bottom
-     * @param cornerRadius corner radius in local units
+     * @param cornerRadius corner radius in units of the edges
      * @param cornerMask   which corners are rounded
-     * @param ringStroke   ring thickness in local units, or 0 for a solid fill
+     * @param ringStroke   ring thickness in units of the edges, or 0 for a solid fill
      */
-    protected abstract void submitRoundedRect(float left, float top, float right, float bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, float ringStroke);
+    protected abstract void submitRoundedRect(Matrix3x2f pose, int left, int top, int right, int bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, int ringStroke);
 
     /**
-     * Submits a rounded, textured rectangle at the current pose and scissor.
+     * Submits a rounded, textured rectangle at the given pose and the current scissor.
      *
      * @param textureSetup linearly filtered texture setup
+     * @param pose         transform of the given edges; never mutate it
      * @param left         snapped left edge
      * @param top          snapped top edge
      * @param right        snapped right edge
      * @param bottom       snapped bottom edge
-     * @param cornerRadius corner radius in local units
+     * @param cornerRadius corner radius in units of the edges
      * @param tint         packed ARGB tint
      * @param textureU0    texture u at the left edge
      * @param textureV0    texture v at the top edge
      * @param textureU1    texture u at the right edge
      * @param textureV1    texture v at the bottom edge
      */
-    protected abstract void submitRoundedTexturedRect(TextureSetup textureSetup, int left, int top, int right, int bottom, float cornerRadius, int tint, float textureU0, float textureV0, float textureU1, float textureV1);
-
-    /**
-     * Submits a textured rectangle at the current pose and scissor.
-     *
-     * @param textureSetup linearly filtered texture setup
-     * @param left         rounded left edge
-     * @param top          rounded top edge
-     * @param right        rounded right edge
-     * @param bottom       rounded bottom edge
-     * @param tint         packed ARGB tint
-     */
-    protected abstract void submitBlit(TextureSetup textureSetup, int left, int top, int right, int bottom, int tint);
+    protected abstract void submitRoundedTexturedRect(TextureSetup textureSetup, Matrix3x2f pose, int left, int top, int right, int bottom, float cornerRadius, int tint, float textureU0, float textureV0, float textureU1, float textureV1);
 
     /**
      * Submits a run of glyph quads at the current pose and scissor.
@@ -298,16 +275,46 @@ public abstract class AbstractMeshRenderer {
         return new Snapped(left, top, Math.max(left + 1, right), Math.max(top + 1, bottom));
     }
 
+    private static Snapped snapEdges(float positionX, float positionY, float width, float height) {
+        int left = Math.round(positionX);
+        int top = Math.round(positionY);
+        return new Snapped(left, top, Math.max(left + 1, Math.round(positionX + width)), Math.max(top + 1, Math.round(positionY + height)));
+    }
+
+    /**
+     * Moves snapped edges onto the framebuffer's pixels. One unit lines and squares get the same pixel size wherever they
+     * land, so separators stay equally thick and circles stay round. A rotated or mirrored pose has no pixel grid to snap
+     * to, so its edges stay in local units.
+     */
+    private Placed place(Snapped edges) {
+        Matrix3x2f pose = pose();
+        int width = edges.right() - edges.left();
+        int height = edges.bottom() - edges.top();
+        if (pose.m01() != 0f || pose.m10() != 0f || pose.m00() <= 0f || pose.m11() <= 0f) {
+            return new Placed(pose, edges.left(), edges.top(), edges.right(), edges.bottom(), 1f);
+        }
+        int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+        if (guiScale != pixelPoseGuiScale) {
+            pixelPose = new Matrix3x2f().scale(1f / guiScale);
+            pixelPoseGuiScale = guiScale;
+        }
+        float scaleX = pose.m00() * guiScale;
+        float scaleY = pose.m11() * guiScale;
+        float offsetX = pose.m20() * guiScale;
+        float offsetY = pose.m21() * guiScale;
+        int left = Math.round(edges.left() * scaleX + offsetX);
+        int top = Math.round(edges.top() * scaleY + offsetY);
+        boolean square = width == height;
+        int right = square || width == 1 ? left + Math.round(width * scaleX) : Math.round(edges.right() * scaleX + offsetX);
+        int bottom = square || height == 1 ? top + Math.round(height * scaleY) : Math.round(edges.bottom() * scaleY + offsetY);
+        return new Placed(pixelPose, left, top, Math.max(left + 1, right), Math.max(top + 1, bottom), Math.min(scaleX, scaleY));
+    }
+
     private record Snapped(int left, int top, int right, int bottom) {}
 
-    private record Span(float start, float end) {
-        /**
-         * Places a one unit line on whole framebuffer pixels, so lines at every position are equally thick.
-         */
-        private static Span ofLine(int start, float pixelsPerUnit, float pixelOffset) {
-            int startPixel = Math.round(start * pixelsPerUnit + pixelOffset);
-            int thickness = Math.max(1, Math.round(pixelsPerUnit));
-            return new Span((startPixel - pixelOffset) / pixelsPerUnit, (startPixel + thickness - pixelOffset) / pixelsPerUnit);
+    private record Placed(Matrix3x2f pose, int left, int top, int right, int bottom, float pixelsPerUnit) {
+        private int thickness(float units) {
+            return Math.max(1, Math.round(units * pixelsPerUnit));
         }
     }
 }
