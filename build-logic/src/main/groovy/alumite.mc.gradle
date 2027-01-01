@@ -142,6 +142,7 @@ loom {
             sourceSet.set('devtools')
             if (System.getProperty('alumite.integration.scenario') || System.getProperty('alumite.integration.manifest')) {
                 runDirectory.set(project.layout.buildDirectory.dir('integration-run'))
+                vmArgs '-Xmx2G'
             }
         }
     }
@@ -338,7 +339,7 @@ tasks.register('bootReleaseClient', ClientProductionRunTask) {
     runDir = layout.buildDirectory.dir('boot-release/game')
     mods.from(configurations.releaseCheckMods)
     mods.from(tasks.named(devtoolsCheckJarTaskName))
-    jvmArgs.addAll(['-Dalumite.integration.scenario=quick'])
+    jvmArgs.addAll(['-Xmx2G', '-Dalumite.integration.scenario=quick'])
     dependsOn devtoolsCheckJarTaskName
     // A fresh game directory gets options.txt in the game's own data version (minecraft_data_version). A file without
     // that version is migrated on load, and the migration turns the accessibility onboarding back on, which replaces the
