@@ -34,6 +34,9 @@ case "$(uname -s)" in
         # A reused Gradle daemon would open the client on the desktop it was started from, so the run gets its own.
         GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.daemon=false"
         export GRADLE_OPTS
+        # An open game with the same LWJGL version locks the natives in the default folder, so runs extract their own.
+        JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Dorg.lwjgl.system.SharedLibraryExtractDirectory=lwjgl_alumite_headless"
+        export JAVA_TOOL_OPTIONS
         set --
         if [ "${ALUMITE_NO_CLIENT_LOCK:-0}" = "1" ]; then
             set -- -NoLock
