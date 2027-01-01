@@ -16,6 +16,9 @@ public abstract class EntityRendererMixin<T extends Entity> implements EntityRen
     @Shadow
     protected abstract AABB getBoundingBoxForCulling(T entity, float partialTicks);
 
+    @Shadow
+    protected abstract boolean shouldShowName(T entity, double distanceToCameraSq);
+
     @Override
     @SuppressWarnings("unchecked")
     public boolean alumite$affectedByCulling(Entity entity) {
@@ -26,5 +29,11 @@ public abstract class EntityRendererMixin<T extends Entity> implements EntityRen
     @SuppressWarnings("unchecked")
     public AABB alumite$getCullingBox(Entity entity) {
         return getBoundingBoxForCulling((T) entity, 1.0F);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public boolean alumite$showsName(Entity entity, double distanceToCameraSq) {
+        return shouldShowName((T) entity, distanceToCameraSq);
     }
 }

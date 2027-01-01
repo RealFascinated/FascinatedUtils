@@ -7,7 +7,6 @@
 		"camera.CameraMixin",
 		"fullbright.LightmapRenderStateExtractorMixin",
 		"particleengine.ParticleEngineMixin",
-		"turboentities.ItemFrameBackCullingMixin",
 		"turboentities.SignBackCullingMixin"
 	],
 	"injectors": {

@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.mixin.levelpartialtick.clientlevel;
 
 import cc.fascinated.fascinatedutils.systems.level.ClientLevelHooks;
-import cc.fascinated.fascinatedutils.systems.level.VanillaCommonTickLevelHooks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientLevel.class)
 public class ClientLevelMixin {
     @Unique
-    private static final ClientLevelHooks ALUMITE$HOOKS = new VanillaCommonTickLevelHooks();
+    private static final ClientLevelHooks ALUMITE$HOOKS = new ClientLevelHooks();
 
     @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)
     private void alumite$onAddDestroyBlockEffect(BlockPos pos, BlockState state, CallbackInfo ci) {
@@ -32,13 +31,6 @@ public class ClientLevelMixin {
     private void alumite$onAddBreakingBlockEffects(BlockPos pos, Direction direction, boolean playSound, CallbackInfo ci) {
         if (ALUMITE$HOOKS.cancelsBlockEffect(ParticleTypes.BLOCK)) {
             ci.cancel();
-        }
-    }
-
-    @Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
-    private void alumite$skipCulledEntityTick(Entity entity, CallbackInfo info) {
-        if (ALUMITE$HOOKS.skipsEntityTick(entity)) {
-            info.cancel();
         }
     }
 

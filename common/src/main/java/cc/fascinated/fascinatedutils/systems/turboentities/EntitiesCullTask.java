@@ -2,27 +2,50 @@ package cc.fascinated.fascinatedutils.systems.turboentities;
 
 import net.minecraft.core.SectionPos;
 import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
-import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers;
-import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.entity.monster.Guardian;
+import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.DisplaySlot;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
 public class EntitiesCullTask extends AbstractCullTask {
+    /**
+     * View distance of a block entity renderer that does not override it. Only these are culled; vanilla never draws them
+     * farther away.
+     */
+    private static final int BLOCK_ENTITY_VIEW_DISTANCE = 64;
+
+    /**
+     * Chunk radius around the camera's chunk that covers {@link #BLOCK_ENTITY_VIEW_DISTANCE} plus one chunk of movement.
+     */
+    private static final int BLOCK_ENTITY_CHUNK_RADIUS = 5;
+
+    private static final int OCCLUSION_RANGE = 128;
+
+    // The margin vanilla adds around an entity for its own frustum test, since models stick out of their boxes.
+    private static final double ENTITY_BOX_MARGIN = 0.5;
+
+    // Chest lids, shulker lids, banners and bells reach into the neighbouring blocks.
+    private static final int BLOCK_ENTITY_BOX_MARGIN = 1;
+
     private static final int SLEEP_DELAY = 10;
     private static final long FRUSTUM_COPY_INTERVAL_NANOS = 10_000_000L;
 
@@ -40,17 +63,11 @@ public class EntitiesCullTask extends AbstractCullTask {
     /**
      * Creates the entity cull task.
      *
-     * @param culling the occlusion culler
      * @param inWorld whether a level and player are loaded
      * @param paused  whether the game is paused
      */
-    public EntitiesCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused) {
-        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS);
-    }
-
-    @Override
-    protected boolean usesFrustum() {
-        return false;
+    public EntitiesCullTask(BooleanSupplier inWorld, BooleanSupplier paused) {
+        super(OCCLUSION_RANGE, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS);
     }
 
     @Override
@@ -93,99 +110,109 @@ public class EntitiesCullTask extends AbstractCullTask {
     }
 
     /**
-     * Collects the block entities near the player on the main thread (matches vanilla client tick / world access
+     * Collects the block entities near the camera on the main thread (matches vanilla client tick / world access
      * expectations).
      *
      * @param client         Minecraft client
-     * @param chunkRadiusCap maximum chunk radius from the player chunk (inclusive)
+     * @param cameraPosition the camera position to collect around
      */
-    public void publishBlockEntityCullSnapshotFromWorld(Minecraft client, int chunkRadiusCap) {
-        if (client.level == null || client.player == null) {
+    public void publishBlockEntityCullSnapshotFromWorld(Minecraft client, Vec3 cameraPosition) {
+        if (client.level == null) {
             blockEntitySnapshots.clear();
             return;
         }
-        int chunkRadius = Math.min(client.options.getEffectiveRenderDistance(), chunkRadiusCap);
+        int chunkRadius = Math.min(client.options.getEffectiveRenderDistance(), BLOCK_ENTITY_CHUNK_RADIUS);
         ArrayList<BlockEntity> snapshot = blockEntitySnapshots.beginPublish();
-        int playerChunkX = SectionPos.blockToSectionCoord(client.player.getBlockX());
-        int playerChunkZ = SectionPos.blockToSectionCoord(client.player.getBlockZ());
+        int cameraChunkX = SectionPos.posToSectionCoord(cameraPosition.x);
+        int cameraChunkZ = SectionPos.posToSectionCoord(cameraPosition.z);
         for (int chunkX = -chunkRadius; chunkX <= chunkRadius; chunkX++) {
             for (int chunkZ = -chunkRadius; chunkZ <= chunkRadius; chunkZ++) {
-                LevelChunk chunk = client.level.getChunk(playerChunkX + chunkX, playerChunkZ + chunkZ);
+                LevelChunk chunk = client.level.getChunk(cameraChunkX + chunkX, cameraChunkZ + chunkZ);
                 snapshot.addAll(chunk.getBlockEntities().values());
             }
         }
         blockEntitySnapshots.publish(snapshot);
     }
 
+    /**
+     * Whether a block entity is close enough to be in the cull snapshot. Farther ones may still carry the flag of an older
+     * pass, so it must be ignored.
+     *
+     * @param blockEntity    the block entity to check
+     * @param cameraPosition the camera position of the frame
+     * @return true when the block entity's culled flag is kept up to date
+     */
+    public boolean isInBlockEntityRange(BlockEntity blockEntity, Vec3 cameraPosition) {
+        return blockEntity.getBlockPos().closerToCenterThan(cameraPosition, BLOCK_ENTITY_VIEW_DISTANCE);
+    }
+
     private void cullEntities(List<Entity> snapshot) {
+        Minecraft client = Minecraft.getInstance();
+        boolean showsScores = client.level != null && client.level.getScoreboard().getDisplayObjective(DisplaySlot.BELOW_NAME) != null;
         CullTally tally = cullSnapshot(snapshot, "Entity", (entity, cullable) -> {
-            if (Minecraft.getInstance().shouldEntityAppearGlowing(entity) || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() == entity)) {
-                cullable.alumite$setCulled(false);
-            }
-            else if (entity.isVehicle() || entity.isPassenger()) {
-                // A vehicle and its riders are visible together, so a ride chain is never culled piecemeal.
-                cullable.alumite$setCulled(false);
-            }
-            else if (entity instanceof Display) {
-                // The cull box is only the width/height footprint at the entity position, while the displayed model is moved and
-                // scaled by its transformation, so occlusion tests on it would hide displays that are in plain view.
-                // Displays also carry their own view range, which vanilla already enforces.
-                cullable.alumite$setCulled(false);
-            }
-            else if (entity.distanceToSqr(getLastCameraPos().x, getLastCameraPos().y, getLastCameraPos().z) > getEntityForceCullDistanceSq(entity)) {
-                cullable.alumite$setCulled(true);
-            }
-            else {
-                EntityRenderer<?, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-                if (!(renderer instanceof EntityRendererAccess rendererAccess) || !rendererAccess.alumite$affectedByCulling(entity)) {
-                    cullable.alumite$setCulled(false);
-                }
-                else {
-                    AABB box = getCullingBox(entity, rendererAccess);
-                    cullable.alumite$setCulled(!isVisible(box));
-                }
-            }
+            boolean drawnAnyway = drawsOutsideBox(entity) || client.shouldEntityAppearGlowing(entity) || showsScores && entity instanceof Player;
+            cullable.alumite$setCulled(!drawnAnyway && isHidden(client, entity));
             return true;
         });
         consideredEntityCount = tally.considered();
         culledEntityCount = tally.culled();
     }
 
+    /**
+     * Whether vanilla may draw part of an entity away from its box, where an occlusion test of the box says nothing.
+     *
+     * @param entity the entity to check
+     * @return true when the entity must not be culled
+     */
+    private boolean drawsOutsideBox(Entity entity) {
+        // A vehicle and its riders are visible together, so a ride chain is never culled piecemeal.
+        if (entity.isVehicle() || entity.isPassenger()) {
+            return true;
+        }
+        // Displays are moved and scaled by their transformation. Invisible entities and markers mostly exist to show an item
+        // whose model can be any size.
+        if (entity instanceof Display || entity.isInvisible() || entity instanceof ArmorStand armorStand && armorStand.isMarker()) {
+            return true;
+        }
+        // Leashes and beams reach from the entity to somewhere else, and a teleporting shulker is drawn at its old place.
+        return entity instanceof Leashable leashable && leashable.mayBeLeashed()
+                || entity instanceof Guardian guardian && guardian.hasActiveAttackTarget()
+                || entity instanceof EndCrystal endCrystal && endCrystal.getBeamTarget() != null
+                || entity instanceof Shulker shulker && shulker.getRenderPosition(0.0F) != null;
+    }
+
+    private boolean isHidden(Minecraft client, Entity entity) {
+        Vec3 camera = getLastCameraPos();
+        if (!entity.shouldRender(camera.x, camera.y, camera.z)) {
+            // Too far for vanilla to draw, so there is nothing to trace rays for.
+            return false;
+        }
+        EntityRenderer<?, ?> renderer = client.getEntityRenderDispatcher().getRenderer(entity);
+        if (!(renderer instanceof EntityRendererAccess rendererAccess) || !rendererAccess.alumite$affectedByCulling(entity) || rendererAccess.alumite$showsName(entity, entity.distanceToSqr(camera))) {
+            return false;
+        }
+        // Frames are drawn between the old and the current position, so the box covers both.
+        AABB box = rendererAccess.alumite$getCullingBox(entity).expandTowards(entity.xOld - entity.getX(), entity.yOld - entity.getY(), entity.zOld - entity.getZ()).inflate(ENTITY_BOX_MARGIN);
+        return !isVisible(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+    }
+
     private void cullBlockEntities(List<BlockEntity> snapshot) {
         CullTally tally = cullSnapshot(snapshot, "Block entity", (blockEntity, cullable) -> {
-            BlockPos pos = blockEntity.getBlockPos();
-            if (Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity) == null) {
+            BlockEntityRenderer<?, ?> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+            if (renderer == null) {
                 cullable.alumite$setCulled(false);
                 return false;
             }
-            else if (pos.distToCenterSqr(getLastCameraPos()) > CullDistances.BLOCK_ENTITY_FORCE_CULL_DISTANCE_SQ) {
-                cullable.alumite$setCulled(true);
+            // A renderer with its own view distance or off-screen drawing draws beams or boxes far outside its block.
+            if (renderer.shouldRenderOffScreen() || renderer.getViewDistance() != BLOCK_ENTITY_VIEW_DISTANCE || !isInBlockEntityRange(blockEntity, getLastCameraPos())) {
+                cullable.alumite$setCulled(false);
+                return true;
             }
-            else {
-                double extraHeight = blockEntity instanceof BannerBlockEntity ? 1.0 : 0.0;
-                cullable.alumite$setCulled(!isVisible(pos.getX(), pos.getY() - extraHeight, pos.getZ(), pos.getX() + 1.0, pos.getY() + 1.0 + extraHeight, pos.getZ() + 1.0));
-            }
+            BlockPos pos = blockEntity.getBlockPos();
+            cullable.alumite$setCulled(!isVisible(pos.getX() - BLOCK_ENTITY_BOX_MARGIN, pos.getY() - BLOCK_ENTITY_BOX_MARGIN, pos.getZ() - BLOCK_ENTITY_BOX_MARGIN, pos.getX() + BLOCK_ENTITY_BOX_MARGIN, pos.getY() + BLOCK_ENTITY_BOX_MARGIN, pos.getZ() + BLOCK_ENTITY_BOX_MARGIN));
             return true;
         });
         consideredBlockEntityCount = tally.considered();
         culledBlockEntityCount = tally.culled();
-    }
-
-    /**
-     * Force-cull distance for an entity: the flat limit, widened for big entities the way vanilla scales render distance
-     * by bounding box size, so ghasts, dragons and large modded bosses stay visible at range.
-     */
-    private double getEntityForceCullDistanceSq(Entity entity) {
-        double scaledDistance = entity.getBoundingBox().getSize() * 64.0;
-        return Math.max(CullDistances.ENTITY_FORCE_CULL_DISTANCE_SQ, scaledDistance * scaledDistance);
-    }
-
-    private static final EntityType<?> ARMOR_STAND_TYPE = TurboEntities.vanillaEntityType("armor_stand");
-
-    private AABB getCullingBox(Entity entity, EntityRendererAccess rendererAccess) {
-        if (entity instanceof ArmorStand armorStand && armorStand.isMarker()) {
-            return ARMOR_STAND_TYPE.getDimensions().makeBoundingBox(entity.position());
-        }
-        return rendererAccess.alumite$getCullingBox(entity);
     }
 }

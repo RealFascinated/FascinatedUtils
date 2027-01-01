@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
-import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.thread.CullThreadLifecycle;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
@@ -9,21 +8,28 @@ import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.Getter;
+import lombok.Setter;
 import meteordevelopment.orbit.EventHandler;
 
 import java.util.function.BooleanSupplier;
 
 /**
- * Turbo Particles: background frustum + occlusion culling for billboard particles.
+ * Turbo Particles: background occlusion culling for billboard particles.
  */
 public class TurboParticles {
-    // Particles move every tick, but their occlusion state changes slowly, so a pass every other tick halves the cull
-    // cost with at most one tick of extra latency.
+    // New particles are visible until a snapshot includes them, so copying the list every other tick only delays culling.
     private static final int CULL_SNAPSHOT_CAPTURE_RATE_TICKS = 2;
 
     private int tickCounter;
-    private int snapshotTick = -1;
+    private int passTick = -1;
     private int captureTickCounter;
+
+    /**
+     * Whether culled particles are left out of the frame being extracted. Set once per frame on the render thread.
+     */
+    @Getter
+    @Setter
+    private boolean hidingCulled = false;
     @Getter
     private final AsyncParticleTicker asyncTicker = new AsyncParticleTicker();
     private final CullThreadLifecycle<ParticleCullTask> cullLifecycle;
@@ -37,8 +43,8 @@ public class TurboParticles {
      */
     public TurboParticles(Settings settings, ClientView clientView, PlayerView playerView) {
         BooleanSupplier inWorld = () -> clientView.inWorld() && playerView.present();
-        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboParticles().isEnabled() && !settings.getTurboParticles().isLocked(), inWorld, () -> new ParticleCullTask(AbstractCullTask.createOcclusionCulling(), inWorld, clientView::isPaused), "FascinatedUtils-ParticleCulling", () -> {
-            snapshotTick = -1;
+        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboParticles().isEnabled() && !settings.getTurboParticles().isLocked(), inWorld, () -> new ParticleCullTask(inWorld, clientView::isPaused), "FascinatedUtils-ParticleCulling", () -> {
+            passTick = -1;
             captureTickCounter = 0;
         });
     }
@@ -59,15 +65,24 @@ public class TurboParticles {
     }
 
     /**
-     * Claims the particle snapshot slot for this tick.
+     * Claims this tick's cull pass.
      *
-     * @return true when a snapshot should be published and a pass requested this tick
+     * @return true the first time it is called in a client tick
      */
-    public boolean claimTickSnapshot() {
-        if (snapshotTick == tickCounter) {
+    public boolean claimTick() {
+        if (passTick == tickCounter) {
             return false;
         }
-        snapshotTick = tickCounter;
+        passTick = tickCounter;
+        return true;
+    }
+
+    /**
+     * Claims the snapshot slot of the current tick's pass.
+     *
+     * @return true when the particle list should be copied again for this pass
+     */
+    public boolean claimSnapshot() {
         return captureTickCounter++ % CULL_SNAPSHOT_CAPTURE_RATE_TICKS == 0;
     }
 

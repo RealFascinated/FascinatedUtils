@@ -7,6 +7,7 @@ import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 
@@ -50,7 +51,7 @@ public class ParticleEngineHooks {
     }
 
     /**
-     * Publishes this frame's particle cull snapshot and requests a cull pass on the module's cadence, or clears the
+     * Publishes the particle cull snapshot and requests a cull pass on the module's cadence, or clears the
      * snapshots when the frame cannot be handed off. Rendering reads every particle, so the async tick is finished first.
      *
      * @param camera the camera the frame is extracted for
@@ -59,11 +60,13 @@ public class ParticleEngineHooks {
      */
     public void extract(Camera camera, Frustum frustum, Map<ParticleRenderType, ParticleGroup<?>> particles) {
         awaitTick();
-        if (!AlumiteRuntime.INSTANCE.getTurboParticles().isEnabled()) {
+        TurboParticles turboParticles = AlumiteRuntime.INSTANCE.getTurboParticles();
+        turboParticles.setHidingCulled(false);
+        if (!turboParticles.isEnabled()) {
             return;
         }
 
-        ParticleCullTask cullTask = AlumiteRuntime.INSTANCE.getTurboParticles().getCullTask();
+        ParticleCullTask cullTask = turboParticles.getCullTask();
         if (cullTask == null) {
             return;
         }
@@ -73,10 +76,14 @@ public class ParticleEngineHooks {
             return;
         }
 
-        // Particles only move on client ticks, so a snapshot is published and a pass requested on the cadence set by
-        // the module instead of every frame.
-        if (AlumiteRuntime.INSTANCE.getTurboParticles().claimTickSnapshot()) {
-            cullTask.publishParticleCullSnapshotFromGroups(particles.values());
+        Vec3 cameraPosition = camera.position();
+        turboParticles.setHidingCulled(cullTask.trustsFlagsFrom(cameraPosition.x, cameraPosition.y, cameraPosition.z));
+
+        // Particles only move on client ticks, so one pass per tick is enough, and the list itself is copied less often.
+        if (turboParticles.claimTick()) {
+            if (turboParticles.claimSnapshot()) {
+                cullTask.publishParticleCullSnapshotFromGroups(particles.values());
+            }
             cullTask.requestCull();
         }
     }

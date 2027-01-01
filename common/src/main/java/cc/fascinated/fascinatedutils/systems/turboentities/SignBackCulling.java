@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.turboentities;
 
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.common.culling.visibility.ShadowPass;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector4f;
@@ -12,13 +13,15 @@ import org.joml.Vector4f;
 public class SignBackCulling {
     private static final double FACING_EPSILON = 0.0;
 
+    private final ShadowPass shadowPass = new ShadowPass();
+
     /**
-     * Returns whether sign culling is enabled.
+     * Returns whether sign culling applies to the pass being rendered.
      *
-     * @return true while turbo entities is enabled
+     * @return true while turbo entities is enabled, except in the shadow pass, which does not look from the camera
      */
     public boolean isEnabled() {
-        return AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled();
+        return AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled() && !shadowPass.isActive();
     }
 
     /**

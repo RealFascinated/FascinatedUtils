@@ -1,6 +1,5 @@
 package cc.fascinated.fascinatedutils.common.culling.thread;
 
-import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers;
 import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
 import cc.fascinated.fascinatedutils.common.culling.visibility.FrustumView;
@@ -15,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -31,9 +30,22 @@ import java.util.function.BooleanSupplier;
  */
 @Slf4j
 public abstract class AbstractCullTask implements CullWorker {
-    private static final int OCCLUSION_RANGE = 128;
+    /**
+     * Boxes larger than this on any axis are never culled.
+     */
+    private static final double BOX_SIZE_LIMIT = 64.0;
 
+    // The occlusion cache has no slot for the outermost two blocks of its range, and the library reports boxes without a
+    // slot as hidden.
+    private static final int UNUSABLE_RANGE = 2;
+
+    // Flags are only used while the camera is this close to where they were computed. Passes follow the camera within
+    // milliseconds, so only a jump (perspective switch, teleport, spectating) or a very slow pass exceeds it.
+    private static final double TRUSTED_CAMERA_DISTANCE_SQ = 1.0;
+
+    private final OcclusionProvider blocks = new OcclusionProvider();
     private final OcclusionCullingInstance culling;
+    private final int occlusionReach;
     private final BooleanSupplier inWorld;
     private final BooleanSupplier paused;
     private final Vec3d aabbMin = new Vec3d(0, 0, 0);
@@ -48,6 +60,11 @@ public abstract class AbstractCullTask implements CullWorker {
     private volatile boolean inGame = false;
     private volatile CullFrame frame = new CullFrame(Vec3.ZERO, null);
     private FrustumView passFrustum = null;
+    private boolean cameraInsideBlock = false;
+    private int cameraBlockX;
+    private int cameraBlockY;
+    private int cameraBlockZ;
+    private volatile Vec3 trustedCamera = null;
     @Getter
     private volatile long lastPassNanos = 0L;
     @Getter(AccessLevel.PROTECTED)
@@ -57,30 +74,20 @@ public abstract class AbstractCullTask implements CullWorker {
     /**
      * Creates a cull task.
      *
-     * @param culling                 the occlusion culler, from {@link #createOcclusionCulling()}
+     * @param occlusionRange          how far occlusion is tested, in blocks; anything beyond it stays visible
      * @param inWorld                 whether a level and player are loaded; the worker idles and hands off nothing otherwise
      * @param paused                  whether the game is paused; the worker keeps its last culled flags while paused
      * @param sleepMillis             how long the worker sleeps between camera checks
      * @param frustumCopyIntervalNanos minimum time between frustum copies taken from the render thread
      */
-    protected AbstractCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused, int sleepMillis, long frustumCopyIntervalNanos) {
-        this.culling = culling;
+    protected AbstractCullTask(int occlusionRange, BooleanSupplier inWorld, BooleanSupplier paused, int sleepMillis, long frustumCopyIntervalNanos) {
+        // The aabbExpansion of 0 matters: isVisible already passes the exact block range it wants tested.
+        this.culling = new OcclusionCullingInstance(occlusionRange, blocks, new ArrayOcclusionCache(occlusionRange), 0.0);
+        this.occlusionReach = occlusionRange - UNUSABLE_RANGE;
         this.inWorld = inWorld;
         this.paused = paused;
         this.sleepMillis = sleepMillis;
         this.frustumCopyIntervalNanos = frustumCopyIntervalNanos;
-    }
-
-    /**
-     * Creates the occlusion culler shared by every turbo cull task.
-     *
-     * <p>The aabbExpansion of 0 matters: the default 0.5 widens single-block boxes so the library's all-axis INSIDE
-     * fast-path treats the camera cell as inside the target for most adjacent block entities when buried in solids.
-     *
-     * @return a new occlusion culling instance
-     */
-    public static OcclusionCullingInstance createOcclusionCulling() {
-        return new OcclusionCullingInstance(OCCLUSION_RANGE, new OcclusionProvider(), new ArrayOcclusionCache(OCCLUSION_RANGE), 0.0);
     }
 
     @Override
@@ -132,17 +139,45 @@ public abstract class AbstractCullTask implements CullWorker {
      * Runs one occlusion and frustum pass over the published snapshots.
      *
      * @param cameraPosition the camera position to cull from
-     * @param frustum        the frustum matching the camera position, or null when the task does not frustum-test
+     * @param frustum        the frustum matching the camera position, or null to skip the frustum test
      */
     public void cullPass(Vec3 cameraPosition, Frustum frustum) {
         // One view per pass keeps the per-subject box test on the interface instead of a cast to the accessor.
         passFrustum = frustum == null ? null : (minX, minY, minZ, maxX, maxY, maxZ) -> ((FrustumAccess) frustum).alumite$cubeInFrustum(minX, minY, minZ, maxX, maxY, maxZ);
+        if (!trustsFlagsFrom(cameraPosition.x, cameraPosition.y, cameraPosition.z)) {
+            // The camera jumped: until this pass is done the flags mix both places, so nothing may be hidden.
+            trustedCamera = null;
+        }
         lastCameraPos = cameraPosition;
         cameraVec3d.set(cameraPosition.x, cameraPosition.y, cameraPosition.z);
         long passStart = System.nanoTime();
-        cullSnapshots();
+        blocks.beginPass();
+        try {
+            cameraBlockX = Mth.floor(cameraPosition.x);
+            cameraBlockY = Mth.floor(cameraPosition.y);
+            cameraBlockZ = Mth.floor(cameraPosition.z);
+            cameraInsideBlock = blocks.isOpaqueFullCube(cameraBlockX, cameraBlockY, cameraBlockZ);
+            cullSnapshots();
+        } finally {
+            blocks.endPass();
+        }
+        trustedCamera = cameraPosition;
         long passEnd = System.nanoTime();
         lastPassNanos = passEnd - passStart;
+    }
+
+    /**
+     * Whether the culled flags may hide anything in a frame seen from this position. They are only valid close to the
+     * camera position of the last completed pass.
+     *
+     * @param cameraX the camera x position of the frame
+     * @param cameraY the camera y position of the frame
+     * @param cameraZ the camera z position of the frame
+     * @return true when the culled flags match what this camera sees
+     */
+    public boolean trustsFlagsFrom(double cameraX, double cameraY, double cameraZ) {
+        Vec3 trusted = trustedCamera;
+        return trusted != null && trusted.distanceToSqr(cameraX, cameraY, cameraZ) <= TRUSTED_CAMERA_DISTANCE_SQ;
     }
 
     /**
@@ -175,9 +210,9 @@ public abstract class AbstractCullTask implements CullWorker {
     }
 
     /**
-     * Hands the cull thread the camera and, for frustum-testing tasks, a private copy of the frustum taken at most once
-     * per cull interval. The camera and frustum are published together so a pass never mixes a new camera with an old
-     * frustum. Marks the worker as out of game when there is no level or player.
+     * Hands the cull thread the camera and a private copy of the frustum, taken at most once per cull interval. The camera
+     * and frustum are published together so a pass never mixes a new camera with an old frustum. Marks the worker as out of
+     * game when there is no level or player.
      *
      * @param renderCamera the render thread's camera
      * @param liveFrustum  the render thread's frustum
@@ -190,18 +225,10 @@ public abstract class AbstractCullTask implements CullWorker {
         }
 
         inGame = true;
-        Vec3 position = renderCamera.position();
-        if (!usesFrustum()) {
-            if (!position.equals(frame.camera())) {
-                frame = new CullFrame(position, null);
-            }
-            return true;
-        }
-
         long now = System.nanoTime();
         if (now - lastFrustumCopyNanos >= frustumCopyIntervalNanos) {
             lastFrustumCopyNanos = now;
-            frame = new CullFrame(position, new Frustum(liveFrustum));
+            frame = new CullFrame(renderCamera.position(), new Frustum(liveFrustum));
         }
         return true;
     }
@@ -227,32 +254,10 @@ public abstract class AbstractCullTask implements CullWorker {
     }
 
     /**
-     * Whether this task culls against the frustum copied from the render thread.
+     * Tests a box given by its corners against the occlusion culler.
      *
-     * <p>The copy lags the camera, so a subject outside it stays hidden until the next pass after the camera turns back.
-     * Tasks whose subjects vanilla already frustum-tests on the render thread should return false.
-     *
-     * @return true when {@link #isVisible(AABB)} should apply the frustum test
-     */
-    protected boolean usesFrustum() {
-        return true;
-    }
-
-    /**
-     * Tests a box against the frustum and the occlusion culler, from the camera of the current pass.
-     *
-     * @param box the world-space box to test; null counts as visible
-     * @return true when the box should still render
-     */
-    protected boolean isVisible(AABB box) {
-        if (box == null) {
-            return true;
-        }
-        return isVisible(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
-    }
-
-    /**
-     * Tests a box given by its corners against the frustum and the occlusion culler, without allocating an AABB.
+     * <p>A box outside the frustum is reported visible without tracing rays: vanilla skips it by itself, and it must not
+     * stay hidden when the camera turns towards it before the next pass.
      *
      * @param minX the box minimum x
      * @param minY the box minimum y
@@ -260,23 +265,74 @@ public abstract class AbstractCullTask implements CullWorker {
      * @param maxX the box maximum x
      * @param maxY the box maximum y
      * @param maxZ the box maximum z
-     * @return true when the box should still render
+     * @return false only when solid blocks hide the whole box
      */
     protected boolean isVisible(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        if (maxX - minX > CullDistances.HITBOX_LIMIT || maxY - minY > CullDistances.HITBOX_LIMIT || maxZ - minZ > CullDistances.HITBOX_LIMIT) {
+        if (cameraInsideBlock || !(maxX - minX <= BOX_SIZE_LIMIT && maxY - minY <= BOX_SIZE_LIMIT && maxZ - minZ <= BOX_SIZE_LIMIT)) {
             return true;
         }
 
-        if (usesFrustum() && passFrustum != null) {
+        if (passFrustum != null) {
             int intersection = passFrustum.cubeInFrustum(minX, minY, minZ, maxX, maxY, maxZ);
             if (intersection != -2 && intersection != -1) {
-                return false;
+                return true;
             }
         }
 
-        aabbMin.set(minX, minY, minZ);
-        aabbMax.set(maxX, maxY, maxZ);
+        int fromX = Mth.floor(minX);
+        int fromY = Mth.floor(minY);
+        int fromZ = Mth.floor(minZ);
+        int toX = Mth.floor(maxX);
+        int toY = Mth.floor(maxY);
+        int toZ = Mth.floor(maxZ);
+        if (!isInReach(fromX, toX, cameraBlockX) || !isInReach(fromY, toY, cameraBlockY) || !isInReach(fromZ, toZ, cameraBlockZ)) {
+            return true;
+        }
+
+        // Nothing can be seen inside a solid layer, but the culler calls any block visible whose face is. Without this, a
+        // box reaching into the wall or floor it touches would count as visible through that wall.
+        while (fromY <= toY && isSolid(fromX, fromY, fromZ, toX, fromY, toZ)) {
+            fromY++;
+        }
+        while (fromY <= toY && isSolid(fromX, toY, fromZ, toX, toY, toZ)) {
+            toY--;
+        }
+        if (fromY > toY) {
+            return false;
+        }
+        while (fromX <= toX && isSolid(fromX, fromY, fromZ, fromX, toY, toZ)) {
+            fromX++;
+        }
+        while (fromX <= toX && isSolid(toX, fromY, fromZ, toX, toY, toZ)) {
+            toX--;
+        }
+        while (fromZ <= toZ && isSolid(fromX, fromY, fromZ, toX, toY, fromZ)) {
+            fromZ++;
+        }
+        while (fromZ <= toZ && isSolid(fromX, fromY, toZ, toX, toY, toZ)) {
+            toZ--;
+        }
+
+        aabbMin.set(fromX + 0.5, fromY + 0.5, fromZ + 0.5);
+        aabbMax.set(toX + 0.5, toY + 0.5, toZ + 0.5);
         return culling.isAABBVisible(aabbMin, aabbMax, cameraVec3d);
+    }
+
+    private boolean isInReach(int from, int to, int cameraBlock) {
+        return cameraBlock - from <= occlusionReach && to - cameraBlock <= occlusionReach;
+    }
+
+    private boolean isSolid(int fromX, int fromY, int fromZ, int toX, int toY, int toZ) {
+        for (int blockX = fromX; blockX <= toX; blockX++) {
+            for (int blockZ = fromZ; blockZ <= toZ; blockZ++) {
+                for (int blockY = fromY; blockY <= toY; blockY++) {
+                    if (!blocks.isOpaqueFullCube(blockX, blockY, blockZ)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /**

@@ -2,7 +2,8 @@ package cc.fascinated.fascinatedutils.systems.turboentities.extract;
 
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
-import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
+import cc.fascinated.fascinatedutils.common.culling.visibility.ShadowPass;
+import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.Entity;
  * hooks the vanilla check and delegates here.
  */
 public class EntityRenderHooks {
+    private final ShadowPass shadowPass = new ShadowPass();
 
     /**
      * Returns whether an entity is skipped before its frustum test, section lookup and extraction. Entities on their first
@@ -22,14 +24,13 @@ public class EntityRenderHooks {
      * @return true when the entity should not be rendered this frame
      */
     public boolean skipsRender(Entity entity, double camX, double camY, double camZ) {
-        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled() || entity.tickCount == 0) {
+        if (!(entity instanceof Cullable cullable) || !cullable.alumite$isCulled() || entity.tickCount == 0) {
             return false;
         }
-
-        Double maxDistSq = TurboEntities.getRenderDistanceCapSq(entity);
-        if (maxDistSq != null && entity.distanceToSqr(camX, camY, camZ) > maxDistSq) {
-            return true;
+        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled() || shadowPass.isActive()) {
+            return false;
         }
-        return entity instanceof Cullable cullable && cullable.alumite$isCulled();
+        EntitiesCullTask cullTask = AlumiteRuntime.INSTANCE.getTurboEntities().getCullTask();
+        return cullTask != null && cullTask.trustsFlagsFrom(camX, camY, camZ);
     }
 }

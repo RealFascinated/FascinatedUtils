@@ -1,17 +1,14 @@
 package cc.fascinated.fascinatedutils.systems.turboparticles;
 
 import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
-import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.snapshot.CullSnapshotBuffers;
 import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
-import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import cc.fascinated.fascinatedutils.mixin.common.turboparticles.ParticleGroupAccessor;
+import cc.fascinated.fascinatedutils.mixin.common.turboparticles.ParticlePositionAccessor;
 import lombok.Getter;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -19,6 +16,12 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 public class ParticleCullTask extends AbstractCullTask {
+    private static final int OCCLUSION_RANGE = 64;
+
+    // Quads are rotated to face the camera, so their corners reach up to the diagonal of the quad.
+    private static final double QUAD_DIAGONAL = Math.sqrt(2.0);
+    private static final double BOX_MARGIN = 0.1;
+
     private static final int SLEEP_DELAY = 20;
     private static final long FRUSTUM_COPY_INTERVAL_NANOS = 20_000_000L;
 
@@ -31,12 +34,11 @@ public class ParticleCullTask extends AbstractCullTask {
     /**
      * Creates the particle cull task.
      *
-     * @param culling the occlusion culler
      * @param inWorld whether a level and player are loaded
      * @param paused  whether the game is paused
      */
-    public ParticleCullTask(OcclusionCullingInstance culling, BooleanSupplier inWorld, BooleanSupplier paused) {
-        super(culling, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS);
+    public ParticleCullTask(BooleanSupplier inWorld, BooleanSupplier paused) {
+        super(OCCLUSION_RANGE, inWorld, paused, SLEEP_DELAY, FRUSTUM_COPY_INTERVAL_NANOS);
     }
 
     @Override
@@ -98,26 +100,19 @@ public class ParticleCullTask extends AbstractCullTask {
     }
 
     private void cullParticles(List<Particle> snapshot) {
-        Vec3 camera = getLastCameraPos();
-        double cameraX = camera.x;
-        double cameraY = camera.y;
-        double cameraZ = camera.z;
         CullTally tally = cullSnapshot(snapshot, "Particle", (particle, cullable) -> {
-            AABB bounds = particle.getBoundingBox();
-            double centerX = (bounds.minX + bounds.maxX) * 0.5;
-            double centerY = (bounds.minY + bounds.maxY) * 0.5;
-            double centerZ = (bounds.minZ + bounds.maxZ) * 0.5;
-            double offsetX = centerX - cameraX;
-            double offsetY = centerY - cameraY;
-            double offsetZ = centerZ - cameraZ;
-            if (offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ > CullDistances.PARTICLE_FORCE_CULL_DISTANCE_SQ) {
-                cullable.alumite$setCulled(true);
-                return true;
-            }
-
-            // Pad by the rendered quad size so large particles are not hidden while part of the quad is on screen.
-            double halfSize = Math.max(0.1, ((SingleQuadParticle) particle).getQuadSize(1.0F));
-            cullable.alumite$setCulled(!isVisible(centerX - halfSize, centerY - halfSize, centerZ - halfSize, centerX + halfSize, centerY + halfSize, centerZ + halfSize));
+            // The drawn position, not the bounding box: particles that fly along a path never move their box.
+            ParticlePositionAccessor position = (ParticlePositionAccessor) particle;
+            double particleX = position.alumite$getX();
+            double particleY = position.alumite$getY();
+            double particleZ = position.alumite$getZ();
+            // Covers the step being drawn and one more like it, since the next pass runs a little after the next tick.
+            double reachX = Math.abs(particleX - position.alumite$getOldX());
+            double reachY = Math.abs(particleY - position.alumite$getOldY());
+            double reachZ = Math.abs(particleZ - position.alumite$getOldZ());
+            SingleQuadParticle quad = (SingleQuadParticle) particle;
+            double halfSize = Math.max(quad.getQuadSize(0.0F), Math.max(quad.getQuadSize(1.0F), quad.getQuadSize(2.0F))) * QUAD_DIAGONAL + BOX_MARGIN;
+            cullable.alumite$setCulled(!isVisible(particleX - reachX - halfSize, particleY - reachY - halfSize, particleZ - reachZ - halfSize, particleX + reachX + halfSize, particleY + reachY + halfSize, particleZ + reachZ + halfSize));
             return true;
         });
         consideredParticleCount = tally.considered();

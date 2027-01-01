@@ -69,14 +69,11 @@ public class AlumiteDebugLines {
         int visibleBlockEntities = consideredBlockEntities - cullTask.getCulledBlockEntityCount();
         int consideredEntities = cullTask.getConsideredEntityCount();
         int visibleEntities = consideredEntities - cullTask.getCulledEntityCount();
-        int consideredFrames = turboEntities.itemFrameCounters.getLastConsidered();
         int consideredSigns = turboEntities.signCounters.getLastConsidered();
-        int skipped = turboEntities.getLastSkippedEntityTicks();
-        int total = turboEntities.getLastTickedEntities() + skipped;
         double passMs = smooth("entities.pass", cullTask.getLastPassNanos() / 1_000_000.0, deltaSeconds);
         double snapshotMs = smooth("entities.snapshot", turboEntities.getLastSnapshotNanos() / 1_000_000.0, deltaSeconds);
-        return List.of(PREFIX + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Frames " + smoothStat("entities.frames", consideredFrames - turboEntities.itemFrameCounters.getLastCulled(), consideredFrames, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
-                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Tick %s Pass %.2f ms Snapshot %.2f ms %s", smoothStat("entities.tick", total - skipped, total, deltaSeconds), passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
+        return List.of(PREFIX + "Turbo Entities E " + smoothStat("entities.e", visibleEntities, consideredEntities, deltaSeconds) + " BE " + smoothStat("entities.be", visibleBlockEntities, consideredBlockEntities, deltaSeconds) + " Signs " + smoothStat("entities.signs", consideredSigns - turboEntities.signCounters.getLastCulled(), consideredSigns, deltaSeconds),
+                String.format(Locale.ENGLISH, PREFIX + "Turbo Entities Pass %.2f ms Snapshot %.2f ms %s", passMs, snapshotMs, threadStatus(turboEntities.isCullThreadAlive())));
     }
 
     private static String threadStatus(boolean alive) {

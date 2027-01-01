@@ -31,7 +31,9 @@
 		"render.VillagerProfessionLayerIdentifierMixin",
 		"turboparticles.ParticleGroupAccessor",
 		"turboparticles.QuadParticleGroupCullMixin",
-		"turboparticles.SingleQuadParticleMixin",
+		"turboparticles.ParticleGroupTickMixin",
+		"turboparticles.ParticlePositionAccessor",
+		"turboparticles.TrackingEmitterMixin",
 		"waypoints.ClientPacketListenerDeathMixin",
 		"worldsize.WorldSelectionListMixin"
 	],

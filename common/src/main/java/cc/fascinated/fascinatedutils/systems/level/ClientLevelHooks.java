@@ -1,29 +1,18 @@
 package cc.fascinated.fascinatedutils.systems.level;
 
-import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
-import cc.fascinated.fascinatedutils.common.culling.visibility.Cullable;
-import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboparticles.ParticleFilterHooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.warden.AngerLevel;
-import net.minecraft.world.entity.monster.warden.Warden;
 
 /**
- * Client level behaviour shared by every version: the particle filter on block effects, the minimal tick of culled
- * entities and the main-thread hand-off of sounds. The level mixins only hook the vanilla methods and delegate here.
+ * Client level behaviour shared by every version: the particle filter on block effects and the
+ * main-thread hand-off of sounds. The level mixins only hook the vanilla methods and delegate here.
  */
-public abstract class ClientLevelHooks {
-    private static final int FULL_TICK_INTERVAL = 4;
-
+public class ClientLevelHooks {
     private final ParticleFilterHooks particleFilterHooks = new ParticleFilterHooks();
 
     /**
@@ -35,66 +24,6 @@ public abstract class ClientLevelHooks {
     public boolean cancelsBlockEffect(ParticleType<?> particleType) {
         return particleFilterHooks.blocksParticleType(particleType);
     }
-
-    /**
-     * Decides whether a culled entity skips its full tick. A culled entity gets a minimal tick instead, and living
-     * entities still take a full tick now and then so head turn, swim and elytra state catch up.
-     *
-     * @param entity the entity the level is about to tick
-     * @return true when the full tick must be cancelled because the minimal tick ran instead
-     */
-    public boolean skipsEntityTick(Entity entity) {
-        if (!AlumiteRuntime.INSTANCE.getTurboEntities().isEnabled()) {
-            return false;
-        }
-
-        EntitiesCullTask cullTask = AlumiteRuntime.INSTANCE.getTurboEntities().getCullTask();
-        if (cullTask == null) {
-            return false;
-        }
-
-        Minecraft minecraft = Minecraft.getInstance();
-        Frustum viewFrustum = AlumiteRuntime.INSTANCE.getTurboEntities().getViewFrustum();
-        boolean culled = entity instanceof Cullable cullable && cullable.alumite$isCulled()
-                || viewFrustum != null && !viewFrustum.isVisible(entity.getBoundingBox().inflate(1.0));
-        if (entity == minecraft.player || entity == minecraft.getCameraEntity() || entity.isVehicle() || entity.isPassenger() || !culled) {
-            AlumiteRuntime.INSTANCE.getTurboEntities().incrementTickedEntities();
-            return false;
-        }
-
-        // Only living entities get the minimal tick: anything else (projectiles, items, vehicles) must keep simulating
-        // or it jumps when revealed. The interval is offset by entity id so entities that spawned together don't all take
-        // their full tick on the same game tick.
-        if (!(entity instanceof LivingEntity) || (entity.tickCount + entity.getId()) % FULL_TICK_INTERVAL == 0) {
-            AlumiteRuntime.INSTANCE.getTurboEntities().incrementTickedEntities();
-            return false;
-        }
-        LivingEntity living = (LivingEntity) entity;
-
-        // Entity is culled — run a minimal tick to keep interpolation and hurt flash correct
-        commonTick(entity);
-        living.aiStep();
-        if (living.hurtTime > 0) {
-            living.hurtTime--;
-        }
-        // the warden sounds are generated clientside instead of serverside, so simulate
-        // that part of the code here.
-        if (entity instanceof Warden warden) {
-            if (!warden.isSilent() && warden.tickCount % getWardenHeartBeatDelay(warden) == 0) {
-                minecraft.level.playLocalSound(warden.getX(), warden.getY(), warden.getZ(), SoundEvents.WARDEN_HEARTBEAT, warden.getSoundSource(), 5.0F, warden.getVoicePitch(), false);
-            }
-        }
-        AlumiteRuntime.INSTANCE.getTurboEntities().incrementSkippedEntityTicks();
-        return true;
-    }
-
-    /**
-     * Runs the vanilla common tick of a culled entity. Each version supplies it because {@code Entity.commonTick()} only
-     * exists on some versions, and this common source is compiled for all of them.
-     *
-     * @param entity the culled entity to tick
-     */
-    protected abstract void commonTick(Entity entity);
 
     /**
      * Hands a positional sound to the main thread when the level is called from the particle tick worker, since the sound
@@ -143,16 +72,5 @@ public abstract class ClientLevelHooks {
         }
         minecraft.execute(task);
         return true;
-    }
-
-    /**
-     * Returns the ticks between warden heartbeats for its current anger, copied from vanilla since that method is private.
-     *
-     * @param warden the warden whose heartbeat is simulated
-     * @return the heartbeat delay in ticks
-     */
-    private int getWardenHeartBeatDelay(Warden warden) {
-        float angerFraction = (float) warden.getClientAngerLevel() / AngerLevel.ANGRY.getMinimumAnger();
-        return 40 - Mth.floor(Math.clamp(angerFraction, 0.0F, 1.0F) * 30.0F);
     }
 }

@@ -21,7 +21,6 @@
 		"rendersubmit.camera.GameRendererFovMixin",
 		"rendersubmit.fullbright.LightTextureMixin",
 		"rendersubmit.particleengine.ParticleEngineMixin",
-		"rendersubmit.turboentities.ItemFrameBackCullingMixin",
 		"rendersubmit.turboentities.SignBackCullingMixin",
 		"levelextractor.blockoutline.BlockOutlineMixin",
 		"levelextractor.turboentities.BlockEntityRenderDispatcherMixin",

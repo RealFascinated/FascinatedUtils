@@ -1,81 +1,30 @@
 package cc.fascinated.fascinatedutils.systems.turboentities;
 
-import cc.fascinated.fascinatedutils.common.culling.thread.AbstractCullTask;
 import cc.fascinated.fascinatedutils.common.culling.CullCounters;
-import cc.fascinated.fascinatedutils.common.culling.CullDistances;
 import cc.fascinated.fascinatedutils.common.culling.thread.CullThreadLifecycle;
 import cc.fascinated.fascinatedutils.event.impl.ClientTickEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStartedEvent;
 import cc.fascinated.fascinatedutils.event.impl.lifecycle.ClientStoppingEvent;
+import cc.fascinated.fascinatedutils.platform.client.ClientAccess;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import lombok.Getter;
-import lombok.Setter;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.phys.Vec3;
 
-import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public class TurboEntities {
-    public static final Map<EntityType<?>, Double> RENDER_DISTANCE_CAPS = Map.of(vanillaEntityType("item"), CullDistances.ITEM_RENDER_DISTANCE_SQ, vanillaEntityType("experience_orb"), CullDistances.ITEM_RENDER_DISTANCE_SQ, vanillaEntityType("armor_stand"), CullDistances.DECORATION_RENDER_DISTANCE_SQ, vanillaEntityType("item_display"), CullDistances.DECORATION_RENDER_DISTANCE_SQ);
-
-    /**
-     * Looks up a vanilla entity type by its registry path. Vanilla moved the type constants between classes across
-     * versions, but the registry path is the same on every target.
-     *
-     * @param path the registry path, such as {@code armor_stand}
-     * @return the registered entity type
-     */
-    public static EntityType<?> vanillaEntityType(String path) {
-        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(path));
-    }
-
-    /**
-     * Returns the render distance cap for an entity, or null when it is uncapped.
-     *
-     * <p>Display entities carry their own view range and armor stands with a visible name are servers' holograms, so
-     * neither is capped.
-     *
-     * @param entity the entity to look up
-     * @return the squared cap distance, or null
-     */
-    public static Double getRenderDistanceCapSq(Entity entity) {
-        Double maxDistSq = RENDER_DISTANCE_CAPS.get(entity.getType());
-        if (maxDistSq == null || entity instanceof Display || entity.isCustomNameVisible()) {
-            return null;
-        }
-        return maxDistSq;
-    }
-
-    /**
-     * Block entities farther than this chunk radius from the player are not snapshotted for the cull worker
-     * (still capped by effective render distance).
-     */
-    public static final int BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP = 12;
-
     // Rebuild entity + block-entity cull snapshots only every N client ticks to spread chunk/entity scan cost.
     private static final int CULL_SNAPSHOT_CAPTURE_RATE_TICKS = 5;
 
-    public final CullCounters itemFrameCounters = new CullCounters();
     public final CullCounters signCounters = new CullCounters();
 
-    /**
-     * Frustum of the latest extracted frame. Only the client thread reads and writes it, so a culled entity can skip
-     * ticks while it is outside the view without waiting on the cull thread, which does not frustum-test entities.
-     */
-    @Getter
-    @Setter
-    private Frustum viewFrustum;
-
     private int cullSnapshotTickCounter;
+    private long snapshotChunk;
     private final CullThreadLifecycle<EntitiesCullTask> cullLifecycle;
 
     /**
@@ -87,7 +36,7 @@ public class TurboEntities {
      */
     public TurboEntities(Settings settings, ClientView clientView, PlayerView playerView) {
         BooleanSupplier inWorld = () -> clientView.inWorld() && playerView.present();
-        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboEntities().isEnabled() && !settings.getTurboEntities().isLocked(), inWorld, () -> new EntitiesCullTask(AbstractCullTask.createOcclusionCulling(), inWorld, clientView::isPaused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
+        cullLifecycle = new CullThreadLifecycle<>(() -> settings.getTurboEntities().isEnabled() && !settings.getTurboEntities().isLocked(), inWorld, () -> new EntitiesCullTask(inWorld, clientView::isPaused), "FascinatedUtils-TurboEntitiesCull", () -> cullSnapshotTickCounter = 0);
     }
 
     /**
@@ -95,14 +44,6 @@ public class TurboEntities {
      */
     @Getter
     private volatile long lastSnapshotNanos = 0L;
-
-    // Per-tick entity tick counters (snapshotted each tick for the debug widget)
-    private volatile int tickedEntities = 0;
-    private volatile int skippedEntityTicks = 0;
-    @Getter
-    private volatile int lastTickedEntities = 0;
-    @Getter
-    private volatile int lastSkippedEntityTicks = 0;
 
     /**
      * Fast gate for mixins: avoids walking {@link Settings} on every block entity / entity call.
@@ -119,16 +60,7 @@ public class TurboEntities {
         return cullLifecycle.isThreadAlive();
     }
 
-    public void incrementTickedEntities() {
-        tickedEntities++;
-    }
-
-    public void incrementSkippedEntityTicks() {
-        skippedEntityTicks++;
-    }
-
     public void snapshotAndResetRenderFrameCounters() {
-        itemFrameCounters.snapshotAndReset();
         signCounters.snapshotAndReset();
     }
 
@@ -139,25 +71,22 @@ public class TurboEntities {
 
     @EventHandler
     private void alumite$onClientTick(ClientTickEvent event) {
-        lastTickedEntities = tickedEntities;
-        lastSkippedEntityTicks = skippedEntityTicks;
-        tickedEntities = 0;
-        skippedEntityTicks = 0;
-
         cullLifecycle.onClientTick();
 
         EntitiesCullTask cullTask = cullLifecycle.getTask();
         if (cullTask != null && cullLifecycle.isEnabled()) {
-            if (cullSnapshotTickCounter++ % CULL_SNAPSHOT_CAPTURE_RATE_TICKS == 0) {
+            Vec3 cameraPosition = ClientAccess.mainCamera().position();
+            long cameraChunk = SectionPos.asLong(SectionPos.posToSectionCoord(cameraPosition.x), 0, SectionPos.posToSectionCoord(cameraPosition.z));
+            if (cullSnapshotTickCounter++ % CULL_SNAPSHOT_CAPTURE_RATE_TICKS == 0 || cameraChunk != snapshotChunk) {
+                snapshotChunk = cameraChunk;
                 Minecraft client = Minecraft.getInstance();
                 long snapshotNanosStart = System.nanoTime();
                 cullTask.publishEntityCullSnapshotFromWorld(client);
-                cullTask.publishBlockEntityCullSnapshotFromWorld(client, BLOCK_ENTITY_CULL_CHUNK_RADIUS_CAP);
+                cullTask.publishBlockEntityCullSnapshotFromWorld(client, cameraPosition);
                 lastSnapshotNanos = System.nanoTime() - snapshotNanosStart;
-                // Only fresh snapshot data needs a pass; the worker picks up camera motion on its own, so asking
-                // every tick would just re-cull the same positions four times out of five.
-                cullTask.requestCull();
             }
+            // Entities move and blocks change every tick, so a mob walking into view must not wait for the next snapshot.
+            cullTask.requestCull();
         }
     }
 
