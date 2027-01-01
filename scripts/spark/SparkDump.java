@@ -36,7 +36,7 @@ public class SparkDump {
     private static final int DETAILED_THREAD_LIMIT = 8;
     private static final Pattern NOTABLE_THREAD = Pattern.compile("(?i).*(render|cull|netty|server|worker|\\bio\\b).*");
     private static final List<String> MOD_PREFIXES = List.of("cc.fascinated.", "meteordevelopment.");
-    private static final int CALLER_CHAIN_DEPTH = Integer.getInteger("sparkdump.depth", 4);
+    private static final int CALLER_CHAIN_DEPTH = 4;
     private static String callerFilter;
     private static final Set<String> IDLE_FRAMES = Set.of(
             "Unsafe.park", "Unsafe.parkNanos", "LockSupport.park", "LockSupport.parkNanos",

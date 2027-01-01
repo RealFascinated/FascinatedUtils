@@ -21,7 +21,7 @@ if [ -z "$spark_jar" ]; then
     exit 2
 fi
 
-if [ "$#" -lt 1 ] || [ "$#" -gt 3 ]; then
+if [ "$#" -gt 3 ]; then
     echo "usage: scripts/spark-dump.sh --target <mc> <file.sparkprofile> [topN] [callerFilter]" >&2
     exit 2
 fi
