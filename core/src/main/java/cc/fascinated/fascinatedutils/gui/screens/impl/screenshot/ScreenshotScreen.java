@@ -15,6 +15,7 @@ import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.control.ClickOverlayNode;
 import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.GridNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
@@ -121,11 +122,11 @@ public class ScreenshotScreen extends UiScreen {
                 PositionedNode<?> cell = new RevealOnInteractionCellNode(buttonRow).full();
                 cell.addChild(texture);
 
-                cell.addChild(new TextNode(screenshot::getName)
+                cell.addChild(new ParagraphNode(screenshot::getName)
                         .setColorResolver(UiTheme::textMuted)
                         .setTextSize(TextSize.SMALL)
-                        .fullWidth().height(LABEL_HEIGHT).bottom(4)
-                        .setTextAlign(0.5f, 1.0f));
+                        .setMaxLines(1)
+                        .alignX(0.5f).bottom(4));
 
                 grid.addChild(cell);
             }
