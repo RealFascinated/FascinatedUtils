@@ -1,0 +1,17 @@
+// Minecraft-free core: Java 21 bytecode and JUnit tests, nothing Minecraft-specific.
+plugins {
+    id 'java-library'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+dependencies {
+    testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+}
+
+test {
+    useJUnitPlatform()
+}

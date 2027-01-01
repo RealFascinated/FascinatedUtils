@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin.hudclass",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"GuiMixin",
+		"scoreboard.GuiScoreDisplayOrderAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,9 +1,24 @@
+import groovy.json.JsonSlurper
+
 pluginManagement {
+    includeBuild 'build-logic'
     repositories {
         maven {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
         }
         gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'alumite'
+
+include 'core'
+
+// -Pmc=<version> limits the build to one version project; without it every target in versions/targets.json is included.
+def onlyTarget = providers.gradleProperty('mc').orNull
+new JsonSlurper().parse(file('versions/targets.json')).each { target ->
+    if (onlyTarget == null || onlyTarget == target.project) {
+        include "versions:${target.project}"
     }
 }

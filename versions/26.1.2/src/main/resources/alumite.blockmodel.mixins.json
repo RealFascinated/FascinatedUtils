@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin.blockmodel",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"turboentities.BlockModelRenderStateMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

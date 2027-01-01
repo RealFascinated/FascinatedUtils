@@ -25,7 +25,7 @@ import java.util.zip.GZIPInputStream;
  * Prints the hot methods of a Spark sampler profile saved with {@code --save-to-file}, per thread.
  *
  * <p>Run it with the Spark Fabric jar on the class path, which provides the proto classes:
- * {@code java -cp run/mods/spark-1.10.172-fabric.jar scripts/spark/SparkDump.java <file.sparkprofile> [topN]}.
+ * {@code java -cp versions/26.3/run/mods/spark-1.10.172-fabric.jar scripts/spark/SparkDump.java <file.sparkprofile> [topN]}.
  *
  * <p>Each thread lists the top methods by self time, by inclusive time (each method counted once per stack), and by self
  * time inside mod packages. Idle frames such as {@code Unsafe.park} are left out of the rankings and summed as idle time.

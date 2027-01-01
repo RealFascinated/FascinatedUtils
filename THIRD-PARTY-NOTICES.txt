@@ -1,0 +1,25 @@
+Alumite third-party notices
+
+Alumite ships the components below inside its jar, or ships their files. Everything else Alumite
+compiles against (Minecraft, Fabric Loader, Fabric API, Iris, Lombok) is not part of the jar.
+
+Bundled in the jar (Gradle `include`)
+
+  adventure-platform-fabric        MIT License            https://github.com/KyoriPowered/adventure-platform-fabric
+  SnakeYAML 2.7                    Apache License 2.0     https://bitbucket.org/snakeyaml/snakeyaml
+  webp-imageio 0.1.6               Apache License 2.0     https://github.com/sejda-pdf/webp-imageio
+  occlusionculling 0.0.8-SNAPSHOT  MIT License            https://github.com/LogisticsCraft/OcclusionCulling
+
+webp-imageio includes native libwebp code, which is distributed under the BSD 3-Clause License.
+
+Bundled in the jar as resources
+
+  Inter (inter_regular.ttf, inter_bold.ttf)
+                                   SIL Open Font License 1.1
+                                   https://github.com/rsms/inter
+                                   Licence text: assets/alumite/font/INTER_LICENSE.txt
+
+Not bundled
+
+  Iris (LGPL-3.0-only, compile only), Fabric API and Fabric Loader (Apache-2.0), Lombok (MIT, compile only),
+  Sodium (not used at compile time and not distributed).

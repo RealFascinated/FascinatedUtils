@@ -1,0 +1,116 @@
+package cc.fascinated.fascinatedutils.common.setting.impl;
+
+import cc.fascinated.fascinatedutils.common.util.EnumUtils;
+import cc.fascinated.fascinatedutils.common.setting.Setting;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Objects;
+import java.util.function.Function;
+
+public class EnumSetting<T extends Enum<T>> extends Setting<T> {
+
+    private final Class<T> enumType;
+    private @Nullable Function<T, String> valueFormatter;
+
+    private EnumSetting(Builder<T> builder) {
+        super(builder);
+        this.enumType = builder.enumType != null ? builder.enumType : inferEnumType(getDefaultValue());
+        this.valueFormatter = builder.valueFormatter;
+    }
+
+    public static <E extends Enum<E>> Builder<E> builder() {
+        return new Builder<>();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Enum<T>> Class<T> inferEnumType(T defaultEnumValue) {
+        Enum<?> typedDefaultValue = Objects.requireNonNull(defaultEnumValue, "default enum value is required");
+        return (Class<T>) typedDefaultValue.getDeclaringClass();
+    }
+
+    /**
+     * Formats the enum name for the UI to use.
+     *
+     * @param value the value to format
+     * @return the formatted value
+     */
+    public String formatValueForDisplay(T value) {
+        if (valueFormatter != null) {
+            return valueFormatter.apply(value);
+        }
+        return EnumUtils.formatEnumName(value);
+    }
+
+    /**
+     * Formats the current enum name for the UI to use.
+     *
+     * @return the formatted value
+     */
+    public String formatValueForDisplay() {
+        return formatValueForDisplay(getValue());
+    }
+
+    /**
+     * Advance the {@code getValue()} result to the next enum constant in declaration order (wraps after the last).
+     */
+    public void cycleNextConstant() {
+        T[] constants = enumType.getEnumConstants();
+        if (constants.length == 0) {
+            return;
+        }
+        int nextOrdinal = (getValue().ordinal() + 1) % constants.length;
+        setValue(constants[nextOrdinal]);
+    }
+
+    /**
+     * Set the value from a persisted enum constant name. An unknown name leaves the value untouched.
+     *
+     * @param name {@link Enum#name()} of the desired constant
+     * @return true when the name matches a constant, false otherwise
+     */
+    public boolean setFromPersistentName(String name) {
+        try {
+            setValue(Enum.valueOf(enumType, name));
+            return true;
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+    }
+
+    @Override
+    public @Nullable JsonElement serializeValue() {
+        return new JsonPrimitive(getValue().name());
+    }
+
+    @Override
+    public boolean deserializeValue(@Nullable JsonElement json) {
+        return json != null && json.isJsonPrimitive() && json.getAsJsonPrimitive().isString() && setFromPersistentName(json.getAsString());
+    }
+
+    public static class Builder<T extends Enum<T>> extends Setting.Builder<T, Builder<T>> {
+        private @Nullable Class<T> enumType;
+        private @Nullable Function<T, String> valueFormatter;
+
+        public Builder<T> enumType(Class<T> enumType) {
+            this.enumType = enumType;
+            return this;
+        }
+
+        public Builder<T> valueFormatter(@Nullable Function<T, String> valueFormatter) {
+            this.valueFormatter = valueFormatter;
+            return this;
+        }
+
+        @Override
+        public EnumSetting<T> build() {
+            return new EnumSetting<>(this);
+        }
+
+        @Override
+        protected Builder<T> self() {
+            return this;
+        }
+    }
+}

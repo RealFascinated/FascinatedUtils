@@ -1,0 +1,51 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "cc.fascinated.fascinatedutils.mixin",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"guirenderstate.gui.renderer.GuiSpriteBlitInvoker",
+		"guirenderstate.gui.state.GuiGraphicsRenderStateAccessor",
+		"guirenderstate.inventorytweaks.GuiGraphicsTooltipInvoker",
+		"guirenderstate.blur.ScreenMixin",
+		"guirenderstate.gui.state.GuiItemRenderStateMixin",
+		"guirenderstate.gui.renderer.GuiRendererMixin",
+		"guirenderstate.gui.state.GuiRenderStateMixin",
+		"guirenderstate.render.GlyphRenderStateMixin",
+		"guirenderstate.worldsize.WorldListEntryMixin",
+		"debugentryregister.accessor.DebugScreenEntriesInvokerMixin",
+		"hudclass.scoreboard.GuiScoreDisplayOrderAccessor",
+		"hudclass.HudMixin",
+		"screenextract.chat.ChatScreenMixin",
+		"screenextract.PauseScreenMixin",
+		"screenextract.inventorytweaks.AbstractContainerScreenMixin",
+		"screenextract.tab.PlayerTabOverlayMixin",
+		"rendersubmit.camera.CameraMixin",
+		"rendersubmit.camera.GameRendererFovMixin",
+		"rendersubmit.fullbright.LightTextureMixin",
+		"rendersubmit.particleengine.ParticleEngineMixin",
+		"rendersubmit.turboentities.ItemFrameBackCullingMixin",
+		"rendersubmit.turboentities.SignBackCullingMixin",
+		"levelextractor.blockoutline.BlockOutlineMixin",
+		"levelextractor.render.ParticleLightCoordsMixin",
+		"levelextractor.turboentities.BlockEntityRenderDispatcherMixin",
+		"levelextractor.turboentities.LevelRendererMixin",
+		"levelextractor.weather.WeatherEffectRendererMixin",
+		"levelpartialtick.clientlevel.ClientLevelMixin",
+		"levelpartialtick.turboentities.EntityRendererMixin",
+		"levelpartialtick.turboentities.EntityRenderDispatcherMixin",
+		"renderpearl.blur.GlobalSettingsUniformMixin",
+		"renderpearl.render.TextureSetupMixin",
+		"renderpearl.zoom.HeldItemRendererMixin",
+		"chatsource.chat.ChatComponentMixin",
+		"vibrancy.VibrancyGameRendererMixin",
+		"worldclock.timechanger.LevelDayTimeMixin",
+		"frameextract.GameRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,0 +1,174 @@
+// Verifies the shipped jar of a Minecraft version project against its versions/targets.json entry (P2-T04).
+// Reads the jar only, never the network. Every failing rule adds its own message and the task lists them all.
+import groovy.json.JsonSlurper
+
+import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
+
+def targetEntries = new JsonSlurper().parse(rootProject.file('versions/targets.json'))
+def target = targetEntries.find { it.project == project.name }
+// A class file's major version is 44 plus the Java release, so Java 21 allows 65 and Java 25 allows 69.
+def maxClassMajor = (target.java as int) + 44
+def buildLibsDirectory = layout.buildDirectory.dir('libs')
+
+def classEntryName = { String className -> className.replace('.', '/') + '.class' }
+
+// A multi-release jar keeps newer classes under META-INF/versions/<release>/; a runtime on the target's Java release
+// never loads a release above it, so those classes cannot break the target and are not checked against its major.
+def isUnloadedMultiReleaseClass = { String classLocation ->
+    def releaseMatcher = classLocation =~ /META-INF\/versions\/(\d+)\//
+    return releaseMatcher.find() && (releaseMatcher.group(1) as int) > (target.java as int)
+}
+
+// Calls onClassMajor(location, major) for every class in the zip stream, descending into nested jars.
+def forEachClassMajor(InputStream zipBytes, String location, Closure onClassMajor) {
+    new ZipInputStream(zipBytes).withCloseable { zipStream ->
+        def entry = zipStream.nextEntry
+        while (entry != null) {
+            String entryLocation = location + entry.name
+            if (entry.name.endsWith('.class')) {
+                byte[] header = zipStream.readNBytes(8)
+                onClassMajor(entryLocation, ((header[6] & 0xff) << 8) | (header[7] & 0xff))
+            } else if (entry.name.endsWith('.jar')) {
+                forEachClassMajor(new ByteArrayInputStream(zipStream.readAllBytes()), entryLocation + '!/', onClassMajor)
+            }
+            entry = zipStream.nextEntry
+        }
+    }
+}
+
+// Obfuscated targets ship the remapped jar; Loom writes the unmapped jar as the -dev intermediate.
+boolean isObfuscated = (findProperty('obfuscated') ?: 'false').toString().toBoolean()
+String shippedJarTaskName = isObfuscated ? 'remapJar' : 'jar'
+
+tasks.register('verifyArtifact') {
+    group = 'verification'
+    description = 'Fails when the shipped jar breaks a packaging rule for this version.'
+    dependsOn shippedJarTaskName
+
+    doLast {
+        File shippedJar = project.tasks.getByName(shippedJarTaskName).archiveFile.get().asFile
+        List<String> problems = []
+
+        new ZipFile(shippedJar).withCloseable { jarZip ->
+            List<String> entryNames = Collections.list(jarZip.entries()).collect { it.name }
+            Map<String, Integer> entryCounts = entryNames.countBy { it }
+            Closure<String> readText = { String entryName ->
+                jarZip.getInputStream(jarZip.getEntry(entryName)).withCloseable { it.getText('UTF-8') }
+            }
+
+            if (!entryNames.contains('fabric.mod.json')) {
+                throw new GradleException("verifyArtifact: ${shippedJar.name} has no fabric.mod.json")
+            }
+            def modJson = new JsonSlurper().parseText(readText('fabric.mod.json'))
+
+            if (modJson.id != 'alumite') {
+                problems << "fabric.mod.json id is '${modJson.id}', expected 'alumite'"
+            }
+            if (modJson.version != project.mod_version) {
+                problems << "fabric.mod.json version is '${modJson.version}', expected mod_version '${project.mod_version}'"
+            }
+            if (!target.minecraft.contains(modJson.depends?.minecraft)) {
+                problems << "fabric.mod.json depends.minecraft is '${modJson.depends?.minecraft}', targets.json lists ${target.minecraft}"
+            }
+            if (!modJson.depends?.java) {
+                problems << 'fabric.mod.json depends.java is missing'
+            }
+
+            modJson.entrypoints?.each { String entrypointKey, values ->
+                values.each { value ->
+                    String entrypointClass = value instanceof Map ? value.value : value
+                    if (!entryNames.contains(classEntryName(entrypointClass))) {
+                        problems << "entrypoint '${entrypointKey}' class ${entrypointClass} is missing from the jar"
+                    }
+                }
+            }
+
+            modJson.jars?.each { nestedJar ->
+                if (!entryNames.contains(nestedJar.file)) {
+                    problems << "fabric.mod.json lists nested jar ${nestedJar.file}, which is missing from the jar"
+                }
+            }
+
+            modJson.mixins.each { mixinConfigEntry ->
+                String mixinConfigName = mixinConfigEntry instanceof Map ? mixinConfigEntry.config : mixinConfigEntry
+                if (!entryNames.contains(mixinConfigName)) {
+                    problems << "mixin config ${mixinConfigName} is missing from the jar"
+                    return
+                }
+                def mixinJson = new JsonSlurper().parseText(readText(mixinConfigName))
+                if (mixinJson.compatibilityLevel != "JAVA_${target.java}") {
+                    problems << "${mixinConfigName} compatibilityLevel is '${mixinJson.compatibilityLevel}', expected 'JAVA_${target.java}'"
+                }
+                ['client', 'server', 'common', 'mixins'].each { String side ->
+                    (mixinJson[side] ?: []).each { String mixinName ->
+                        String mixinClass = classEntryName("${mixinJson.package}.${mixinName}")
+                        if (!entryNames.contains(mixinClass)) {
+                            problems << "mixin class ${mixinJson.package}.${mixinName} from ${mixinConfigName} is missing from the jar"
+                        }
+                    }
+                }
+            }
+
+            project.configurations.getByName('bundled').files.each { File coreJar ->
+                new ZipFile(coreJar).withCloseable { coreZip ->
+                    Collections.list(coreZip.entries()).findAll { it.name.endsWith('.class') }.each { coreEntry ->
+                        int occurrences = entryCounts[coreEntry.name] ?: 0
+                        if (occurrences != 1) {
+                            problems << "core class ${coreEntry.name} appears ${occurrences} times in the jar, expected once"
+                        }
+                    }
+                }
+            }
+
+            // Dev harness classes never ship: the perf package keeps only the release hooks, and no devtools mixin config or
+            // mixin package is present (D20).
+            String perfPackagePath = 'cc/fascinated/fascinatedutils/debug/perf/'
+            Set<String> releasePerfClasses = ['PerfMode', 'core/NanoSamples', 'core/allocation/PerfAllocation', 'core/PerfProbe', 'core/PerfStartup'] as Set
+            entryNames.findAll { it.startsWith(perfPackagePath) && it.endsWith('.class') }.each { String perfEntryName ->
+                String perfClassName = perfEntryName.substring(perfPackagePath.length(), perfEntryName.length() - '.class'.length()).replaceAll('\\$.*$', '')
+                if (!releasePerfClasses.contains(perfClassName)) {
+                    problems << "release jar ships dev harness class ${perfEntryName}"
+                }
+            }
+            entryNames.findAll { it.startsWith('cc/fascinated/fascinatedutils/mixin/perf/') }.each { String harnessMixinEntry ->
+                problems << "release jar ships dev harness mixin ${harnessMixinEntry}"
+            }
+            if (entryNames.contains('alumite.devtools.mixins.json')) {
+                problems << 'release jar ships alumite.devtools.mixins.json'
+            }
+
+            // The licence is renamed on copy to LICENSE.txt_<archives_base_name> (see alumite.mc.gradle).
+            String licenseEntryName = "LICENSE.txt_${project.archives_base_name}"
+            if (!entryNames.contains(licenseEntryName)) {
+                problems << "${licenseEntryName} is missing from the jar"
+            }
+        }
+
+        new FileInputStream(shippedJar).withCloseable { jarBytes ->
+            forEachClassMajor(jarBytes, '', { String classLocation, int classMajor ->
+                if (classMajor > maxClassMajor && !isUnloadedMultiReleaseClass(classLocation)) {
+                    problems << "${classLocation} has class file major ${classMajor}; targets.json java ${target.java} allows at most ${maxClassMajor}"
+                }
+            })
+        }
+
+        // The Loom intermediate is the unmapped jar task's output; its name can differ from the shipped remapped jar's.
+        String intermediateJarName = isObfuscated ? project.tasks.getByName('jar').archiveFile.get().asFile.name : null
+        List<String> publishableJarNames = (buildLibsDirectory.get().asFile.listFiles() ?: [])
+                .findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') && it.name != intermediateJarName }
+                .collect { it.name }
+        if (publishableJarNames != [shippedJar.name]) {
+            problems << "build/libs holds ${publishableJarNames}, expected exactly ${shippedJar.name}"
+        }
+
+        if (!problems.isEmpty()) {
+            throw new GradleException("verifyArtifact failed for ${shippedJar.name}:\n - " + problems.join('\n - '))
+        }
+        logger.lifecycle("verifyArtifact passed for ${shippedJar.name}")
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'verifyArtifact'
+}

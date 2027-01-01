@@ -1,0 +1,63 @@
+// Adds the shared mc/common directory and the mc/<capability> directories named in mc_dirs (comma separated) to the
+// main source set. A capability directory holds one variant of one subsystem; its mixin config is discovered from its
+// resources, so no other file lists it.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def mcDirectories = ['common'] + (project.findProperty('mc_dirs') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
+def mcSourceRoots = mcDirectories.collect { rootProject.file("mc/${it}/src/main") }
+mcSourceRoots.each { sourceRoot ->
+    if (!sourceRoot.isDirectory()) {
+        throw new GradleException("Unknown source directory ${sourceRoot.relativeTo(rootProject.projectDir)}")
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            mcSourceRoots.each { sourceRoot -> srcDir new File(sourceRoot, 'java') }
+        }
+        resources {
+            mcSourceRoots.each { sourceRoot -> srcDir new File(sourceRoot, 'resources') }
+            // Language files are merged by mergeLang, which rejects duplicate keys.
+            exclude 'assets/*/lang/*.json'
+        }
+    }
+}
+
+// Every version project's language files: each mc source root plus the project's own resources.
+def langRoots = mcSourceRoots.collect { new File(it, 'resources') } + [file('src/main/resources')]
+def langOutput = layout.buildDirectory.dir('generated/lang')
+def mergeLang = tasks.register('mergeLang') {
+    group = 'build'
+    description = 'Merges every assets/<namespace>/lang/<locale>.json; fails when two files define the same key.'
+    inputs.files(langRoots.collect { root -> fileTree(dir: root, include: 'assets/*/lang/*.json') })
+    outputs.dir(langOutput)
+    doLast {
+        Map<String, Map<String, Object>> entriesByPath = new TreeMap<>()
+        langRoots.each { root ->
+            fileTree(dir: root, include: 'assets/*/lang/*.json').files.sort { it.path }.each { langFile ->
+                String relativePath = root.toPath().relativize(langFile.toPath()).toString().replace('\\', '/')
+                Map<String, Object> entries = entriesByPath.computeIfAbsent(relativePath) { new LinkedHashMap<String, Object>() }
+                new JsonSlurper().parse(langFile).each { String key, Object value ->
+                    if (entries.containsKey(key)) {
+                        throw new GradleException("mergeLang: key '${key}' of ${relativePath} is defined twice (second in ${langFile.path})")
+                    }
+                    entries.put(key, value)
+                }
+            }
+        }
+        File outputDirectory = langOutput.get().asFile
+        project.delete(outputDirectory)
+        entriesByPath.each { String relativePath, Map<String, Object> entries ->
+            File target = new File(outputDirectory, relativePath)
+            target.parentFile.mkdirs()
+            target.setText(JsonOutput.prettyPrint(JsonOutput.toJson(entries)) + '\n', 'UTF-8')
+        }
+    }
+}
+// Merged into the resources output rather than added as a second output directory: dev runs only load the mod's
+// classes and resources directories, so a separate directory leaves every translation key untranslated in them.
+tasks.named('processResources') {
+    from(mergeLang)
+}

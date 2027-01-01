@@ -1,0 +1,17 @@
+{
+  "active_profile_id": "460863b5-00e6-4d98-9855-83bdd71ad3ff",
+  "settings": {
+    "show_self_nameplate": true,
+    "show_server_list_in_pause_menu": true,
+    "confirm_disconnect": false,
+    "seamless_panels": true,
+    "hud_scale": 1.0,
+    "time_format": "TWENTY_FOUR_HOUR",
+    "reduce_mac_os_resolution": false,
+    "turbo_entities": true,
+    "turbo_particles": true,
+    "turbo_weather": true,
+    "module_sort": "DEFAULT"
+  },
+  "version": 1
+}

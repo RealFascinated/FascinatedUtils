@@ -1,0 +1,19 @@
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+repositories {
+    maven {
+        url = 'https://maven.fabricmc.net/'
+    }
+    mavenCentral()
+    gradlePluginPortal()
+}
+
+dependencies {
+    // One artifact provides both net.fabricmc.fabric-loom and net.fabricmc.fabric-loom-remap.
+    implementation 'net.fabricmc:fabric-loom:1.19.7'
+    // The mixin verifier reads compiled and named Minecraft classes; these match the ASM version already in the verified cache.
+    implementation 'org.ow2.asm:asm:9.10.1'
+    implementation 'org.ow2.asm:asm-tree:9.10.1'
+}
