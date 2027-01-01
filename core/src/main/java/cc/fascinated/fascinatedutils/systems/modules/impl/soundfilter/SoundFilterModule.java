@@ -19,7 +19,7 @@ public class SoundFilterModule extends Module {
     /**
      * Creates the sound filter with one toggle per sound event the game registers.
      *
-     * @param translator the active translations for the toggle tooltips
+     * @param translator the active translations for the module
      * @param soundIds the id of every registered sound event
      */
     public SoundFilterModule(Translator translator, List<AssetId> soundIds) {
@@ -40,7 +40,7 @@ public class SoundFilterModule extends Module {
     private void initSoundToggles(List<AssetId> soundIds) {
         for (AssetId assetId : soundIds) {
             String settingId = assetId.namespace() + ":" + assetId.path();
-            BooleanSetting soundToggle = BooleanSetting.builder().categoryDisplayKey(assetId.namespace()).id(settingId).displayName(settingId).tooltip(() -> getTranslator().translate("alumite.module.soundfilter.toggle.description")).defaultValue(true).build();
+            BooleanSetting soundToggle = BooleanSetting.builder().categoryDisplayKey(assetId.namespace()).id(settingId).displayName(settingId).defaultValue(true).build();
             togglesById.put(settingId, soundToggle);
             addSetting(soundToggle);
         }

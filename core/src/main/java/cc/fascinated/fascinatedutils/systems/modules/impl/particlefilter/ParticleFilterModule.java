@@ -19,7 +19,7 @@ public class ParticleFilterModule extends Module {
     /**
      * Creates the particle filter with one toggle per particle type the game registers.
      *
-     * @param translator the active translations for the toggle tooltips
+     * @param translator the active translations for the module
      * @param particleIds the id of every registered particle type
      */
     public ParticleFilterModule(Translator translator, List<AssetId> particleIds) {
@@ -40,7 +40,7 @@ public class ParticleFilterModule extends Module {
     private void initParticleToggles(List<AssetId> particleIds) {
         for (AssetId assetId : particleIds) {
             String settingId = assetId.namespace() + ":" + assetId.path();
-            BooleanSetting particleToggle = BooleanSetting.builder().categoryDisplayKey(assetId.namespace()).id(settingId).displayName(settingId).tooltip(() -> getTranslator().translate("alumite.module.particlefilter.toggle.description")).defaultValue(true).build();
+            BooleanSetting particleToggle = BooleanSetting.builder().categoryDisplayKey(assetId.namespace()).id(settingId).displayName(settingId).defaultValue(true).build();
             togglesById.put(assetId, particleToggle);
             addSetting(particleToggle);
         }
