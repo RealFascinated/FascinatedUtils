@@ -417,6 +417,7 @@
   "alumite.setting.category.controls": "Controls",
   "alumite.setting.category.flight_speed": "Flight Speed",
   "alumite.setting.category.general": "General",
+  "alumite.setting.category.hud": "HUD",
   "alumite.setting.category.performance": "Performance",
   "alumite.setting.category.turbo_rendering": "Turbo Rendering",
   "alumite.capability.entity_culling.unavailable": "Entity culling is not available on this Minecraft version",

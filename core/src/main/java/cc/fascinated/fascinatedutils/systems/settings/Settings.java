@@ -27,6 +27,7 @@ public class Settings {
     private static final boolean MAC_OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac");
 
     private static final String CATEGORY_GENERAL = "alumite.setting.category.general";
+    private static final String CATEGORY_HUD = "alumite.setting.category.hud";
     private static final String CATEGORY_PERFORMANCE = "alumite.setting.category.performance";
     private static final String CATEGORY_TURBO_RENDERING = "alumite.setting.category.turbo_rendering";
 
@@ -52,7 +53,7 @@ public class Settings {
 
     private final BooleanSetting seamlessPanels = BooleanSetting.builder().id("seamless_panels")
             .defaultValue(true)
-            .categoryDisplayKey(CATEGORY_GENERAL)
+            .categoryDisplayKey(CATEGORY_HUD)
             .build();
 
     private final SliderSetting hudScale = SliderSetting.builder().id("hud_scale")
@@ -60,7 +61,7 @@ public class Settings {
             .minValue(0.5f)
             .maxValue(3f)
             .step(0.1f)
-            .categoryDisplayKey(CATEGORY_GENERAL)
+            .categoryDisplayKey(CATEGORY_HUD)
             .build();
 
     private final EnumSetting<TimeFormat> timeFormat = EnumSetting.<TimeFormat>builder().id("time_format")
