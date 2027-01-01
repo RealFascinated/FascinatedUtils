@@ -158,7 +158,7 @@ public class CreateEditWaypointScreen extends UiScreen {
         PositionedNode<?> colorRow = new PositionedNode<>().fullWidth().height(INPUT_HEIGHT);
         colorRow.addChild(new ColorField(() -> colorState.get().getResolvedArgb(),
                 () -> Colors.rgbHex(colorState.get().getPackedArgb()),
-                () -> colorPicker.open(colorState.get(), colorState::set))
+                () -> colorPicker.open(colorState.get(), colorState::set), INPUT_HEIGHT)
                 .alignY(0.5f));
 
         CardNode card = new PanelCard()

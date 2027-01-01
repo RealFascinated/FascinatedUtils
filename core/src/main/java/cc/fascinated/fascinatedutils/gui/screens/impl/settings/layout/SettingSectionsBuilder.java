@@ -223,7 +223,7 @@ public class SettingSectionsBuilder {
                     row.addChild(new KeybindNode(keybindSetting).height(UiMetrics.COMPACT_CONTROL_HEIGHT).alignY(0.5f));
             case ColorSetting colorSetting -> row.addChild(new ColorField(colorSetting::getResolvedArgb,
                     () -> Colors.rgbHex(colorSetting.getValue().getPackedArgb()),
-                    () -> openColorPicker.accept(colorSetting))
+                    () -> openColorPicker.accept(colorSetting), UiMetrics.COMPACT_CONTROL_HEIGHT)
                     .alignY(0.5f));
             default -> {
             }

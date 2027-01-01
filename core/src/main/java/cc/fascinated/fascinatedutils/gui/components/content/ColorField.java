@@ -27,9 +27,10 @@ public class ColorField extends PositionedNode<ColorField> {
      * @param swatchArgb supplies the colour the swatch shows
      * @param hex supplies the button label
      * @param onPress runs when the button is pressed
+     * @param controlHeight the button height, matching the controls beside the field
      */
-    public ColorField(IntSupplier swatchArgb, Supplier<String> hex, Runnable onPress) {
-        height(UiMetrics.COMPACT_CONTROL_HEIGHT).rowGap(UiMetrics.SPACE_SM);
+    public ColorField(IntSupplier swatchArgb, Supplier<String> hex, Runnable onPress, int controlHeight) {
+        height(controlHeight).rowGap(UiMetrics.SPACE_SM);
         addChild(new RectNode()
                 .size(UiMetrics.SWATCH_SIZE, UiMetrics.SWATCH_SIZE)
                 .setCornerRadius(UiMetrics.SWATCH_RADIUS)
@@ -38,6 +39,6 @@ public class ColorField extends PositionedNode<ColorField> {
                 .alignY(0.5f));
         addChild(new ButtonNode(hex)
                 .setOnPress(onPress)
-                .size(HEX_WIDTH, UiMetrics.COMPACT_CONTROL_HEIGHT));
+                .size(HEX_WIDTH, controlHeight));
     }
 }
