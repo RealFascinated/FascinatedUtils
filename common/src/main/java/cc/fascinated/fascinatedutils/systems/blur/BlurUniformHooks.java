@@ -16,6 +16,6 @@ public class BlurUniformHooks {
      */
     public float floatBlurRadius(int menuBlurRadius) {
         BlurModule module = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
-        return (module != null && module.isEnabled()) ? module.getBlurStrength().getValue().floatValue() * module.getProgress() : (float) menuBlurRadius;
+        return (module != null && module.isEnabled()) ? module.currentRadius() : (float) menuBlurRadius;
     }
 }

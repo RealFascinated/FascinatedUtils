@@ -5,7 +5,7 @@ import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
 import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.components.CloseButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
@@ -122,7 +122,7 @@ public class WaypointsScreen extends UiScreen {
 
         CardNode card = new PanelCard()
                 .setTitleHeader(() -> translator.translate("alumite.waypoints.count", allWaypoints.size()),
-                        header -> header.addChild(new CloseButton(translator, () -> screens.close(this))))
+                        header -> header.addChild(new IconGhostButton(translator, ModUiTextures.CLOSE, "alumite.common.close", () -> screens.close(this))))
                 .width(WIDTH)
                 .height(HEIGHT)
                 .setFooter(footer -> {

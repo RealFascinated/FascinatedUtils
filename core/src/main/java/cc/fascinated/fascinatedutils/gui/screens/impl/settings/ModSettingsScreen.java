@@ -13,7 +13,7 @@ import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
-import cc.fascinated.fascinatedutils.gui.components.CloseButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
@@ -127,7 +127,7 @@ public class ModSettingsScreen extends UiScreen {
             main.columnGap(SettingsLayout.GAP);
             PositionedNode<?> header = new PositionedNode<>().fullWidth().height(SettingsLayout.CONTROL_HEIGHT).rowGap(SettingsLayout.GAP);
             tab.buildHeader(header);
-            header.addChild(new CloseButton(translator, this::closeShell).size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT));
+            header.addChild(new IconGhostButton(translator, ModUiTextures.CLOSE, "alumite.common.close", this::closeShell).size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT));
             main.addChild(header);
             PositionedNode<?> contents = new PositionedNode<>().fullWidth().height(layout.getContentHeight());
             contents.columnGap(SettingsLayout.GAP);

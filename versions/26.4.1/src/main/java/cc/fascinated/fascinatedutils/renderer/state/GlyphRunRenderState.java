@@ -33,18 +33,7 @@ public class GlyphRunRenderState extends GlyphRunGeometry implements GuiElementR
         super(pose, glyphs, glyphCount, color);
         this.textureSetup = textureSetup;
         this.scissorArea = scissorArea;
-        float minX = Float.MAX_VALUE;
-        float minY = Float.MAX_VALUE;
-        float maxX = -Float.MAX_VALUE;
-        float maxY = -Float.MAX_VALUE;
-        for (int glyph = 0; glyph < glyphCount; glyph++) {
-            int base = glyph * FLOATS_PER_GLYPH;
-            minX = Math.min(minX, glyphs[base]);
-            minY = Math.min(minY, glyphs[base + 1]);
-            maxX = Math.max(maxX, glyphs[base + 2]);
-            maxY = Math.max(maxY, glyphs[base + 3]);
-        }
-        this.bounds = glyphCount == 0 ? null : GuiBounds.of(pose, minX, minY, maxX, maxY, scissorArea);
+        this.bounds = computeBounds(scissorArea);
     }
 
     @Nullable

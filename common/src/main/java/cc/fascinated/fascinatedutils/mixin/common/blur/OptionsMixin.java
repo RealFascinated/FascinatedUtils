@@ -15,7 +15,7 @@ public abstract class OptionsMixin {
     private void alumite$scaleBlurByProgress(CallbackInfoReturnable<Integer> cir) {
         BlurModule module = ModuleRegistry.INSTANCE.getModule(BlurModule.class).orElse(null);
         if (module != null && module.isEnabled()) {
-            cir.setReturnValue(Math.round(module.getBlurStrength().getValue().floatValue() * module.getProgress()));
+            cir.setReturnValue(Math.round(module.currentRadius()));
         }
     }
 }
