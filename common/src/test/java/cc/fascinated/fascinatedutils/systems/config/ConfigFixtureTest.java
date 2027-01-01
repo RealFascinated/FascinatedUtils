@@ -113,7 +113,7 @@ class ConfigFixtureTest {
 		configManager.load();
 
 		Assertions.assertEquals(corruptContent, Files.readString(temporaryDirectory.resolve("config.json.corrupt"), StandardCharsets.UTF_8));
-		Assertions.assertNotNull(readJson(configFile));
+		Assertions.assertTrue(readJson(configFile).isJsonObject());
 	}
 
 	/**
