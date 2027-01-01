@@ -61,7 +61,7 @@ public class HudEditorPanelNode extends UiNode {
                 .setTooltip(() -> translator.translate("alumite.hud_editor.panel_settings"));
         settingsButton.size(HudEditorChrome.ACTION_BUTTON_SIZE);
         closeButton = new ButtonNode()
-                .setIconCenter(ModUiTextures.CLOSE.texture())
+                .setIconCenter(ModUiTextures.X.texture())
                 .setIconSize(ACTION_ICON_SIZE)
                 .setVariant(ButtonNode.ButtonVariant.DANGER)
                 .setOnPress(() -> session.disable(panel))

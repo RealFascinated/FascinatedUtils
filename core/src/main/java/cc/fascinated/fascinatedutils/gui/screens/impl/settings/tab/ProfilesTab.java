@@ -45,7 +45,7 @@ public class ProfilesTab implements SettingsTab {
         header.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.tab_profiles")).setBold(true).alignY(0.5f));
         header.addChild(new SpacerNode());
         header.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.new_profile_button"))
-                .setLeftIcon(ModUiTextures.ADD.texture())
+                .setLeftIcon(ModUiTextures.PLUS.texture())
                 .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                 .height(SettingsLayout.CONTROL_HEIGHT)
                 .setOnPress(() -> openNamePrompt(state.profileCreate()::set, ""))); 
@@ -90,7 +90,7 @@ public class ProfilesTab implements SettingsTab {
                 }
                 if (!isDefault) {
                     row.addChild(new ButtonNode()
-                            .setIconCenter(ModUiTextures.EDIT.texture())
+                            .setIconCenter(ModUiTextures.PENCIL.texture())
                             .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
                             .alignY(0.5f)
                             .setOnPress(() -> openNamePrompt(open -> state.profileRename().set(open ? profileId : null), profile.getProfileName()))

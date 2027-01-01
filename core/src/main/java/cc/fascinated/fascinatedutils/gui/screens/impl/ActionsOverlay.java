@@ -62,7 +62,7 @@ public class ActionsOverlay {
                 new Action(
                         "screenshots",
                         "alumite.actions.screenshots",
-                        ModUiTextures.IMAGE.texture(),
+                        ModUiTextures.PHOTO.texture(),
                         () -> screenContext.screens().open(new ScreenshotScreen(screenContext, translator))
                 )
         );

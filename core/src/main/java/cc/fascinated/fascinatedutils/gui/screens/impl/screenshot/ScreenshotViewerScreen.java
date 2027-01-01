@@ -121,7 +121,7 @@ public class ScreenshotViewerScreen extends UiScreen {
                 .rowGap(4);
         barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.back"))
                 .height(BUTTON_HEIGHT)
-                .setLeftIcon(ModUiTextures.BACK.texture())
+                .setLeftIcon(ModUiTextures.ARROW_LEFT.texture())
                 .setOnPress(() -> screens.close(this))
                 );
         barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.copy"))

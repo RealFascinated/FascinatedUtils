@@ -226,7 +226,7 @@ public class HudEditorScreen extends UiScreen {
 
     private UiNode composeCloseButton() {
         ButtonNode closeButton = new ButtonNode()
-                .setIconCenter(ModUiTextures.CLOSE.texture())
+                .setIconCenter(ModUiTextures.X.texture())
                 .setIconSize(16)
                 .setOnPress(() -> screens.close(this));
         closeButton.size(CLOSE_EDITOR_SIZE).right(CORNER_MARGIN).top(CORNER_MARGIN);

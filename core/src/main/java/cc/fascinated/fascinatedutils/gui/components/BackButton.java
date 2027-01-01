@@ -15,7 +15,7 @@ public class BackButton extends ButtonNode {
      * @param onPress runs when the button is pressed
      */
     public BackButton(Translator translator, Runnable onPress) {
-        setIconCenter(ModUiTextures.BACK.texture());
+        setIconCenter(ModUiTextures.ARROW_LEFT.texture());
         setVariant(ButtonVariant.GHOST);
         setOnPress(onPress);
         setTooltip(() -> translator.translate("alumite.common.back"));

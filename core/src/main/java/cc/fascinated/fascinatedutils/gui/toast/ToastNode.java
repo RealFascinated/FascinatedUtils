@@ -67,7 +67,7 @@ public class ToastNode extends RectNode {
     private static UiNode iconFor(Toast.Type type) {
         return switch (type) {
             case SUCCESS -> new SpriteNode(ModUiTextures.CHECK.sprite()).setTintResolver(UiTheme::success).size(ICON_SIZE).center();
-            case ERROR -> new SpriteNode(ModUiTextures.CLOSE.sprite()).setTintResolver(UiTheme::danger).size(ICON_SIZE).center();
+            case ERROR -> new SpriteNode(ModUiTextures.X.sprite()).setTintResolver(UiTheme::danger).size(ICON_SIZE).center();
             case WARNING -> new SpriteNode(ModUiTextures.WARNING.sprite()).setTintResolver(UiTheme::warning).size(ICON_SIZE).center();
             case INFO -> new TextNode(() -> "ℹ").setBold(true).setColorResolver(UiTheme::info).size(ICON_SIZE).center();
         };

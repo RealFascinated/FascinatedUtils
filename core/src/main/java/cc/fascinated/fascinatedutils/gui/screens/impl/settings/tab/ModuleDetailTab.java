@@ -68,7 +68,7 @@ public class ModuleDetailTab implements SettingsTab {
         header.addChild(new SpacerNode());
         header.addChild(new InputHost(searchInput, SEARCH_WIDTH));
         header.addChild(new ButtonNode()
-                .setIconCenter(ModUiTextures.RESET.texture())
+                .setIconCenter(ModUiTextures.REFRESH.texture())
                 .setVariant(ButtonNode.ButtonVariant.GHOST)
                 .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT)
                 .setOnPress(() -> state.moduleReset().set(true))

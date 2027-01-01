@@ -178,7 +178,7 @@ public class CreateEditWaypointScreen extends UiScreen {
                             .alignY(0.5f));
                     footer.addChild(new SpacerNode());
                     footer.addChild(new ButtonNode()
-                            .setLeftIcon(ModUiTextures.SAVE.texture())
+                            .setLeftIcon(ModUiTextures.DEVICE_FLOPPY.texture())
                             .setLabel(translator.translate("alumite.waypoints.save"))
                             .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                             .setDisabled(() -> !isSavable(nameState.get(), xState.get(), zState.get()))

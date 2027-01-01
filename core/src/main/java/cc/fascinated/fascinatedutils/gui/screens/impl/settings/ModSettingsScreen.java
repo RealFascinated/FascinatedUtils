@@ -198,8 +198,8 @@ public class ModSettingsScreen extends UiScreen {
                     .height(SettingsLayout.CONTROL_HEIGHT));
             // Zero-height row adds one more gap so the first nav item lines up with the content below the header.
             rail.addChild(new PositionedNode<>().fullWidth().height(0));
-            rail.addChild(navButton("alumite.setting.shell.tab_modules", TAB_MODULES, ModUiTextures.SUNNY.texture()));
-            rail.addChild(navButton("alumite.setting.shell.tab_profiles", TAB_PROFILES, ModUiTextures.EDIT.texture()));
+            rail.addChild(navButton("alumite.setting.shell.tab_modules", TAB_MODULES, ModUiTextures.LAYOUT_GRID.texture()));
+            rail.addChild(navButton("alumite.setting.shell.tab_profiles", TAB_PROFILES, ModUiTextures.PENCIL.texture()));
             rail.addChild(navButton("alumite.setting.shell.tab_settings", TAB_SETTINGS, ModUiTextures.SETTINGS.texture()));
         });
         ButtonNode hudEditor = new ButtonNode(() -> translator.translate("alumite.setting.shell.edit_hud_layout"))

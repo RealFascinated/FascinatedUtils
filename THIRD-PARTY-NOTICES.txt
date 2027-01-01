@@ -18,6 +18,11 @@ Bundled in the jar as resources
                                    https://github.com/rsms/inter
                                    Licence text: assets/alumite/font/INTER_LICENSE.txt
 
+  Tabler Icons (textures/gui/sprites/ui, rendered to PNG)
+                                   MIT License
+                                   https://github.com/tabler/tabler-icons
+                                   Licence text: assets/alumite/textures/gui/sprites/ui/tabler_license.txt
+
 Not bundled
 
   Iris (LGPL-3.0-only, compile only), Fabric API and Fabric Loader (Apache-2.0), Lombok (MIT, compile only),

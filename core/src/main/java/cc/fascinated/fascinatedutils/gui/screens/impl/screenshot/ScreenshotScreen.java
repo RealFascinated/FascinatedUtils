@@ -64,7 +64,7 @@ public class ScreenshotScreen extends UiScreen {
                         header -> {
                             header.addChild(new ButtonNode()
                                     .setLabel(translator.translate("alumite.screenshot.screen.open_folder"))
-                                    .setLeftIcon(ModUiTextures.IMAGE.texture())
+                                    .setLeftIcon(ModUiTextures.PHOTO.texture())
                                     .setOnPress(context.openScreenshotFolder()));
                             header.addChild(new CloseButton(translator, () -> screens.close(this)));
                         })

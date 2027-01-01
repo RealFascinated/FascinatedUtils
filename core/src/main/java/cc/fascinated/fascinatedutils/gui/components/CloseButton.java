@@ -15,7 +15,7 @@ public class CloseButton extends ButtonNode {
      * @param onPress runs when the button is pressed
      */
     public CloseButton(Translator translator, Runnable onPress) {
-        setIconCenter(ModUiTextures.CLOSE.texture());
+        setIconCenter(ModUiTextures.X.texture());
         setVariant(ButtonVariant.GHOST);
         setOnPress(onPress);
         setTooltip(() -> translator.translate("alumite.common.close"));

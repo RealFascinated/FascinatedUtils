@@ -130,7 +130,7 @@ public class WaypointsScreen extends UiScreen {
                     footer.addChild(new SpacerNode());
                     footer.addChild(new ButtonNode()
                             .setLabel(translator.translate("alumite.waypoints.new_waypoint"))
-                            .setLeftIcon(ModUiTextures.ADD.texture())
+                            .setLeftIcon(ModUiTextures.PLUS.texture())
                             .setVariant(ButtonNode.ButtonVariant.PRIMARY)
                             .setOnPress(() -> screens.open(new CreateEditWaypointScreen(context, translator, waypointRepository, playerView, CreateEditWaypointScreen.Type.CREATE, null))));
                 })
