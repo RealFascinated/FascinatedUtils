@@ -22,7 +22,7 @@ public class SoundsScene extends Scene {
         SoundFilterModule filter = ModuleRegistry.INSTANCE.getModule(SoundFilterModule.class).orElseThrow();
         SoundManager manager = context.getMinecraft().getSoundManager();
         new FilterCheck<Identifier>(filter,
-                sound -> filter.getTogglesById().get(sound.toString()),
+                sound -> filter.toggleFor(sound.toString()),
                 sound -> manager.play(IntegrationVersionCalls.INSTANCE.uiSound(sound)) != SoundEngine.PlayResult.NOT_STARTED)
                 .verify(Identifier.withDefaultNamespace("block.stone.step"), Identifier.withDefaultNamespace("block.wood.step"));
     }

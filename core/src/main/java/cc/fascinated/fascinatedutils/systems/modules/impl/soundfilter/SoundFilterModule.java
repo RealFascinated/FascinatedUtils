@@ -6,17 +6,13 @@ import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
 import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleId;
-import lombok.Getter;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Getter
 public class SoundFilterModule extends Module {
 
-    private final List<BooleanSetting> soundToggles = new ArrayList<>();
     private final Map<String, BooleanSetting> togglesById = new HashMap<>();
 
     /**
@@ -30,11 +26,20 @@ public class SoundFilterModule extends Module {
         initSoundToggles(soundIds);
     }
 
+    /**
+     * Finds the toggle that controls one sound event.
+     *
+     * @param soundId the sound event's registered id, in {@code namespace:path} form
+     * @return the toggle, or null when the game registers no sound event with that id
+     */
+    public BooleanSetting toggleFor(String soundId) {
+        return togglesById.get(soundId);
+    }
+
     private void initSoundToggles(List<AssetId> soundIds) {
         for (AssetId assetId : soundIds) {
             String settingId = assetId.namespace() + ":" + assetId.path();
             BooleanSetting soundToggle = BooleanSetting.builder().categoryDisplayKey(assetId.namespace()).id(settingId).displayName(settingId).tooltip(() -> getTranslator().translate("alumite.module.soundfilter.toggle.description")).defaultValue(true).build();
-            soundToggles.add(soundToggle);
             togglesById.put(settingId, soundToggle);
             addSetting(soundToggle);
         }
