@@ -251,7 +251,7 @@ public class WaypointsScreen extends UiScreen {
         });
 
         ListRow waypointCard = new ListRow();
-        waypointCard.width(rowWidth);
+        waypointCard.setKey(waypoint).width(rowWidth);
         waypointCard.setItems(row -> {
             row.addChild(new RectNode()
                     .size(DOT_SIZE, DOT_SIZE)

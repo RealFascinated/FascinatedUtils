@@ -46,6 +46,12 @@ public abstract class UiNode {
     @Getter
     @Accessors(fluent = true)
     private String nodeId;
+    /**
+     * The item this node stands for, or null when its place among its siblings identifies it.
+     */
+    @Getter
+    @Accessors(fluent = true)
+    private Object key;
     @Getter
     @Accessors(fluent = true)
     private boolean visible = true;
@@ -87,6 +93,19 @@ public abstract class UiNode {
 
     public UiNode setNodeId(String nodeId) {
         this.nodeId = nodeId;
+        return this;
+    }
+
+    /**
+     * Ties this node to the item it stands for, such as the setting behind a row. On recomposition the node takes over
+     * the state of the node with an equal key, wherever that was. Without a key, state goes by position, so set one on
+     * everything that can move, appear or disappear among similar siblings. A node id already does the same.
+     *
+     * @param key the item, unique within the tree and with a stable {@code equals}
+     * @return this node
+     */
+    public UiNode setKey(Object key) {
+        this.key = key;
         return this;
     }
 

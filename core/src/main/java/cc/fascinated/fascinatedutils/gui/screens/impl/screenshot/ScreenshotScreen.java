@@ -115,7 +115,7 @@ public class ScreenshotScreen extends UiScreen {
                 }.full());
                 texture.addChild(buttonRow);
 
-                PositionedNode<?> cell = new RevealOnInteractionCellNode(buttonRow).full();
+                PositionedNode<?> cell = new RevealOnInteractionCellNode(buttonRow).setKey(screenshot).full();
                 cell.addChild(texture);
 
                 cell.addChild(new ParagraphNode(screenshot::getName)

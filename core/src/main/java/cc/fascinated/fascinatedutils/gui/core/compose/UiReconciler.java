@@ -11,8 +11,8 @@ import java.util.Map;
 
 /**
  * Matches the nodes of a freshly composed tree to the nodes of the previous tree so per-node state survives
- * recomposition. Nodes with a node id match by id; other nodes match by their parent's match, class and index among
- * same-class siblings without an id.
+ * recomposition. Nodes with a node id or key match by it anywhere in the tree; other nodes match by their parent's match,
+ * class and index among same-class siblings that have neither.
  */
 @Accessors(fluent = true)
 public class UiReconciler {
@@ -26,7 +26,7 @@ public class UiReconciler {
      */
     @Getter
     private final List<UiNode> focusTraps = new ArrayList<>();
-    private final Map<String, UiNode> previousById = new HashMap<>();
+    private final Map<Object, UiNode> previousByIdentity = new HashMap<>();
 
     /**
      * Reconciles a new tree with the previous one: calls {@link UiNode#inheritState(UiNode)} on each matched node,
@@ -40,17 +40,17 @@ public class UiReconciler {
         // The collections are reused so recomposing every frame does not allocate them again.
         previousToNext.clear();
         focusTraps.clear();
-        previousById.clear();
+        previousByIdentity.clear();
         if (nextRoot == null) {
             return;
         }
-        collectIds(previousRoot, previousById);
+        collectIdentities(previousRoot, previousByIdentity);
         UiNode rootMatch = previousRoot != null && previousRoot.getClass() == nextRoot.getClass() ? previousRoot : null;
-        visit(nextRoot, rootMatch, previousById, context);
+        visit(nextRoot, rootMatch, previousByIdentity, context);
         collectFocusTraps(nextRoot);
     }
 
-    private void visit(UiNode next, UiNode previous, Map<String, UiNode> previousById, UiComposeContext context) {
+    private void visit(UiNode next, UiNode previous, Map<Object, UiNode> previousByIdentity, UiComposeContext context) {
         if (previous != null) {
             previousToNext.put(previous, next);
             next.inheritState(previous);
@@ -60,12 +60,13 @@ public class UiReconciler {
         if (nextChildren.isEmpty()) {
             return;
         }
-        Map<Class<?>, List<UiNode>> previousByClass = groupIdLessByClass(previous);
+        Map<Class<?>, List<UiNode>> previousByClass = groupPositionalByClass(previous);
         Map<Class<?>, Integer> ordinals = new HashMap<>();
         for (UiNode nextChild : nextChildren) {
             UiNode match = null;
-            if (hasId(nextChild)) {
-                UiNode candidate = previousById.remove(nextChild.nodeId());
+            Object identity = identityOf(nextChild);
+            if (identity != null) {
+                UiNode candidate = previousByIdentity.remove(identity);
                 if (candidate != null && candidate.getClass() == nextChild.getClass()) {
                     match = candidate;
                 }
@@ -77,32 +78,33 @@ public class UiReconciler {
                     match = sameClass.get(ordinal);
                 }
             }
-            visit(nextChild, match, previousById, context);
+            visit(nextChild, match, previousByIdentity, context);
         }
     }
 
-    private static Map<Class<?>, List<UiNode>> groupIdLessByClass(UiNode previous) {
+    private static Map<Class<?>, List<UiNode>> groupPositionalByClass(UiNode previous) {
         if (previous == null || previous.childrenView().isEmpty()) {
             return Map.of();
         }
         Map<Class<?>, List<UiNode>> grouped = new HashMap<>();
         for (UiNode previousChild : previous.childrenView()) {
-            if (!hasId(previousChild)) {
+            if (identityOf(previousChild) == null) {
                 grouped.computeIfAbsent(previousChild.getClass(), ignored -> new ArrayList<>()).add(previousChild);
             }
         }
         return grouped;
     }
 
-    private static void collectIds(UiNode node, Map<String, UiNode> output) {
+    private static void collectIdentities(UiNode node, Map<Object, UiNode> output) {
         if (node == null) {
             return;
         }
-        if (hasId(node)) {
-            output.putIfAbsent(node.nodeId(), node);
+        Object identity = identityOf(node);
+        if (identity != null) {
+            output.putIfAbsent(identity, node);
         }
         for (UiNode child : node.childrenView()) {
-            collectIds(child, output);
+            collectIdentities(child, output);
         }
     }
 
@@ -116,8 +118,8 @@ public class UiReconciler {
         }
     }
 
-    private static boolean hasId(UiNode node) {
+    private static Object identityOf(UiNode node) {
         String nodeId = node.nodeId();
-        return nodeId != null && !nodeId.isBlank();
+        return nodeId != null && !nodeId.isBlank() ? nodeId : node.key();
     }
 }

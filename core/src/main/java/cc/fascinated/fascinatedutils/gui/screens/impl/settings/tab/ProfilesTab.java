@@ -70,7 +70,7 @@ public class ProfilesTab implements SettingsTab {
             boolean active = profileId.equals(activeId);
             boolean isDefault = ModConfig.profiles().isDefaultProfile(profileId);
             ListRow profileRow = new ListRow();
-            profileRow.fullWidth();
+            profileRow.setKey(profileId).fullWidth();
             profileRow.setItems(row -> {
                 row.addChild(ListRow.name(profile::getProfileName, nameWidth));
                 if (active) {

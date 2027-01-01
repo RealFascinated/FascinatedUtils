@@ -192,15 +192,13 @@ public class SettingSectionsBuilder {
     }
 
     private PositionedNode<?> buildRow(Setting<?> setting, int depth, boolean expandable, boolean expanded) {
-        PositionedNode<?> row = new PositionedNode<>().fullWidth().height(ROW_HEIGHT).rowGap(ROW_GAP);
+        PositionedNode<?> row = new PositionedNode<>().setKey(setting).fullWidth().height(ROW_HEIGHT).rowGap(ROW_GAP);
         row.left(ROW_PADDING + depth * SUB_SETTING_INDENT).right(ROW_PADDING);
         TextNode label = new TextNode(() -> setting.getName(translator))
                 .setColorResolver(theme -> depth > 0 ? theme.textMuted() : theme.textPrimary());
         label.alignY(0.5f);
         if (expandable) {
-            DisclosureNode disclosure = new DisclosureNode(label, expanded, () -> toggleExpanded(setting));
-            disclosure.setNodeId("setting.disclosure." + setting.getSettingKey());
-            row.addChild(disclosure);
+            row.addChild(new DisclosureNode(label, expanded, () -> toggleExpanded(setting)));
         }
         else {
             row.addChild(label);

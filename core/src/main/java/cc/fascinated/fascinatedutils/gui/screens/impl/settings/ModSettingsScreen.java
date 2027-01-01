@@ -136,6 +136,7 @@ public class ModSettingsScreen extends UiScreen {
             bodyRow.addChild(buildSidebar());
             PositionedNode<?> main = new PositionedNode<>().width(layout.getMainWidth()).fullHeight();
             PositionedNode<?> contents = new PositionedNode<>()
+                    .setKey(new PagePart(settingsState.tab().get(), settingsState.openModule().get(), "contents"))
                     .left(SettingsLayout.CONTENT_PADDING_X).right(SettingsLayout.CONTENT_PADDING_X)
                     .top(SettingsLayout.CONTENT_PADDING_Y);
             contents.columnGap(SettingsLayout.CELL_GAP_Y);
@@ -203,6 +204,7 @@ public class ModSettingsScreen extends UiScreen {
         barRow.addChild(brand);
         PositionedNode<?> mainBar = new PositionedNode<>().width(layout.getMainWidth()).fullHeight();
         PositionedNode<?> header = new PositionedNode<>()
+                .setKey(new PagePart(settingsState.tab().get(), settingsState.openModule().get(), "header"))
                 .left(SettingsLayout.CONTENT_PADDING_X).right(SettingsLayout.CONTENT_PADDING_X + ScrollColumnNode.SCROLLBAR_RESERVE)
                 .height(SettingsLayout.CONTROL_HEIGHT)
                 .alignY(0.5f)
@@ -251,6 +253,11 @@ public class ModSettingsScreen extends UiScreen {
         button.fullWidth().height(NAV_BUTTON_HEIGHT);
         return button;
     }
+
+    /**
+     * Keys a part of the shown page, so one page's controls never take over the animations or scroll position of another's.
+     */
+    private record PagePart(SettingsTabType tab, @Nullable Module openModule, String part) {}
 
     /**
      * Paints the tint behind the sidebar column, from the top edge to the bottom edge of the window, so the brand row and

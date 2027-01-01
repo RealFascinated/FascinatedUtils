@@ -188,7 +188,7 @@ public class ModuleGridTab implements SettingsTab {
         ModuleRowNode row = new ModuleRowNode(() -> openModuleDetail(module), enabledSwitch::isHovered);
         int cellWidth = context.getLayout().getGridCellWidth();
         int nameWidth = ListRow.remainingWidth(cellWidth, ROW_ICON_SIZE, IconSlot.WIDTH, SwitchNode.COMPACT_TRACK_WIDTH);
-        row.width(cellWidth);
+        row.setKey(module).width(cellWidth);
         row.setItems(content -> {
             content.addChild(new TextureNode()
                     .setTexture(module.getIcon().texture())

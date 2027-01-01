@@ -212,6 +212,12 @@ public class PositionedNode<T extends PositionedNode<T>> extends UiNode {
     }
 
     @Override
+    public T setKey(Object key) {
+        super.setKey(key);
+        return self();
+    }
+
+    @Override
     public T setNodeId(String nodeId) {
         super.setNodeId(nodeId);
         return self();
