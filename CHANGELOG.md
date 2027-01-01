@@ -65,6 +65,7 @@
 - **Saving:** files are written through a temp file, so an interrupted save cannot leave them half written
 - **Chat:** history is kept when a line is not valid UTF-8
 - **McUtils:** timers start once the game has finished starting
+- **McUtils:** players are submitted again on servers with a custom tab list
 - **Vibrancy:** spectator post effects are no longer replaced `1.21.11/26.2-26.4.1`
 - **Vibrancy:** the world renders correctly with vibrancy and blur on 26.2 `26.2`
 - **Blur:** the box blur effect renders on 1.21.11 `1.21.11`

@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -39,6 +40,9 @@ public class McUtilsModule extends HudHostModule {
     private static final int MAX_NAMES = 50_000;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+
+    // Mojang rejects a whole batch over one name it considers malformed, which would then be retried forever.
+    private static final Pattern PLAYER_NAME = Pattern.compile("\\w{1,16}");
 
     private final SessionService sessionService;
     private final ConcurrentLinkedQueue<String> toSubmit = new ConcurrentLinkedQueue<>();
@@ -223,7 +227,8 @@ public class McUtilsModule extends HudHostModule {
     }
 
     /**
-     * Queues a player seen in the server's player list for submission, skipping Bedrock and unnamed entries.
+     * Queues a player seen in the server's player list for submission, skipping Bedrock players and entries
+     * that are not players.
      *
      * @param id the player's UUID
      * @param name the player's name as the server sent it
@@ -236,11 +241,15 @@ public class McUtilsModule extends HudHostModule {
         if (id.toString().startsWith("00000000")) {
             return;
         }
-        // Skip empty names - usually found in servers with custom tabs.
-        if (name.trim().isEmpty()) {
+        // Skip names no player can have - usually found in servers with custom tabs.
+        if (!isPlayerName(name)) {
             return;
         }
         toSubmit.add(name);
+    }
+
+    static boolean isPlayerName(String name) {
+        return PLAYER_NAME.matcher(name).matches();
     }
 
     private record SubmitPlayers(List<UUID> uuids, UUID submittedBy) { }
