@@ -1062,7 +1062,7 @@ mc_dirs=gui-render-state,render-submit,chat-source,world-clock,draw-extractor,le
 	"id": "alumite",
 	"version": "${version}",
 	"name": "Alumite",
-	"license": "All-Rights-Reserved",
+	"license": "MIT",
 	"icon": "assets/alumite/textures/gui/sprites/ui/mod_settings/close.png",
 	"environment": "client",
 	"entrypoints": {
