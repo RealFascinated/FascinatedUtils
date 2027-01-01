@@ -33,13 +33,6 @@ public interface ClientView {
     boolean screenOpen();
 
     /**
-     * Reads the current multiplayer server address.
-     *
-     * @return the current address, or an empty string when unavailable
-     */
-    String serverAddress();
-
-    /**
      * Reads the current connection latency.
      *
      * @return the latest latency in milliseconds, or zero when unavailable
