@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public class ModuleIcons {
     private static final List<String> SLUGS = List.of(
-            "armor_hud", "block_outline", "blur", "bossbar", "clock", "coordinates", "cps", "days_counter", "debug",
+            "armor_hud", "block_outline", "blur", "bossbar", "clock", "coordinates", "cps", "days_counter",
             "fog_customizer", "fps", "freelook", "fullbright", "hurtcam", "hypixel", "inventory_tweaks", "item_tooltip",
             "mcutils", "movement", "music", "particle_filter", "ping", "process_memory", "reach", "scoreboard",
             "sound_filter", "speed", "status_effects", "system_cpu_usage", "tab", "time_changer", "titles", "tps",

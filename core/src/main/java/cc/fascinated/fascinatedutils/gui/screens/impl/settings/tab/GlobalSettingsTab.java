@@ -12,7 +12,6 @@ import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
 import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
 import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import lombok.RequiredArgsConstructor;
 
