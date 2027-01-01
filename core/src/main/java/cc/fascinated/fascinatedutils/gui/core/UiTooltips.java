@@ -31,8 +31,10 @@ public class UiTooltips {
      */
     public void pointerMoved(UiNode hoverLeaf, float nextPointerX, float nextPointerY) {
         UiNode owner = null;
+        // A node whose tooltip is blank passes the hover up to its ancestors, so a row's tooltip still shows over a
+        // control that has no tooltip text of its own right now.
         for (UiNode cursor = hoverLeaf; cursor != null; cursor = cursor.parent()) {
-            if (cursor.tooltip() != null) {
+            if (cursor.tooltip() != null && !tooltipText(cursor).isBlank()) {
                 owner = cursor;
                 break;
             }

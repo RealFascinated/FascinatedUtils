@@ -186,6 +186,7 @@ public class ModuleGridTab implements SettingsTab {
         enabledSwitch.setTooltip(() -> context.restrictionReason(module));
 
         ModuleRowNode row = new ModuleRowNode(() -> openModuleDetail(module), enabledSwitch::isHovered);
+        row.setTooltip(module::getDescription);
         int cellWidth = context.getLayout().getGridCellWidth();
         int nameWidth = ListRow.remainingWidth(cellWidth, ROW_ICON_SIZE, IconSlot.WIDTH, SwitchNode.COMPACT_TRACK_WIDTH);
         row.setKey(module).width(cellWidth);

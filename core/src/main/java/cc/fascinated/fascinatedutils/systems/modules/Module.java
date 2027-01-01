@@ -83,6 +83,15 @@ public abstract class Module implements GsonSerializable<Module> {
     }
 
     /**
+     * Returns the one-sentence summary of what the module does, in the active language.
+     *
+     * @return the translated description
+     */
+    public String getDescription() {
+        return translator.translate(translationKey("description"));
+    }
+
+    /**
      * Builds a translation key below this module's prefix.
      *
      * @param name key suffix, such as {@code hud.cps}
