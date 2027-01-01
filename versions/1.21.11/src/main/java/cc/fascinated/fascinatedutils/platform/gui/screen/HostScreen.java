@@ -60,8 +60,10 @@ public class HostScreen extends Screen {
     }
 
     @Override
-    public boolean isInGameUi() {
-        return true;
+    protected void renderMenuBackground(GuiGraphics guiGraphics) {
+        // Replaces vanilla's dark overlay so only Alumite's own panels tint the view. Something must still be drawn here:
+        // the game skips the blur when its stratum is empty, and Alumite's panels are drawn in a later pass.
+        guiGraphics.fill(0, 0, width, height, 0);
     }
 
     @Override
