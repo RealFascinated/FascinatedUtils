@@ -57,6 +57,8 @@ class ChatHistoryBytesTest {
 	 * starts with {@code THROW} makes decoding throw.
 	 */
 	private static final class TestChatLog implements ChatLog {
+		private int encodeCount;
+
 		/**
 		 * Unused by history.
 		 */
@@ -99,6 +101,7 @@ class ChatHistoryBytesTest {
 		 */
 		@Override
 		public Optional<String> encode(TextLine line) {
+			encodeCount++;
 			return Optional.of(line.plain());
 		}
 
@@ -267,6 +270,26 @@ class ChatHistoryBytesTest {
 		runInline.set(true);
 
 		Assertions.assertEquals(expectedFile("older", "newer"), Files.readString(historyFile(), StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * A message is encoded once when it is recorded, so a save does not encode the whole history again.
+	 *
+	 * @throws IOException if the test files cannot be read or written
+	 */
+	@Test
+	void savesDoNotEncodeAgain() throws IOException {
+		writeHistory("loaded\n");
+		TestChatLog chatLog = new TestChatLog();
+		ChatHistory history = new ChatHistory(temporaryDirectory, null, chatLog);
+		history.record(new TestLine("new"));
+		history.save();
+		history.save();
+
+		stopClient();
+
+		Assertions.assertEquals(1, chatLog.encodeCount);
+		Assertions.assertEquals(expectedFile("loaded", "new"), Files.readString(historyFile(), StandardCharsets.UTF_8));
 	}
 
 	/**

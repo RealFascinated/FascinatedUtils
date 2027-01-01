@@ -39,7 +39,7 @@ public class ChatHistory {
     private static final int FLUSH_INTERVAL_TICKS = 200;
     private static final Executor HISTORY_WRITER = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("Alumite-chat-history").daemon(true).factory());
 
-    private final List<TextLine> entries = new ArrayList<>();
+    private final List<SavedLine> entries = new ArrayList<>();
     private final List<String> unparsedLines = new ArrayList<>();
     private int lastConnectionGeneration;
     private boolean dirty;
@@ -79,7 +79,7 @@ public class ChatHistory {
      * @param message the message exactly as it was shown in chat
      */
     public void record(TextLine message) {
-        entries.add(message);
+        entries.add(encode(message));
         trim();
         dirty = true;
     }
@@ -94,7 +94,7 @@ public class ChatHistory {
             record(message);
             return;
         }
-        entries.set(entries.size() - 1, message);
+        entries.set(entries.size() - 1, encode(message));
         dirty = true;
     }
 
@@ -132,16 +132,23 @@ public class ChatHistory {
         if (moduleOptional.isEmpty() || !moduleOptional.get().isEnabled() || !moduleOptional.get().getSaveHistory().isEnabled() || entries.isEmpty()) {
             return;
         }
-        List<TextLine> snapshot = List.copyOf(entries);
+        List<SavedLine> snapshot = List.copyOf(entries);
         replaying = true;
         try {
-            for (TextLine entry : snapshot) {
-                chatLog.addDirect(entry);
+            for (SavedLine entry : snapshot) {
+                chatLog.addDirect(entry.line());
             }
             chatLog.addSessionMarker();
         } finally {
             replaying = false;
         }
+    }
+
+    /**
+     * Encodes a message once, when it arrives. Encoding the whole history at every save would stall a client tick.
+     */
+    private SavedLine encode(TextLine message) {
+        return new SavedLine(message, chatLog.encode(message).orElse(null));
     }
 
     private void trim() {
@@ -151,7 +158,7 @@ public class ChatHistory {
     }
 
     /**
-     * Snapshots the history on the calling thread, which the chat codec needs, and queues the disk write.
+     * Snapshots the history on the calling thread and queues the disk write.
      */
     void save() {
         if (overwriteBlocked) {
@@ -160,8 +167,10 @@ public class ChatHistory {
         dirty = false;
         ticksSinceFlush = 0;
         StringBuilder content = new StringBuilder();
-        for (TextLine entry : entries) {
-            chatLog.encode(entry).ifPresent(json -> content.append(json).append(System.lineSeparator()));
+        for (SavedLine entry : entries) {
+            if (entry.json() != null) {
+                content.append(entry.json()).append(System.lineSeparator());
+            }
         }
         for (String unparsedLine : unparsedLines) {
             content.append(unparsedLine).append(System.lineSeparator());
@@ -243,7 +252,7 @@ public class ChatHistory {
             return true;
         }
         try {
-            chatLog.decode(line).ifPresentOrElse(entries::add, () -> {
+            chatLog.decode(line).ifPresentOrElse(decoded -> entries.add(new SavedLine(decoded, line)), () -> {
                 unparsedLines.add(line);
                 log.warn("Skipping unreadable chat history line");
             });
@@ -267,5 +276,14 @@ public class ChatHistory {
             overwriteBlocked = true;
             log.warn("Chat history had unreadable content and could not be backed up; not overwriting it: {}", exception.toString());
         }
+    }
+
+    /**
+     * A message and the text it is saved as.
+     *
+     * @param line the message as shown in chat
+     * @param json the saved text, or null when the message cannot be saved
+     */
+    private record SavedLine(TextLine line, String json) {
     }
 }
