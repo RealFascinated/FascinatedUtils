@@ -15,7 +15,6 @@ import java.util.function.Supplier;
  */
 public class ParagraphNode extends PositionedNode<ParagraphNode> {
     private final Supplier<String> textSupplier;
-    private Integer colorOverrideArgb;
     private Function<UiTheme, Integer> colorResolver;
     private boolean bold;
     private int maxLines = Integer.MAX_VALUE;
@@ -27,7 +26,6 @@ public class ParagraphNode extends PositionedNode<ParagraphNode> {
 
     public ParagraphNode setColorResolver(Function<UiTheme, Integer> colorResolver) {
         this.colorResolver = colorResolver;
-        this.colorOverrideArgb = null;
         return this;
     }
 
@@ -78,9 +76,7 @@ public class ParagraphNode extends PositionedNode<ParagraphNode> {
 
     @Override
     protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
-        int textColor = colorResolver != null ? colorResolver.apply(renderFrame.theme())
-                : colorOverrideArgb != null ? colorOverrideArgb
-                : renderFrame.theme().textPrimary();
+        int textColor = colorResolver != null ? colorResolver.apply(renderFrame.theme()) : renderFrame.theme().textPrimary();
         int lineStep = renderFrame.fontHeight() + lineGap;
         List<String> lines = lines(renderFrame, bounds().width());
         for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {

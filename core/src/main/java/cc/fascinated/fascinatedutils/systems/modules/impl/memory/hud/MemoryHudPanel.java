@@ -20,7 +20,6 @@ public class MemoryHudPanel extends MiniMessageHudPanel {
 
     @Override
     protected List<String> computeMiniMessageLines(float deltaSeconds, boolean editorMode) {
-        MemoryWidget memoryWidget = (MemoryWidget) hudHostModule();
         MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
         MemoryUsage heapUsage = memoryBean.getHeapMemoryUsage();
         long usedBytes = heapUsage.getUsed();
@@ -31,7 +30,7 @@ public class MemoryHudPanel extends MiniMessageHudPanel {
 
         long percent = (usedBytes * 100L) / maxBytes;
         String hexColor = Colors.rgbHex(Colors.getGoodBadColor((float) percent / 100, true));
-        MemoryWidget.Format fmt = memoryWidget.memoryFormatSetting().getValue();
+        MemoryWidget.Format fmt = ((MemoryWidget) hudHostModule()).getMemoryFormat().getValue();
         return switch (fmt) {
             case FULL -> {
                 ByteUtils.ScaledByteComparison heap = ByteUtils.scaledByteComparison(2, usedBytes, maxBytes);

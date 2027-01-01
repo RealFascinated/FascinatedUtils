@@ -4,8 +4,6 @@ import cc.fascinated.fascinatedutils.systems.hud.panel.HudPanel;
 
 import cc.fascinated.fascinatedutils.systems.hud.ModuleHudState;
 
-import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
-
 import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 
@@ -90,8 +88,7 @@ public class HudPanelMerger {
     }
 
     private boolean canMerge(HudPanel panel) {
-        HudHostModule host = panel.hudHostModule();
-        return host.drawsPanelChrome();
+        return panel.hudHostModule().drawsPanelChrome();
     }
 
     /**

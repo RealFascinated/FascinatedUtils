@@ -91,18 +91,17 @@ public class CardNode extends PositionedNode<CardNode> {
         int posY = bounds().positionY();
         int width = bounds().width();
         int height = bounds().height();
-        int cornerRadius = CORNER_RADIUS;
 
         int fill = fillResolver != null ? fillResolver.applyAsInt(theme) : 0;
         int border = borderResolver != null ? borderResolver.applyAsInt(theme) : 0;
 
         if (headerNode == null && footerNode == null) {
-            RectNode.drawBox(renderFrame, posX, posY, width, height, cornerRadius, fill, border, borderThickness);
+            RectNode.drawBox(renderFrame, posX, posY, width, height, CORNER_RADIUS, fill, border, borderThickness);
             return;
         }
 
         if (fill != 0) {
-            renderFrame.drawRoundedRect(posX, posY, width, height, cornerRadius, fill);
+            renderFrame.drawRoundedRect(posX, posY, width, height, CORNER_RADIUS, fill);
         }
 
         int accentFill = theme.panelHeaderFill();
@@ -111,7 +110,7 @@ public class CardNode extends PositionedNode<CardNode> {
 
         if (headerNode != null) {
             if (accentFill != 0) {
-                renderFrame.fillRoundedRect(posX, posY, width, HEADER_HEIGHT, cornerRadius, accentFill, RectCornerRoundMask.TOP);
+                renderFrame.fillRoundedRect(posX, posY, width, HEADER_HEIGHT, CORNER_RADIUS, accentFill, RectCornerRoundMask.TOP);
             }
             if (divider != 0) {
                 renderFrame.drawRect(posX, posY + HEADER_HEIGHT, width, sepThickness, divider);
@@ -120,7 +119,7 @@ public class CardNode extends PositionedNode<CardNode> {
 
         if (footerNode != null) {
             if (accentFill != 0) {
-                renderFrame.fillRoundedRect(posX, posY + height - FOOTER_HEIGHT, width, FOOTER_HEIGHT, cornerRadius, accentFill, RectCornerRoundMask.BOTTOM);
+                renderFrame.fillRoundedRect(posX, posY + height - FOOTER_HEIGHT, width, FOOTER_HEIGHT, CORNER_RADIUS, accentFill, RectCornerRoundMask.BOTTOM);
             }
             if (divider != 0) {
                 renderFrame.drawRect(posX, posY + height - FOOTER_HEIGHT, width, sepThickness, divider);
@@ -128,7 +127,7 @@ public class CardNode extends PositionedNode<CardNode> {
         }
 
         if (border != 0) {
-            renderFrame.drawRoundedRectFrame(posX, posY, width, height, cornerRadius, border, 0, borderThickness);
+            renderFrame.drawRoundedRectFrame(posX, posY, width, height, CORNER_RADIUS, border, 0, borderThickness);
         }
     }
 

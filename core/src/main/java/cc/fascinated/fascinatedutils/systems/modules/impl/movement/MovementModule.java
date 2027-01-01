@@ -63,7 +63,13 @@ public class MovementModule extends HudHostModule {
         return 0f;
     }
 
-    private List<String> resolveMovementLines(boolean editorMode) {
+    /**
+     * HUD text lines for the movement widget, or {@code null} when nothing should show in-game.
+     *
+     * @param editorMode layout editor preview
+     * @return formatted lines, or {@code null}
+     */
+    public List<String> resolveMovementHudLines(boolean editorMode) {
         if (!playerView.present()) {
             return editorMode ? List.of("<grey>Movement</grey>") : null;
         }
@@ -110,15 +116,5 @@ public class MovementModule extends HudHostModule {
             return Integer.toString((int) multiplier);
         }
         return String.format(Locale.ENGLISH, "%.1f", multiplier);
-    }
-
-    /**
-     * HUD text lines for the movement widget, or {@code null} when nothing should show in-game.
-     *
-     * @param editorMode layout editor preview
-     * @return formatted lines, or {@code null}
-     */
-    public List<String> resolveMovementHudLines(boolean editorMode) {
-        return resolveMovementLines(editorMode);
     }
 }

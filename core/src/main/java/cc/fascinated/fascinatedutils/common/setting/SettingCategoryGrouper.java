@@ -47,8 +47,7 @@ public final class SettingCategoryGrouper {
         }
         List<SettingCategory> out = new ArrayList<>(byKey.size());
         for (Map.Entry<String, List<Setting<?>>> entry : byKey.entrySet()) {
-            List<Setting<?>> sectionSettings = entry.getValue();
-            out.add(new SettingCategory(entry.getKey(), List.copyOf(sectionSettings)));
+            out.add(new SettingCategory(entry.getKey(), List.copyOf(entry.getValue())));
         }
         return Collections.unmodifiableList(out);
     }

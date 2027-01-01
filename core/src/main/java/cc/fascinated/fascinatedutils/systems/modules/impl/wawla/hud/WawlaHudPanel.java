@@ -91,8 +91,7 @@ public class WawlaHudPanel extends HudPanel {
 
     @Override
     protected void hashInputs(HudInputSignature signature) {
-        Target target = lastCrosshairTarget;
-        if (!fadeAnim.isVisible() || target == null) {
+        if (!fadeAnim.isVisible() || lastCrosshairTarget == null) {
             signature.add(false);
             return;
         }

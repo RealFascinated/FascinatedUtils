@@ -33,11 +33,6 @@ public class Waypoint implements GsonSerializable<Waypoint> {
     private boolean showDistance;
     private SettingColor color;
 
-    public static Waypoint create(UUID id, WaypointType type, String name, String worldKey, double x, double y, double z, String dimension,
-                                  boolean visible, boolean showBeam, boolean showDistance, SettingColor color) {
-        return new Waypoint(id, type, name, worldKey, x, y, z, dimension, visible, showBeam, showDistance, color);
-    }
-
     public static Waypoint defaults() {
         return new Waypoint(null, WaypointType.NORMAL, "", "", 0, 0, 0, "minecraft:overworld", true, true,
                 true, new SettingColor(255, 255, 255, 255));

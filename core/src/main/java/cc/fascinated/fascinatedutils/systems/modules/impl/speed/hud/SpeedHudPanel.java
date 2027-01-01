@@ -1,7 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.speed.hud;
 
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
-import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
 import cc.fascinated.fascinatedutils.systems.modules.impl.speed.SpeedWidget;
@@ -27,12 +26,10 @@ public class SpeedHudPanel extends MiniMessageHudPanel {
         }
         List<String> lines = new ArrayList<>();
         lines.add(String.format(Locale.ENGLISH, "%.2f %s", currentSpeed, hudText("unit")));
-        BooleanSetting showPeak = speedWidget.getShowPeak();
-        if (showPeak.isEnabled() && speedWidget.getBufferCount() > 0) {
+        if (speedWidget.getShowPeak().isEnabled() && speedWidget.getBufferCount() > 0) {
             lines.add(String.format(Locale.ENGLISH, "<grey>%s</grey> %.2f", hudText("peak"), speedWidget.sampledPeakSpeed()));
         }
-        BooleanSetting showAverage = speedWidget.getShowAverage();
-        if (showAverage.isEnabled() && speedWidget.getBufferCount() > 0) {
+        if (speedWidget.getShowAverage().isEnabled() && speedWidget.getBufferCount() > 0) {
             lines.add(String.format(Locale.ENGLISH, "<grey>%s</grey> %.2f", hudText("average"), speedWidget.sampledAverageSpeed()));
         }
         return lines;
