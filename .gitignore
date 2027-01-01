@@ -5,6 +5,7 @@ out/
 temp-build.gradle
 
 # Loom / Minecraft dev
+/run/
 /versions/*/run/
 
 # Eclipse
