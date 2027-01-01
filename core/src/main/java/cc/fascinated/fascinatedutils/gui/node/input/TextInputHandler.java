@@ -128,22 +128,28 @@ public class TextInputHandler {
     }
 
     public boolean undo() {
-        inTypingRun = false;
-        if (undoStack.isEmpty()) {
-            return false;
-        }
-        redoStack.push(new TextSnapshot(buffer.toString(), caretIndex));
-        applySnapshot(undoStack.pop());
-        return true;
+        return restoreSnapshot(undoStack, redoStack);
     }
 
     public boolean redo() {
+        return restoreSnapshot(redoStack, undoStack);
+    }
+
+    /**
+     * Moves the newest snapshot from one history stack to the other and applies it, keeping the current text on the
+     * target stack so the move can be reversed.
+     *
+     * @param source the stack the snapshot is popped from
+     * @param target the stack that receives the current text
+     * @return false when the source stack is empty
+     */
+    private boolean restoreSnapshot(ArrayDeque<TextSnapshot> source, ArrayDeque<TextSnapshot> target) {
         inTypingRun = false;
-        if (redoStack.isEmpty()) {
+        if (source.isEmpty()) {
             return false;
         }
-        undoStack.push(new TextSnapshot(buffer.toString(), caretIndex));
-        applySnapshot(redoStack.pop());
+        target.push(new TextSnapshot(buffer.toString(), caretIndex));
+        applySnapshot(source.pop());
         return true;
     }
 

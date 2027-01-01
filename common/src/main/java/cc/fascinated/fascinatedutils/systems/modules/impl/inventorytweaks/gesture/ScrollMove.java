@@ -31,16 +31,13 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
         boolean push = ticks < 0;
         int count = Math.abs(ticks);
         for (int i = 0; i < count; i++) {
+            if (!hoveredSlot.hasItem()) {
+                break;
+            }
             if (push) {
-                if (!hoveredSlot.hasItem()) {
-                    break;
-                }
                 moveOne(hoveredSlot, true, menu, actions);
             }
             else {
-                if (!hoveredSlot.hasItem()) {
-                    break;
-                }
                 boolean hoveredInPlayerInv = hoveredSlot.container == Minecraft.getInstance().player.getInventory();
                 Slot source = findMatchingSource(!hoveredInPlayerInv, hoveredSlot.getItem(), menu);
                 if (source == null) {
@@ -78,8 +75,7 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
     private Slot findTarget(boolean inPlayerInv, ItemStack item, AbstractContainerMenu menu) {
         Slot emptyFallback = null;
         for (Slot slot : menu.slots) {
-            boolean slotInPlayerInv = slot.container == Minecraft.getInstance().player.getInventory();
-            if (slotInPlayerInv != inPlayerInv) {
+            if (isInPlayerInventory(slot) != inPlayerInv) {
                 continue;
             }
             if (slot.hasItem()) {
@@ -97,8 +93,7 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
 
     private Slot findMatchingSource(boolean inPlayerInv, ItemStack filter, AbstractContainerMenu menu) {
         for (Slot slot : menu.slots) {
-            boolean slotInPlayerInv = slot.container == Minecraft.getInstance().player.getInventory();
-            if (slotInPlayerInv != inPlayerInv) {
+            if (isInPlayerInventory(slot) != inPlayerInv) {
                 continue;
             }
             if (slot.hasItem() && ItemStack.isSameItemSameComponents(slot.getItem(), filter)) {
@@ -106,5 +101,15 @@ public class ScrollMove extends Feature<InventoryTweaksModule> {
             }
         }
         return null;
+    }
+
+    /**
+     * Tells whether a slot belongs to the player's own inventory rather than the open container.
+     *
+     * @param slot the slot to test
+     * @return true when the slot is in the player's inventory
+     */
+    private static boolean isInPlayerInventory(Slot slot) {
+        return slot.container == Minecraft.getInstance().player.getInventory();
     }
 }

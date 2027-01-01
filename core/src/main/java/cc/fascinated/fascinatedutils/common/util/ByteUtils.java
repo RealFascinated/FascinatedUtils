@@ -15,9 +15,8 @@ public class ByteUtils {
      * Formats a byte count with a binary unit (B, KB, â€¦).
      */
     public static String formatBytes(long bytes, int precision) {
-        int unitIndex = unitIndex(bytes);
-        int digits = precision < 0 ? 2 : Math.min(precision, 15);
-        return formatAmount(bytes, unitIndex, digits) + " " + UNITS[unitIndex];
+        ScaledByteComparison comparison = scaledByteComparison(precision, bytes);
+        return comparison.amounts().get(0) + " " + comparison.unit();
     }
 
     /**

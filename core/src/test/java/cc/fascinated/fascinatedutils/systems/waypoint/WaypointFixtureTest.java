@@ -6,9 +6,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.Objects;
-import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
-import cc.fascinated.fascinatedutils.platform.client.session.WorldIdentity;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,62 +19,6 @@ import org.junit.jupiter.api.io.TempDir;
 class WaypointFixtureTest {
 	@TempDir
 	Path temporaryDirectory;
-
-	/** Neutral client state; loading and saving the file never read it. */
-	static final ClientView NEUTRAL_CLIENT_VIEW = new ClientView() {
-		@Override
-		public boolean inWorld() {
-			return false;
-		}
-
-		@Override
-		public boolean isSingleplayer() {
-			return false;
-		}
-
-		@Override
-		public boolean isPaused() {
-			return false;
-		}
-
-		@Override
-		public boolean screenOpen() {
-			return false;
-		}
-
-		@Override
-		public int pingMillis() {
-			return 0;
-		}
-
-		@Override
-		public String serverBrand() {
-			return "";
-		}
-
-		@Override
-		public int connectionGeneration() {
-			return 0;
-		}
-	};
-
-	/** Neutral world identity; loading and saving the file never read it. */
-	static final WorldIdentity NEUTRAL_WORLD_IDENTITY = new WorldIdentity() {
-		@Override
-		public String worldKey() {
-			return "";
-		}
-
-		@Override
-		public int sessionGeneration() {
-			return 0;
-		}
-
-		@Override
-		public String legacySingleplayerKey() {
-			return "";
-		}
-	};
 
 	/**
 	 * Reads a JSON file into a tree so two files can be compared without regard to whitespace or key order.
@@ -99,7 +42,7 @@ class WaypointFixtureTest {
 		Path waypointsFile = temporaryDirectory.resolve("waypoints.json");
 		Files.copy(fixtureFile, waypointsFile);
 
-		WaypointRepository repository = new WaypointRepository(waypointsFile, NEUTRAL_CLIENT_VIEW, NEUTRAL_WORLD_IDENTITY);
+		WaypointRepository repository = new WaypointRepository(waypointsFile, WaypointRepositoryBytesTest.clientView(Map.of()), WaypointRepositoryBytesTest.worldIdentity(Map.of()));
 		repository.save();
 
 		Assertions.assertEquals(readJson(fixtureFile), readJson(waypointsFile));
@@ -116,7 +59,7 @@ class WaypointFixtureTest {
 		String corruptContent = "[{\"id\": ";
 		Files.writeString(waypointsFile, corruptContent, StandardCharsets.UTF_8);
 
-		WaypointRepository repository = new WaypointRepository(waypointsFile, NEUTRAL_CLIENT_VIEW, NEUTRAL_WORLD_IDENTITY);
+		WaypointRepository repository = new WaypointRepository(waypointsFile, WaypointRepositoryBytesTest.clientView(Map.of()), WaypointRepositoryBytesTest.worldIdentity(Map.of()));
 
 		Assertions.assertFalse(Files.exists(waypointsFile));
 		Assertions.assertEquals(corruptContent, Files.readString(temporaryDirectory.resolve("waypoints.json.corrupt"), StandardCharsets.UTF_8));

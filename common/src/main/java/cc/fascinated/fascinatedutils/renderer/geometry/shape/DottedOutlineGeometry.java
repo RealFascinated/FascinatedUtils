@@ -42,11 +42,6 @@ public abstract class DottedOutlineGeometry {
     }
 
     private void addDot(VertexConsumer buffer, int dotX, int dotY) {
-        int dotRight = dotX + dotSize;
-        int dotBottom = dotY + dotSize;
-        buffer.addVertexWith2DPose(pose, dotX, dotY).setColor(color);
-        buffer.addVertexWith2DPose(pose, dotX, dotBottom).setColor(color);
-        buffer.addVertexWith2DPose(pose, dotRight, dotBottom).setColor(color);
-        buffer.addVertexWith2DPose(pose, dotRight, dotY).setColor(color);
+        ShapeQuads.addQuad(pose, buffer, color, dotX, dotY, dotX + dotSize, dotY + dotSize);
     }
 }

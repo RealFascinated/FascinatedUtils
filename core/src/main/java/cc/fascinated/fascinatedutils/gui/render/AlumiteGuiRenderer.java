@@ -199,20 +199,13 @@ public class AlumiteGuiRenderer {
     }
 
     /**
-     * Translates everything drawn until {@link #popTranslate}.
+     * Translates everything drawn until {@link #popTransform}.
      *
      * @param offsetX x offset in current units
      * @param offsetY y offset in current units
      */
     public void pushTranslate(float offsetX, float offsetY) {
         pushTransform(offsetX, offsetY, 1f, 1f);
-    }
-
-    /**
-     * Ends the most recent {@link #pushTranslate}.
-     */
-    public void popTranslate() {
-        popPose();
     }
 
     public void drawRect(float positionX, float positionY, float width, float height, int argbColor) {

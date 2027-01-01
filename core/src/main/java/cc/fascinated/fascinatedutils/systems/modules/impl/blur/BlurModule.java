@@ -78,6 +78,15 @@ public class BlurModule extends Module {
         }
     }
 
+    /**
+     * Returns the blur radius for the current frame: the strength setting scaled by the fade-in progress.
+     *
+     * @return the blur radius in blur units, zero while no blur is fading in
+     */
+    public float currentRadius() {
+        return blurStrength.getValue().floatValue() * progress;
+    }
+
     @Override
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);

@@ -1,7 +1,10 @@
 package cc.fascinated.fascinatedutils.renderer.geometry;
 
+import cc.fascinated.fascinatedutils.renderer.state.GuiBounds;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.joml.Matrix3x2fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Writes a run of glyphs stored as position and UV edges, eight floats per glyph.
@@ -18,6 +21,30 @@ public abstract class GlyphRunGeometry {
         this.glyphs = glyphs;
         this.glyphCount = glyphCount;
         this.color = color;
+    }
+
+    /**
+     * Computes the screen-space bounds of every glyph in this run.
+     *
+     * @param scissorArea the active scissor in screen space, or null
+     * @return the bounds of the run, or null when it holds no glyphs
+     */
+    protected final @Nullable ScreenRectangle computeBounds(@Nullable ScreenRectangle scissorArea) {
+        if (glyphCount == 0) {
+            return null;
+        }
+        float minX = Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        float maxY = -Float.MAX_VALUE;
+        for (int glyph = 0; glyph < glyphCount; glyph++) {
+            int base = glyph * FLOATS_PER_GLYPH;
+            minX = Math.min(minX, glyphs[base]);
+            minY = Math.min(minY, glyphs[base + 1]);
+            maxX = Math.max(maxX, glyphs[base + 2]);
+            maxY = Math.max(maxY, glyphs[base + 3]);
+        }
+        return GuiBounds.of(pose, minX, minY, maxX, maxY, scissorArea);
     }
 
     /**

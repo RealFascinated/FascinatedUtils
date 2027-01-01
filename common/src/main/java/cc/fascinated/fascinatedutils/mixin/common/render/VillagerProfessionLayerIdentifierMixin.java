@@ -21,11 +21,7 @@ public class VillagerProfessionLayerIdentifierMixin {
 
     @Inject(method = "getIdentifier(Ljava/lang/String;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier;", at = @At("HEAD"), cancellable = true)
     private void alumite$reuseIdentifier(String type, Identifier key, CallbackInfoReturnable<Identifier> info) {
-        Map<Identifier, Identifier> cachedByIdentifier = this.alumite$identifiers.get(type);
-        if (cachedByIdentifier == null) {
-            cachedByIdentifier = new HashMap<>();
-            this.alumite$identifiers.put(type, cachedByIdentifier);
-        }
+        Map<Identifier, Identifier> cachedByIdentifier = this.alumite$identifiers.computeIfAbsent(type, cachedType -> new HashMap<>());
 
         Identifier cached = cachedByIdentifier.get(key);
         if (cached != null) {
@@ -35,11 +31,7 @@ public class VillagerProfessionLayerIdentifierMixin {
 
     @Inject(method = "getIdentifier(Ljava/lang/String;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier;", at = @At("RETURN"))
     private void alumite$rememberIdentifier(String type, Identifier key, CallbackInfoReturnable<Identifier> info) {
-        Map<Identifier, Identifier> cachedByIdentifier = this.alumite$identifiers.get(type);
-        if (cachedByIdentifier == null) {
-            cachedByIdentifier = new HashMap<>();
-            this.alumite$identifiers.put(type, cachedByIdentifier);
-        }
+        Map<Identifier, Identifier> cachedByIdentifier = this.alumite$identifiers.computeIfAbsent(type, cachedType -> new HashMap<>());
 
         cachedByIdentifier.put(key, info.getReturnValue());
     }

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,31 +36,15 @@ class WaypointUnknownDataTest {
 		String knownEntry = "{\"id\": \"" + KNOWN_ID + "\", \"type\": \"NORMAL\", \"name\": \"known\", \"world_key\": \"server\", \"x\": 1, \"y\": 2, \"z\": 3, \"dimension\": \"minecraft:overworld\", \"visible\": true, \"future_field\": {\"k\": 5}, \"color\": {\"r\": 1, \"g\": 2, \"b\": 3, \"a\": 4, \"rainbow\": false}}";
 		Files.writeString(waypointsFile, "[" + futureTypeEntry + ", " + knownEntry + "]", StandardCharsets.UTF_8);
 
-		WaypointRepository repository = new WaypointRepository(waypointsFile, WaypointFixtureTest.NEUTRAL_CLIENT_VIEW, WaypointFixtureTest.NEUTRAL_WORLD_IDENTITY);
+		WaypointRepository repository = new WaypointRepository(waypointsFile, WaypointRepositoryBytesTest.clientView(Map.of()), WaypointRepositoryBytesTest.worldIdentity(Map.of()));
 		repository.save();
 
 		JsonArray saved = JsonParser.parseString(Files.readString(waypointsFile, StandardCharsets.UTF_8)).getAsJsonArray();
-		Assertions.assertTrue(containsEntry(saved, JsonParser.parseString(futureTypeEntry)));
+		Assertions.assertTrue(saved.contains(JsonParser.parseString(futureTypeEntry)));
 		JsonObject savedKnown = findById(saved, KNOWN_ID);
 		Assertions.assertNotNull(savedKnown);
 		Assertions.assertEquals(JsonParser.parseString("{\"k\": 5}"), savedKnown.get("future_field"));
 		Assertions.assertEquals("known", savedKnown.get("name").getAsString());
-	}
-
-	/**
-	 * Checks whether an array holds an element equal to the expected one.
-	 *
-	 * @param array    the array to search
-	 * @param expected the element to look for
-	 * @return true when an equal element exists
-	 */
-	private static boolean containsEntry(JsonArray array, JsonElement expected) {
-		for (JsonElement element : array) {
-			if (element.equals(expected)) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/**

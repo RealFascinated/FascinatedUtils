@@ -40,11 +40,7 @@ public class SettingColor {
     }
 
     public SettingColor(SettingColor other) {
-        this.red = other.red;
-        this.green = other.green;
-        this.blue = other.blue;
-        this.alpha = other.alpha;
-        this.rainbow = other.rainbow;
+        set(other);
     }
 
     /**

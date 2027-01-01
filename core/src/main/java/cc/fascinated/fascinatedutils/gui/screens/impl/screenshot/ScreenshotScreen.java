@@ -4,7 +4,7 @@ import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.NumberUtils;
-import cc.fascinated.fascinatedutils.gui.components.CloseButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
@@ -66,7 +66,7 @@ public class ScreenshotScreen extends UiScreen {
                                     .setLabel(translator.translate("alumite.screenshot.screen.open_folder"))
                                     .setLeftIcon(ModUiTextures.IMAGE.texture())
                                     .setOnPress(context.openScreenshotFolder()));
-                            header.addChild(new CloseButton(translator, () -> screens.close(this)));
+                            header.addChild(new IconGhostButton(translator, ModUiTextures.CLOSE, "alumite.common.close", () -> screens.close(this)));
                         })
                 .full()
                 .setContents(contents -> {

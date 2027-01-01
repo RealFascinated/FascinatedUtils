@@ -32,19 +32,12 @@ public abstract class FrameGeometry {
      */
     public void buildVertices(VertexConsumer buffer) {
         if (right - left <= 2 * thickness || bottom - top <= 2 * thickness) {
-            addQuad(buffer, left, top, right, bottom);
+            ShapeQuads.addQuad(pose, buffer, color, left, top, right, bottom);
             return;
         }
-        addQuad(buffer, left, top, right, top + thickness);
-        addQuad(buffer, left, bottom - thickness, right, bottom);
-        addQuad(buffer, left, top + thickness, left + thickness, bottom - thickness);
-        addQuad(buffer, right - thickness, top + thickness, right, bottom - thickness);
-    }
-
-    private void addQuad(VertexConsumer buffer, float quadLeft, float quadTop, float quadRight, float quadBottom) {
-        buffer.addVertexWith2DPose(pose, quadLeft, quadTop).setColor(color);
-        buffer.addVertexWith2DPose(pose, quadLeft, quadBottom).setColor(color);
-        buffer.addVertexWith2DPose(pose, quadRight, quadBottom).setColor(color);
-        buffer.addVertexWith2DPose(pose, quadRight, quadTop).setColor(color);
+        ShapeQuads.addQuad(pose, buffer, color, left, top, right, top + thickness);
+        ShapeQuads.addQuad(pose, buffer, color, left, bottom - thickness, right, bottom);
+        ShapeQuads.addQuad(pose, buffer, color, left, top + thickness, left + thickness, bottom - thickness);
+        ShapeQuads.addQuad(pose, buffer, color, right - thickness, top + thickness, right, bottom - thickness);
     }
 }

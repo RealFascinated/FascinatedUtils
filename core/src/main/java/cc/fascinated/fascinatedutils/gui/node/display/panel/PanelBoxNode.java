@@ -75,7 +75,7 @@ public class PanelBoxNode extends PositionedNode<PanelBoxNode> {
             if (dottedOutline && boxWidth >= DOTTED_OUTLINE_DOT_SIZE && boxHeight >= DOTTED_OUTLINE_DOT_SIZE) {
                 renderFrame.pushTranslate(boxX, boxY);
                 renderFrame.drawDottedOutline(boxWidth, boxHeight, DOTTED_OUTLINE_DOT_SIZE, DOTTED_OUTLINE_STEP, DOTTED_OUTLINE_ARGB);
-                renderFrame.popTranslate();
+                renderFrame.popTransform();
             }
             return;
         }

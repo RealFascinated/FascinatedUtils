@@ -249,9 +249,13 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
         onApply.accept(editingColor.copy());
     }
 
-    private class SvAreaNode extends PositionedNode<SvAreaNode> {
-
-        private static final int CROSSHAIR_RADIUS = 4;
+    /**
+     * A node that takes the pointer as a drag surface: a left press starts the drag and the pointer keeps updating the
+     * color while it is held.
+     *
+     * @param <T> the concrete node type
+     */
+    private abstract class DraggableAreaNode<T extends DraggableAreaNode<T>> extends PositionedNode<T> {
 
         @Override
         public boolean hitTarget() {
@@ -276,6 +280,19 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
             return true;
         }
 
+        /**
+         * Applies the pointer position to the color this node edits.
+         *
+         * @param pointerX the pointer x position in screen units
+         * @param pointerY the pointer y position in screen units
+         */
+        protected abstract void updateFromPointer(float pointerX, float pointerY);
+    }
+
+    private class SvAreaNode extends DraggableAreaNode<SvAreaNode> {
+
+        private static final int CROSSHAIR_RADIUS = 4;
+
         @Override
         protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
             int positionX = bounds().positionX();
@@ -298,39 +315,17 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
                     CROSSHAIR_RADIUS * 2 - 2, CROSSHAIR_RADIUS * 2 - 2, CROSSHAIR_RADIUS - 1, renderFrame.theme().crosshairInner());
         }
 
-        private void updateFromPointer(float pointerX, float pointerY) {
+        @Override
+        protected void updateFromPointer(float pointerX, float pointerY) {
             saturation = Math.clamp((pointerX - bounds().positionX()) / Math.max(1, bounds().width() - 1), 0f, 1f);
             value = 1f - Math.clamp((pointerY - bounds().positionY()) / Math.max(1, bounds().height() - 1), 0f, 1f);
             syncColor();
         }
     }
 
-    private class HueBarNode extends PositionedNode<HueBarNode> {
+    private class HueBarNode extends DraggableAreaNode<HueBarNode> {
 
         private static final int MARKER_HALF_WIDTH = 2;
-
-        @Override
-        public boolean hitTarget() {
-            return true;
-        }
-
-        @Override
-        public boolean onPointerPress(UiEvent.PointerPress event) {
-            if (event.button() != PointerButton.LEFT) {
-                return false;
-            }
-            updateFromPointer(event.pointerX());
-            return true;
-        }
-
-        @Override
-        public boolean onPointerMove(float pointerX, float pointerY) {
-            if (!isPressed()) {
-                return false;
-            }
-            updateFromPointer(pointerX);
-            return true;
-        }
 
         @Override
         protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
@@ -349,7 +344,8 @@ public class ColorPickerPopupNode extends PopupNode<ColorPickerPopupNode> {
             renderFrame.drawRect(markerX - MARKER_HALF_WIDTH + 1, positionY, MARKER_HALF_WIDTH * 2 - 2, height, renderFrame.theme().crosshairInner());
         }
 
-        private void updateFromPointer(float pointerX) {
+        @Override
+        protected void updateFromPointer(float pointerX, float pointerY) {
             hue = Math.clamp((pointerX - bounds().positionX()) / Math.max(1, bounds().width() - 1), 0f, 1f) * DEGREES;
             syncColor();
         }

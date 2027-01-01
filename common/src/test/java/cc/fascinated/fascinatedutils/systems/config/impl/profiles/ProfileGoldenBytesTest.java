@@ -58,11 +58,12 @@ class ProfileGoldenBytesTest {
 	/**
 	 * Builds a repository over a fresh profiles directory in the test's temporary directory.
 	 *
+	 * @param temporaryDirectory the directory that holds the config file
 	 * @param profilesDirectory the directory that holds profile files
 	 * @return the repository
 	 * @throws IOException if the config cannot be written
 	 */
-	private ProfileRepository createRepository(Path profilesDirectory) throws IOException {
+	static ProfileRepository createRepository(Path temporaryDirectory, Path profilesDirectory) throws IOException {
 		ConfigManager<FascinatedConfig> configManager = new ConfigManager<>(temporaryDirectory.resolve("config.json"), FascinatedConfig.class, FascinatedConfig::defaults, Constants.GSON);
 		configManager.load();
 		return new ProfileRepository(profilesDirectory, Constants.GSON, configManager);
@@ -131,7 +132,7 @@ class ProfileGoldenBytesTest {
 		List<Module> modules = ModuleRegistryHarness.registeredModules();
 		resetModulesToDefaults(modules);
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = createRepository(temporaryDirectory, profilesDirectory);
 		Profile profile = new Profile(PROFILE_ID, PROFILE_NAME, 1, new JsonObject());
 
 		repository.applyModuleStates(profile, modules);
@@ -154,7 +155,7 @@ class ProfileGoldenBytesTest {
 			module.setEnabled(!module.isUserEnabled());
 		}
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = createRepository(temporaryDirectory, profilesDirectory);
 		Profile profile = new Profile(PROFILE_ID, PROFILE_NAME, 1, new JsonObject());
 		profile.setSettings(repository.overlayModuleStates(new JsonObject(), modules));
 
@@ -171,7 +172,7 @@ class ProfileGoldenBytesTest {
 		List<Module> modules = ModuleRegistryHarness.registeredModules();
 		resetModulesToDefaults(modules);
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = createRepository(temporaryDirectory, profilesDirectory);
 		String golden = readGolden("profile_modules_nondefault.json");
 		Profile profile = Profile.defaults().deserialize(JsonParser.parseString(golden), Constants.GSON);
 
@@ -193,7 +194,7 @@ class ProfileGoldenBytesTest {
 	@Test
 	void missingNameVersionAndSettingsAreFilledWithDefaults() throws IOException {
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = createRepository(temporaryDirectory, profilesDirectory);
 		Profile profile = Profile.defaults().deserialize(JsonParser.parseString("{\"profile_id\": \"" + PROFILE_ID + "\"}"), Constants.GSON);
 
 		Assertions.assertEquals("Profile", profile.getProfileName());
@@ -215,7 +216,7 @@ class ProfileGoldenBytesTest {
 		Files.createDirectories(profilesDirectory);
 		Path brokenFile = profilesDirectory.resolve("broken.json");
 		Files.writeString(brokenFile, "{\"profile_name\": \"No id\", \"settings\": {}}", StandardCharsets.UTF_8);
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = createRepository(temporaryDirectory, profilesDirectory);
 
 		repository.refreshCache();
 
@@ -236,7 +237,7 @@ class ProfileGoldenBytesTest {
 		UUID activeId = UUID.randomUUID();
 		Path unreadableFile = profilesDirectory.resolve(activeId + ".json");
 		Files.createDirectories(unreadableFile);
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = createRepository(temporaryDirectory, profilesDirectory);
 		repository.setActiveProfileId(activeId);
 
 		repository.refreshCache();
@@ -257,7 +258,7 @@ class ProfileGoldenBytesTest {
 	 */
 	@Test
 	void caseOnlyRenameOfOwnNameIsAllowed() throws IOException {
-		ProfileRepository repository = createRepository(temporaryDirectory.resolve("profiles"));
+		ProfileRepository repository = createRepository(temporaryDirectory, temporaryDirectory.resolve("profiles"));
 		Profile alpha = repository.createProfile("Alpha");
 		repository.createProfile("Beta");
 
@@ -295,7 +296,7 @@ class ProfileGoldenBytesTest {
 		storedModule.getAsJsonObject("settings").add(colorSetting.getSettingKey(), JsonParser.parseString("{\"r\": \"red\", \"g\": 1, \"b\": 2, \"a\": 3, \"rainbow\": false}"));
 		Profile profile = Profile.defaults().deserialize(golden, Constants.GSON);
 		Path profilesDirectory = temporaryDirectory.resolve("profiles");
-		ProfileRepository repository = createRepository(profilesDirectory);
+		ProfileRepository repository = createRepository(temporaryDirectory, profilesDirectory);
 
 		repository.applyModuleStates(profile, modules);
 		JsonElement savedColour = repository.overlayModuleStates(new JsonObject(), modules)
@@ -318,7 +319,7 @@ class ProfileGoldenBytesTest {
 		String firstModuleKey = modules.getFirst().getModuleKey();
 		golden.getAsJsonObject("settings").getAsJsonObject(firstModuleKey).addProperty("lastUsed", "soon");
 		Profile profile = Profile.defaults().deserialize(golden, Constants.GSON);
-		ProfileRepository repository = createRepository(temporaryDirectory.resolve("profiles"));
+		ProfileRepository repository = createRepository(temporaryDirectory, temporaryDirectory.resolve("profiles"));
 
 		repository.applyModuleStates(profile, modules);
 		JsonObject saved = repository.overlayModuleStates(new JsonObject(), modules);

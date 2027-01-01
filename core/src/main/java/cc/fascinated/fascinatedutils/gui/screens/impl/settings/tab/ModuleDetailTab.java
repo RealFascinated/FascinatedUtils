@@ -6,7 +6,7 @@ import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.SettingsSta
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
-import cc.fascinated.fascinatedutils.gui.components.BackButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.InputHost;
 import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
@@ -52,7 +52,7 @@ public class ModuleDetailTab implements SettingsTab {
                 .setOnChange(search::set)
                 .setValue(search.get());
         searchInput.setNodeId(SEARCH_NODE_ID);
-        header.addChild(new BackButton(translator, () -> state.openModule().set(null))
+        header.addChild(new IconGhostButton(translator, ModUiTextures.BACK, "alumite.common.back", () -> state.openModule().set(null))
                 .size(SettingsLayout.CONTROL_HEIGHT, SettingsLayout.CONTROL_HEIGHT));
         header.addChild(new TextNode(module::getDisplayName).setBold(true).alignY(0.5f));
         SwitchNode enabledSwitch = new SwitchNode().setChecked(module.isEnabled());

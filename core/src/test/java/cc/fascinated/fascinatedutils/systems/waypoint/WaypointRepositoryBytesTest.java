@@ -4,11 +4,11 @@ import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.platform.client.session.WorldIdentity;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
+import cc.fascinated.fascinatedutils.testing.GoldenFiles;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -37,7 +37,7 @@ class WaypointRepositoryBytesTest {
 	 * @param answers the value to return for each method name
 	 * @return the client view
 	 */
-	private static ClientView clientView(Map<String, Object> answers) {
+	static ClientView clientView(Map<String, Object> answers) {
 		return (ClientView) Proxy.newProxyInstance(ClientView.class.getClassLoader(), new Class<?>[] {ClientView.class},
 				(proxy, method, arguments) -> answers.getOrDefault(method.getName(), zeroValueOf(method.getReturnType())));
 	}
@@ -48,7 +48,7 @@ class WaypointRepositoryBytesTest {
 	 * @param answers the value to return for each method name
 	 * @return the world identity
 	 */
-	private static WorldIdentity worldIdentity(Map<String, Object> answers) {
+	static WorldIdentity worldIdentity(Map<String, Object> answers) {
 		return (WorldIdentity) Proxy.newProxyInstance(WorldIdentity.class.getClassLoader(), new Class<?>[] {WorldIdentity.class},
 				(proxy, method, arguments) -> answers.getOrDefault(method.getName(), zeroValueOf(method.getReturnType())));
 	}
@@ -70,20 +70,6 @@ class WaypointRepositoryBytesTest {
 			return "";
 		}
 		return null;
-	}
-
-	/**
-	 * Reads a golden file from the test resources as text.
-	 *
-	 * @param name the file name below {@code fixtures/waypoints/}
-	 * @return the golden file content
-	 * @throws IOException if the resource cannot be read
-	 */
-	private static String readGolden(String name) throws IOException {
-		try (InputStream stream = WaypointRepositoryBytesTest.class.getClassLoader().getResourceAsStream("fixtures/waypoints/" + name)) {
-			Assertions.assertNotNull(stream, "missing golden " + name);
-			return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-		}
 	}
 
 	/**
@@ -118,13 +104,13 @@ class WaypointRepositoryBytesTest {
 	 */
 	@Test
 	void goldenFileRoundTripsByteForByte() throws IOException {
-		Path file = writeWaypointsFile(readGolden("waypoints_two.json"));
+		Path file = writeWaypointsFile(GoldenFiles.read("fixtures/waypoints/", "waypoints_two.json"));
 		WaypointRepository repository = serverRepository(file);
 
 		repository.save();
 
 		Assertions.assertEquals(2, repository.list().size());
-		Assertions.assertEquals(readGolden("waypoints_two.json"), Files.readString(file, StandardCharsets.UTF_8));
+		Assertions.assertEquals(GoldenFiles.read("fixtures/waypoints/", "waypoints_two.json"), Files.readString(file, StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -152,13 +138,13 @@ class WaypointRepositoryBytesTest {
 	 */
 	@Test
 	void deleteWritesRemainingEntriesOnly() throws IOException {
-		Path file = writeWaypointsFile(readGolden("waypoints_two.json"));
+		Path file = writeWaypointsFile(GoldenFiles.read("fixtures/waypoints/", "waypoints_two.json"));
 		WaypointRepository repository = serverRepository(file);
 
 		Assertions.assertTrue(repository.delete(SECOND_ID));
 		Assertions.assertFalse(repository.delete(SECOND_ID));
 
-		Assertions.assertEquals(readGolden("waypoints_one.json"), Files.readString(file, StandardCharsets.UTF_8));
+		Assertions.assertEquals(GoldenFiles.read("fixtures/waypoints/", "waypoints_one.json"), Files.readString(file, StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -223,12 +209,12 @@ class WaypointRepositoryBytesTest {
 		JsonObject badEntry = JsonParser.parseString("{\"id\": \"" + SECOND_ID + "\", \"type\": \"NORMAL\", \"world_key\": \"" + SERVER_KEY + "\"}").getAsJsonObject();
 		JsonArray storedWithBadFirst = new JsonArray();
 		storedWithBadFirst.add(badEntry);
-		JsonParser.parseString(readGolden("waypoints_two.json")).getAsJsonArray().forEach(storedWithBadFirst::add);
+		JsonParser.parseString(GoldenFiles.read("fixtures/waypoints/", "waypoints_two.json")).getAsJsonArray().forEach(storedWithBadFirst::add);
 		Path file = writeWaypointsFile(Constants.GSON.toJson(storedWithBadFirst));
 
 		serverRepository(file).save();
 
-		JsonArray expected = JsonParser.parseString(readGolden("waypoints_two.json")).getAsJsonArray();
+		JsonArray expected = JsonParser.parseString(GoldenFiles.read("fixtures/waypoints/", "waypoints_two.json")).getAsJsonArray();
 		expected.add(badEntry);
 		Assertions.assertEquals(Constants.GSON.toJson(expected), Files.readString(file, StandardCharsets.UTF_8));
 	}
@@ -241,7 +227,7 @@ class WaypointRepositoryBytesTest {
 	 */
 	@Test
 	void legacySingleplayerKeyIsMigratedOnFirstRead() throws IOException {
-		Path file = writeWaypointsFile(readGolden("waypoints_two.json").replace(SERVER_KEY, "sp:Old Name"));
+		Path file = writeWaypointsFile(GoldenFiles.read("fixtures/waypoints/", "waypoints_two.json").replace(SERVER_KEY, "sp:Old Name"));
 		WaypointRepository repository = new WaypointRepository(file, clientView(Map.of("isSingleplayer", true)),
 				worldIdentity(Map.of("worldKey", "sp:save_folder", "legacySingleplayerKey", "sp:Old Name")));
 
@@ -260,7 +246,7 @@ class WaypointRepositoryBytesTest {
 	 */
 	@Test
 	void legacyMigrationSkippedWhenNewKeyAlreadyHasWaypoints() throws IOException {
-		JsonArray stored = JsonParser.parseString(readGolden("waypoints_two.json")).getAsJsonArray();
+		JsonArray stored = JsonParser.parseString(GoldenFiles.read("fixtures/waypoints/", "waypoints_two.json")).getAsJsonArray();
 		stored.get(0).getAsJsonObject().addProperty("world_key", "sp:save_folder");
 		stored.get(1).getAsJsonObject().addProperty("world_key", "sp:Old Name");
 		Path file = writeWaypointsFile(Constants.GSON.toJson(stored));

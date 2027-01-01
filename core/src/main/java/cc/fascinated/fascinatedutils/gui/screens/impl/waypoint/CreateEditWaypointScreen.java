@@ -6,7 +6,7 @@ import cc.fascinated.fascinatedutils.platform.gui.asset.AssetId;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.color.Colors;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
-import cc.fascinated.fascinatedutils.gui.components.BackButton;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
@@ -156,7 +156,7 @@ public class CreateEditWaypointScreen extends UiScreen {
 
         CardNode card = new PanelCard()
                 .setTitleHeader(() -> translator.translate(type.getTitleKey()),
-                        header -> header.addChild(new BackButton(translator, this::returnToParent)))
+                        header -> header.addChild(new IconGhostButton(translator, ModUiTextures.BACK, "alumite.common.back", this::returnToParent)))
                 .width(WIDTH)
                 .height(HEIGHT)
                 .setContents(content -> {

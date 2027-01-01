@@ -124,9 +124,7 @@ class AlumiteAuthManager {
             try {
                 String retryId = retryIdFor(accountKey, refreshToken);
                 RefreshResponseDTO refreshResponse = withNetworkRetry(() -> alumite.refreshTokens(refreshToken, retryId));
-                session.set(new SessionState(accountKey, refreshResponse.accessToken(), refreshResponse.refreshToken()));
-                tokenStore.save(accountKey, refreshResponse.refreshToken(), refreshResponse.accessToken(), refreshResponse.accessExpiresAt());
-                scheduleTokenRefresh(refreshResponse.accessExpiresAt());
+                storeSession(accountKey, refreshResponse.accessToken(), refreshResponse.refreshToken(), refreshResponse.accessExpiresAt());
                 log.info("[Alumite] Session refreshed.");
                 return RefreshOutcome.REFRESHED;
             } catch (Exception exception) {
@@ -193,6 +191,20 @@ class AlumiteAuthManager {
         return clientError && statusCode != 408 && statusCode != 429;
     }
 
+    /**
+     * Keeps a newly issued session in memory, persists its refresh token and schedules the next refresh.
+     *
+     * @param accountKey the account the session belongs to
+     * @param accessToken the new access token
+     * @param refreshToken the new refresh token
+     * @param accessExpiresAt when the access token expires, as the API reported it
+     */
+    private void storeSession(String accountKey, String accessToken, String refreshToken, String accessExpiresAt) {
+        session.set(new SessionState(accountKey, accessToken, refreshToken));
+        tokenStore.save(accountKey, refreshToken, accessToken, accessExpiresAt);
+        scheduleTokenRefresh(accessExpiresAt);
+    }
+
     private void performFullLogin(String accountKey, String minecraftAccessToken) {
         if (minecraftAccessToken.length() < 16) {
             log.info("[Alumite] Skipping auth — offline/dev session detected.");
@@ -201,9 +213,7 @@ class AlumiteAuthManager {
         try {
             ChallengeResponseDTO challenge = withNetworkRetry(alumite::requestChallenge);
             VerifyResponseDTO result = withNetworkRetry(() -> alumite.verifyMinecraft(new VerifyRequestDTO(challenge.challengeId(), challenge.nonce(), minecraftAccessToken)));
-            session.set(new SessionState(accountKey, result.accessToken(), result.refreshToken()));
-            tokenStore.save(accountKey, result.refreshToken(), result.accessToken(), result.accessExpiresAt());
-            scheduleTokenRefresh(result.accessExpiresAt());
+            storeSession(accountKey, result.accessToken(), result.refreshToken(), result.accessExpiresAt());
             log.info("[Alumite] Authenticated as {}", alumite.getSelfUser().minecraftName());
         } catch (Exception exception) {
             log.warn("[Alumite] Login failed: {}", exception.getMessage());

@@ -3,12 +3,12 @@ package cc.fascinated.fascinatedutils.systems.config;
 import cc.fascinated.fascinatedutils.Constants;
 import cc.fascinated.fascinatedutils.systems.config.impl.config.FascinatedConfig;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
+import cc.fascinated.fascinatedutils.testing.GoldenFiles;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,20 +63,6 @@ class ConfigManagerBytesTest {
 	}
 
 	/**
-	 * Reads a golden file from the test resources as text.
-	 *
-	 * @param name the file name below {@code fixtures/config/}
-	 * @return the golden file content
-	 * @throws IOException if the resource cannot be read
-	 */
-	private static String readGolden(String name) throws IOException {
-		try (InputStream stream = ConfigManagerBytesTest.class.getClassLoader().getResourceAsStream("fixtures/config/" + name)) {
-			Assertions.assertNotNull(stream, "missing golden " + name);
-			return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-		}
-	}
-
-	/**
 	 * Builds a manager for the root config at the given path.
 	 *
 	 * @param configPath the config file path
@@ -97,7 +83,7 @@ class ConfigManagerBytesTest {
 
 		fascinatedManager(configPath).load();
 
-		Assertions.assertEquals(readGolden("config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
+		Assertions.assertEquals(GoldenFiles.read("fixtures/config/", "config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -119,7 +105,7 @@ class ConfigManagerBytesTest {
 		reloaded.load();
 		reloaded.save();
 
-		Assertions.assertEquals(readGolden("config_saved.json"), savedText);
+		Assertions.assertEquals(GoldenFiles.read("fixtures/config/", "config_saved.json"), savedText);
 		Assertions.assertEquals(PROFILE_ID, reloaded.getCurrent().activeProfileId());
 		Assertions.assertEquals(settings, reloaded.getCurrent().globalSettings());
 		Assertions.assertEquals(savedText, Files.readString(configPath, StandardCharsets.UTF_8));
@@ -138,7 +124,7 @@ class ConfigManagerBytesTest {
 		fascinatedManager(configPath).load();
 
 		Assertions.assertEquals("", Files.readString(temporaryDirectory.resolve("config.json.corrupt"), StandardCharsets.UTF_8));
-		Assertions.assertEquals(readGolden("config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
+		Assertions.assertEquals(GoldenFiles.read("fixtures/config/", "config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -154,7 +140,7 @@ class ConfigManagerBytesTest {
 		fascinatedManager(configPath).load();
 
 		Assertions.assertEquals("not json at all", Files.readString(temporaryDirectory.resolve("config.json.corrupt"), StandardCharsets.UTF_8));
-		Assertions.assertEquals(readGolden("config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
+		Assertions.assertEquals(GoldenFiles.read("fixtures/config/", "config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -192,7 +178,7 @@ class ConfigManagerBytesTest {
 		fascinatedManager(configPath).load();
 
 		Assertions.assertArrayEquals(original, Files.readAllBytes(temporaryDirectory.resolve("config.json.corrupt")));
-		Assertions.assertEquals(readGolden("config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
+		Assertions.assertEquals(GoldenFiles.read("fixtures/config/", "config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -255,7 +241,7 @@ class ConfigManagerBytesTest {
 		Assertions.assertNull(manager.getCurrent().activeProfileId());
 		Assertions.assertEquals(original, Files.readString(configPath, StandardCharsets.UTF_8));
 		manager.save();
-		Assertions.assertEquals(readGolden("config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
+		Assertions.assertEquals(GoldenFiles.read("fixtures/config/", "config_defaults.json"), Files.readString(configPath, StandardCharsets.UTF_8));
 	}
 
 	/**

@@ -50,11 +50,8 @@ public abstract class AbstractMeshRenderer {
      * @param colorBottom packed ARGB at the bottom edge
      */
     public void fillRect(float positionX, float positionY, float width, float height, int colorTop, int colorBottom) {
-        int left = Math.round(positionX);
-        int top = Math.round(positionY);
-        int right = Math.max(left + 1, Math.round(positionX + width));
-        int bottom = Math.max(top + 1, Math.round(positionY + height));
-        submitColoredRect(left, top, right, bottom, colorTop, colorBottom);
+        Snapped bounds = snapRect(positionX, positionY, width, height);
+        submitColoredRect(bounds.left(), bounds.top(), bounds.right(), bounds.bottom(), colorTop, colorBottom);
     }
 
     /**
@@ -68,11 +65,8 @@ public abstract class AbstractMeshRenderer {
      * @param color     packed ARGB
      */
     public void border(float positionX, float positionY, float width, float height, float thickness, int color) {
-        int left = Math.round(positionX);
-        int top = Math.round(positionY);
-        int right = Math.max(left + 1, Math.round(positionX + width));
-        int bottom = Math.max(top + 1, Math.round(positionY + height));
-        submitFrame(left, top, right, bottom, Math.max(1, Math.round(thickness)), color);
+        Snapped bounds = snapRect(positionX, positionY, width, height);
+        submitFrame(bounds.left(), bounds.top(), bounds.right(), bounds.bottom(), Math.max(1, Math.round(thickness)), color);
     }
 
     /**
@@ -126,11 +120,8 @@ public abstract class AbstractMeshRenderer {
      * @param tint         packed ARGB tint
      */
     public void texturedRect(TextureSetup textureSetup, float positionX, float positionY, float width, float height, int tint) {
-        int left = Math.round(positionX);
-        int top = Math.round(positionY);
-        int right = Math.max(left + 1, Math.round(positionX + width));
-        int bottom = Math.max(top + 1, Math.round(positionY + height));
-        submitBlit(textureSetup, left, top, right, bottom, tint);
+        Snapped bounds = snapRect(positionX, positionY, width, height);
+        submitBlit(textureSetup, bounds.left(), bounds.top(), bounds.right(), bounds.bottom(), tint);
     }
 
     /**
@@ -267,6 +258,17 @@ public abstract class AbstractMeshRenderer {
      * @param color        packed ARGB shared by all glyphs
      */
     protected abstract void submitGlyphRun(TextureSetup textureSetup, float[] glyphs, int glyphCount, int color);
+
+    /**
+     * Snaps a plain rectangle to whole local units by rounding both edges, keeping every side at least one unit long.
+     */
+    private static Snapped snapRect(float positionX, float positionY, float width, float height) {
+        int left = Math.round(positionX);
+        int top = Math.round(positionY);
+        int right = Math.max(left + 1, Math.round(positionX + width));
+        int bottom = Math.max(top + 1, Math.round(positionY + height));
+        return new Snapped(left, top, right, bottom);
+    }
 
     /**
      * Snaps a rounded shape to whole local units. Square shapes keep a fixed rounded side centred on the original
