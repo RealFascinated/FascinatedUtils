@@ -189,6 +189,7 @@ class ConfigManagerBytesTest {
 	 */
 	@Test
 	void unbackableFileIsNotOverwrittenAndLoadFails() throws IOException {
+		Assumptions.assumeTrue(Files.getFileStore(temporaryDirectory).supportsFileAttributeView("posix"), "a read-only directory needs POSIX permissions");
 		Path configPath = temporaryDirectory.resolve("config.json");
 		byte[] original = {'{', (byte) 0xFF, '}'};
 		Files.write(configPath, original);
