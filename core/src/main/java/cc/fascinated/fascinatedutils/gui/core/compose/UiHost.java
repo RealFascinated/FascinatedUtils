@@ -86,16 +86,27 @@ public class UiHost {
         return root != null && inputRouter.isOverHitTarget(root, pointerX, pointerY);
     }
 
-    public void dispose() {
+    /**
+     * Unmounts the composed tree and clears input and tooltip state, keeping the state store and compose context so
+     * the host can compose again with its state intact when its screen is shown later.
+     */
+    public void suspend() {
         inputRouter.reset();
         tooltips.reset();
         if (root != null) {
             root.unmountSubtree();
             root = null;
         }
+        composer = null;
+    }
+
+    /**
+     * Unmounts the composed tree and discards all of its state.
+     */
+    public void dispose() {
+        suspend();
         stateStore.clear();
         composeContext.clear();
-        composer = null;
     }
 
     private void markDirty() {

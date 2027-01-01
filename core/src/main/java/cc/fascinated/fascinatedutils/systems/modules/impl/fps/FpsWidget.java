@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.fps;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -18,7 +19,7 @@ public class FpsWidget extends HudHostModule {
 
 
     public FpsWidget(Translator translator, TextService textService) {
-        super(translator, textService, ModuleId.FPS_WIDGET, "fps", "FPS", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.FPS_WIDGET, ModUiTextures.GAUGE, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(showOnePercentLows);
         addSetting(showPointOnePercentLows);

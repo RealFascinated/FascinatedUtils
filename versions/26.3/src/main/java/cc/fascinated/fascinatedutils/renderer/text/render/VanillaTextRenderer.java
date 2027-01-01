@@ -8,7 +8,8 @@ import net.minecraft.util.FormattedCharSequence;
 
 /**
  * Measures and draws GUI text with the vanilla {@link Font}. Text is positioned by its layout line top: the top of a
- * line box whose baseline sits eight units below, which is also where {@link GlyphAtlas} puts its baseline.
+ * line box whose baseline sits eight units below. GUI text the atlas cannot draw is scaled up from this sequence so its
+ * baseline lands on the atlas baseline.
  */
 public class VanillaTextRenderer extends VanillaFontMetrics {
     /**

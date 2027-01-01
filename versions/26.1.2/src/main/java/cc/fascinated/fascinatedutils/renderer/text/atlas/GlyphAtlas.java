@@ -4,8 +4,9 @@ import cc.fascinated.fascinatedutils.renderer.texture.LinearTextureSetup;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -15,8 +16,7 @@ public class GlyphAtlas extends AbstractGlyphAtlas {
     private static final GlyphAtlas REGULAR = new GlyphAtlas("font/inter_regular.ttf");
     private static final GlyphAtlas BOLD = new GlyphAtlas("font/inter_bold.ttf");
 
-    @Nullable
-    private DynamicTexture texture;
+    private final List<DynamicTexture> textures = new ArrayList<>();
 
     private GlyphAtlas(String resourcePath) {
         super(resourcePath);
@@ -28,8 +28,9 @@ public class GlyphAtlas extends AbstractGlyphAtlas {
 
     @Override
     protected TextureSetup uploadAtlas(Supplier<String> label, NativeImage image) {
-        texture = new DynamicTexture(label, image);
+        DynamicTexture texture = new DynamicTexture(label, image);
         texture.upload();
+        textures.add(texture);
         return LinearTextureSetup.of(texture);
     }
 }

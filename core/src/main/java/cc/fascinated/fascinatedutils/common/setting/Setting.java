@@ -25,7 +25,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
     private final T defaultValue;
     private final @Nullable String categoryDisplayKey;
     private final @Nullable Supplier<Boolean> locked;
-    private final @Nullable Supplier<String> lockedReason;
     private final @Nullable Supplier<T> boundGetter;
     private final @Nullable Consumer<T> boundSetter;
     private final @Nullable Supplier<String> nameProvider;
@@ -51,7 +50,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         this.boundSetter = builder.boundSetter;
         this.categoryDisplayKey = builder.categoryDisplayKey;
         this.locked = builder.locked;
-        this.lockedReason = builder.lockedReason;
         this.nameProvider = builder.nameProvider;
         this.tooltipProvider = builder.tooltipProvider;
     }
@@ -166,6 +164,26 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         return !subSettings.isEmpty();
     }
 
+    /**
+     * Sub-settings whose rows are shown under this setting, in registration order. Settings that hide their
+     * sub-settings in some states override this.
+     *
+     * @return the sub-settings currently shown under this setting
+     */
+    public List<Setting<?>> getVisibleSubSettings() {
+        return getSubSettings();
+    }
+
+    /**
+     * Whether this setting is saved in Alumite's config and restored by a module reset. Keybinds are not, because
+     * the input system owns their binding.
+     *
+     * @return true when the setting is saved and reset with its module
+     */
+    public boolean isPersisted() {
+        return true;
+    }
+
     public @Nullable JsonElement serializeValue() {
         return null;
     }
@@ -245,7 +263,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
         private @Nullable Supplier<T> boundGetter;
         private @Nullable Consumer<T> boundSetter;
         private @Nullable Supplier<Boolean> locked;
-        private @Nullable Supplier<String> lockedReason;
         private @Nullable Supplier<String> nameProvider;
         private @Nullable Supplier<@Nullable String> tooltipProvider;
 
@@ -280,11 +297,6 @@ public class Setting<T> implements GsonSerializable<Setting<T>> {
 
         public B locked(@Nullable Supplier<Boolean> locked) {
             this.locked = locked;
-            return self();
-        }
-
-        public B lockedReason(@Nullable Supplier<String> lockedReason) {
-            this.lockedReason = lockedReason;
             return self();
         }
 

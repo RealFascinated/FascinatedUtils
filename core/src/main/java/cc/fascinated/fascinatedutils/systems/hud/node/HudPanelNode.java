@@ -25,6 +25,9 @@ import java.util.function.DoubleSupplier;
  * arranges box and content at that position in unscaled canvas pixels. Drawing scales the whole subtree about the
  * panel's top-left corner. The node's own {@link #bounds()} are the scaled rectangle on the canvas.
  *
+ * <p>Content is always measured and drawn in the vanilla font, so a panel is the same size in the HUD editor, whose
+ * screen uses the mod's GUI font, as it is in game.
+ *
  * <p>The node lays itself out every frame instead of using measure and arrange change tracking, because its size
  * feeds back into the panel state that other panels' placement depends on.
  */
@@ -52,11 +55,12 @@ public class HudPanelNode extends AlphaNode {
      * @param panel        panel being drawn
      * @param content      the composed content, or {@code null} for an empty panel that only shows chrome
      * @param padding      space between the panel edge and the content, in pixels
+     * @param chrome       whether the background and border are drawn; false for content that draws its own frame
      * @param opacity      supplies the panel opacity from 0 to 1, read when drawing
      * @param editorMode   whether an invisible panel outlines itself so it can be found in the HUD editor
      * @param followAnchor whether layout recomputes the position from the panel's anchor; false while the editor moves it
      */
-    public HudPanelNode(HudPanel panel, @Nullable UiNode content, int padding, DoubleSupplier opacity, boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
+    public HudPanelNode(HudPanel panel, @Nullable UiNode content, int padding, boolean chrome, DoubleSupplier opacity, boolean editorMode, boolean followAnchor, float canvasWidth, float canvasHeight) {
         super(opacity);
         this.panel = panel;
         this.content = content;
@@ -67,9 +71,9 @@ public class HudPanelNode extends AlphaNode {
         HudHostModule host = panel.hudHostModule();
         ModuleHudState state = panel.getHudState();
         box = new PanelBoxNode()
-                .setFillArgb(host.backgroundArgb())
-                .setBorderArgb(host.borderArgb())
-                .setBorderThickness(host.getBorderThicknessValue())
+                .setFillArgb(chrome ? host.backgroundArgb() : 0)
+                .setBorderArgb(chrome ? host.borderArgb() : 0)
+                .setBorderThickness(chrome ? host.getBorderThicknessValue() : 0f)
                 .setCornerRadius(host.getCornerRadius())
                 .setDottedOutline(editorMode)
                 .setSquaredCorners(state::getSquaredCornerMask);
@@ -79,9 +83,12 @@ public class HudPanelNode extends AlphaNode {
 
     @Override
     public void layout(AlumiteGuiRenderer renderFrame, int slotX, int slotY, int slotWidth, int slotHeight) {
-        if (!visible()) {
-            return;
+        if (visible()) {
+            renderFrame.withVanillaFont(() -> layoutPanel(renderFrame));
         }
+    }
+
+    private void layoutPanel(AlumiteGuiRenderer renderFrame) {
         MeasuredSize contentSize = content == null ? null : content.measure(renderFrame, UNBOUNDED, UNBOUNDED);
         int contentWidth = contentSize == null ? 0 : contentSize.width();
         int contentHeight = contentSize == null ? 0 : contentSize.height();
@@ -123,7 +130,7 @@ public class HudPanelNode extends AlphaNode {
             renderFrame.pushTranslate(-originX, -originY);
         }
         try {
-            super.render(renderFrame, deltaSeconds);
+            renderFrame.withVanillaFont(() -> super.render(renderFrame, deltaSeconds));
         }
         finally {
             if (scaled) {

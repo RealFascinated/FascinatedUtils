@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.clock;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -18,7 +19,7 @@ public class ClockWidget extends HudHostModule {
     private final BooleanSetting showSeconds = BooleanSetting.builder().id("show_seconds").defaultValue(false).categoryDisplayKey(APPEARANCE_CATEGORY_DISPLAY_KEY).build();
 
     public ClockWidget(Translator translator, Settings settings, TextService textService) {
-        super(translator, textService, ModuleId.CLOCK_WIDGET, "clock", "Clock", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.CLOCK_WIDGET, ModUiTextures.CLOCK, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(clockFormat);
         addSetting(showSeconds);
@@ -64,7 +65,7 @@ public class ClockWidget extends HudHostModule {
          */
         public String displayName(Translator translator) {
             if (datePattern.isEmpty()) {
-                return translator.translate("alumite.module.clock.clock_format.time_only");
+                return translator.translate("alumite.module.clockwidget.clock_format.time_only");
             }
             return datePattern;
         }

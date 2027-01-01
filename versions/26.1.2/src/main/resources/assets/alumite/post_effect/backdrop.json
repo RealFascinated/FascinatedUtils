@@ -1,0 +1,70 @@
+{
+  "targets": {
+    "downsampled": {},
+    "blurred": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "alumite:post/backdrop_downsample_unlocated",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "downsampled"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "alumite:post/backdrop_blur_unlocated",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "downsampled"
+        }
+      ],
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [1.0, 0.0]
+          },
+          {
+            "name": "Saturation",
+            "type": "float",
+            "value": 1.0
+          }
+        ]
+      },
+      "output": "blurred"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "alumite:post/backdrop_blur_unlocated",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "blurred"
+        }
+      ],
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [0.0, 1.0]
+          },
+          {
+            "name": "Saturation",
+            "type": "float",
+            "value": 0.4
+          }
+        ]
+      },
+      "output": "alumite:backdrop"
+    }
+  ]
+}

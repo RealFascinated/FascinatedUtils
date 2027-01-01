@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.vibrancy;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.platform.capability.ShaderPackStatus;
 import cc.fascinated.fascinatedutils.platform.environment.resource.ResourceReload;
@@ -33,7 +34,7 @@ public class VibrancyModule extends Module {
     private Boolean lastIrisPackInUse;
 
     public VibrancyModule(Translator translator, ShaderPackStatus shaderPackStatus, ResourceReload resourceReload, ToastManager toastManager) {
-        super(translator, ModuleId.VIBRANCY, "Vibrancy", ModuleCategory.GENERAL);
+        super(translator, ModuleId.VIBRANCY, ModUiTextures.PALETTE, ModuleCategory.GENERAL);
         this.toastManager = toastManager;
         this.shaderPackStatus = shaderPackStatus;
         this.resourceReload = resourceReload;
@@ -44,7 +45,7 @@ public class VibrancyModule extends Module {
     private void onClientTickEvent(ClientTickEvent event) {
         if (isUserEnabled() && isIrisShaderPackStateChange()) {
             boolean shadersOn = isIrisShaderPackInUse();
-            Toast.show(toastManager, getTranslator()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).info();
+            Toast.show(toastManager).icon(getIcon().texture()).message(getTranslator().translate(shadersOn ? "alumite.module.vibrancy.disabled_shaders" : "alumite.module.vibrancy.enabled_shaders")).send();
             resourceReload.reload();
         }
     }

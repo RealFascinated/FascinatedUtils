@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.speed;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.player.PlayerView;
@@ -37,7 +38,7 @@ public class SpeedWidget extends HudHostModule {
 
 
     public SpeedWidget(Translator translator, ClientView clientView, PlayerView playerView, TextService textService) {
-        super(translator, textService, ModuleId.SPEED_WIDGET, "speed", "Speed", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.SPEED_WIDGET, ModUiTextures.BOLT, HudDefaults.builder().build());
         this.clientView = clientView;
         this.playerView = playerView;
         addAppearanceSettings(true);

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.screenshot;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.toast.ToastManager;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.toast.Toast;
@@ -98,7 +99,7 @@ public class Screenshot {
                     }
                 };
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(transferable, null);
-                Toast.show(toastManager, translator).message(translator.translate("alumite.screenshot.copied")).info();
+                Toast.show(toastManager).icon(ModUiTextures.COPY.texture()).message(translator.translate("alumite.screenshot.copied")).send();
             } catch (Exception exception) {
                 log.warn("Failed to copy screenshot {} to clipboard", path, exception);
             }

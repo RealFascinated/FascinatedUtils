@@ -21,6 +21,9 @@ layout(std140) uniform DynamicTransforms {
 #endif
 
 #ifdef TEXTURED
+// Taps per axis when a texture is shrunk. Each bilinear tap covers two texels, so four stay even down to an eighth.
+#define SHRINK_TAPS 4
+
 uniform sampler2D Sampler0;
 #endif
 
@@ -43,6 +46,28 @@ float sdRoundedBox(vec2 point, vec2 halfExtent, vec4 radii) {
     return min(max(corner.x, corner.y), 0.0) + length(max(corner, 0.0)) - radius;
 }
 
+#ifdef TEXTURED
+// Averages every texel the pixel covers. A single bilinear tap skips texels once the texture is drawn smaller than it is,
+// which leaves thin icon strokes uneven. Colour is weighted by alpha so transparent texels do not darken the edges.
+vec4 sampleTexture() {
+    vec2 stepX = dFdx(texCoord);
+    vec2 stepY = dFdy(texCoord);
+    vec2 size = vec2(textureSize(Sampler0, 0));
+    if (max(length(stepX * size), length(stepY * size)) <= 1.0) {
+        return texture(Sampler0, texCoord);
+    }
+    vec4 sum = vec4(0.0);
+    for (int row = 0; row < SHRINK_TAPS; row++) {
+        for (int column = 0; column < SHRINK_TAPS; column++) {
+            vec2 offset = (vec2(column, row) + 0.5) / float(SHRINK_TAPS) - 0.5;
+            vec4 texel = textureLod(Sampler0, texCoord + offset.x * stepX + offset.y * stepY, 0.0);
+            sum += vec4(texel.rgb * texel.a, texel.a);
+        }
+    }
+    return vec4(sum.rgb / max(sum.a, 1e-5), sum.a / float(SHRINK_TAPS * SHRINK_TAPS));
+}
+#endif
+
 void main() {
     float distance = sdRoundedBox(localPos, halfSize, cornerRadii);
     // Distance is in local units, so the gradient length is local units per framebuffer pixel.
@@ -57,7 +82,7 @@ void main() {
     }
     vec4 color = vertexColor;
 #ifdef TEXTURED
-    color *= texture(Sampler0, texCoord);
+    color *= sampleTexture();
 #endif
     fragColor = vec4(color.rgb * ColorModulator.rgb, color.a * coverage * ColorModulator.a);
 }

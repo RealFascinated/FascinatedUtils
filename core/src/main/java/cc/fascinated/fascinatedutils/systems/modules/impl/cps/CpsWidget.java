@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.cps;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -18,7 +19,7 @@ public class CpsWidget extends HudHostModule {
 
 
     public CpsWidget(Translator translator, ClientView clientView, TextService textService) {
-        super(translator, textService, ModuleId.CPS_WIDGET, "cps", "CPS", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.CPS_WIDGET, ModUiTextures.MOUSE, HudDefaults.builder().build());
         addAppearanceSettings(true);
         addSetting(splitMouseButtons);
         MouseClickRateTracker mouseClickRateTracker = new MouseClickRateTracker(clientView);

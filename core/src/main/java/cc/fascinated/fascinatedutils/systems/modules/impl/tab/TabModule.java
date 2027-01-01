@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.tab;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import net.kyori.adventure.text.Component;
@@ -35,7 +36,7 @@ public class TabModule extends Module {
      * @param textService the service that lays out the ping labels
      */
     public TabModule(Translator translator, TextService textService) {
-        super(translator, ModuleId.TAB, "Tab", ModuleCategory.GENERAL);
+        super(translator, ModuleId.TAB, ModUiTextures.LAYOUT_NAVBAR, ModuleCategory.GENERAL);
         this.textService = textService;
         addSetting(pingMode);
         addSetting(coloredPing);

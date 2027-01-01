@@ -1,39 +1,32 @@
 package cc.fascinated.fascinatedutils.gui.toast;
 
-import cc.fascinated.fascinatedutils.platform.environment.Translator;
+import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 
 /**
- * An immutable notification shown in the corner of the screen by {@link ToastManager}.
+ * An immutable one-line notification shown in the corner of the screen by {@link ToastManager}: the icon of the
+ * subject it is about, followed by a short message.
  */
 @Getter
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 @Accessors(fluent = true)
 public class Toast {
 
-    private final String title;
+    private final TextureRef icon;
     private final String message;
-    private final Type type;
     private final float durationSeconds;
 
     /**
      * Starts building a toast.
      *
-     * @param translator the active translations for the UI
-     * @return a new builder; finish it with {@link Builder#info()}
+     * @param toastManager the stack the finished toast is added to
+     * @return a new builder; set an icon and message, then finish it with {@link Builder#send()}
      */
-    public static Builder show(ToastManager toastManager, Translator translator) {
-        return new Builder(toastManager, translator);
-    }
-
-    /**
-     * Severity of a toast; selects its icon and accent color.
-     */
-    public enum Type {
-        SUCCESS, ERROR, WARNING, INFO
+    public static Builder show(ToastManager toastManager) {
+        return new Builder(toastManager);
     }
 
     /**
@@ -44,12 +37,22 @@ public class Toast {
         private static final float DEFAULT_DURATION_SECONDS = 6f;
 
         private final ToastManager toastManager;
-        private final Translator translator;
+        private TextureRef icon;
         private String message = "";
 
-        private Builder(ToastManager toastManager, Translator translator) {
+        private Builder(ToastManager toastManager) {
             this.toastManager = toastManager;
-            this.translator = translator;
+        }
+
+        /**
+         * Sets the icon, normally the icon of the module or feature the toast is about.
+         *
+         * @param icon the icon texture
+         * @return this builder
+         */
+        public Builder icon(TextureRef icon) {
+            this.icon = icon;
+            return this;
         }
 
         /**
@@ -64,10 +67,10 @@ public class Toast {
         }
 
         /**
-         * Enqueues the toast as an informational message.
+         * Enqueues the toast.
          */
-        public void info() {
-            toastManager.add(new Toast(translator.translate("alumite.toast.title.info"), message, Type.INFO, DEFAULT_DURATION_SECONDS));
+        public void send() {
+            toastManager.add(new Toast(icon, message, DEFAULT_DURATION_SECONDS));
         }
     }
 }

@@ -21,7 +21,7 @@ public class WorldListEntryHooks {
      *
      * @param summary  the world's summary, which provides the base info line and the level id
      * @param infoText the info text widget of the entry, which receives the new message
-     * @param list     the list the entry belongs to, which gives the row width
+     * @param list     the list the entry belongs to, which gives the right edge of the row
      * @param textX    the x position of the entry's text
      */
     public void prependSizeToInfoText(LevelSummary summary, StringWidget infoText, WorldSelectionList list, int textX) {
@@ -35,6 +35,6 @@ public class WorldListEntryHooks {
             }
         }
         infoText.setMessage(message);
-        infoText.setMaxWidth(list.getRowWidth() - textX - 2);
+        infoText.setMaxWidth(list.getRowRight() - textX - 2);
     }
 }

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.node.control;
 
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
@@ -7,33 +8,45 @@ import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
-import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
+/**
+ * A pressable control with an optional label and icons. The filled variants share the border of text inputs, so a button
+ * beside an input looks the same height.
+ */
 public class ButtonNode extends InteractiveNode<ButtonNode> {
 
+    /**
+     * Visual style of a button.
+     */
     public enum ButtonVariant {
-        DEFAULT, PRIMARY, GHOST, DANGER, SUCCESS
+        DEFAULT, PRIMARY, GHOST, PLAIN, SELECTED, DANGER
     }
 
-    private static final int ICON_SIZE = 12;
-    private static final int ICON_PADDING = UiMetrics.SPACE_SM;
-    private static final int CORNER_RADIUS = UiMetrics.RADIUS;
+    private static final int ICON_SIZE = 14;
+    // Horizontal space between the edge and the label, or the edge and a leading icon.
+    private static final int HORIZONTAL_PADDING = 11;
+    private static final int ICON_GAP = 10;
+    private static final int BORDER_THICKNESS = 1;
 
     private Supplier<String> labelSupplier;
     private Runnable onPress = () -> {};
     private final AnimHandle hoverAnim = new AnimHandle(0f);
-    private int cornerMask = RectCornerRoundMask.ALL;
     private Supplier<ButtonVariant> variantSupplier = () -> ButtonVariant.DEFAULT;
     private boolean leftAlignLabel;
     private ToIntFunction<UiTheme> labelColorResolver;
+    private ToIntFunction<UiTheme> fillResolver;
     private TextureRef leftIcon;
+    private TextureRef rightIcon;
     private TextureRef centerIcon;
+    private int horizontalPadding = HORIZONTAL_PADDING;
+    private int cornerRadius = UiMetrics.RADIUS;
     private int iconSize = ICON_SIZE;
+    private TextSize textSize = TextSize.BODY;
 
     public ButtonNode() {
         this.labelSupplier = () -> "";
@@ -69,6 +82,39 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
     }
 
     /**
+     * Sets an icon at the right edge, such as a chevron. The label then starts at the left edge.
+     *
+     * @param rightIcon the icon to draw, or null for none
+     * @return this button
+     */
+    public ButtonNode setRightIcon(TextureRef rightIcon) {
+        this.rightIcon = rightIcon;
+        return this;
+    }
+
+    /**
+     * Sets the space between the left and right edges and the label or icons.
+     *
+     * @param horizontalPadding the padding in pixels
+     * @return this button
+     */
+    public ButtonNode setHorizontalPadding(int horizontalPadding) {
+        this.horizontalPadding = horizontalPadding;
+        return this;
+    }
+
+    /**
+     * Sets the corner radius of the fill and focus ring, so a button can fit inside a rounder frame.
+     *
+     * @param cornerRadius the radius in pixels
+     * @return this button
+     */
+    public ButtonNode setCornerRadius(int cornerRadius) {
+        this.cornerRadius = cornerRadius;
+        return this;
+    }
+
+    /**
      * Sets a theme-dependent label colour.
      *
      * @param labelColorResolver resolves the label colour from the active theme; null restores the variant default
@@ -80,13 +126,13 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
     }
 
     /**
-     * Chooses which corners are rounded, so stacked buttons can stay square where they touch.
+     * Replaces the variant's resting fill with a theme-dependent one, so a button can show a state the variant does not.
      *
-     * @param cornerMask a {@link RectCornerRoundMask} value
+     * @param fillResolver resolves the fill from the active theme; zero draws no fill, and null restores the variant fill
      * @return this button
      */
-    public ButtonNode setCornerMask(int cornerMask) {
-        this.cornerMask = cornerMask;
+    public ButtonNode setFillResolver(ToIntFunction<UiTheme> fillResolver) {
+        this.fillResolver = fillResolver;
         return this;
     }
 
@@ -115,6 +161,17 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         return this;
     }
 
+    /**
+     * Sets the size of the label text, which also sets how the label is measured and centred.
+     *
+     * @param textSize the text size, {@link TextSize#BODY} by default
+     * @return this button
+     */
+    public ButtonNode setTextSize(TextSize textSize) {
+        this.textSize = textSize == null ? TextSize.BODY : textSize;
+        return this;
+    }
+
     @Override
     protected int intrinsicWidth(AlumiteGuiRenderer renderFrame, int parentWidth) {
         return Math.max(minimumWidth(renderFrame), intrinsicHeight(renderFrame, parentWidth, 0));
@@ -132,8 +189,9 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
      * @return the minimum width in pixels
      */
     public int minimumWidth(AlumiteGuiRenderer renderFrame) {
-        int leftWidth = leftIcon != null ? ICON_PADDING + iconSize + UiMetrics.ICON_GAP : ICON_PADDING;
-        return renderFrame.measureTextWidth(label(), false) + leftWidth + ICON_PADDING;
+        int iconCount = (leftIcon != null ? 1 : 0) + (rightIcon != null ? 1 : 0);
+        return renderFrame.measureTextWidth(label(), false, textSize)
+                + iconCount * (iconSize + ICON_GAP) + 2 * horizontalPadding;
     }
 
     @Override
@@ -153,39 +211,56 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         int positionY = bounds().positionY();
         int width = bounds().width();
         int height = bounds().height();
-        int cornerRadius = cornerMask == RectCornerRoundMask.NONE ? 0 : CORNER_RADIUS;
         boolean disabled = isDisabled();
         UiTheme theme = renderFrame.theme();
         ButtonVariant variant = variantSupplier.get();
         hoverAnim.target(!disabled && (isHovered() || isFocusVisible()) ? 1f : 0f);
         hoverAnim.tick(deltaSeconds);
         float hover = hoverAnim.value();
+        boolean held = !disabled && isPressed() && isHovered();
         int defaultTextColor = switch (variant) {
             case PRIMARY -> theme.onAccent();
             case DANGER -> theme.onDanger();
-            case SUCCESS -> theme.onSuccess();
             default -> theme.textPrimary();
         };
-        int textColor = disabled ? theme.textSubtle() : labelColorResolver != null ? labelColorResolver.applyAsInt(theme) : defaultTextColor;
+        int textColor = disabled ? theme.textDisabled() : labelColorResolver != null ? labelColorResolver.applyAsInt(theme) : defaultTextColor;
 
-        if (disabled) {
-            if (variant != ButtonVariant.GHOST) {
-                renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, theme.surfaceCard(), cornerMask);
-                renderFrame.fillRoundedRectFrame(positionX, positionY, width, height, cornerRadius, theme.borderSubtle(), 0, 1, 1, cornerMask);
+        boolean bordered = fillResolver == null && (variant == ButtonVariant.DEFAULT || variant == ButtonVariant.PRIMARY || variant == ButtonVariant.DANGER);
+        if (fillResolver != null && !disabled) {
+            int fill = fillResolver.applyAsInt(theme);
+            if (fill != 0) {
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, fill);
             }
+            if (held) {
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.pressedFill());
+            }
+        } else if (disabled) {
+            if (variant != ButtonVariant.GHOST && variant != ButtonVariant.PLAIN && variant != ButtonVariant.SELECTED) {
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.surfaceCard());
+            }
+        } else if (held) {
+            int pressedFill = switch (variant) {
+                case PRIMARY -> theme.accentPressed();
+                case DANGER -> theme.dangerFillPressed();
+                case SELECTED -> theme.selectedFillPressed();
+                case DEFAULT, GHOST, PLAIN -> theme.pressedFill();
+            };
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, pressedFill);
         } else if (variant == ButtonVariant.GHOST) {
             if (hover > 0.01f) {
-                renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.surfaceRaised() & 0x00FFFFFF, theme.surfaceRaised()), cornerMask);
+                renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.surfaceRaised() & 0x00FFFFFF, theme.surfaceRaised()));
             }
+        } else if (variant == ButtonVariant.SELECTED) {
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, theme.selectedFill());
         } else if (variant == ButtonVariant.PRIMARY) {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.accent(), theme.accentHover()), cornerMask);
-        } else if (variant == ButtonVariant.SUCCESS) {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.successFill(), theme.successFillHover()), cornerMask);
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.accent(), theme.accentHover()));
         } else if (variant == ButtonVariant.DANGER) {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.dangerFill(), theme.dangerFillHover()), cornerMask);
-        } else {
-            renderFrame.fillRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.buttonFill(), theme.buttonFillHover()), cornerMask);
-            renderFrame.fillRoundedRectFrame(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.buttonBorder(), theme.buttonBorderHover()), 0, 1, 1, cornerMask);
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.dangerFill(), theme.dangerFillHover()));
+        } else if (variant == ButtonVariant.DEFAULT) {
+            renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.buttonFill(), theme.buttonFillHover()));
+        }
+        if (bordered) {
+            renderFrame.drawRoundedRectFrame(positionX, positionY, width, height, cornerRadius, theme.controlBorder(), 0, BORDER_THICKNESS);
         }
         drawFocusRing(renderFrame, positionX, positionY, width, height, cornerRadius);
 
@@ -195,22 +270,25 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
             renderFrame.drawTexture(centerIcon, positionX + (width - iconSize) / 2, iconY, iconSize, iconSize, textColor);
         }
         if (leftIcon != null) {
-            renderFrame.drawTexture(leftIcon, positionX + ICON_PADDING, iconY, iconSize, iconSize, textColor);
+            renderFrame.drawTexture(leftIcon, positionX + horizontalPadding, iconY, iconSize, iconSize, textColor);
+        }
+        if (rightIcon != null) {
+            renderFrame.drawTexture(rightIcon, positionX + width - horizontalPadding - iconSize, iconY, iconSize, iconSize, textColor);
         }
         if (label.isEmpty()) {
             return;
         }
-        int textWidth = renderFrame.measureTextWidth(label, false);
-        int leftTextInset = leftIcon != null ? ICON_PADDING + iconSize + UiMetrics.ICON_GAP : 0;
+        int textWidth = renderFrame.measureTextWidth(label, false, textSize);
+        int leftTextInset = leftIcon != null ? horizontalPadding + iconSize + ICON_GAP : 0;
         int textAreaWidth = Math.max(0, width - leftTextInset);
         int textX;
         if (leftIcon != null) {
             textX = positionX + leftTextInset;
-        } else if (leftAlignLabel) {
-            textX = positionX + ICON_PADDING;
+        } else if (leftAlignLabel || rightIcon != null) {
+            textX = positionX + horizontalPadding;
         } else {
             textX = positionX + (textAreaWidth - textWidth) / 2;
         }
-        renderFrame.drawText(label, textX, positionY + (height - renderFrame.fontHeight()) / 2, textColor, false, false);
+        renderFrame.drawText(label, textX, positionY + (height - renderFrame.fontHeight(textSize)) / 2, textColor, false, false, textSize);
     }
 }

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.music;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.client.sound.SoundControl;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -22,7 +23,7 @@ public class MusicModule extends Module {
     private volatile boolean disconnectMusicRetainActive;
 
     public MusicModule(Translator translator, ClientView clientView, SoundControl soundControl) {
-        super(translator, ModuleId.MUSIC, "Music", ModuleCategory.GENERAL);
+        super(translator, ModuleId.MUSIC, ModUiTextures.MUSIC, ModuleCategory.GENERAL);
         this.clientView = clientView;
         this.soundControl = soundControl;
         addSetting(legacyMusicOnly);

@@ -1,10 +1,12 @@
 package cc.fascinated.fascinatedutils.mixin.frameextract;
 
 import cc.fascinated.fascinatedutils.platform.gui.screen.HostScreen;
+import cc.fascinated.fascinatedutils.renderer.backdrop.BackdropBlur;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import cc.fascinated.fascinatedutils.systems.frame.FrameHooks;
 import cc.fascinated.fascinatedutils.systems.frame.OverlayPassHooks;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.textures.GpuTexture;
 import net.minecraft.client.DeltaTracker;
@@ -36,6 +38,10 @@ public abstract class GameRendererMixin {
     @Shadow
     @Final
     private GuiRenderer guiRenderer;
+
+    @Shadow
+    @Final
+    private CrossFrameResourcePool resourcePool;
 
     @Inject(method = "extract", at = @At("HEAD"))
     private void alumite$blurFrameBegin(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo callbackInfo) {
@@ -73,6 +79,7 @@ public abstract class GameRendererMixin {
         Renderer2D toastCanvas = ALUMITE$OVERLAY_HOOKS.toastCanvas();
         toastCanvas.rebind(drawContext);
         ALUMITE$OVERLAY_HOOKS.renderToasts(toastCanvas, deltaSeconds);
+        BackdropBlur.INSTANCE.renderIfRequested(minecraft.gameRenderer.mainRenderTarget(), this.resourcePool);
         if (alumite$hasQueuedGui(gameRenderState.guiRenderState)) {
             GpuTexture depthTexture = minecraft.gameRenderer.mainRenderTarget().getDepthTexture();
             if (depthTexture != null) {

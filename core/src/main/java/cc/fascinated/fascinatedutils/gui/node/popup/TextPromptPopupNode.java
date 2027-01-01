@@ -1,11 +1,11 @@
 package cc.fascinated.fascinatedutils.gui.node.popup;
 
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
-import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import lombok.Getter;
@@ -20,7 +20,10 @@ import java.util.function.Supplier;
 @Accessors(fluent = true)
 public class TextPromptPopupNode extends DialogPopupNode<TextPromptPopupNode> {
 
-    private static final int POPUP_WIDTH = 240;
+    // Replaces the footer gap, so showing a message never moves the buttons.
+    private static final int ERROR_SLOT_HEIGHT = 24;
+    // Keeps the message near its input and leaves more room above the buttons.
+    private static final float ERROR_ALIGN_Y = 0.3f;
 
     @Getter
     private final TextInputNode<String> input;
@@ -41,13 +44,17 @@ public class TextPromptPopupNode extends DialogPopupNode<TextPromptPopupNode> {
         setConfirmLabel(confirmLabel);
         setConfirmDisabled(confirmDisabled);
 
+        input.setOnSubmit(ignored -> confirm());
         PositionedNode<?> inputHost = new PositionedNode<>().fullWidth().height(UiMetrics.CONTROL_HEIGHT);
         inputHost.addChild(input);
-        addContent(inputHost);
+        TextNode errorNode = new TextNode(() -> errorSupplier.get());
+        errorNode.setColorResolver(UiTheme::danger).setTextSize(TextSize.SMALL).setTextAlign(0f, ERROR_ALIGN_Y).fullWidth().height(ERROR_SLOT_HEIGHT);
 
-        ParagraphNode errorNode = new ParagraphNode(() -> errorSupplier.get());
-        errorNode.setColorResolver(UiTheme::danger).alignX(0.5f);
-        addContent(errorNode);
+        PositionedNode<?> field = new PositionedNode<>().fullWidth().columnGap(0);
+        field.addChild(inputHost);
+        field.addChild(errorNode);
+        addContent(field);
+        setFooterGap(0);
     }
 
     /**
@@ -59,10 +66,5 @@ public class TextPromptPopupNode extends DialogPopupNode<TextPromptPopupNode> {
     public TextPromptPopupNode setErrorSupplier(Supplier<String> errorSupplier) {
         this.errorSupplier = errorSupplier == null ? () -> null : errorSupplier;
         return this;
-    }
-
-    @Override
-    protected int preferredContentWidth(AlumiteGuiRenderer renderFrame) {
-        return POPUP_WIDTH - PAD_SIDE * 2;
     }
 }

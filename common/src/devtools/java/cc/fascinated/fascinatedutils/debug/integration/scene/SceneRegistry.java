@@ -11,6 +11,7 @@ import cc.fascinated.fascinatedutils.debug.integration.scene.impl.gui.InteractSc
 import cc.fascinated.fascinatedutils.debug.integration.scene.impl.gui.InventoryScene;
 import cc.fascinated.fascinatedutils.debug.integration.scene.impl.gui.KeybindsScene;
 import cc.fascinated.fascinatedutils.debug.integration.scene.impl.gui.ScreenScenes;
+import cc.fascinated.fascinatedutils.debug.integration.scene.impl.gui.ToastsScene;
 import cc.fascinated.fascinatedutils.debug.integration.scene.impl.turbo.TurboWorldScene;
 
 import java.util.Arrays;
@@ -39,6 +40,7 @@ public class SceneRegistry {
         register(new TurboWorldScene(TurboWorldScene.NAMETAGS, "100 named sheep at 20 to 32 blocks, behind a wall at 16 blocks"));
         register(new ParticlesScene(), Suite.QUICK);
         register(new HudOverlaysScene(), Suite.SHOTS);
+        register(new ToastsScene(), Suite.GUI, Suite.SHOTS);
         register(new CameraScene());
         register(new InteractScene());
         register(new WaterScene());

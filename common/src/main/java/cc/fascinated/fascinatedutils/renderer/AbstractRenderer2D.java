@@ -3,6 +3,8 @@ package cc.fascinated.fascinatedutils.renderer;
 import cc.fascinated.fascinatedutils.platform.gui.screen.GuiCanvas;
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import cc.fascinated.fascinatedutils.renderer.text.atlas.AbstractGlyphAtlas;
+import cc.fascinated.fascinatedutils.renderer.backdrop.BackdropBlur;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.GlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.TextVariant;
 import cc.fascinated.fascinatedutils.renderer.text.render.MinecraftTextService;
@@ -11,6 +13,7 @@ import cc.fascinated.fascinatedutils.platform.gui.item.ItemIcon;
 import cc.fascinated.fascinatedutils.platform.gui.texture.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -20,6 +23,8 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 
 /**
  * Version-independent GUI draw primitives. Geometry goes through an {@link AbstractMeshRenderer}; text, sprites, items
@@ -30,9 +35,17 @@ import net.minecraft.world.item.ItemStack;
  * rounded to whole local units.
  */
 public abstract class AbstractRenderer2D implements GuiCanvas {
+    /**
+     * Keeps float error on an edge that sits exactly on a pixel from growing the clip by one.
+     */
+    private static final float SCISSOR_EPSILON = 1e-3f;
     private static final int OPAQUE_WHITE = 0xFFFFFFFF;
     private static final int ITEM_BAR_BACKGROUND = 0xFF000000;
     private static final int ITEM_COOLDOWN_OVERLAY = 0x7FFFFFFF;
+    /**
+     * Distance from the vanilla layout line top down to its baseline, in local units before any scale.
+     */
+    private static final float VANILLA_BASELINE_OFFSET = 8f;
     /**
      * Alpha multiplier captured by {@code GuiItemRenderState} instances created right now. Only non-default between
      * the set and reset around an item submission in this class.
@@ -102,7 +115,16 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
 
     @Override
     public void pushScissor(int left, int top, int right, int bottom) {
-        enableScissor(left, top, right, bottom);
+        // Vanilla clips in whole GUI pixels and rounds both the position and the size down, which cuts off the right and
+        // bottom edges under a fractional pose. Rounding outward instead keeps everything inside the clip visible.
+        Matrix3x2f pose = mesh.pose();
+        Vector2f topLeft = pose.transformPosition(left, top, new Vector2f());
+        Vector2f bottomRight = pose.transformPosition(right, bottom, new Vector2f());
+        pushPose();
+        resetPose();
+        enableScissor(Mth.floor(topLeft.x + SCISSOR_EPSILON), Mth.floor(topLeft.y + SCISSOR_EPSILON),
+                Mth.ceil(bottomRight.x - SCISSOR_EPSILON), Mth.ceil(bottomRight.y - SCISSOR_EPSILON));
+        popPose();
     }
 
     @Override
@@ -206,14 +228,20 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
         if (isTextInvisible(color)) {
             return;
         }
-        if (guiFont) {
-            GlyphAtlas atlas = GlyphAtlas.get(bold);
-            if (atlas.canRender(text)) {
-                atlas.draw(mesh, text, positionX, positionY, color);
-                return;
-            }
+        if (!guiFont) {
+            drawSequence(textService.literalSequence(TextVariant.of(false, bold), text), positionX, positionY, color, shadow);
+            return;
         }
-        drawSequence(textService.literalSequence(TextVariant.of(guiFont, bold), text), positionX, positionY, color, shadow);
+        GlyphAtlas atlas = GlyphAtlas.get(bold);
+        if (atlas.canRender(text)) {
+            atlas.draw(mesh, text, positionX, positionY, color);
+            return;
+        }
+        // The vanilla sequence is drawn at the atlas size, moving it so its baseline lands on the atlas baseline.
+        float translateY = Math.round(positionY) + AbstractGlyphAtlas.BASELINE_OFFSET - VANILLA_BASELINE_OFFSET * AbstractGlyphAtlas.VANILLA_FALLBACK_SCALE;
+        pushTransform(Math.round(positionX), translateY, AbstractGlyphAtlas.VANILLA_FALLBACK_SCALE, AbstractGlyphAtlas.VANILLA_FALLBACK_SCALE);
+        drawSequence(textService.literalSequence(TextVariant.of(true, bold), text), 0, 0, color, shadow);
+        popTransform();
     }
 
     @Override
@@ -292,6 +320,32 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
     }
 
     /**
+     * Draws the blurred frame behind a rounded rectangle. The blur is requested for this frame, and the texture covers
+     * the rectangle at the frame position it occupies on screen. Draws nothing when the blur is unavailable.
+     *
+     * @param positionX    local left
+     * @param positionY    local top
+     * @param width        local width
+     * @param height       local height
+     * @param cornerRadius corner radius
+     * @param tint         packed ARGB tint whose alpha fades the backdrop
+     */
+    @Override
+    public void backdrop(float positionX, float positionY, float width, float height, float cornerRadius, int tint) {
+        if (width < 1e-3f || height < 1e-3f || ARGB.alpha(tint) == 0 || !BackdropBlur.INSTANCE.request()) {
+            return;
+        }
+        Matrix3x2f pose = mesh.pose();
+        Vector2f topLeft = pose.transformPosition(positionX, positionY, new Vector2f());
+        Vector2f bottomRight = pose.transformPosition(positionX + width, positionY + height, new Vector2f());
+        Window window = Minecraft.getInstance().getWindow();
+        float guiWidth = window.getGuiScaledWidth();
+        float guiHeight = window.getGuiScaledHeight();
+        mesh.roundedTexturedRect(BackdropBlur.INSTANCE.textureSetup(), positionX, positionY, width, height, cornerRadius, tint,
+            topLeft.x / guiWidth, 1f - topLeft.y / guiHeight, bottomRight.x / guiWidth, 1f - bottomRight.y / guiHeight);
+    }
+
+    /**
      * Draws a GUI atlas sprite stretched over a rectangle.
      *
      * @param spriteRef sprite id
@@ -339,9 +393,9 @@ public abstract class AbstractRenderer2D implements GuiCanvas {
         if (asset.scaling() instanceof GuiSpriteScaling.Stretch) {
             blitSpriteRegion(sprite, textureWidth, textureHeight, sourceX, sourceY, drawWidth, drawHeight, OPAQUE_WHITE);
         } else {
-            enableScissor(0, 0, drawWidth, drawHeight);
+            pushScissor(0, 0, drawWidth, drawHeight);
             blitSprite(asset, -sourceX, -sourceY, textureWidth, textureHeight, OPAQUE_WHITE);
-            disableScissor();
+            popScissor();
         }
         popPose();
     }

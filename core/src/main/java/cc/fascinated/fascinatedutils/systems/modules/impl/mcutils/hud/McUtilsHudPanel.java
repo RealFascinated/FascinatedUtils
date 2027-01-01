@@ -3,7 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.hud;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.systems.hud.HudHostModule;
 import cc.fascinated.fascinatedutils.systems.hud.panel.MiniMessageHudPanel;
-import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
+import cc.fascinated.fascinatedutils.systems.hud.anchor.HudHorizontalAlignment;
 import cc.fascinated.fascinatedutils.systems.modules.impl.mcutils.McUtilsModule;
 
 import java.text.NumberFormat;
@@ -24,8 +24,8 @@ public class McUtilsHudPanel extends MiniMessageHudPanel {
     }
 
     @Override
-    protected HudAnchorContentAlignment.Horizontal hudTextLineHorizontalAlignmentOverride() {
-        return HudAnchorContentAlignment.Horizontal.LEFT;
+    protected HudHorizontalAlignment hudTextLineHorizontalAlignmentOverride() {
+        return HudHorizontalAlignment.LEFT;
     }
 
     @Override

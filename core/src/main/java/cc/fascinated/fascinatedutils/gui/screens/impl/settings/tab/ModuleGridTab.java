@@ -1,59 +1,51 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.settings.tab;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
+import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
+import cc.fascinated.fascinatedutils.gui.components.IconSlot;
+import cc.fascinated.fascinatedutils.gui.components.InputHost;
+import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
+import cc.fascinated.fascinatedutils.gui.components.SearchInput;
+import cc.fascinated.fascinatedutils.gui.components.content.EmptyState;
+import cc.fascinated.fascinatedutils.gui.components.content.ListRow;
+import cc.fascinated.fascinatedutils.gui.core.state.UiState;
+import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
+import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
+import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
+import cc.fascinated.fascinatedutils.gui.node.control.SwitchNode;
+import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
+import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
+import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.layout.SettingsLayout;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.ModuleSort;
 import cc.fascinated.fascinatedutils.gui.screens.impl.settings.state.SettingsState;
-import cc.fascinated.fascinatedutils.platform.environment.Translator;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
-import cc.fascinated.fascinatedutils.gui.components.InputHost;
-import cc.fascinated.fascinatedutils.gui.components.ScrollHost;
-import cc.fascinated.fascinatedutils.gui.components.SurfaceCard;
-import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
-import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
-import cc.fascinated.fascinatedutils.gui.core.state.UiState;
-import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
-import cc.fascinated.fascinatedutils.gui.node.display.panel.CardNode;
-import cc.fascinated.fascinatedutils.gui.node.layout.linear.ScrollColumnNode;
-import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
-import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextInputNode;
-import cc.fascinated.fascinatedutils.gui.node.input.TextParser;
-import cc.fascinated.fascinatedutils.gui.render.RectCornerRoundMask;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
-import cc.fascinated.fascinatedutils.systems.settings.Settings;
-import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
+import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.systems.config.ModConfig;
 import cc.fascinated.fascinatedutils.systems.modules.Module;
-import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
-import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleIcons;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
-import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
-
+import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleCategory;
+import cc.fascinated.fascinatedutils.systems.settings.Settings;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
- * The module grid page: searchable, filterable and sortable tiles that switch modules on and off or open their detail
- * page.
+ * The module grid page: a toolbar of category filters, sort and the enabled count above a list of module rows,
+ * in two columns when the window is wide enough. A row opens the module's settings from its name or gear; only its switch toggles the module.
  */
 @RequiredArgsConstructor
 public class ModuleGridTab implements SettingsTab {
 
     public static final String SEARCH_NODE_ID = "modules.search";
 
-    private static final int SEARCH_WIDTH = 190;
     private static final int ENABLED_COUNT_MIN_MAIN_WIDTH = 560;
-    private static final int TILE_HEIGHT = 132;
-    private static final int TILE_ICON_SIZE = 40;
-    private static final int TILE_ICON_TOP = 10;
-    private static final int TILE_NAME_HEIGHT = 12;
-    private static final int TILE_NAME_GAP = 8;
-    private static final int EMPTY_STATE_TOP = 64;
+    private static final int ROW_ICON_SIZE = 18;
 
     private final SettingsTabContext context;
     private final Translator translator;
@@ -61,37 +53,12 @@ public class ModuleGridTab implements SettingsTab {
 
     @Override
     public void buildHeader(PositionedNode<?> header) {
-        SettingsState state = context.getState();
-        UiState<String> search = state.moduleSearch();
-        UiState<ModuleCategory> filter = state.moduleFilter();
-        TextInputNode<String> searchInput = new TextInputNode<>(TextParser.STRING, context.getTextInput())
-                .setPlaceholder(translator.translate("alumite.setting.shell.search_modules"))
-                .setOnChange(search::set)
-                .setValue(search.get());
-        searchInput.setNodeId(SEARCH_NODE_ID);
-        header.addChild(new InputHost(searchInput, SEARCH_WIDTH));
-        PositionedNode<?> chips = new PositionedNode<>().height(SettingsLayout.CONTROL_HEIGHT).rowGap(UiMetrics.SPACE_XS);
-        chips.addChild(filterButton(() -> translator.translate("alumite.setting.shell.filter_all"), null, filter));
-        for (ModuleCategory category : ModuleCategory.values()) {
-            chips.addChild(filterButton(() -> category.getDisplayName(translator), category, filter));
-        }
-        header.addChild(chips);
+        UiState<String> search = context.getState().moduleSearch();
+        header.addChild(new TextNode(() -> translator.translate(SettingsTabType.MODULES.getTitleKey())).setBold(true).setTextSize(TextSize.TITLE).alignY(0.5f));
         header.addChild(new SpacerNode());
-        EnumSetting<ModuleSort> sort = settings.getModuleSort();
-        header.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.sort", sort.getValue().displayName(translator)))
-                .setVariant(ButtonNode.ButtonVariant.DEFAULT)
-                .setOnPress(() -> {
-                    sort.cycleNextConstant();
-                    ModConfig.config().save();
-                }));
-        if (context.getLayout().getMainWidth() < ENABLED_COUNT_MIN_MAIN_WIDTH) {
-            return;
-        }
-        List<Module> allModules = ModuleRegistry.INSTANCE.getModules().stream().filter(module -> !module.isHidden()).toList();
-        header.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.enabled_count",
-                allModules.stream().filter(Module::isEnabled).count(), allModules.size()))
-                .setColorResolver(UiTheme::textSubtle)
-                .alignY(0.5f));
+        SearchInput searchInput = new SearchInput(context.getTextInput(), search, translator.translate("alumite.setting.shell.search_modules"));
+        searchInput.setNodeId(SEARCH_NODE_ID);
+        header.addChild(new InputHost(searchInput, UiMetrics.SEARCH_WIDTH));
     }
 
     @Override
@@ -106,91 +73,136 @@ public class ModuleGridTab implements SettingsTab {
                 .filter(module -> filter.get() == null || module.getCategory() == filter.get())
                 .filter(module -> searchLower.isEmpty() || module.matchesSearch(searchLower))
                 .toList());
-        Comparator<Module> byName = (left, right) -> String.CASE_INSENSITIVE_ORDER.compare(left.getDisplayName(), right.getDisplayName());
-        switch (settings.getModuleSort().getValue()) {
-            case LAST_USED -> modules.sort(Comparator.comparingLong(Module::getLastUsedMillis).reversed().thenComparing(byName));
-            case ENABLED_FIRST -> modules.sort(Comparator.comparing((Module module) -> !module.isEnabled()).thenComparing(byName));
-            default -> modules.sort(byName);
-        }
+        modules.sort(settings.getModuleSort().getValue().comparator());
 
         SettingsLayout layout = context.getLayout();
-        ScrollColumnNode list = new ScrollColumnNode().setGap(SettingsLayout.GAP).persistScroll("modules.grid");
+        contents.addChild(buildToolbar());
+        int listHeight = layout.getContentHeight() - SettingsLayout.CONTROL_HEIGHT - SettingsLayout.CELL_GAP_Y;
         if (modules.isEmpty()) {
-            list.addChild(noResultsState(search, filter));
+            PositionedNode<?> area = new PositionedNode<>().fullWidth().height(listHeight);
+            area.addChild(noResultsState(search, filter));
+            contents.addChild(area);
+            return;
         }
-        int columns = layout.getGridColumns();
-        for (int index = 0; index < modules.size(); index += columns) {
-            PositionedNode<?> row = new PositionedNode<>().fullWidth().height(TILE_HEIGHT).rowGap(SettingsLayout.GAP);
-            for (int column = index; column < Math.min(index + columns, modules.size()); column++) {
-                row.addChild(moduleTile(modules.get(column)));
+        ScrollColumnNode list = new ScrollColumnNode().setGap(UiMetrics.LIST_ROW_GAP)
+                .setContentBottomPadding(SettingsLayout.CONTENT_PADDING_Y)
+                .alwaysReserveScrollbar()
+                .persistScroll("modules.grid");
+        for (int index = 0; index < modules.size(); index += layout.getGridColumns()) {
+            PositionedNode<?> row = new PositionedNode<>().fullWidth().height(UiMetrics.LIST_ROW_HEIGHT).rowGap(SettingsLayout.CELL_GAP_X);
+            for (int column = index; column < Math.min(index + layout.getGridColumns(), modules.size()); column++) {
+                row.addChild(moduleRow(modules.get(column)));
             }
             list.addChild(row);
         }
-        contents.addChild(new ScrollHost(list, layout.getContentHeight()));
+        contents.addChild(new ScrollHost(list, listHeight));
     }
 
-    private PositionedNode<?> noResultsState(UiState<String> search, UiState<ModuleCategory> filter) {
-        PositionedNode<?> state = new PositionedNode<>().fullWidth().columnGap(UiMetrics.SPACE_SM);
-        state.addChild(new PositionedNode<>().fullWidth().height(EMPTY_STATE_TOP));
-        state.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.no_results_title"))
-                .setBold(true)
-                .alignX(0.5f));
-        state.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.no_results_hint"))
-                .setColorResolver(UiTheme::textMuted)
-                .alignX(0.5f));
-        state.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.clear_filters"))
-                .alignX(0.5f)
+    /**
+     * Builds the first line of the contents: the category filters, the sort cycle and, when the main column is wide
+     * enough, the enabled count.
+     *
+     * @return the toolbar row
+     */
+    private PositionedNode<?> buildToolbar() {
+        UiState<ModuleCategory> filter = context.getState().moduleFilter();
+        PositionedNode<?> toolbar = new PositionedNode<>().fullWidth().right(ScrollColumnNode.SCROLLBAR_RESERVE)
+                .height(SettingsLayout.CONTROL_HEIGHT).rowGap(UiMetrics.SPACE_XS);
+        toolbar.addChild(filterButton(() -> translator.translate("alumite.setting.shell.filter_all"), null, filter));
+        for (ModuleCategory category : ModuleCategory.values()) {
+            toolbar.addChild(filterButton(() -> category.getDisplayName(translator), category, filter));
+        }
+        toolbar.addChild(new SpacerNode());
+        EnumSetting<ModuleSort> sort = settings.getModuleSort();
+        toolbar.addChild(new ButtonNode(() -> translator.translate("alumite.setting.shell.sort", sort.getValue().displayName(translator)))
+                .setVariant(ButtonNode.ButtonVariant.DEFAULT)
+                .setTextSize(TextSize.SMALL)
+                .height(UiMetrics.COMPACT_CONTROL_HEIGHT)
+                .alignY(0.5f)
                 .setOnPress(() -> {
-                    search.set("");
-                    filter.set(null);
+                    sort.cycleNextConstant();
+                    ModConfig.config().save();
                 }));
-        return state;
+        if (context.getLayout().getMainWidth() < ENABLED_COUNT_MIN_MAIN_WIDTH) {
+            return toolbar;
+        }
+        List<Module> allModules = ModuleRegistry.INSTANCE.getModules().stream().filter(module -> !module.isHidden()).toList();
+        // The toolbar's row gap is SPACE_XS, so the count adds the rest of the SPACE_MD gap as its leading margin.
+        toolbar.addChild(new TextNode(() -> translator.translate("alumite.setting.shell.enabled_count",
+                allModules.stream().filter(Module::isEnabled).count(), allModules.size()))
+                .setTextSize(TextSize.SMALL)
+                .setColorResolver(UiTheme::textSubtle)
+                .left(UiMetrics.SPACE_MD - UiMetrics.SPACE_XS)
+                .alignY(0.5f));
+        return toolbar;
     }
 
+    private EmptyState noResultsState(UiState<String> search, UiState<ModuleCategory> filter) {
+        return new EmptyState(null,
+                () -> translator.translate("alumite.setting.shell.no_results_title"),
+                () -> translator.translate("alumite.setting.shell.no_results_hint"),
+                new ButtonNode(() -> translator.translate("alumite.setting.shell.clear_filters"))
+                        .setOnPress(() -> {
+                            search.set("");
+                            filter.set(null);
+                        }));
+    }
+
+    /**
+     * Builds one category filter chip. The selected chip gets a tinted fill; the others are plain text.
+     *
+     * @param label supplies the chip text
+     * @param category the category the chip filters by, or {@code null} for all modules
+     * @param filter the active category filter
+     * @return the chip button
+     */
     private ButtonNode filterButton(Supplier<String> label, @Nullable ModuleCategory category, UiState<ModuleCategory> filter) {
         return new ButtonNode(label)
-                .setVariant(() -> filter.get() == category ? ButtonNode.ButtonVariant.DEFAULT : ButtonNode.ButtonVariant.GHOST)
-                .setLabelColorResolver(theme -> filter.get() == category ? theme.textPrimary() : theme.textMuted())
+                .setTextSize(TextSize.SMALL)
+                .setVariant(() -> filter.get() == category ? ButtonNode.ButtonVariant.SELECTED : ButtonNode.ButtonVariant.GHOST)
+                .setFillResolver(theme -> filter.get() == category ? theme.chipSelectedFill() : 0)
+                .setLabelColorResolver(theme -> filter.get() == category ? theme.textPrimary() : theme.textSubtle())
+                .height(UiMetrics.COMPACT_CONTROL_HEIGHT)
+                .alignY(0.5f)
                 .setOnPress(() -> filter.set(category));
     }
 
-    private CardNode moduleTile(Module module) {
-        int tileWidth = context.getLayout().getTileWidth();
-        CardNode tile = new SurfaceCard().width(tileWidth).height(TILE_HEIGHT);
-        tile.setContents(content -> {
-            content.addChild(new TextureNode()
-                    .setTexture(ModuleIcons.INSTANCE.iconFor(module))
-                    .setTintResolver(theme -> module.isEnabled() ? theme.textPrimary() : theme.textSubtle())
-                    .size(TILE_ICON_SIZE).alignX(0.5f).top(TILE_ICON_TOP));
-            content.addChild(new TextNode(module::getDisplayName)
-                    .setBold(true)
-                    .setColorResolver(theme -> module.isEnabled() ? theme.textPrimary() : theme.textMuted())
-                    .setTextAlign(0.5f, 0.5f)
-                    .fullWidth().height(TILE_NAME_HEIGHT)
-                    .top(TILE_ICON_TOP + TILE_ICON_SIZE + TILE_NAME_GAP));
-
-            ButtonNode options = new ButtonNode(() -> translator.translate("alumite.setting.shell.module_options").toUpperCase(Locale.ROOT))
-                    .setCornerMask(RectCornerRoundMask.TOP)
-                    .setOnPress(() -> openModuleDetail(module));
-            options.size(tileWidth, SettingsLayout.CONTROL_HEIGHT).left(0).bottom(SettingsLayout.CONTROL_HEIGHT);
-            content.addChild(options);
-
-            // Enabled is a solid green bar, disabled a solid red one.
-            ButtonNode status = new ButtonNode(() -> translator.translate(module.isEnabled()
-                    ? "alumite.setting.shell.widget_state.enabled" : "alumite.setting.shell.widget_state.disabled").toUpperCase(Locale.ROOT))
-                    .setCornerMask(RectCornerRoundMask.BOTTOM)
-                    .setVariant(() -> module.isEnabled() ? ButtonNode.ButtonVariant.SUCCESS : ButtonNode.ButtonVariant.DANGER)
-                    .setOnPress(() -> {
-                        module.setEnabled(!module.isEnabled());
-                        module.markUsed();
-                        ModConfig.profiles().saveModule(module);
-                    });
-            status.setDisabled(() -> module.getActiveRestriction().isPresent());
-            status.setTooltip(() -> context.restrictionReason(module));
-            status.size(tileWidth, SettingsLayout.CONTROL_HEIGHT).left(0).bottom(0);
-            content.addChild(status);
+    /**
+     * Builds one module row. The row and its gear open the module's settings; the switch only toggles the module and
+     * keeps its own hover while the rest of the row highlights.
+     *
+     * @param module the module the row stands for
+     * @return the row card, sized to one grid cell
+     */
+    private ModuleRowNode moduleRow(Module module) {
+        SwitchNode enabledSwitch = new SwitchNode().setCompact().setChecked(module.isEnabled());
+        enabledSwitch.alignY(0.5f);
+        enabledSwitch.setOnChange(checked -> {
+            module.setEnabled(checked);
+            module.markUsed();
+            ModConfig.profiles().saveModule(module);
         });
-        return tile;
+        enabledSwitch.setDisabled(() -> module.getActiveRestriction().isPresent());
+        enabledSwitch.setTooltip(() -> context.restrictionReason(module));
+
+        ModuleRowNode row = new ModuleRowNode(() -> openModuleDetail(module), enabledSwitch::isHovered);
+        int cellWidth = context.getLayout().getGridCellWidth();
+        int nameWidth = ListRow.remainingWidth(cellWidth, ROW_ICON_SIZE, IconSlot.WIDTH, SwitchNode.COMPACT_TRACK_WIDTH);
+        row.setKey(module).width(cellWidth);
+        row.setItems(content -> {
+            content.addChild(new TextureNode()
+                    .setTexture(module.getIcon().texture())
+                    .setTintResolver(theme -> module.isEnabled() ? theme.textPrimary() : theme.textDisabled())
+                    .size(ROW_ICON_SIZE).alignY(0.5f));
+            content.addChild(ListRow.name(module::getDisplayName, nameWidth)
+                    .setColorResolver(theme -> module.isEnabled() ? theme.textPrimary() : theme.textMuted()));
+            ButtonNode gear = new ButtonNode()
+                    .setIconCenter(ModUiTextures.SETTINGS.texture())
+                    .setOnPress(() -> openModuleDetail(module));
+            content.addChild(new IconSlot(gear));
+            content.addChild(enabledSwitch);
+        });
+        return row;
     }
 
     private void openModuleDetail(Module module) {

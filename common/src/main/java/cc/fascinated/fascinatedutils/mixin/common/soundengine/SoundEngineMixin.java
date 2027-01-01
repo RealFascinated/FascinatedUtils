@@ -38,7 +38,7 @@ public class SoundEngineMixin {
         if (alumite$soundFilter == null || !alumite$soundFilter.isEnabled()) {
             return;
         }
-        BooleanSetting toggle = alumite$soundFilter.getTogglesById().get(instance.getIdentifier().toString());
+        BooleanSetting toggle = alumite$soundFilter.toggleFor(instance.getIdentifier().toString());
         if (toggle != null && !toggle.getValue()) {
             cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
         }

@@ -9,7 +9,7 @@ import cc.fascinated.fascinatedutils.gui.theme.UiColor;
  */
 public class HudEditorCrosshairNode extends PositionedNode<HudEditorCrosshairNode> {
 
-    private static final int COLOR = UiColor.argb("#28913de2");
+    private static final int COLOR = UiColor.argb("#28ffffff");
     private static final float DASH = 4f;
     private static final float GAP = 4f;
 

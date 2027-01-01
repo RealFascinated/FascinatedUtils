@@ -69,7 +69,7 @@ public class GridNode extends UiNode {
         if (visibleCount == 0) {
             return;
         }
-        int columns = columnCount(width, visibleCount);
+        int columns = columnCount(width);
         int rows = (visibleCount + columns - 1) / columns;
         float cellWidth = cellWidth(width, columns);
         float cellHeight = cellHeight(width, height, columns, rows);
@@ -97,9 +97,8 @@ public class GridNode extends UiNode {
         return visibleCount;
     }
 
-    private int columnCount(int width, int visibleCount) {
-        int columns = minCellWidth > 0 ? Math.max(1, (width + gap) / (minCellWidth + gap)) : 1;
-        return Math.min(columns, visibleCount);
+    private int columnCount(int width) {
+        return minCellWidth > 0 ? Math.max(1, (width + gap) / (minCellWidth + gap)) : 1;
     }
 
     private float cellWidth(int width, int columns) {
@@ -121,7 +120,7 @@ public class GridNode extends UiNode {
         if (cellAspectRatio <= 0) {
             return height;
         }
-        int columns = columnCount(width, visibleCount);
+        int columns = columnCount(width);
         int rows = (visibleCount + columns - 1) / columns;
         return Math.round(rows * cellHeight(width, height, columns, rows) + gap * (rows - 1));
     }

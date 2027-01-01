@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.platform.gui.text.AdventureText;
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
+import cc.fascinated.fascinatedutils.renderer.text.atlas.AbstractGlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.GlyphAtlas;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.TextCaches;
 import cc.fascinated.fascinatedutils.renderer.text.atlas.TextVariant;
@@ -65,7 +66,10 @@ public class MinecraftTextService implements TextService {
     }
 
     @Override
-    public int lineHeight() {
+    public int lineHeight(boolean guiFont) {
+        if (guiFont) {
+            return AbstractGlyphAtlas.LINE_HEIGHT;
+        }
         return Math.max(1, textRenderer.lineHeight());
     }
 
@@ -101,7 +105,9 @@ public class MinecraftTextService implements TextService {
             width = Math.max(1, Mth.ceil(atlas.measure(plainText)));
         }
         else {
-            width = textRenderer.width(caches.literal(variant, plainText));
+            // Strings the atlas cannot draw are measured as the vanilla sequence drawn at the GUI font size.
+            int vanillaWidth = textRenderer.width(caches.literal(variant, plainText));
+            width = guiFont ? Mth.ceil(vanillaWidth * AbstractGlyphAtlas.VANILLA_FALLBACK_SCALE) : vanillaWidth;
         }
         caches.putWidth(variant, plainText, width);
         return width;

@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.itemtooltip;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import net.kyori.adventure.text.Component;
@@ -35,7 +36,7 @@ public class ItemTooltipModule extends Module {
      * @param textService the service that lays out the size label
      */
     public ItemTooltipModule(Translator translator, TextService textService) {
-        super(translator, ModuleId.ITEM_TOOLTIP, "Item Tooltip", ModuleCategory.GENERAL);
+        super(translator, ModuleId.ITEM_TOOLTIP, ModUiTextures.MESSAGE_2, ModuleCategory.GENERAL);
         this.textService = textService;
         addSetting(gapAboveInfo);
         addSetting(showItemSize);

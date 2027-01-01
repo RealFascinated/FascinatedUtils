@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.armor;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -34,7 +35,7 @@ public class ArmorModule extends HudHostModule {
 
 
     public ArmorModule(Translator translator, EquipmentView equipmentView, TextService textService) {
-        super(translator, textService, ModuleId.ARMOR, "armor_hud", "Armor HUD", HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.BOTTOM_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
+        super(translator, textService, ModuleId.ARMOR, ModUiTextures.SHIELD, HudDefaults.builder().defaultState(true).defaultAnchor(HUDWidgetAnchor.BOTTOM_RIGHT).defaultXOffset(5).defaultYOffset(5).build());
         addAppearanceSettings(false);
         int offHandSlotIndex = 4;
         for (int slotIndex = 0; slotIndex < ARMOR_HUD_ROW_COUNT; slotIndex++) {

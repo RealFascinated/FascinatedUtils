@@ -10,9 +10,8 @@ import cc.fascinated.fascinatedutils.systems.hud.appearance.HudDefaults;
 
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.systems.hud.anchor.HUDWidgetAnchor;
-import cc.fascinated.fascinatedutils.systems.hud.anchor.HudAnchorContentAlignment;
+import cc.fascinated.fascinatedutils.systems.hud.anchor.HudHorizontalAlignment;
 import cc.fascinated.fascinatedutils.systems.hud.node.HudPanelNode;
-import cc.fascinated.fascinatedutils.systems.modules.Module;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.jspecify.annotations.Nullable;
@@ -67,15 +66,6 @@ public abstract class HudPanel {
      * @return the host module
      */
     public HudHostModule hudHostModule() {
-        return host;
-    }
-
-    /**
-     * Navigation target opened from the HUD editor's settings button.
-     *
-     * @return the module whose settings to open, the host module
-     */
-    public Module hudSettingsNavigationTarget() {
         return host;
     }
 
@@ -135,8 +125,9 @@ public abstract class HudPanel {
         if (content == null && !editorMode) {
             return null;
         }
-        int padding = composeContext.padded() ? composeContext.padding() : 0;
-        return new HudPanelNode(this, content, padding, composeContext.opacity(), editorMode, followAnchor, canvasWidth, canvasHeight);
+        boolean chrome = composeContext.chrome();
+        int padding = chrome && composeContext.padded() ? composeContext.padding() : 0;
+        return new HudPanelNode(this, content, padding, chrome, composeContext.opacity(), editorMode, followAnchor, canvasWidth, canvasHeight);
     }
 
     /**
@@ -259,27 +250,27 @@ public abstract class HudPanel {
      *
      * @return override alignment, or {@code null} for default
      */
-    protected HudAnchorContentAlignment.@Nullable Horizontal hudTextLineHorizontalAlignmentOverride() {
+    protected @Nullable HudHorizontalAlignment hudTextLineHorizontalAlignmentOverride() {
         return null;
     }
 
-    public final HudAnchorContentAlignment.Horizontal hudTextLineHorizontalAlignment() {
-        HudAnchorContentAlignment.Horizontal override = hudTextLineHorizontalAlignmentOverride();
+    public final HudHorizontalAlignment hudTextLineHorizontalAlignment() {
+        HudHorizontalAlignment override = hudTextLineHorizontalAlignmentOverride();
         if (override != null) {
             return override;
         }
-        return HudAnchorContentAlignment.Horizontal.CENTER;
+        return HudHorizontalAlignment.CENTER;
     }
 
-    public HudAnchorContentAlignment.Horizontal hudContentHorizontalAlignment() {
-        HudAnchorContentAlignment.Horizontal anchorAlignment = HudAnchorContentAlignment.horizontal(hudState.getHudAnchor());
-        if (anchorAlignment != HudAnchorContentAlignment.Horizontal.CENTER) {
+    public HudHorizontalAlignment hudContentHorizontalAlignment() {
+        HudHorizontalAlignment anchorAlignment = hudState.getHudAnchor().horizontalAlignment();
+        if (anchorAlignment != HudHorizontalAlignment.CENTER) {
             return anchorAlignment;
         }
         if (hudState.getHudAnchor() == HUDWidgetAnchor.BOTTOM) {
-            return hudState.isBottomAnchorRightAligned() ? HudAnchorContentAlignment.Horizontal.RIGHT : HudAnchorContentAlignment.Horizontal.LEFT;
+            return hudState.isBottomAnchorRightAligned() ? HudHorizontalAlignment.RIGHT : HudHorizontalAlignment.LEFT;
         }
-        return HudAnchorContentAlignment.Horizontal.CENTER;
+        return HudHorizontalAlignment.CENTER;
     }
 
     public void resetPanelLayoutDefaults() {
@@ -314,7 +305,7 @@ public abstract class HudPanel {
         float halfCanvasHeight = canvasHeight * 0.5f;
         float halfWidgetWidth = widgetWidth * 0.5f;
         float halfWidgetHeight = widgetHeight * 0.5f;
-        HudAnchorContentAlignment.Horizontal hAlign = hudContentHorizontalAlignment();
+        HudHorizontalAlignment hAlign = hudContentHorizontalAlignment();
 
         float resolvedX = switch (hudState.getHudAnchor()) {
             case TOP_LEFT, LEFT -> offsetX;

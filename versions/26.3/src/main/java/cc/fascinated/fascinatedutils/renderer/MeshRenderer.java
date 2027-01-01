@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
@@ -51,13 +50,13 @@ public class MeshRenderer extends AbstractMeshRenderer {
     }
 
     @Override
-    protected void submitColoredRect(int left, int top, int right, int bottom, int colorTop, int colorBottom) {
-        submit(new ColoredRectangleRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), pose(), left, top, right, bottom, colorTop, colorBottom, scissor()));
+    protected void submitColoredRect(Matrix3x2f pose, int left, int top, int right, int bottom, int colorTop, int colorBottom) {
+        submit(new ColoredRectangleRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), pose, left, top, right, bottom, colorTop, colorBottom, scissor()));
     }
 
     @Override
-    protected void submitFrame(int left, int top, int right, int bottom, int thickness, int color) {
-        submit(new FrameRenderState(pose(), left, top, right, bottom, thickness, color, scissor()));
+    protected void submitFrame(Matrix3x2f pose, int left, int top, int right, int bottom, int thickness, int color) {
+        submit(new FrameRenderState(pose, left, top, right, bottom, thickness, color, scissor()));
     }
 
     @Override
@@ -66,18 +65,13 @@ public class MeshRenderer extends AbstractMeshRenderer {
     }
 
     @Override
-    protected void submitRoundedRect(int left, int top, int right, int bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, float ringStroke) {
-        submit(new RoundedRectRenderState(FascinatedUiPipelines.ROUNDED_RECT, TextureSetup.noTexture(), pose(), left, top, right, bottom, colorTop, colorBottom, cornerRadius, cornerMask, ringStroke, scissor()));
+    protected void submitRoundedRect(Matrix3x2f pose, int left, int top, int right, int bottom, int colorTop, int colorBottom, float cornerRadius, int cornerMask, int ringStroke) {
+        submit(new RoundedRectRenderState(FascinatedUiPipelines.ROUNDED_RECT, TextureSetup.noTexture(), pose, left, top, right, bottom, colorTop, colorBottom, cornerRadius, cornerMask, ringStroke, scissor()));
     }
 
     @Override
-    protected void submitRoundedTexturedRect(TextureSetup textureSetup, int left, int top, int right, int bottom, float cornerRadius, int tint, float textureU0, float textureV0, float textureU1, float textureV1) {
-        submit(new RoundedRectRenderState(FascinatedUiPipelines.ROUNDED_RECT_TEXTURED, textureSetup, pose(), left, top, right, bottom, tint, tint, cornerRadius, RectCornerRoundMask.ALL, 0f, textureU0, textureV0, textureU1, textureV1, scissor()));
-    }
-
-    @Override
-    protected void submitBlit(TextureSetup textureSetup, int left, int top, int right, int bottom, int tint) {
-        submit(new BlitRenderState(RenderPipelines.GUI_TEXTURED, textureSetup, pose(), left, top, right, bottom, 0f, 1f, 0f, 1f, tint, scissor()));
+    protected void submitRoundedTexturedRect(TextureSetup textureSetup, Matrix3x2f pose, int left, int top, int right, int bottom, float cornerRadius, int tint, float textureU0, float textureV0, float textureU1, float textureV1) {
+        submit(new RoundedRectRenderState(FascinatedUiPipelines.ROUNDED_RECT_TEXTURED, textureSetup, pose, left, top, right, bottom, tint, tint, cornerRadius, RectCornerRoundMask.ALL, 0f, textureU0, textureV0, textureU1, textureV1, scissor()));
     }
 
     @Override

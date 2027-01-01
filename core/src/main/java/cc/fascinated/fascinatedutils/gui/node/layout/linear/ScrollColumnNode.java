@@ -28,18 +28,23 @@ public class ScrollColumnNode extends UiNode {
     private static final float WHEEL_PIXELS_PER_NOTCH = 28f;
     private static final float SMOOTHING_RATE = 18f;
     private static final float MAX_FRAME_SECONDS = 0.05f;
-    private static final int SCROLLBAR_TOTAL = SCROLLBAR_LEFT_MARGIN + SCROLLBAR_WIDTH + SCROLLBAR_RIGHT_MARGIN;
+    /**
+     * Width a column keeps free at its right edge for the scrollbar. Controls beside a column that always reserves it
+     * use the same inset to share its content's right edge.
+     */
+    public static final int SCROLLBAR_RESERVE = SCROLLBAR_LEFT_MARGIN + SCROLLBAR_WIDTH + SCROLLBAR_RIGHT_MARGIN;
 
     private final List<UiNode> visibleChildrenScratch = new ArrayList<>();
     private int gap;
+    private int contentBottomPadding;
     @Getter
     private int scrollOffset;
     private float visualOffset;
     private int lastLayoutMicros;
-    private boolean hasLastLayout;
     private float wheelRemainder;
     private int contentHeight;
     private boolean reservesScrollbar;
+    private boolean alwaysReservesScrollbar;
     private String scrollPersistKey;
     private UiScrollState scrollPersistState;
 
@@ -50,6 +55,30 @@ public class ScrollColumnNode extends UiNode {
 
     public ScrollColumnNode setGap(int gap) {
         this.gap = Math.max(0, gap);
+        markLayoutDirty();
+        return this;
+    }
+
+    /**
+     * Sets the space kept below the last child, which counts toward the scrollable height. Once the list is scrolled to
+     * its end, the last child sits this far above the bottom edge of the viewport.
+     *
+     * @param contentBottomPadding the space in pixels
+     * @return this node
+     */
+    public ScrollColumnNode setContentBottomPadding(int contentBottomPadding) {
+        this.contentBottomPadding = Math.max(0, contentBottomPadding);
+        markLayoutDirty();
+        return this;
+    }
+
+    /**
+     * Keeps the scrollbar space free even when the content fits, so the content never changes width or right edge.
+     *
+     * @return this node
+     */
+    public ScrollColumnNode alwaysReserveScrollbar() {
+        this.alwaysReservesScrollbar = true;
         markLayoutDirty();
         return this;
     }
@@ -81,7 +110,6 @@ public class ScrollColumnNode extends UiNode {
             scrollOffset = Math.max(0, scrollPersistState.getOffset());
             visualOffset = scrollPersistState.getVisualOffset();
             lastLayoutMicros = scrollPersistState.getLastLayoutMicros();
-            hasLastLayout = scrollPersistState.isHasLastLayout();
         }
     }
 
@@ -91,7 +119,6 @@ public class ScrollColumnNode extends UiNode {
         scrollOffset = previousColumn.scrollOffset;
         visualOffset = previousColumn.visualOffset;
         lastLayoutMicros = previousColumn.lastLayoutMicros;
-        hasLastLayout = previousColumn.hasLastLayout;
         wheelRemainder = previousColumn.wheelRemainder;
         contentHeight = previousColumn.contentHeight;
         reservesScrollbar = previousColumn.reservesScrollbar;
@@ -183,7 +210,7 @@ public class ScrollColumnNode extends UiNode {
         int barWidth = emphasised ? SCROLLBAR_HOVER_WIDTH : SCROLLBAR_WIDTH;
         int trackX = bounds().right() - barWidth - SCROLLBAR_RIGHT_MARGIN;
         int trackY = bounds().positionY() + SCROLLBAR_VERTICAL_PADDING;
-        int trackH = bounds().height() - 2 * SCROLLBAR_VERTICAL_PADDING;
+        int trackH = scrollbarTrackHeight(bounds().height());
 
         renderFrame.drawRoundedRect(trackX, trackY, barWidth, trackH, barWidth / 2, renderFrame.theme().scrollbarTrack());
 
@@ -213,7 +240,7 @@ public class ScrollColumnNode extends UiNode {
             return false;
         }
         int trackY = bounds().positionY() + SCROLLBAR_VERTICAL_PADDING;
-        int trackH = bounds().height() - 2 * SCROLLBAR_VERTICAL_PADDING;
+        int trackH = scrollbarTrackHeight(bounds().height());
         int thumbH = thumbHeight(trackH, bounds().height());
         int thumbY = trackY + thumbOffset(trackH, thumbH);
         return pointerY >= thumbY && pointerY <= thumbY + thumbH;
@@ -230,7 +257,7 @@ public class ScrollColumnNode extends UiNode {
         if (event.button() == PointerButton.LEFT && isOverTrack(event.pointerX())) {
             int pageDistance = Math.max(1, Math.round(bounds().height() * PAGE_SCROLL_FRACTION));
             int trackY = bounds().positionY() + SCROLLBAR_VERTICAL_PADDING;
-            int trackH = bounds().height() - 2 * SCROLLBAR_VERTICAL_PADDING;
+            int trackH = scrollbarTrackHeight(bounds().height());
             int thumbY = trackY + thumbOffset(trackH, thumbHeight(trackH, bounds().height()));
             scrollTo(event.pointerY() < thumbY ? scrollOffset - pageDistance : scrollOffset + pageDistance);
             return true;
@@ -244,7 +271,7 @@ public class ScrollColumnNode extends UiNode {
         if (!scrollbarDragging) {
             return false;
         }
-        int trackH = bounds().height() - 2 * SCROLLBAR_VERTICAL_PADDING;
+        int trackH = scrollbarTrackHeight(bounds().height());
         int thumbH = thumbHeight(trackH, bounds().height());
         int trackRange = trackH - thumbH;
         if (trackRange <= 0) {
@@ -287,13 +314,14 @@ public class ScrollColumnNode extends UiNode {
             return;
         }
 
-        // Reserve scrollbar space (including left margin) only when content actually overflows. The previous frame's
-        // answer is the first guess, so a stable column measures its children once.
-        int contentWidth = reservesScrollbar ? width - SCROLLBAR_TOTAL : width;
+        // Unless always reserved, scrollbar space is taken only when content overflows. The previous frame's answer is
+        // the first guess, so a stable column measures its children once.
+        boolean reserve = alwaysReservesScrollbar || reservesScrollbar;
+        int contentWidth = reserve ? width - SCROLLBAR_RESERVE : width;
         contentHeight = measureContentHeight(renderFrame, contentWidth, height);
-        if ((contentHeight > height) != reservesScrollbar) {
-            reservesScrollbar = !reservesScrollbar;
-            contentWidth = reservesScrollbar ? width - SCROLLBAR_TOTAL : width;
+        reservesScrollbar = contentHeight > height;
+        if (!alwaysReservesScrollbar && reservesScrollbar != reserve) {
+            contentWidth = reservesScrollbar ? width - SCROLLBAR_RESERVE : width;
             contentHeight = measureContentHeight(renderFrame, contentWidth, height);
         }
 
@@ -314,7 +342,7 @@ public class ScrollColumnNode extends UiNode {
     }
 
     private int measureContentHeight(AlumiteGuiRenderer renderFrame, int contentWidth, int height) {
-        int total = gap * Math.max(0, visibleChildrenScratch.size() - 1);
+        int total = gap * Math.max(0, visibleChildrenScratch.size() - 1) + contentBottomPadding;
         for (UiNode childNode : visibleChildrenScratch) {
             total += childNode.leadingMargin(Axis.VERTICAL, height) + Math.max(0, childNode.measure(renderFrame, contentWidth, height).height()) + childNode.trailingMargin(Axis.VERTICAL, height);
         }
@@ -322,16 +350,26 @@ public class ScrollColumnNode extends UiNode {
     }
 
     /**
+     * Height of the scrollbar track inside the viewport. The track stops above the bottom padding, so a list that runs to
+     * the window's bottom edge never draws its scrollbar onto the rounded corner.
+     *
+     * @param viewportHeight the viewport height in pixels
+     * @return the track height in pixels
+     */
+    private int scrollbarTrackHeight(int viewportHeight) {
+        return viewportHeight - 2 * SCROLLBAR_VERTICAL_PADDING - contentBottomPadding;
+    }
+
+    /**
      * Eases the displayed offset toward the target offset using frame-time based exponential smoothing, so wheel
-     * scrolling glides instead of jumping. Snaps once within half a pixel, and on the first layout.
+     * scrolling glides instead of jumping. Snaps once within half a pixel.
      *
      * @param maxScroll the largest valid offset for the current content
      */
     private void advanceVisualOffset(int maxScroll) {
-        int nowMicros = (int) (System.nanoTime() / 1000L);
-        float frameSeconds = hasLastLayout ? Math.clamp((nowMicros - lastLayoutMicros) / 1_000_000f, 0f, MAX_FRAME_SECONDS) : 1f / 60f;
+        int nowMicros = currentMicros();
+        float frameSeconds = Math.clamp((nowMicros - lastLayoutMicros) / 1_000_000f, 0f, MAX_FRAME_SECONDS);
         lastLayoutMicros = nowMicros;
-        hasLastLayout = true;
         visualOffset = Math.clamp(visualOffset, 0f, maxScroll);
         float distance = scrollOffset - visualOffset;
         if (scrollbarDragging || Math.abs(distance) < 0.5f) {
@@ -342,8 +380,11 @@ public class ScrollColumnNode extends UiNode {
         if (scrollPersistState != null) {
             scrollPersistState.setVisualOffset(visualOffset);
             scrollPersistState.setLastLayoutMicros(lastLayoutMicros);
-            scrollPersistState.setHasLastLayout(true);
         }
+    }
+
+    private static int currentMicros() {
+        return (int) (System.nanoTime() / 1000L);
     }
 
     private void updateScrollOffset(int nextOffset) {
@@ -354,12 +395,17 @@ public class ScrollColumnNode extends UiNode {
         if (scrollOffset == nextOffset) {
             return;
         }
+        if (visualOffset == scrollOffset) {
+            // A resting column is not laid out, so without this the first frame would count the whole rest and jump.
+            lastLayoutMicros = currentMicros();
+        }
         scrollOffset = nextOffset;
         if (relayout) {
             markLayoutDirty();
         }
         if (scrollPersistState != null) {
             scrollPersistState.setOffset(scrollOffset);
+            scrollPersistState.setLastLayoutMicros(lastLayoutMicros);
             scrollPersistState.setInitialized(true);
         }
     }

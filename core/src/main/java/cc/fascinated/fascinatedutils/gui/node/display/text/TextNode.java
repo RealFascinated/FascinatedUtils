@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.gui.node.display.text;
 
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 
 import java.util.function.Function;
@@ -11,7 +12,7 @@ public class TextNode extends PositionedNode<TextNode> {
     private Supplier<String> textSupplier;
     private Integer colorOverrideArgb;
     private Function<UiTheme, Integer> colorResolver;
-    private float scale = 1.0f;
+    private TextSize textSize = TextSize.BODY;
     private boolean bold;
     private float horizontalAlign = 0.5f;
     private float verticalAlign = 0.5f;
@@ -44,35 +45,41 @@ public class TextNode extends PositionedNode<TextNode> {
         return this;
     }
 
+    /**
+     * Sets the size the text is drawn at, relative to body text.
+     *
+     * @param textSize the size; body size draws unscaled
+     * @return this node
+     */
+    public TextNode setTextSize(TextSize textSize) {
+        this.textSize = textSize;
+        markLayoutDirty();
+        return this;
+    }
+
     @Override
     protected int intrinsicWidth(AlumiteGuiRenderer renderFrame, int parentWidth) {
-        return Math.round(renderFrame.measureTextWidth(currentText(), bold) * scale);
+        return renderFrame.measureTextWidth(currentText(), bold, textSize);
     }
 
     @Override
     protected int intrinsicHeight(AlumiteGuiRenderer renderFrame, int parentHeight, int resolvedWidth) {
-        return Math.round(renderFrame.fontHeight() * scale);
+        return renderFrame.fontHeight(textSize);
     }
 
     @Override
     protected void renderSelf(AlumiteGuiRenderer renderFrame, float deltaSeconds) {
         String text = currentText();
-        int textColor = colorResolver != null ? colorResolver.apply(renderFrame.theme())
-                : colorOverrideArgb != null ? colorOverrideArgb
-                : renderFrame.theme().textPrimary();
-        int textWidth = Math.round(renderFrame.measureTextWidth(text, bold) * scale);
-        int textPositionX = bounds().positionX() + Math.round((bounds().width() - textWidth) * horizontalAlign);
-        int textPositionY = bounds().positionY() + Math.round((bounds().height() - renderFrame.fontHeight() * scale) * verticalAlign);
         if (text.isEmpty()) {
             return;
         }
-        if (scale != 1.0f) {
-            renderFrame.pushTransform(textPositionX, textPositionY, scale, scale);
-            renderFrame.drawText(text, 0, 0, textColor, false, bold);
-            renderFrame.popTransform();
-        } else {
-            renderFrame.drawText(text, textPositionX, textPositionY, textColor, false, bold);
-        }
+        int textColor = colorResolver != null ? colorResolver.apply(renderFrame.theme())
+                : colorOverrideArgb != null ? colorOverrideArgb
+                : renderFrame.theme().textPrimary();
+        int textWidth = renderFrame.measureTextWidth(text, bold, textSize);
+        int textPositionX = bounds().positionX() + Math.round((bounds().width() - textWidth) * horizontalAlign);
+        int textPositionY = bounds().positionY() + Math.round((bounds().height() - renderFrame.fontHeight(textSize)) * verticalAlign);
+        renderFrame.drawText(text, textPositionX, textPositionY, textColor, false, bold, textSize);
     }
 
     private String currentText() {

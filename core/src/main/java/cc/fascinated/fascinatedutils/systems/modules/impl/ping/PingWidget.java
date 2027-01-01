@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.ping;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextService;
 import cc.fascinated.fascinatedutils.platform.client.view.ClientView;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
@@ -18,7 +19,7 @@ public class PingWidget extends HudHostModule {
 
 
     public PingWidget(Translator translator, ClientView clientView, TextService textService) {
-        super(translator, textService, ModuleId.PING_WIDGET, "ping", "Ping", HudDefaults.builder().build());
+        super(translator, textService, ModuleId.PING_WIDGET, ModUiTextures.WIFI, HudDefaults.builder().build());
         this.clientView = clientView;
         addAppearanceSettings(true);
         addSetting(usePingColor);

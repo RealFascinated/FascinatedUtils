@@ -1,10 +1,10 @@
 package cc.fascinated.fascinatedutils.systems.modules;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.setting.Setting;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategory;
 import cc.fascinated.fascinatedutils.common.setting.SettingCategoryGrouper;
-import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.systems.config.ConfigVersion;
 import cc.fascinated.fascinatedutils.systems.config.io.GsonSerializable;
 import cc.fascinated.fascinatedutils.systems.config.io.SettingsJsonCodec;
@@ -32,7 +32,7 @@ public abstract class Module implements GsonSerializable<Module> {
 
     private final Translator translator;
     private final ModuleId moduleId;
-    private final String displayName;
+    private final ModUiTextures icon;
 
     @Getter(AccessLevel.NONE)
     private String searchableText;
@@ -73,11 +73,25 @@ public abstract class Module implements GsonSerializable<Module> {
         return moduleId.getKey();
     }
 
+    /**
+     * Returns the module's name in the active language.
+     *
+     * @return the translated name
+     */
     public String getDisplayName() {
-        String key = "alumite.module." + getModuleKey() + ".name";
-        String translated = translator.translate(key);
-        return translated.equals(key) ? displayName : translated;
+        return translator.translate(translationKey("name"));
     }
+
+    /**
+     * Builds a translation key below this module's prefix.
+     *
+     * @param name key suffix, such as {@code hud.cps}
+     * @return {@code alumite.module.<module key>.<name>}
+     */
+    public String translationKey(String name) {
+        return "alumite.module." + getModuleKey() + "." + name;
+    }
+
     private final List<Setting<?>> settings = new ArrayList<>();
     private final Map<String, Setting<?>> settingsByKey = new HashMap<>();
     private final ModuleCategory category;
@@ -94,14 +108,14 @@ public abstract class Module implements GsonSerializable<Module> {
      *
      * @param translator the active translations for the UI
      * @param moduleId the module's id; its key is what settings are stored under, so it must stay stable across releases
-     * @param displayName the fallback name shown when no translation exists
+     * @param icon the icon shown for the module in the UI
      * @param category the category the module is listed under
      * @param defaultEnabled whether the module is enabled before any saved state is loaded
      */
-    public Module(Translator translator, ModuleId moduleId, String displayName, ModuleCategory category, boolean defaultEnabled) {
+    public Module(Translator translator, ModuleId moduleId, ModUiTextures icon, ModuleCategory category, boolean defaultEnabled) {
         this.translator = translator;
         this.moduleId = moduleId;
-        this.displayName = displayName;
+        this.icon = icon;
         this.category = category;
         this.defaultEnabled = defaultEnabled;
         this.enabled = defaultEnabled;
@@ -112,11 +126,11 @@ public abstract class Module implements GsonSerializable<Module> {
      *
      * @param translator the active translations for the UI
      * @param moduleId the module's id; its key must stay stable across releases
-     * @param displayName the fallback name shown when no translation exists
+     * @param icon the icon shown for the module in the UI
      * @param category the category the module is listed under
      */
-    public Module(Translator translator, ModuleId moduleId, String displayName, ModuleCategory category) {
-        this(translator, moduleId, displayName, category, false);
+    public Module(Translator translator, ModuleId moduleId, ModUiTextures icon, ModuleCategory category) {
+        this(translator, moduleId, icon, category, false);
     }
 
     /**
@@ -143,7 +157,7 @@ public abstract class Module implements GsonSerializable<Module> {
     }
 
     private void applyTranslationPrefix(Setting<?> setting) {
-        setting.setTranslationKeyPrefix(settingTranslationKeyPrefix(setting));
+        setting.setTranslationKeyPrefix("alumite.module." + getModuleKey());
         for (Setting<?> sub : setting.getSubSettings()) {
             applyTranslationPrefix(sub);
         }
@@ -269,7 +283,7 @@ public abstract class Module implements GsonSerializable<Module> {
     public void resetToDefault() {
         setEnabled(defaultEnabled);
         for (Setting<?> setting : settings) {
-            if (setting instanceof KeybindSetting || setting.isBound()) {
+            if (!setting.isPersisted() || setting.isBound()) {
                 continue;
             }
             setting.resetToDefault();
@@ -304,9 +318,5 @@ public abstract class Module implements GsonSerializable<Module> {
         JsonObject settingsJson = root.has("settings") && root.get("settings").isJsonObject() ? root.get("settings").getAsJsonObject() : new JsonObject();
         SettingsJsonCodec.INSTANCE.deserialize(settingsJson, settings, gson, "module " + getModuleKey());
         return this;
-    }
-
-    protected String settingTranslationKeyPrefix(Setting<?> setting) {
-        return "alumite.module." + getModuleKey();
     }
 }

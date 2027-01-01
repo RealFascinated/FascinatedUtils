@@ -126,7 +126,7 @@ public class IntegrationManifest {
             Map<String, Object> settings = new TreeMap<>();
             addSettings(settings, "", module.getAllSettings(), unresolvedKeys);
             entry.put("settings", settings);
-            markIfUnresolved("alumite.module." + module.getModuleKey() + ".name", unresolvedKeys);
+            markIfUnresolved(module.translationKey("name"), unresolvedKeys);
             for (SettingCategory settingCategory : module.getSettingCategories()) {
                 String displayNameKey = settingCategory.displayNameKey();
                 if (displayNameKey != null && !displayNameKey.isBlank()) {

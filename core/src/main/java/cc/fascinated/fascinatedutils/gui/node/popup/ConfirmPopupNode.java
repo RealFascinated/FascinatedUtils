@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.node.popup;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
 
-import cc.fascinated.fascinatedutils.gui.render.AlumiteGuiRenderer;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 
 /**
@@ -17,7 +16,7 @@ public class ConfirmPopupNode extends DialogPopupNode<ConfirmPopupNode> {
     public ConfirmPopupNode(Translator translator) {
         super(translator);
         descriptionNode = new ParagraphNode(() -> description);
-        descriptionNode.setColorResolver(UiTheme::textMuted).alignX(0.5f);
+        descriptionNode.setColorResolver(UiTheme::textMuted).setLineGap(2).fullWidth();
         descriptionNode.setVisible(false);
         addContent(descriptionNode);
     }
@@ -32,11 +31,5 @@ public class ConfirmPopupNode extends DialogPopupNode<ConfirmPopupNode> {
         this.description = description;
         descriptionNode.setVisible(description != null && !description.isBlank());
         return this;
-    }
-
-    @Override
-    protected int preferredContentWidth(AlumiteGuiRenderer renderFrame) {
-        int titleWidth = super.preferredContentWidth(renderFrame);
-        return description == null ? titleWidth : Math.max(titleWidth, renderFrame.measureTextWidth(description, false));
     }
 }

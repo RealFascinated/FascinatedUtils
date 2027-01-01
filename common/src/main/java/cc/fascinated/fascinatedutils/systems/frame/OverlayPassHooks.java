@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.frame;
 
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.gui.core.geometry.UiScale;
 import cc.fascinated.fascinatedutils.common.timing.FrameCounter;
 import cc.fascinated.fascinatedutils.renderer.Renderer2D;
 import net.minecraft.client.DeltaTracker;
@@ -50,7 +51,8 @@ public class OverlayPassHooks {
      * @param deltaSeconds the frame's real-time delta in seconds
      */
     public void renderToasts(Renderer2D canvas, float deltaSeconds) {
-        AlumiteRuntime.INSTANCE.getToastManager().render(canvas, AlumiteRuntime.INSTANCE.getUiScale().uiWidth(), AlumiteRuntime.INSTANCE.getUiScale().uiHeight(), AlumiteRuntime.INSTANCE.getUiScale().uiPointerX(), AlumiteRuntime.INSTANCE.getUiScale().uiPointerY(), deltaSeconds);
+        UiScale uiScale = AlumiteRuntime.INSTANCE.getUiScale();
+        AlumiteRuntime.INSTANCE.getToastManager().render(canvas, uiScale.screenWidth(), uiScale.screenHeight(), uiScale.screenPointerX(), uiScale.screenPointerY(), deltaSeconds);
         AlumiteRuntime.INSTANCE.getUiOverlays().endFrame();
     }
 }

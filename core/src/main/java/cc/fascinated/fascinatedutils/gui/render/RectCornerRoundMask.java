@@ -37,4 +37,8 @@ public class RectCornerRoundMask {
      * Rounds both bottom corners.
      */
     public static final int BOTTOM = BOTTOM_LEFT | BOTTOM_RIGHT;
+    /**
+     * Rounds both left corners.
+     */
+    public static final int LEFT = TOP_LEFT | BOTTOM_LEFT;
 }

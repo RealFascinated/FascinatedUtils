@@ -60,9 +60,35 @@ public abstract class InteractiveNode<T extends InteractiveNode<T>> extends Posi
         return false;
     }
 
+    /**
+     * Claims a primary press, which marks this control as pressed until the button is released.
+     *
+     * @param event the press
+     * @return true when the press was claimed
+     */
+    @Override
+    public boolean onPointerPress(UiEvent.PointerPress event) {
+        return event.button() == PointerButton.LEFT && !isDisabled();
+    }
+
+    /**
+     * Activates this control on a primary click. A disabled control still consumes the click, so a clickable parent
+     * row does not activate when its control is clicked.
+     *
+     * @param pointerX the pointer X in the host's canvas
+     * @param pointerY the pointer Y in the host's canvas
+     * @param button   the released pointer button
+     * @return true when the click was consumed
+     */
     @Override
     public boolean onClick(float pointerX, float pointerY, PointerButton button) {
-        return button == PointerButton.LEFT && !isDisabled() && activate();
+        if (button != PointerButton.LEFT) {
+            return false;
+        }
+        if (isDisabled()) {
+            return true;
+        }
+        return activate();
     }
 
     @Override

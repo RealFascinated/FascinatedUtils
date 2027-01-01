@@ -23,6 +23,13 @@ public class HostScreen extends AbstractHostScreen {
         minecraft.gui.setScreen(screen);
     }
 
+    @Override
+    protected void extractMenuBackground(GuiGraphicsExtractor graphics) {
+        // Replaces vanilla's dark overlay so only Alumite's own panels tint the view. Something must still be drawn here:
+        // the game skips the blur when its stratum is empty, and Alumite's panels are drawn in a later pass.
+        graphics.fill(0, 0, width, height, 0);
+    }
+
     /**
      * Paints the screen into the game renderer's overlay pass.
      *

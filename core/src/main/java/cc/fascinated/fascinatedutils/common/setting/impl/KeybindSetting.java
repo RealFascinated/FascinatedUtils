@@ -22,6 +22,16 @@ public class KeybindSetting extends Setting<String> {
         return new Builder();
     }
 
+    /**
+     * Keybinds are stored by the input system, not in the config, so they are never saved or reset with their module.
+     *
+     * @return always false
+     */
+    @Override
+    public boolean isPersisted() {
+        return false;
+    }
+
     public String currentBindingLabel() {
         return binding.label();
     }

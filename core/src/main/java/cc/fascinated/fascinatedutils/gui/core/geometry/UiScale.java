@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.gui.core.geometry;
 
+import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.platform.gui.screen.WindowMetrics;
 import lombok.Getter;
 
@@ -11,14 +12,10 @@ import java.util.function.DoubleSupplier;
  */
 public class UiScale {
     public static final float BASE_SCALE = 2f;
-    private static final int MIN_ROOMY_HEIGHT = 480;
-    private static final float HEIGHT_PER_SCALE_STEP = 540f;
-    private static final float GUI_SCALE_FRACTION = 0.5f;
-
-    private int cachedWindowWidth = -1;
-    private int cachedWindowHeight = -1;
-    private int cachedGuiScale = -1;
-    private float cachedScreenScale = 1f;
+    /**
+     * Height of a vanilla button in GUI-scaled pixels.
+     */
+    private static final float VANILLA_BUTTON_HEIGHT = 20f;
 
     @Getter
     private final WindowMetrics window;
@@ -36,36 +33,14 @@ public class UiScale {
     }
 
     /**
-     * Pixels per UI pixel for mod screens. Follows Minecraft's GUI scale setting (half of it, rounded to a whole number; 1080p
-     * GUI scale 4 gives 2x) but never drops below a legibility floor that grows with
-     * the window height. The HUD canvas does not use this; it uses {@link #hudScale()}. The value is cached until the
-     * window size or GUI scale changes.
+     * Pixels per UI pixel for mod screens, toasts and the HUD editor controls. Follows Minecraft's GUI scale so that a
+     * control of {@link UiMetrics#CONTROL_HEIGHT} is exactly as tall as a vanilla button at every setting. The HUD canvas
+     * does not use this; it uses {@link #hudScale()}.
      *
      * @return framebuffer pixels per screen UI pixel
      */
     public float screenScale() {
-        int windowWidth = window.framebufferWidth();
-        int windowHeight = window.framebufferHeight();
-        int guiScale = window.guiScale();
-        if (windowWidth != cachedWindowWidth || windowHeight != cachedWindowHeight || guiScale != cachedGuiScale) {
-            cachedScreenScale = computeScreenScale(windowHeight, guiScale);
-            cachedWindowWidth = windowWidth;
-            cachedWindowHeight = windowHeight;
-            cachedGuiScale = guiScale;
-        }
-        return cachedScreenScale;
-    }
-
-    private static float computeScreenScale(int windowHeight, int guiScale) {
-        // Legibility floor: a small GUI scale on a tall window would otherwise draw 8 px text. Height / 540 scales
-        // up on 1440p and 4K. The result is snapped to a whole number because the vanilla font is a bitmap: one font
-        // pixel must cover a whole number of framebuffer pixels or the text blurs. Windows at least
-        // MIN_ROOMY_HEIGHT tall prefer at least 2 (about 18 px text).
-        float legibleMinimum = windowHeight / HEIGHT_PER_SCALE_STEP;
-        int snapped = Math.round(Math.max(legibleMinimum, guiScale * GUI_SCALE_FRACTION));
-        snapped = Math.max(windowHeight >= MIN_ROOMY_HEIGHT ? 2 : 1, snapped);
-        // Never draw bigger than vanilla text: one vanilla font pixel is guiScale framebuffer pixels. This cap wins over the floor.
-        return Math.min(snapped, guiScale);
+        return window.guiScale() * VANILLA_BUTTON_HEIGHT / UiMetrics.CONTROL_HEIGHT;
     }
 
     /**

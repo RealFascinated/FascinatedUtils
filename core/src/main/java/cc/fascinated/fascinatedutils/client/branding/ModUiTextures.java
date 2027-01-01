@@ -5,26 +5,68 @@ import cc.fascinated.fascinatedutils.platform.gui.asset.GuiAssets;
 import cc.fascinated.fascinatedutils.platform.gui.texture.TextureRef;
 import cc.fascinated.fascinatedutils.platform.gui.texture.SpriteRef;
 import cc.fascinated.fascinatedutils.platform.environment.BuildInfo;
-import cc.fascinated.fascinatedutils.systems.modules.metadata.ModuleIcons;
 import lombok.Getter;
 
 @Getter
 public enum ModUiTextures {
-    CLOSE("ui/close"),
-    BACK("ui/back"),
-    RESET("ui/reset"),
-    TRASH("ui/trash"),
-    CHECK("ui/check"),
-    SETTINGS("ui/settings"),
-    CHEVRON_RIGHT("ui/keyboard_arrow_right"),
-    CHEVRON_LEFT("ui/keyboard_arrow_left"),
-    EDIT("ui/edit"),
-    SUNNY("ui/sunny"),
-    ADD("ui/add"),
-    WARNING("ui/warning"),
+    ACTIVITY("ui/activity"),
+    ARROW_LEFT("ui/arrow-left"),
+    ARROWS_MOVE("ui/arrows-move"),
+    BACKPACK("ui/backpack"),
+    BOLT("ui/bolt"),
+    BULB("ui/bulb"),
+    CALENDAR("ui/calendar"),
+    CHEVRON_DOWN("ui/chevron-down"),
+    CHEVRON_LEFT("ui/chevron-left"),
+    CHEVRON_RIGHT("ui/chevron-right"),
+    CLOCK("ui/clock"),
+    CLOCK_EDIT("ui/clock-edit"),
+    CLOUD("ui/cloud"),
+    COMPASS("ui/compass"),
     COPY("ui/copy"),
-    IMAGE("ui/image"),
-    SAVE("ui/save"),
+    CPU("ui/cpu"),
+    CUBE("ui/cube"),
+    DATABASE("ui/database"),
+    DEVICE_FLOPPY("ui/device-floppy"),
+    DROPLET("ui/droplet"),
+    EYE("ui/eye"),
+    EYE_SEARCH("ui/eye-search"),
+    FLASK("ui/flask"),
+    GAUGE("ui/gauge"),
+    HEART("ui/heart"),
+    HEART_BROKEN("ui/heart-broken"),
+    LAYOUT_GRID("ui/layout-grid"),
+    LAYOUT_NAVBAR("ui/layout-navbar"),
+    LIST_NUMBERS("ui/list-numbers"),
+    MAP_PIN("ui/map-pin"),
+    MESSAGE_2("ui/message-2"),
+    MESSAGE_CIRCLE("ui/message-circle"),
+    MESSAGES("ui/messages"),
+    MOUSE("ui/mouse"),
+    MUSIC("ui/music"),
+    NAVIGATION("ui/navigation"),
+    PACKAGE("ui/package"),
+    PALETTE("ui/palette"),
+    PENCIL("ui/pencil"),
+    PHOTO("ui/photo"),
+    PLUS("ui/plus"),
+    REFRESH("ui/refresh"),
+    RULER_MEASURE("ui/ruler-measure"),
+    RUN("ui/run"),
+    SEARCH("ui/search"),
+    SERVER("ui/server"),
+    SETTINGS("ui/settings"),
+    SHIELD("ui/shield"),
+    SPARKLES("ui/sparkles"),
+    TOOLS("ui/tools"),
+    TRASH("ui/trash"),
+    TYPOGRAPHY("ui/typography"),
+    USER_CIRCLE("ui/user-circle"),
+    VOLUME("ui/volume"),
+    WIFI("ui/wifi"),
+    WORLD("ui/world"),
+    X("ui/x"),
+    ZOOM_IN("ui/zoom-in"),
     ;
 
     private final AssetId asset;
@@ -53,6 +95,5 @@ public enum ModUiTextures {
             icon.texture = assets.texture(icon.asset);
             icon.sprite = assets.sprite(icon.asset);
         }
-        ModuleIcons.INSTANCE.initialize(assets);
     }
 }

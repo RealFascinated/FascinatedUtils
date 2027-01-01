@@ -83,11 +83,6 @@ public abstract class AbstractHostScreen extends Screen {
     }
 
     @Override
-    public boolean isInGameUi() {
-        return true;
-    }
-
-    @Override
     public void removed() {
         super.removed();
         uiScreen.removed();

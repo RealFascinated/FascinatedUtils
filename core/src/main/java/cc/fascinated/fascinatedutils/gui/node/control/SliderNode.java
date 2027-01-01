@@ -3,7 +3,6 @@ package cc.fascinated.fascinatedutils.gui.node.control;
 import cc.fascinated.fascinatedutils.platform.input.key.Modifiers;
 import cc.fascinated.fascinatedutils.platform.input.key.PointerButton;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
-import cc.fascinated.fascinatedutils.common.math.Argb;
 import cc.fascinated.fascinatedutils.gui.node.base.InteractiveNode;
 
 import cc.fascinated.fascinatedutils.gui.anim.AnimHandle;
@@ -157,17 +156,17 @@ public class SliderNode extends InteractiveNode<SliderNode> {
         int thumbX = positionX + Math.round(fraction * usableWidth);
         int trackY = positionY + (height - TRACK_HEIGHT) / 2;
         int thumbY = positionY + (height - THUMB_SIZE) / 2;
-        int accent = disabled ? renderFrame.theme().textSubtle() : renderFrame.theme().accent();
+        int accent = disabled ? renderFrame.theme().textDisabled() : renderFrame.theme().accent();
 
-        renderFrame.drawRoundedRect(positionX, trackY, width, TRACK_HEIGHT, TRACK_HEIGHT / 2f, renderFrame.theme().inputFill());
+        renderFrame.drawRoundedRect(positionX, trackY, width, TRACK_HEIGHT, TRACK_HEIGHT / 2f, renderFrame.theme().surfaceActive());
         renderFrame.drawRoundedRect(positionX, trackY, thumbX - positionX + THUMB_SIZE / 2f, TRACK_HEIGHT, TRACK_HEIGHT / 2f, accent);
         activeAnim.target((isPressed() || isHovered()) && !disabled ? 1f : 0f);
         activeAnim.tick(deltaSeconds);
         float active = activeAnim.value();
-        int thumbColor = Argb.srgbLerp(active, renderFrame.theme().textPrimary(), renderFrame.theme().buttonBorderHover());
+        int thumbColor = disabled ? renderFrame.theme().textDisabled() : renderFrame.theme().textPrimary();
         float thumbSize = THUMB_SIZE + 3f * active + (isPressed() ? 1f : 0f);
         float thumbOffset = (THUMB_SIZE - thumbSize) / 2f;
         drawFocusRing(renderFrame, positionX, positionY, width, height, height / 2f);
-        renderFrame.drawRoundedRect(thumbX + thumbOffset, thumbY + thumbOffset, thumbSize, thumbSize, thumbSize / 2f, disabled ? renderFrame.theme().textSubtle() : thumbColor);
+        renderFrame.drawRoundedRect(thumbX + thumbOffset, thumbY + thumbOffset, thumbSize, thumbSize, thumbSize / 2f, thumbColor);
     }
 }

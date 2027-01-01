@@ -1,24 +1,26 @@
 package cc.fascinated.fascinatedutils.gui.screens.impl.screenshot;
 
+import cc.fascinated.fascinatedutils.gui.theme.TextSize;
+import cc.fascinated.fascinatedutils.gui.node.display.text.ParagraphNode;
+import cc.fascinated.fascinatedutils.gui.components.PanelCard;
+import cc.fascinated.fascinatedutils.gui.components.IconSlot;
+import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.platform.input.key.Key;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.gui.layout.node.PositionedNode;
 import cc.fascinated.fascinatedutils.gui.layout.node.SpacerNode;
-import cc.fascinated.fascinatedutils.gui.layout.node.StackNode;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
 import cc.fascinated.fascinatedutils.gui.node.control.ButtonNode;
 import cc.fascinated.fascinatedutils.gui.node.popup.ConfirmPopupNode;
-import cc.fascinated.fascinatedutils.gui.node.display.panel.PanelNode;
-import cc.fascinated.fascinatedutils.gui.node.display.RectNode;
-import cc.fascinated.fascinatedutils.gui.node.display.text.TextNode;
 import cc.fascinated.fascinatedutils.gui.node.display.media.TextureNode;
 import cc.fascinated.fascinatedutils.platform.gui.screen.ScreenContext;
 import cc.fascinated.fascinatedutils.platform.gui.screen.UiScreen;
 import cc.fascinated.fascinatedutils.platform.gui.screen.Screens;
 import cc.fascinated.fascinatedutils.gui.core.input.UiEvent;
+import cc.fascinated.fascinatedutils.gui.theme.UiMetrics;
 import cc.fascinated.fascinatedutils.gui.theme.UiTheme;
 import cc.fascinated.fascinatedutils.systems.screenshot.Screenshot;
 import cc.fascinated.fascinatedutils.systems.screenshot.ScreenshotManager;
@@ -28,11 +30,6 @@ import java.util.List;
 public class ScreenshotViewerScreen extends UiScreen {
     private final Translator translator;
 
-    private static final int BAR_HEIGHT = 28;
-    private static final int BUTTON_HEIGHT = 18;
-    private static final int PADDING = 24;
-    private static final int TOP_HEIGHT = 42;
-    private static final int NAV_BUTTON_WIDTH = 40;
     private static final int TEXTURE_MAX_HEIGHT = 4096;
 
     private final int initialIndex;
@@ -84,88 +81,27 @@ public class ScreenshotViewerScreen extends UiScreen {
 
         int index = currentIndex();
         Screenshot screenshot = screenshots.get(index);
-        PositionedNode<?> topInfo = new PositionedNode<>()
-                .fullWidth()
-                .top(0)
-                .height(TOP_HEIGHT);
-        topInfo.addChild(new TextNode(() -> "%s (%s)".formatted(screenshot.getName(), ByteUtils.formatBytes(screenshot.getSize(), 2)))
-                .fullWidth()
-                .top(7)
-                .height(12)
-                .setTextAlign(0.5f, 0.5f));
-        topInfo.addChild(new TextNode(() -> (currentIndex() + 1) + " / " + ScreenshotManager.getScreenshots().size())
-                .fullWidth()
-                .top(22)
-                .height(12)
-                .setTextAlign(0.5f, 0.5f));
+        ScreenshotSheet root = new ScreenshotSheet(header -> buildHeader(header, screenshot, confirmDelete));
 
         PositionedNode<?> imageArea = new PositionedNode<>()
-                .left(PADDING)
-                .right(PADDING)
-                .top(TOP_HEIGHT + PADDING)
-                .bottom(BAR_HEIGHT + PADDING);
+                .left(PanelCard.INSET)
+                .right(PanelCard.INSET)
+                .top(ScreenshotSheet.CONTENT_TOP + PanelCard.INSET)
+                .bottom(PanelCard.INSET);
         imageArea.addChild(new TextureNode()
                 .setLoadedTextureSupplier(() -> screenshot.getTexture(TEXTURE_MAX_HEIGHT))
                 .setCornerRadius(4)
                 .setShowLoader(true)
                 .setFit(TextureNode.FitMode.CONTAIN)
                 .full());
-
-        PositionedNode<?> barRow = new PositionedNode<>()
-                .left(PADDING)
-                .right(PADDING)
-                .topRel(0.5f, 0, 0.5f)
-                .height(BUTTON_HEIGHT)
-                .rowGap(4);
-        barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.back"))
-                .height(BUTTON_HEIGHT)
-                .setLeftIcon(ModUiTextures.BACK.texture())
-                .setOnPress(() -> screens.close(this))
-                );
-        barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.copy"))
-                .height(BUTTON_HEIGHT)
-                .setLeftIcon(ModUiTextures.COPY.texture())
-                .setOnPress(() -> screenshot.copyToClipboard(translator, context.toasts()))
-                );
-        barRow.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.delete"))
-                .height(BUTTON_HEIGHT)
-                .setLeftIcon(ModUiTextures.TRASH.texture())
-                .setVariant(ButtonNode.ButtonVariant.DANGER)
-                .setOnPress(() -> confirmDelete.set(true))
-                );
-
-        barRow.addChild(new SpacerNode());
-
-        barRow.addChild(new ButtonNode()
-                .height(BUTTON_HEIGHT).width(NAV_BUTTON_WIDTH)
-                .setIconCenter(ModUiTextures.CHEVRON_LEFT.texture())
-                .setDisabled(() -> !canNavigate(-1))
-                .setOnPress(() -> navigate(-1))
-                .setTooltip(() -> translator.translate("alumite.screenshot.viewer.previous"))
-                );
-        barRow.addChild(new ButtonNode()
-                .height(BUTTON_HEIGHT).width(NAV_BUTTON_WIDTH)
-                .setIconCenter(ModUiTextures.CHEVRON_RIGHT.texture())
-                .setDisabled(() -> !canNavigate(1))
-                .setOnPress(() -> navigate(1))
-                .setTooltip(() -> translator.translate("alumite.screenshot.viewer.next"))
-                );
-
-        PanelNode bottomBar = new PanelNode()
-                .fullWidth().bottom(0).height(BAR_HEIGHT);
-        bottomBar.addChild(barRow);
-
-        StackNode root = new StackNode();
-        root.addChild(new RectNode().full().setFillResolver(UiTheme::popupBackdropFill));
-        root.addChild(topInfo);
         root.addChild(imageArea);
-        root.addChild(bottomBar);
 
         if (confirmDelete.get()) {
             root.addChild(new ConfirmPopupNode(translator)
                     .setTitle(translator.translate("alumite.screenshot.delete_popup.title"))
                     .setDescription(translator.translate("alumite.screenshot.delete_popup.message_fmt", screenshot.getName()))
                     .setConfirmLabel(translator.translate("alumite.screenshot.delete_popup.confirm"))
+                    .setDestructive()
                     .setOnCancel(() -> confirmDelete.set(false))
                     .setOnConfirm(() -> {
                         confirmDelete.set(false);
@@ -174,6 +110,49 @@ public class ScreenshotViewerScreen extends UiScreen {
         }
 
         return root;
+    }
+
+    private void buildHeader(PositionedNode<?> header, Screenshot screenshot, UiState<Boolean> confirmDelete) {
+        // The title takes the width the buttons leave over, so a long name is cut with an ellipsis instead of overlapping them.
+        PositionedNode<?> titleColumn = new PositionedNode<>()
+                .fullWidth().alignY(0.5f)
+                .columnGap(0);
+        titleColumn.addChild(new ParagraphNode(screenshot::getName)
+                .setBold(true)
+                .setTextSize(TextSize.TITLE)
+                .setMaxLines(1)
+                .fullWidth());
+        titleColumn.addChild(new ParagraphNode(() -> "%s  ·  %d / %d".formatted(ByteUtils.formatBytes(screenshot.getSize(), 2),
+                        currentIndex() + 1, ScreenshotManager.getScreenshots().size()))
+                .setColorResolver(UiTheme::textMuted)
+                .setTextSize(TextSize.SMALL)
+                .setMaxLines(1)
+                .fullWidth());
+        SpacerNode titleSlot = new SpacerNode();
+        titleSlot.addChild(titleColumn);
+        header.addChild(titleSlot);
+
+        header.addChild(new IconSlot(navigationButton(ModUiTextures.CHEVRON_LEFT, -1)));
+        header.addChild(new IconSlot(navigationButton(ModUiTextures.CHEVRON_RIGHT, 1)));
+        header.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.copy"))
+                .height(UiMetrics.CONTROL_HEIGHT)
+                .setLeftIcon(ModUiTextures.COPY.texture())
+                .setOnPress(() -> screenshot.copyToClipboard(translator, context.toasts()))
+                .alignY(0.5f));
+        header.addChild(new ButtonNode(() -> translator.translate("alumite.screenshot.viewer.delete"))
+                .height(UiMetrics.CONTROL_HEIGHT)
+                .setLeftIcon(ModUiTextures.TRASH.texture())
+                .setVariant(ButtonNode.ButtonVariant.DANGER)
+                .setOnPress(() -> confirmDelete.set(true))
+                .alignY(0.5f));
+        header.addChild(new IconSlot(new IconGhostButton(ModUiTextures.X, () -> screens.close(this))));
+    }
+
+    private ButtonNode navigationButton(ModUiTextures icon, int delta) {
+        return new ButtonNode()
+                .setIconCenter(icon.texture())
+                .setDisabled(() -> !canNavigate(delta))
+                .setOnPress(() -> navigate(delta));
     }
 
     private boolean canNavigate(int delta) {

@@ -89,8 +89,10 @@ public class Argb {
      */
     public static int hsvToRgb(float hue, float saturation, float value) {
         float hueSteps = hue * 6f;
-        int sector = (int) hueSteps % 6;
-        float fraction = hueSteps - sector;
+        int wholeSteps = (int) hueSteps;
+        int sector = wholeSteps % 6;
+        // Taken from the unwrapped step, so a full turn (hue 1) is red again.
+        float fraction = hueSteps - wholeSteps;
         float low = value * (1f - saturation);
         float falling = value * (1f - fraction * saturation);
         float rising = value * (1f - (1f - fraction) * saturation);

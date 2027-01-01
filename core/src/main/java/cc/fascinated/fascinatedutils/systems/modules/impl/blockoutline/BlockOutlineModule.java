@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.systems.modules.impl.blockoutline;
 
+import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.common.color.SettingColor;
 import cc.fascinated.fascinatedutils.common.setting.impl.BooleanSetting;
@@ -20,7 +21,7 @@ public class BlockOutlineModule extends Module {
     private final BooleanSetting showBlockColor = BooleanSetting.builder().id("show_block_color").defaultValue(false).build();
 
     public BlockOutlineModule(Translator translator) {
-        super(translator, ModuleId.BLOCK_OUTLINE, "Block Outline", ModuleCategory.GENERAL);
+        super(translator, ModuleId.BLOCK_OUTLINE, ModUiTextures.CUBE, ModuleCategory.GENERAL);
         showOutline.addSubSetting(outlineColor);
         showBlockColor.addSubSetting(blockColor);
         addSetting(showOutline);
