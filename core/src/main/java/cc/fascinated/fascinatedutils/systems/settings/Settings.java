@@ -76,6 +76,21 @@ public class Settings {
             .categoryDisplayKey(CATEGORY_PERFORMANCE)
             .build();
 
+    private final BooleanSetting unfocusedFpsCap = BooleanSetting.builder().id("unfocused_fps_cap")
+            .defaultValue(true)
+            .categoryDisplayKey(CATEGORY_PERFORMANCE)
+            .build();
+
+    // The client runs at most 10 catch-up ticks per frame, so 20 TPS needs more than 2 FPS; 5 leaves room for slow frames.
+    private final SliderSetting unfocusedFpsLimit = SliderSetting.builder().id("unfocused_fps_limit")
+            .defaultValue(15f)
+            .minValue(5f)
+            .maxValue(60f)
+            .step(5f)
+            .valueFormatter(limit -> limit.intValue() + " FPS")
+            .categoryDisplayKey(CATEGORY_PERFORMANCE)
+            .build();
+
     private final BooleanSetting turboEntities = BooleanSetting.builder().id("turbo_entities")
             .defaultValue(true)
             .locked(() -> !isSupported(Capability.ENTITY_CULLING))
@@ -117,6 +132,9 @@ public class Settings {
         addSetting(hudScale);
         addSetting(timeFormat);
         addSetting(reduceMacOSResolution);
+        addSetting(unfocusedFpsCap);
+        addSetting(unfocusedFpsLimit);
+        unfocusedFpsCap.addSubSetting(unfocusedFpsLimit);
         addSetting(turboEntities);
         addSetting(turboParticles);
         addSetting(moduleSort);

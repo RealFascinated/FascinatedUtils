@@ -1,5 +1,6 @@
 package cc.fascinated.fascinatedutils.debug.integration.run.world;
 
+import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.debug.integration.run.automation.IntegrationScreenshots;
 import lombok.extern.slf4j.Slf4j;
 import net.fabricmc.loader.api.FabricLoader;
@@ -35,6 +36,8 @@ public class IntegrationClientOptions {
         options.renderDistance().set(INTEGRATION_RENDER_DISTANCE_CHUNKS);
         options.simulationDistance().set(INTEGRATION_SIMULATION_DISTANCE_CHUNKS);
         options.pauseOnLostFocus = false;
+        // The hidden desktop never focuses the window. Integration runs skip the config save on exit, so this stays in memory.
+        AlumiteRuntime.INSTANCE.getSettings().getUnfocusedFpsCap().setValue(false);
         if (IntegrationScreenshots.INSTANCE.isEnabled()) {
             applyStillShotOptions(options);
         }

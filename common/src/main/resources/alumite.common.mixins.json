@@ -13,6 +13,7 @@
 		"bossbar.BossHealthOverlayEventsAccessor",
 		"fogcustomizer.AtmosphericFogModifierMixin",
 		"fogcustomizer.WaterFogModifierMixin",
+		"framerate.FramerateLimitTrackerMixin",
 		"inventorytweaks.InventoryItemBreakMixin",
 		"macosresolution.WindowMixin",
 		"movement.ClientPlayerEntityMixin",
