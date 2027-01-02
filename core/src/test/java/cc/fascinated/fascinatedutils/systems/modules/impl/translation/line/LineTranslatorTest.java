@@ -3,8 +3,10 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.translation.line;
 import cc.fascinated.fascinatedutils.systems.chat.translate.ChatTranslator;
 import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationLanguage;
 import cc.fascinated.fascinatedutils.systems.modules.impl.translation.PendingLineReplacements;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -123,23 +125,31 @@ class LineTranslatorTest {
      * @return a future completing with the server's reply
      */
     private static CompletableFuture<ChatTranslator.ServerReply> echoingFrenchServer(String requestBody) {
-        String sentMarkup = JsonParser.parseString(requestBody).getAsJsonObject().get("q").getAsString();
-        return CompletableFuture.completedFuture(new ChatTranslator.ServerReply(200, reply(sentMarkup.replace("En ligne", "Online"))));
+        List<String> translatedTexts = new ArrayList<>();
+        JsonParser.parseString(requestBody).getAsJsonObject().getAsJsonArray("q")
+                .forEach((sentMarkup) -> translatedTexts.add(sentMarkup.getAsString().replace("En ligne", "Online")));
+        return CompletableFuture.completedFuture(new ChatTranslator.ServerReply(200, reply(translatedTexts.toArray(String[]::new))));
     }
 
     /**
-     * Builds a successful reply in which the server detected French with high confidence.
+     * Builds a successful reply in which the server detected French with high confidence for every message in the request.
      *
-     * @param translatedText the translated text the reply carries
+     * @param translatedTexts the translated text of each message, in the order the messages were sent
      * @return the response body
      */
-    private static String reply(String translatedText) {
-        JsonObject detectedLanguage = new JsonObject();
-        detectedLanguage.addProperty("confidence", 95.0);
-        detectedLanguage.addProperty("language", "fr");
+    private static String reply(String... translatedTexts) {
+        JsonArray detectedLanguages = new JsonArray();
+        JsonArray texts = new JsonArray();
+        for (String translatedText : translatedTexts) {
+            JsonObject detectedLanguage = new JsonObject();
+            detectedLanguage.addProperty("confidence", 95.0);
+            detectedLanguage.addProperty("language", "fr");
+            detectedLanguages.add(detectedLanguage);
+            texts.add(translatedText);
+        }
         JsonObject response = new JsonObject();
-        response.add("detectedLanguage", detectedLanguage);
-        response.addProperty("translatedText", translatedText);
+        response.add("detectedLanguage", detectedLanguages);
+        response.add("translatedText", texts);
         return response.toString();
     }
 

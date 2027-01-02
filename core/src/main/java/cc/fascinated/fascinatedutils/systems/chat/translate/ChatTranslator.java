@@ -1,6 +1,8 @@
 package cc.fascinated.fascinatedutils.systems.chat.translate;
 
 import cc.fascinated.fascinatedutils.Constants;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import lombok.Getter;
@@ -11,17 +13,20 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.function.BiConsumer;
 
 /**
  * Translates chat messages through the Alumite translation server. Messages are sent to {@code translate.fascinated.cc}, so
  * this must only run while the user has opted in to chat translation. Messages that are already in the target language are
- * detected locally and never sent, and results are cached so a repeated message is not sent again.
+ * detected locally and never sent, results are cached so a repeated message is not sent again, and messages that arrive close
+ * together are sent to the server as one batched request.
  */
 @Slf4j
 public class ChatTranslator {
@@ -49,6 +54,7 @@ public class ChatTranslator {
     private final TranslationStatistics statistics = new TranslationStatistics();
     private final TranslationRequestQueue requestQueue;
     private final ServerPoster serverPoster;
+    private final TranslationBatcher<BatchKey, PendingTranslation> batcher;
     /**
      * Requests that are in flight, keyed by what they translate, so identical messages share one request.
      */
@@ -60,6 +66,7 @@ public class ChatTranslator {
     public ChatTranslator() {
         this.serverPoster = this::postOverHttp;
         this.requestQueue = new TranslationRequestQueue(System::nanoTime, TranslationRequestQueue::scheduleAfter);
+        this.batcher = new TranslationBatcher<>(TranslationRequestQueue::scheduleAfter, this::sendBatch);
     }
 
     /**
@@ -68,18 +75,21 @@ public class ChatTranslator {
      * @param serverPoster the poster that sends a JSON request body to the translation server
      */
     public ChatTranslator(ServerPoster serverPoster) {
-        this(serverPoster, new TranslationRequestQueue(System::nanoTime, TranslationRequestQueue::scheduleAfter));
+        this(serverPoster, new TranslationRequestQueue(System::nanoTime, TranslationRequestQueue::scheduleAfter), TranslationRequestQueue::scheduleAfter);
     }
 
     /**
-     * Creates a translator with the given poster and request queue, so tests can control the clock and the scheduled sends.
+     * Creates a translator with the given poster, request queue and batch scheduler, so tests can control the clock and the
+     * scheduled sends.
      *
-     * @param serverPoster the poster that sends a JSON request body to the translation server
-     * @param requestQueue the queue that paces the requests sent through the poster
+     * @param serverPoster   the poster that sends a JSON request body to the translation server
+     * @param requestQueue   the queue that paces the batched requests sent through the poster
+     * @param batchScheduler runs a task after a delay, used to send a batch once its window is over
      */
-    ChatTranslator(ServerPoster serverPoster, TranslationRequestQueue requestQueue) {
+    ChatTranslator(ServerPoster serverPoster, TranslationRequestQueue requestQueue, BiConsumer<Duration, Runnable> batchScheduler) {
         this.serverPoster = serverPoster;
         this.requestQueue = requestQueue;
+        this.batcher = new TranslationBatcher<>(batchScheduler, this::sendBatch);
     }
 
     /**
@@ -143,18 +153,19 @@ public class ChatTranslator {
     }
 
     /**
-     * Answers a message from the cache, from a request already in flight for the same message and target, or by asking the
-     * translation server. Only messages that are not already in the target language reach this method. A joined caller shares
-     * the in-flight request's result and is counted as a cached hit, so only the real request counts as sent.
+     * Answers a message from the cache, from a request already in flight for the same message and target, or by adding it to a
+     * batch that is sent to the translation server. Only messages that are not already in the target language reach this method.
+     * A joined caller shares the in-flight request's result and is counted as a cached hit, so only the HTTP requests count as sent.
      *
      * @param format   the markup the runs are sent in
      * @param runs     the runs of text of the message
      * @param target   the language to translate into
-     * @param priority the queue the request waits in when the request limit is reached
+     * @param priority the queue the batch waits in when the request limit is reached
      * @return a future completing with the outcome
      */
     private CompletableFuture<TranslationResult> requestTranslation(TranslationFormat format, List<String> runs, TranslationLanguage target, TranslationPriority priority) {
-        String sentText = format == TranslationFormat.HTML ? htmlRuns.build(runs) : String.join("", runs);
+        String plainText = String.join("", runs);
+        String sentText = format == TranslationFormat.HTML ? htmlRuns.build(runs) : plainText;
         Optional<Optional<String>> cachedTranslation = translationCache.find(target, format, sentText);
         if (cachedTranslation.isPresent()) {
             statistics.recordCachedHit();
@@ -163,70 +174,113 @@ public class ChatTranslator {
 
         PendingKey pendingKey = new PendingKey(target, format, sentText);
         CompletableFuture<TranslationResult> ownFuture = new CompletableFuture<>();
-        // Registered before the post starts, so a reply that arrives immediately still finds and removes this entry.
+        // Registered before the message joins a batch, so a reply that arrives immediately still finds and removes this entry.
         CompletableFuture<TranslationResult> inFlightFuture = pendingRequests.putIfAbsent(pendingKey, ownFuture);
         if (inFlightFuture != null) {
             statistics.recordCachedHit();
             return inFlightFuture;
         }
 
-        JsonObject requestBody = new JsonObject();
-        requestBody.addProperty("q", sentText);
-        requestBody.addProperty("source", "auto");
-        requestBody.addProperty("target", target.getCode());
-        requestBody.addProperty("format", format.getCode());
-        String requestJson = Constants.GSON.toJson(requestBody);
-
-        requestQueue.submit(priority, () -> {
-            statistics.recordSent();
-            // thenCompose turns a post that throws synchronously into a failed future instead of an escaping exception.
-            return CompletableFuture.completedFuture(requestJson).thenCompose(serverPoster::post);
-        })
-                .thenApply((reply) -> interpretReply(format, runs, target, sentText, reply))
-                .exceptionally((throwable) -> {
-                    log.warn("Chat translation failed: {}", throwable.toString());
-                    statistics.recordFailed();
-                    return new TranslationResult.Failed();
-                })
-                .whenComplete((result, throwable) -> {
-                    // The cache is already stored above, so removing the entry first leaves no gap for a duplicate request.
-                    pendingRequests.remove(pendingKey, ownFuture);
-                    ownFuture.complete(result);
-                });
+        batcher.add(new BatchKey(target, format, priority), sentText.length(), new PendingTranslation(pendingKey, ownFuture, plainText, runs.size()));
         return ownFuture;
     }
 
     /**
-     * Reads a translation server reply into an outcome, and caches the outcome when it is an answer rather than a failure.
+     * Sends a batch of messages to the translation server as one request, paced by the request queue. Each message is answered on
+     * its own when the reply arrives, and a request that fails fails every message in the batch.
      *
-     * @param format   the markup the runs were sent in
-     * @param runs     the runs of text of the message
-     * @param target   the language the message was translated into
-     * @param sentText the message as it was sent, which keys the cache
-     * @param reply    the server's reply
-     * @return the outcome of the request
+     * @param key                 the target, format and priority the messages share
+     * @param pendingTranslations the messages in the batch, in the order they were added
      */
-    private TranslationResult interpretReply(TranslationFormat format, List<String> runs, TranslationLanguage target, String sentText, ServerReply reply) {
+    private void sendBatch(BatchKey key, List<PendingTranslation> pendingTranslations) {
+        JsonArray sentTexts = new JsonArray();
+        pendingTranslations.forEach((pendingTranslation) -> sentTexts.add(pendingTranslation.pendingKey().text()));
+        JsonObject requestBody = new JsonObject();
+        requestBody.add("q", sentTexts);
+        requestBody.addProperty("source", "auto");
+        requestBody.addProperty("target", key.target().getCode());
+        requestBody.addProperty("format", key.format().getCode());
+        String requestJson = Constants.GSON.toJson(requestBody);
+
+        requestQueue.submit(key.priority(), () -> {
+                    statistics.recordSent();
+                    // thenCompose turns a post that throws synchronously into a failed future instead of an escaping exception.
+                    return CompletableFuture.completedFuture(requestJson).thenCompose(serverPoster::post);
+                })
+                .thenApply((reply) -> interpretBatchReply(key, pendingTranslations, reply))
+                .exceptionally((throwable) -> {
+                    log.warn("Chat translation failed: {}", throwable.toString());
+                    return failedOutcomes(pendingTranslations.size());
+                })
+                .whenComplete((outcomes, throwable) -> {
+                    for (int index = 0; index < pendingTranslations.size(); index++) {
+                        PendingTranslation pendingTranslation = pendingTranslations.get(index);
+                        // The cache is already stored above, so removing the entry first leaves no gap for a duplicate request.
+                        pendingRequests.remove(pendingTranslation.pendingKey(), pendingTranslation.ownFuture());
+                        pendingTranslation.ownFuture().complete(outcomes.get(index));
+                    }
+                });
+    }
+
+    /**
+     * Reads a batch's translation server reply into one outcome per message. A reply that is not a success, or that does not
+     * answer every message, fails the whole batch; otherwise each message is read on its own.
+     *
+     * @param key                 the target, format and priority the messages share
+     * @param pendingTranslations the messages in the batch, in the order they were sent
+     * @param reply               the server's reply
+     * @return the outcome of each message, in the order they were sent
+     */
+    private List<TranslationResult> interpretBatchReply(BatchKey key, List<PendingTranslation> pendingTranslations, ServerReply reply) {
         if (reply.statusCode() != 200) {
             log.warn("Chat translation server responded with status {}", reply.statusCode());
-            statistics.recordFailed();
-            return new TranslationResult.Failed();
+            return failedOutcomes(pendingTranslations.size());
         }
-        Optional<DetectedTranslation> detectedTranslation = parseResponse(reply.body());
-        if (detectedTranslation.isEmpty()) {
-            statistics.recordFailed();
-            return new TranslationResult.Failed();
+        Optional<List<DetectedTranslation>> detectedTranslations = parseResponse(reply.body(), pendingTranslations.size());
+        if (detectedTranslations.isEmpty()) {
+            return failedOutcomes(pendingTranslations.size());
         }
+        List<TranslationResult> outcomes = new ArrayList<>(pendingTranslations.size());
+        for (int index = 0; index < pendingTranslations.size(); index++) {
+            outcomes.add(interpretTranslation(key, pendingTranslations.get(index), detectedTranslations.get().get(index)));
+        }
+        return outcomes;
+    }
+
+    /**
+     * Reads the translation of one message from a batch, and caches it when it is an answer rather than a failure.
+     *
+     * @param key                 the target, format and priority the message shares with its batch
+     * @param pendingTranslation  the message whose reply is read
+     * @param detectedTranslation the language and translation the server answered the message with
+     * @return the outcome of the message
+     */
+    private TranslationResult interpretTranslation(BatchKey key, PendingTranslation pendingTranslation, DetectedTranslation detectedTranslation) {
         // A reply that lost a run's span cannot be rebuilt run by run, so it is a failure and is not cached.
-        Optional<String> translatedPlainText = plainTextOf(format, detectedTranslation.get().translatedText(), runs.size());
+        Optional<String> translatedPlainText = plainTextOf(key.format(), detectedTranslation.translatedText(), pendingTranslation.runCount());
         if (translatedPlainText.isEmpty()) {
             log.warn("Chat translation reply had malformed run spans");
             statistics.recordFailed();
             return new TranslationResult.Failed();
         }
-        Optional<String> translation = translationFor(detectedTranslation.get(), translatedPlainText.get(), target, String.join("", runs));
-        translationCache.store(target, format, sentText, translation);
+        Optional<String> translation = translationFor(detectedTranslation, translatedPlainText.get(), key.target(), pendingTranslation.plainText());
+        translationCache.store(key.target(), key.format(), pendingTranslation.pendingKey().text(), translation);
         return resultOf(translation);
+    }
+
+    /**
+     * Builds the failed outcome for every message of a batch that could not be answered.
+     *
+     * @param count the number of messages in the batch
+     * @return one failed outcome per message, in the order they were sent
+     */
+    private List<TranslationResult> failedOutcomes(int count) {
+        List<TranslationResult> outcomes = new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            statistics.recordFailed();
+            outcomes.add(new TranslationResult.Failed());
+        }
+        return outcomes;
     }
 
     /**
@@ -257,12 +311,14 @@ public class ChatTranslator {
     }
 
     /**
-     * Reads the fields of a translation server response.
+     * Reads the fields of a batched translation server response. The server answers with one detected language and one
+     * translation per message that was sent, in the same order.
      *
-     * @param body the raw JSON response body
-     * @return the detected language and translation, or empty when the body is malformed
+     * @param body      the raw JSON response body
+     * @param itemCount the number of messages the request was sent with
+     * @return the detected language and translation of each message, or empty when the body is malformed
      */
-    Optional<DetectedTranslation> parseResponse(String body) {
+    Optional<List<DetectedTranslation>> parseResponse(String body, int itemCount) {
         JsonObject root;
         try {
             root = Constants.GSON.fromJson(body, JsonObject.class);
@@ -270,16 +326,37 @@ public class ChatTranslator {
             log.warn("Chat translation response was not valid JSON: {}", exception.toString());
             return Optional.empty();
         }
-        JsonObject detectedLanguage = root == null ? null : root.getAsJsonObject("detectedLanguage");
-        if (detectedLanguage == null || !root.has("translatedText") || !detectedLanguage.has("language") || !detectedLanguage.has("confidence")) {
+        if (root == null || !root.has("detectedLanguage") || !root.has("translatedText")
+                || !root.get("detectedLanguage").isJsonArray() || !root.get("translatedText").isJsonArray()) {
             log.warn("Chat translation response was missing fields");
             return Optional.empty();
         }
-        return Optional.of(new DetectedTranslation(
-                detectedLanguage.get("language").getAsString(),
-                detectedLanguage.get("confidence").getAsDouble(),
-                root.get("translatedText").getAsString()
-        ));
+        JsonArray detectedLanguages = root.getAsJsonArray("detectedLanguage");
+        JsonArray translatedTexts = root.getAsJsonArray("translatedText");
+        if (detectedLanguages.size() != itemCount || translatedTexts.size() != itemCount) {
+            log.warn("Chat translation response did not answer every message in the batch");
+            return Optional.empty();
+        }
+        List<DetectedTranslation> detectedTranslations = new ArrayList<>(itemCount);
+        for (int index = 0; index < itemCount; index++) {
+            JsonElement detectedElement = detectedLanguages.get(index);
+            JsonElement translatedElement = translatedTexts.get(index);
+            if (!detectedElement.isJsonObject() || !translatedElement.isJsonPrimitive()) {
+                log.warn("Chat translation response had a malformed entry");
+                return Optional.empty();
+            }
+            JsonObject detectedLanguage = detectedElement.getAsJsonObject();
+            if (!detectedLanguage.has("language") || !detectedLanguage.has("confidence")) {
+                log.warn("Chat translation response had a detection missing fields");
+                return Optional.empty();
+            }
+            detectedTranslations.add(new DetectedTranslation(
+                    detectedLanguage.get("language").getAsString(),
+                    detectedLanguage.get("confidence").getAsDouble(),
+                    translatedElement.getAsString()
+            ));
+        }
+        return Optional.of(detectedTranslations);
     }
 
     /**
@@ -331,6 +408,15 @@ public class ChatTranslator {
     }
 
     /**
+     * The number of messages waiting in open batches, which tests use to wait until their messages have joined a batch.
+     *
+     * @return the number of messages waiting to be sent
+     */
+    int openBatchItemCount() {
+        return batcher.openItemCount();
+    }
+
+    /**
      * Posts a JSON request body to the translation server and returns the server's reply.
      */
     @FunctionalInterface
@@ -371,5 +457,26 @@ public class ChatTranslator {
      * @param text   the message as it is sent, with its markup
      */
     private record PendingKey(TranslationLanguage target, TranslationFormat format, String text) {
+    }
+
+    /**
+     * Identifies the batch a message is sent in. Only messages with the same target, format and priority share a request.
+     *
+     * @param target   the language the messages are translated into
+     * @param format   the markup the messages are sent in
+     * @param priority the queue the batch waits in when the request limit is reached
+     */
+    private record BatchKey(TranslationLanguage target, TranslationFormat format, TranslationPriority priority) {
+    }
+
+    /**
+     * A message waiting in a batch for the server's reply.
+     *
+     * @param pendingKey     the key the message is in flight under, whose text is the message as it is sent
+     * @param ownFuture      completed with the message's outcome
+     * @param plainText      the message's text without its markup, used to skip translations that only differ in case or spacing
+     * @param runCount       the number of runs the message was sent with
+     */
+    private record PendingTranslation(PendingKey pendingKey, CompletableFuture<TranslationResult> ownFuture, String plainText, int runCount) {
     }
 }

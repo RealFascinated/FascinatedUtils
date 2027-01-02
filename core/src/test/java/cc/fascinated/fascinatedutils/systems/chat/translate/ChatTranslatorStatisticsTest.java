@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test;
  * Pins which translator outcomes the debug counters record.
  */
 class ChatTranslatorStatisticsTest {
-	private static final String SPANISH_RESPONSE = "{\"detectedLanguage\":{\"confidence\":90.0,\"language\":\"es\"},\"translatedText\":\"hey\"}";
+	private static final String SPANISH_RESPONSE = "{\"detectedLanguage\":[{\"confidence\":90.0,\"language\":\"es\"}],\"translatedText\":[\"hey\"]}";
 
 	@Test
 	void countsSentCachedSkippedAndFailedMessages() {
-		ChatTranslator translator = new ChatTranslator((requestBody) -> Constants.GSON.fromJson(requestBody, JsonObject.class).get("q").getAsString().equals("hola")
+		ChatTranslator translator = new ChatTranslator((requestBody) -> Constants.GSON.fromJson(requestBody, JsonObject.class).getAsJsonArray("q").get(0).getAsString().equals("hola")
 				? CompletableFuture.completedFuture(new ChatTranslator.ServerReply(200, SPANISH_RESPONSE))
 				: CompletableFuture.completedFuture(new ChatTranslator.ServerReply(500, "")));
 
