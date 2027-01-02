@@ -389,7 +389,8 @@ public class MixinVerifier implements AutoCloseable {
 	}
 
 	/**
-	 * Checks a {@code @Shadow} field exists in the target hierarchy with the same descriptor and staticness.
+	 * Checks a {@code @Shadow} field is declared by the target class itself with the same descriptor and staticness. Mixin does
+	 * not shadow fields a supertype declares, so an inherited field needs an accessor on the declaring class instead.
 	 *
 	 * @param simpleName the mixin's simple class name, for failure messages
 	 * @param field the shadow field
@@ -400,6 +401,8 @@ public class MixinVerifier implements AutoCloseable {
 		FieldNode found = findFieldNode(target.name, name, field.desc);
 		if (found == null) {
 			fail(simpleName, "@Shadow field " + name + " " + field.desc + " is not in " + target.name);
+		} else if (!declaresField(target, name, field.desc)) {
+			fail(simpleName, "@Shadow field " + name + " " + field.desc + " is inherited, not declared by " + target.name + "; use an accessor on the declaring class");
 		} else if ((found.access & Opcodes.ACC_STATIC) != (field.access & Opcodes.ACC_STATIC)) {
 			fail(simpleName, "@Shadow field " + name + " staticness differs from " + target.name);
 		}
@@ -407,7 +410,20 @@ public class MixinVerifier implements AutoCloseable {
 	}
 
 	/**
-	 * Checks a {@code @Shadow} method exists in the target hierarchy with the same descriptor and staticness.
+	 * Checks whether a class declares a field itself, without looking at its supertypes.
+	 *
+	 * @param node the class to search
+	 * @param name the field name
+	 * @param desc the field descriptor
+	 * @return whether the class declares the field
+	 */
+	private static boolean declaresField(ClassNode node, String name, String desc) {
+		return node.fields.stream().anyMatch(field -> field.name.equals(name) && field.desc.equals(desc));
+	}
+
+	/**
+	 * Checks a {@code @Shadow} method is declared by the target class itself with the same descriptor and staticness. Mixin does
+	 * not shadow methods a supertype declares, so an inherited method needs an accessor on the declaring class instead.
 	 *
 	 * @param simpleName the mixin's simple class name, for failure messages
 	 * @param method the shadow method
@@ -418,10 +434,24 @@ public class MixinVerifier implements AutoCloseable {
 		MethodNode found = findMethodNode(target.name, name, method.desc);
 		if (found == null) {
 			fail(simpleName, "@Shadow method " + name + method.desc + " is not in " + target.name);
+		} else if (!declaresMethod(target, name, method.desc)) {
+			fail(simpleName, "@Shadow method " + name + method.desc + " is inherited, not declared by " + target.name + "; use an accessor on the declaring class");
 		} else if ((found.access & Opcodes.ACC_STATIC) != (method.access & Opcodes.ACC_STATIC)) {
 			fail(simpleName, "@Shadow method " + name + " staticness differs from " + target.name);
 		}
 		memberCount++;
+	}
+
+	/**
+	 * Checks whether a class declares a method itself, without looking at its supertypes.
+	 *
+	 * @param node the class to search
+	 * @param name the method name
+	 * @param desc the method descriptor
+	 * @return whether the class declares the method
+	 */
+	private static boolean declaresMethod(ClassNode node, String name, String desc) {
+		return node.methods.stream().anyMatch(method -> method.name.equals(name) && method.desc.equals(desc));
 	}
 
 	/**
