@@ -1,0 +1,9 @@
+The ranked word lists (words/) and the classifier (classifier.txt) use sentence
+statistics from the Tatoeba project and its contributors.
+Source: https://tatoeba.org/en/downloads
+Licence: CC BY 2.0 FR, https://creativecommons.org/licenses/by/2.0/fr/
+
+Words were lowercased, counted, filtered by script and ranked by frequency.
+The lists include gaming vocabulary and abbreviations. English ranks also use
+aggregate word frequencies from game chat, counting only words used by at
+least 25 distinct senders. No chat messages or player lists are distributed.
