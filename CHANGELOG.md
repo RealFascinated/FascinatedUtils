@@ -1,5 +1,16 @@
 # Changelog
 
+## 2027-01-02
+
+### Highlights
+- **Translation:** a new module translates chat written in other languages into yours. It is on by default and sends those messages to translate.fascinated.cc
+- **Translation:** tab list headers and footers, disconnect reasons and server descriptions are translated too
+
+### Other changes
+- **Translation:** translated chat and servers show a globe icon; hover it to see the original text
+- **Translation:** you can choose the language to translate into from a dropdown list in settings
+- **Sizes:** file and memory sizes no longer show trailing zeros
+
 ## 2027-01-01
 
 ### Highlights
