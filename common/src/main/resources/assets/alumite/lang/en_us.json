@@ -274,6 +274,7 @@
   "alumite.module.translation.disconnect_screen.description": "Translates the reason shown on the disconnect screen into your language. Each line is sent to translate.fascinated.cc to be translated.",
   "alumite.module.translation.server_list.display_name": "Translate",
   "alumite.module.translation.server_list.description": "Translates the server descriptions shown in the server list into your language. Each line is sent to translate.fascinated.cc to be translated.",
+  "alumite.module.translation.server_list.translated_tooltip": "Translated",
   "alumite.module.vibrancy.name": "Vibrancy",
   "alumite.module.vibrancy.description": "Makes the colors in the world richer. Doesn't work with shader packs.",
   "alumite.module.vibrancy.restriction.shaders": "Unavailable while a shader pack is in use",
