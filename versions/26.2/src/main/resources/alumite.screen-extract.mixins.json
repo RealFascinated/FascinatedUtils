@@ -6,7 +6,10 @@
 	"client": [
 		"chat.ChatScreenMixin",
 		"PauseScreenMixin",
-		"tab.PlayerTabOverlayMixin"
+		"tab.PlayerTabOverlayMixin",
+		"disconnect.ScreenRebuildWidgetsInvoker",
+		"disconnect.DisconnectedScreenMixin",
+		"serverlist.OnlineServerEntryMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

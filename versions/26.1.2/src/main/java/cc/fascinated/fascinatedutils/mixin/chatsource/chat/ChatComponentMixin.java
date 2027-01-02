@@ -30,11 +30,17 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
     @Final
     private List<GuiMessage.Line> trimmedMessages;
 
+    @Shadow
+    private int chatScrollbarPos;
+
     @Unique
     private final ChatMessageHooks alumite$chatMessageHooks = new ChatMessageHooks();
 
     @Shadow
     protected abstract void refreshTrimmedMessages();
+
+    @Shadow
+    public abstract void scrollChat(int posInc);
 
     @Shadow
     protected abstract void addMessage(Component contents, @Nullable MessageSignature signature, GuiMessageSource source, @Nullable GuiMessageTag tag);
@@ -75,6 +81,23 @@ public abstract class ChatComponentMixin implements ChatComponentAccess {
         while (!trimmedMessages.isEmpty() && trimmedMessages.getFirst().parent() == newest) {
             trimmedMessages.removeFirst();
         }
+    }
+
+    @Override
+    public boolean alumite$replaceMessage(Component original, Component replacement) {
+        for (int i = 0; i < allMessages.size(); i++) {
+            GuiMessage message = allMessages.get(i);
+            if (message.content() == original) {
+                allMessages.set(i, new GuiMessage(message.addedTime(), replacement, message.signature(), message.source(), message.tag()));
+                // Re-wrapping calls scrollChat for every re-added row while scrolled, which would jump the view, so the position is restored afterwards.
+                int savedScrollbarPos = chatScrollbarPos;
+                chatScrollbarPos = 0;
+                refreshTrimmedMessages();
+                scrollChat(savedScrollbarPos);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -98,6 +98,23 @@ public class ChatHistory {
         dirty = true;
     }
 
+    /**
+     * Swaps a recorded message for the version chat now shows, so a translated line is saved in its translated form.
+     * Does nothing when the original was not recorded, for example because it was trimmed from the history.
+     *
+     * @param original    the message that was recorded
+     * @param replacement the message to record in its place
+     */
+    public void replaceLine(TextLine original, TextLine replacement) {
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).line() == original) {
+                entries.set(i, encode(replacement));
+                dirty = true;
+                return;
+            }
+        }
+    }
+
     @EventHandler
     private void onClientTick(ClientTickEvent event) {
         replayIfNewConnection();

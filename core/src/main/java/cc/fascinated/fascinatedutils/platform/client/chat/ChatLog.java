@@ -25,6 +25,16 @@ public interface ChatLog {
     boolean newestIs(TextLine line);
 
     /**
+     * Swaps a message that is still stored for its replacement, keeping its position even when newer messages arrived.
+     * Nothing changes when the message was already removed or cleared.
+     *
+     * @param line        the line that is currently shown
+     * @param replacement the line to show in its place
+     * @return whether the line was found and replaced
+     */
+    boolean replaceLine(TextLine line, TextLine replacement);
+
+    /**
      * Adds a line without running the chat module transforms or recording it, used when restoring saved history.
      *
      * @param line the saved line to show

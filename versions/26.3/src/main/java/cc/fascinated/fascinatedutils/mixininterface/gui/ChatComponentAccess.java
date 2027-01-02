@@ -23,6 +23,16 @@ public interface ChatComponentAccess {
     void alumite$removeNewestMessage();
 
     /**
+     * Swaps the stored message whose content is the original for one with the replacement content, at the same position,
+     * and re-wraps the visible lines.
+     *
+     * @param original    the content of the stored message to replace
+     * @param replacement the content to store in its place
+     * @return whether a stored message was found and replaced
+     */
+    boolean alumite$replaceMessage(Component original, Component replacement);
+
+    /**
      * Adds a message to chat without running the chat module transforms or history recording.
      *
      * @param contents the message to add

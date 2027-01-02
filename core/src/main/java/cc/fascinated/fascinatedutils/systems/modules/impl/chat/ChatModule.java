@@ -45,6 +45,23 @@ public class ChatModule extends Module {
     private TextLine lastShownMessage;
     @Getter(AccessLevel.NONE)
     private int duplicateCount = 1;
+    @Getter(AccessLevel.NONE)
+    private Decoration lastDecoration = Decoration.NONE;
+
+    /**
+     * The decorations applied to a shown chat line, captured when the line was shown so a later replacement keeps them.
+     *
+     * @param timestamp      the formatted time, or an empty string to omit it
+     * @param duplicateCount the count including this message, with a single message left unmarked
+     * @param mention        the name to highlight, or an empty string to leave mentions unchanged
+     * @param mentionColor   the ARGB color for highlighted mentions
+     */
+    public record Decoration(String timestamp, int duplicateCount, String mention, int mentionColor) {
+        /**
+         * Leaves a message undecorated, used when the chat module is off.
+         */
+        public static final Decoration NONE = new Decoration("", 1, "", 0);
+    }
 
     public ChatModule(Translator translator, Path dataDirectory, ChatDecorator decorator, ChatLog chatLog, SessionService session, ClientView clientView, Settings settings) {
         super(translator, ModuleId.CHAT, ModUiTextures.MESSAGES, ModuleCategory.GENERAL);
@@ -74,7 +91,8 @@ public class ChatModule extends Module {
 
         String mention = highlightMentions.isEnabled() ? session.username() : "";
         String timestamp = timestamps.isEnabled() ? settings.getTimeFormat().getValue().format(LocalTime.now()) : "";
-        TextLine result = decorator.decorate(contents, timestamp, duplicateCount, mention, mentionColor.getResolvedArgb());
+        lastDecoration = new Decoration(timestamp, duplicateCount, mention, mentionColor.getResolvedArgb());
+        TextLine result = decorate(contents, lastDecoration);
 
         if (saveHistory.isEnabled()) {
             if (stacked) {
@@ -85,6 +103,39 @@ public class ChatModule extends Module {
         }
         lastShownMessage = result;
         return result;
+    }
+
+    /**
+     * Applies the given decorations to a line, without stacking, recording or changing the shown state.
+     *
+     * @param line       the line to decorate
+     * @param decoration the decorations to apply
+     * @return the decorated line, the same instance when nothing changed
+     */
+    public TextLine decorate(TextLine line, Decoration decoration) {
+        return decorator.decorate(line, decoration.timestamp(), decoration.duplicateCount(), decoration.mention(), decoration.mentionColor());
+    }
+
+    /**
+     * Returns the decorations of the most recently shown message, so a replacement of that message can keep them.
+     *
+     * @return the decorations of the last shown message, or {@link Decoration#NONE} when the chat module is off
+     */
+    public Decoration getLastDecoration() {
+        return isEnabled() ? lastDecoration : Decoration.NONE;
+    }
+
+    /**
+     * Points the stacking state at a replacement of the last shown message, so a repeat still stacks onto the replacement.
+     * Does nothing when {@code previous} is no longer the last shown message.
+     *
+     * @param previous    the line that was shown
+     * @param replacement the line that replaced it
+     */
+    public void replaceShownMessage(TextLine previous, TextLine replacement) {
+        if (lastShownMessage == previous) {
+            lastShownMessage = replacement;
+        }
     }
 
     /**

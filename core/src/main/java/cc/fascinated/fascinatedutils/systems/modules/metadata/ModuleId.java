@@ -43,6 +43,7 @@ public enum ModuleId {
     TIME_CHANGER("timechanger"),
     TITLES("titles"),
     TPS_WIDGET("tpswidget"),
+    TRANSLATION("translation"),
     VIBRANCY("vibrancy"),
     WAWLA_WIDGET("wawlawidget"),
     WAYPOINTS("waypoints"),

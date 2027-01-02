@@ -16,9 +16,11 @@ import cc.fascinated.fascinatedutils.systems.modules.Module;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.armor.ArmorModule;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
@@ -37,6 +39,8 @@ public class ScreenScenes {
                 settings("settings_detail", "Module settings page", SettingsTabType.MODULES, ArmorModule.class),
                 settings("settings_profiles", "Profiles tab", SettingsTabType.PROFILES, null),
                 settings("settings_global", "Global settings tab", SettingsTabType.SETTINGS, null),
+                new ScreenScene("disconnect", "Vanilla disconnect screen with a non-English reason, so a translation re-lays it out", () -> new DisconnectedScreen(
+                        new TitleScreen(), Component.literal("Disconnected"), Component.literal("Integrationstest: Verbindung vom Server getrennt"))),
                 new ScreenScene("hud_editor", "HUD editor with every panel", () -> {
                     runtime.getHudManager().markEditModeActive();
                     return guiScreens.hostStandalone(runtime.getHudManager().createEditorScreen());

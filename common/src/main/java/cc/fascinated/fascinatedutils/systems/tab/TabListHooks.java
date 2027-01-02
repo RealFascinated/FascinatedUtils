@@ -1,10 +1,15 @@
 package cc.fascinated.fascinatedutils.systems.tab;
 
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
+import cc.fascinated.fascinatedutils.platform.gui.text.AdventureText;
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
+import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tab.TabModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.translation.TranslationModule;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -14,6 +19,19 @@ import java.util.Optional;
  */
 public class TabListHooks {
     private static final int MILLISECONDS_PING_EXTRA_COLUMN_PX = 45;
+
+    /**
+     * The tab overlay that last set a header or footer, which {@link #refreshHeaderAndFooter()} sets again.
+     */
+    private @Nullable PlayerTabOverlay overlay;
+    /**
+     * The header as the game last sent it, before translation.
+     */
+    private @Nullable Component header;
+    /**
+     * The footer as the game last sent it, before translation.
+     */
+    private @Nullable Component footer;
 
     /**
      * Returns the number of player slots the tab list shows, honouring the max player slots setting.
@@ -71,5 +89,75 @@ public class TabListHooks {
      */
     public Component millisecondsPingLabel(TabModule tabModule, int latency) {
         return ((MinecraftTextLine) tabModule.millisecondsPingLine(latency)).getContents();
+    }
+
+    /**
+     * Translates the header the game is setting on the tab list. The game's header is remembered so it can be set again when
+     * a translation arrives or a translation setting changes.
+     *
+     * @param overlay the tab overlay that is setting the header
+     * @param header  the header as the game sent it, or null to clear it
+     * @return the header to show, which is the game's header when it has no translated lines
+     */
+    public @Nullable Component translatedHeader(PlayerTabOverlay overlay, @Nullable Component header) {
+        this.overlay = overlay;
+        this.header = header;
+        return translate(header);
+    }
+
+    /**
+     * Translates the footer the game is setting on the tab list. The game's footer is remembered so it can be set again when
+     * a translation arrives or a translation setting changes.
+     *
+     * @param overlay the tab overlay that is setting the footer
+     * @param footer  the footer as the game sent it, or null to clear it
+     * @return the footer to show, which is the game's footer when it has no translated lines
+     */
+    public @Nullable Component translatedFooter(PlayerTabOverlay overlay, @Nullable Component footer) {
+        this.overlay = overlay;
+        this.footer = footer;
+        return translate(footer);
+    }
+
+    /**
+     * Forgets the header and footer of the previous server. The game clears them directly when its tab list resets, which the
+     * header and footer setters never see, so a later refresh would otherwise set the old server's lines again.
+     */
+    public void forgetHeaderAndFooter() {
+        overlay = null;
+        header = null;
+        footer = null;
+    }
+
+    /**
+     * Sets the remembered header and footer on the tab overlay again, so translated lines that have arrived show up.
+     */
+    public void refreshHeaderAndFooter() {
+        if (overlay == null) {
+            return;
+        }
+        overlay.setHeader(header);
+        overlay.setFooter(footer);
+    }
+
+    /**
+     * Translates one header or footer line by line through the translation module.
+     *
+     * @param original the component the game sent, or null when it is cleared
+     * @return the component to show
+     */
+    private @Nullable Component translate(@Nullable Component original) {
+        if (original == null) {
+            return null;
+        }
+        Optional<TranslationModule> translationModuleOptional = ModuleRegistry.INSTANCE.getModule(TranslationModule.class);
+        if (translationModuleOptional.isEmpty()) {
+            return original;
+        }
+        TranslationModule translationModule = translationModuleOptional.get();
+        // Bound on every call, so the module never refreshes a tab overlay that was not yet registered with it.
+        translationModule.setTabListRefresher(this::refreshHeaderAndFooter);
+        TextLine translated = AdventureText.translate(new MinecraftTextLine(original), translationModule::translateTabList);
+        return ((MinecraftTextLine) translated).getContents();
     }
 }

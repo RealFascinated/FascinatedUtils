@@ -14,12 +14,28 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerTabOverlay.class)
 public class PlayerTabOverlayMixin {
     @Unique
     private static final TabListHooks ALUMITE$TAB_LIST = new TabListHooks();
+
+    @Inject(method = "reset", at = @At("HEAD"))
+    private void alumite$forgetHeaderAndFooter(CallbackInfo callbackInfo) {
+        ALUMITE$TAB_LIST.forgetHeaderAndFooter();
+    }
+
+    @ModifyVariable(method = "setHeader", at = @At("HEAD"), argsOnly = true)
+    private Component alumite$translateTabHeader(Component header) {
+        return ALUMITE$TAB_LIST.translatedHeader((PlayerTabOverlay) (Object) this, header);
+    }
+
+    @ModifyVariable(method = "setFooter", at = @At("HEAD"), argsOnly = true)
+    private Component alumite$translateTabFooter(Component footer) {
+        return ALUMITE$TAB_LIST.translatedFooter((PlayerTabOverlay) (Object) this, footer);
+    }
 
     @ModifyConstant(constant = @Constant(longValue = 80L), method = "getPlayerInfos")
     private long alumite$modifyCount(long count) {

@@ -7,7 +7,10 @@
 		"chat.ChatScreenMixin",
 		"PauseScreenMixin",
 		"inventorytweaks.AbstractContainerScreenMixin",
-		"tab.PlayerTabOverlayMixin"
+		"tab.PlayerTabOverlayMixin",
+		"disconnect.ScreenRebuildWidgetsInvoker",
+		"disconnect.DisconnectedScreenMixin",
+		"serverlist.OnlineServerEntryMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

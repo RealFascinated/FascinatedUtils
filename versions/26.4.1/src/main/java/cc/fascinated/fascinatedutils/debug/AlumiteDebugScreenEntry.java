@@ -49,6 +49,7 @@ public class AlumiteDebugScreenEntry implements DebugScreenEntry {
         registerEntry("alumite_turbo_entities", deltaSeconds -> AlumiteDebugLines.turboEntitiesLines("", deltaSeconds));
         registerEntry("alumite_turbo_particles", deltaSeconds -> AlumiteDebugLines.turboParticlesLines("", deltaSeconds));
         registerEntry("alumite_textures", deltaSeconds -> AlumiteDebugLines.textureLines("", textureManager, deltaSeconds));
+        registerEntry("alumite_translation", ignoredDeltaSeconds -> AlumiteDebugLines.translationLines(""));
     }
 
     private static void registerEntry(String path, DoubleFunction<List<String>> lineBuilder) {

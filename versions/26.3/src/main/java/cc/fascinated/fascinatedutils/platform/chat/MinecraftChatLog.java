@@ -38,6 +38,11 @@ public class MinecraftChatLog implements ChatLog {
     }
 
     @Override
+    public boolean replaceLine(TextLine line, TextLine replacement) {
+        return chat().alumite$replaceMessage(((MinecraftTextLine) line).getContents(), ((MinecraftTextLine) replacement).getContents());
+    }
+
+    @Override
     public void addDirect(TextLine line) {
         chat().alumite$addDirect(((MinecraftTextLine) line).getContents());
     }

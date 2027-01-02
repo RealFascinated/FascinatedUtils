@@ -156,6 +156,19 @@
       },
       "version": 1
     },
+    "translation": {
+      "enabled": false,
+      "lastUsed": 0,
+      "settings": {
+        "target_language": "SPANISH",
+        "chat": false,
+        "show_translated_tag": false,
+        "tab_list": false,
+        "disconnect_screen": false,
+        "server_list": false
+      },
+      "version": 1
+    },
     "zoom": {
       "enabled": false,
       "lastUsed": 0,

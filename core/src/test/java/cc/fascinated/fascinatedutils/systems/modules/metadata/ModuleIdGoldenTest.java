@@ -56,6 +56,7 @@ class ModuleIdGoldenTest {
 			"timechanger",
 			"titles",
 			"tpswidget",
+			"translation",
 			"vibrancy",
 			"wawlawidget",
 			"waypoints",
@@ -88,7 +89,7 @@ class ModuleIdGoldenTest {
 
 	@Test
 	void moduleIdKeysMatchGolden() {
-		Assertions.assertEquals(38, MODULE_KEYS.size());
+		Assertions.assertEquals(39, MODULE_KEYS.size());
 		List<String> enumKeys = Arrays.stream(ModuleId.values()).map(ModuleId::getKey).toList();
 		Assertions.assertEquals(enumKeys.size(), new HashSet<>(enumKeys).size(), "Duplicate module id key in ModuleId");
 		Assertions.assertEquals(MODULE_KEYS, new HashSet<>(enumKeys));

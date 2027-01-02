@@ -90,6 +90,18 @@ class ChatHistoryBytesTest {
 		/**
 		 * Unused by history.
 		 *
+		 * @param line        the line to replace
+		 * @param replacement the line to show instead
+		 * @return always false
+		 */
+		@Override
+		public boolean replaceLine(TextLine line, TextLine replacement) {
+			return false;
+		}
+
+		/**
+		 * Unused by history.
+		 *
 		 * @param line the line to show
 		 */
 		@Override

@@ -2,10 +2,12 @@ package cc.fascinated.fascinatedutils.systems.chat;
 
 import cc.fascinated.fascinatedutils.event.FascinatedEventBus;
 import cc.fascinated.fascinatedutils.event.impl.chat.ChatMessageEvent;
+import cc.fascinated.fascinatedutils.platform.gui.text.AdventureText;
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.translation.TranslationModule;
 import net.minecraft.network.chat.Component;
 
 import java.util.Optional;
@@ -42,14 +44,25 @@ public class ChatMessageHooks {
             return AddMessageOutcome.CANCEL;
         }
 
+        TextLine shown = original;
         Optional<ChatModule> moduleOptional = ModuleRegistry.INSTANCE.getModule(ChatModule.class);
         if (moduleOptional.isPresent() && moduleOptional.get().isEnabled()) {
             TextLine transformed = moduleOptional.get().transform(original);
             if (transformed != original) {
                 replacing = true;
                 replacementContents = ((MinecraftTextLine) transformed).getContents();
-                return AddMessageOutcome.REPLACE;
+                shown = transformed;
             }
+        }
+        // Translated after the chat module so the line that is stored is the one that gets replaced. The translation gets the
+        // text with its formatting codes turned into styles, so the codes are never sent.
+        Optional<TranslationModule> translationModuleOptional = ModuleRegistry.INSTANCE.getModule(TranslationModule.class);
+        if (translationModuleOptional.isPresent()) {
+            TextLine styledOriginal = AdventureText.expandLegacyCodes(original);
+            translationModuleOptional.get().translateChatLine(styledOriginal, shown, moduleOptional.orElseThrow());
+        }
+        if (replacing) {
+            return AddMessageOutcome.REPLACE;
         }
         ChatSearch.INSTANCE.setAddingMessage(true);
         return AddMessageOutcome.KEEP;

@@ -43,6 +43,7 @@ import cc.fascinated.fascinatedutils.systems.modules.impl.speed.SpeedWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.statuseffects.StatusEffectsModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.systemcpu.SystemCpuUsageWidget;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tab.TabModule;
+import cc.fascinated.fascinatedutils.systems.modules.impl.translation.TranslationModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.timechanger.TimeChangerModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.titles.TitlesModule;
 import cc.fascinated.fascinatedutils.systems.modules.impl.tps.TpsWidget;
@@ -104,6 +105,7 @@ public class ModuleRegistry {
         modules.add(new MovementModule(translator, sprintHeld, platform.player(), platform.playerActions(), platform.text()));
         modules.add(new TitlesModule(translator));
         modules.add(new ChatModule(translator, dataDirectory, platform.chatDecorator(), platform.chatLog(), platform.session(), platform.client(), settings));
+        modules.add(new TranslationModule(translator, platform.chatLog(), platform.chatDecorator(), platform.client()));
         modules.add(new ZoomModule(translator, keybinds, platform.client()));
         modules.add(new FreelookModule(translator, keybinds, platform.camera()));
         modules.add(new TabModule(translator, platform.text()));

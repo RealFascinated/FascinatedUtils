@@ -3,6 +3,11 @@ package cc.fascinated.fascinatedutils.debug;
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
 import cc.fascinated.fascinatedutils.common.util.ByteUtils;
 import cc.fascinated.fascinatedutils.common.timing.ValueSmoother;
+import cc.fascinated.fascinatedutils.systems.chat.translate.ChatTranslator;
+import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationCache;
+import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationStatistics;
+import cc.fascinated.fascinatedutils.systems.modules.ModuleRegistry;
+import cc.fascinated.fascinatedutils.systems.modules.impl.translation.TranslationModule;
 import cc.fascinated.fascinatedutils.systems.texture.TextureManager;
 import cc.fascinated.fascinatedutils.systems.turboentities.EntitiesCullTask;
 import cc.fascinated.fascinatedutils.systems.turboentities.TurboEntities;
@@ -14,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Builds the text lines of the Alumite F3 sections. The smoothed values persist across frames so the overlay does not
@@ -124,5 +130,29 @@ public class AlumiteDebugLines {
         long textureCount = smoothCount("textures.count", textureManager.loadedTextures(), deltaSeconds);
         long textureBytes = smoothCount("textures.bytes", textureManager.loadedTextureTotalSize(), deltaSeconds);
         return List.of(linePrefix + "Cached Textures " + textureCount + " (" + ByteUtils.formatBytes(textureBytes, 2) + ")");
+    }
+
+    /**
+     * Builds the F3 line of the chat translation section with this session's request counts and the result cache. The
+     * section is empty while the Translation module is disabled.
+     *
+     * @param linePrefix the tag prepended to the line, empty when the F3 group header already names Alumite
+     * @return the lines of the section, empty while the Translation module is disabled
+     */
+    public static List<String> translationLines(String linePrefix) {
+        Optional<TranslationModule> translationModule = ModuleRegistry.INSTANCE.getModule(TranslationModule.class);
+        if (translationModule.isEmpty() || !translationModule.get().isEnabled()) {
+            return List.of();
+        }
+        ChatTranslator chatTranslator = translationModule.get().getChatTranslator();
+        TranslationStatistics statistics = chatTranslator.getStatistics();
+        TranslationCache translationCache = chatTranslator.getTranslationCache();
+        String line = linePrefix + "Translate: " + statistics.getSentCount() + " sent, " + statistics.getSkippedCount() + " skipped, "
+                + statistics.getCachedHitCount() + " cached hits, cache " + translationCache.size() + " (" + ByteUtils.formatBytes(translationCache.estimatedBytes(), 1) + " / "
+                + ByteUtils.formatBytes(TranslationCache.CAPACITY_BYTES, 1) + ")";
+        if (statistics.getFailedCount() > 0) {
+            line += ", " + statistics.getFailedCount() + " failed";
+        }
+        return List.of(line);
     }
 }
