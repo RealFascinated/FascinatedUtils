@@ -1,0 +1,37 @@
+"""Hand-written chat and gaming vocabulary merged into the skip word lists.
+
+These words are typed by hand rather than counted, so they are kept as data
+here instead of being computed from any chat log.
+"""
+
+CHAT_VOCABULARY = dict(
+	en="u ur r pls plz pluh ty tysm thx yw np nvm idk idc ikr ngl tbh imo smh rn atm brb bbl gtg g2g afk irl dm msg ig lmk wdym wyd hbu hmu fr ong bruh bro dude nah yea yeah yep yup ye nope gimme lemme gonna wanna gotta kinda sorta tryna imma ima aint alr aight yo sup wassup noob nub op pog cya cuz coz tho thru prob probs def sec rly obv tp tpa pvp pve xp exp lvl gc gg wb gn gm wsg ofc aswell atleast alot ez asap sus lowkey highkey deadass cap mid goated sheesh oof rip yay ohh ahh hmm uh um welp dang yikes ily ly mb sry soz ong istg rq sm sum smth sth some1 any1 ppl bc b4 ur urself u2 smp netherite elytra shulker spawner creeper enderman wither mob mobs grind grinding farm xray hacks lag laggy ping server crate crates rank perms admin mod staff vc disc discord sell selling buy buying trade offers",
+	tr="slm selam sa as mrb merhaba nbr naber nasılsın nasilsin kanka knk aga abi abla lan ulan amk aq mk sik siktir yok var evet hayır hayir tamam tmm tm bi bir şey sey bişey bisey neyse aynen valla vallahi ya yaa ha he hee olm oğlum lütfen lutfen sağol sagol tşk tsk teşekkürler knka bende sende ben sen biz siz nerde nerede neden niye nasıl nasil kim hangi çok cok az geldim gel git gidiyom yapıyon napıyon napıon napim noldu oldu olur olmaz türk turk kardeş kardes gençler beyler",
+	fr="slt salut bjr bonjour cc coucou bsr mdr ptdr xptdr stp svp tkt jsp jsuis chui jpp pk pq pcq parceque tfk tg ouais oui nan non ouf trop bcp beaucoup mtn maintenant rien jamais toujours aussi alors donc quoi qui quand comment moi toi lui nous vous eux c est ça ca sa ouvre viens donne merci dsl desole",
+	de="hallo hi moin servus digga alter bruder ja nein nee ne doch kein nicht ich du er sie wir ihr was wer wie wo warum kannst kann hast habe bin bist ist sind mal noch schon auch aber oder und danke bitte jemand hier deutsch",
+	es="hola holaa q que xq pq porque tmb tambien también alguien nadie quien quién me te se mi tu su no si sí por para con sin wey weon bro parce amigo amigos gracias porfa porfavor vale dale claro pues bueno soy eres estoy estas está equipo jugar juego",
+	pt="oi ola olá vc você voce vcs pq porque tb tmb tambem também nao não sim obg obrigado valeu vlw mano cara galera alguem alguém quem me te meu teu seu ta tá to tô tbm blz kkk kkkk rsrs jogar quero tem",
+	it="ciao ragazzi raga bro fra cmq nn non sto sono sei è e che chi cosa come dove quando perché perche xke grazie prego qualcuno mi ti si voglio dammi tutto bene",
+	nl="hoi hallo ja nee niet geen ik jij je jullie wij zij wat wie waar hoe waarom kun kan heb hebt ben bent is zijn nog al ook maar of en dank bedankt iemand hier nederlands gwn ff idd ofzo",
+	pl="siema siemka elo cześć czesc hej nie tak jest są sa co kto gdzie kiedy jak dlaczego czemu mam masz ja ty on my wy oni dzięki dzieki proszę prosze ktoś ktos chce chcesz daj bo ale i w z na do sie się juz już tylko jeszcze",
+	ru="привет прив ку хай здарова спс спасибо пж плз да нет не ты я он она мы вы они что чё че кто где когда как почему го гоу кто-то ктото норм ладно",
+	uk="привіт дякую будь ласка так ні не ти я він вона ми ви вони що хто де коли як чому хтось добре гаразд",
+)
+
+CHAT_EXTRA_VOCABULARY = dict(
+	en="""bruh ngl afk idk brb thx wb ty gl hf glhf lmao wdym stfu smh smd fyi rn bruh yay frfr wbu wyd wya tyty cya ggs wth btw wb tyvm nty tyvm lmk hbd jk boomer bozo clutch sweat tryhard rematch shrug yeet idrc wyd wsg ily ugh yea uhh yuh cmon noice tbh bc yall dawg plz yess yea yup yeh heya tysm yo heyyo hello hi hello gday mornin wanna gonna imma im didnt didnt didnt dont doesnt ive isnt thats hes shes ill wont cant wasnt arent youre theyre lemme omg pov shush dayum forgot forgor op gg glhf true cool lit nah meh mojang minecart bedwars skywars parkour chestplate bow pearl nether ender enderpearl enderpearls itemframe redstone enchant enchantment enchants spawners teleport dupe villagers villager chest chests unclaim claim lagging unban invite unmute banned muted admins cooldown griefing unban xray tpahere home homes spawns spawn hub blocks warp warps shards shards tpaccept factions mining mobs shulker shulkers whos whats""",
+	ru="""пока привет спасибо здравствуй доброе спасибо поехали извини давай буду иду сегодня завтра вижу рестарт сервера сервер крафт крафчу крафтить спавн спавне алмазы портал портала шалкер копай нуб забирай лмао ок бумер бро давай помоги забанили лол всем приветик координаты хаха мин сек секунду лава""",
+	uk="""бувай сьогодні завтра добра вибач йду їду дякую допоможіть доброго сервері сервера сервер крафт крафчу спавн спавні алмази портал порталу шалкер нуб забирай лмао ок бумер бро допоможи лол усім координати хаха хв хвилину лава""",
+)
+
+GAMING_VOCABULARY = dict(
+	en="netherwart blaze brewing anvil spawners slab piston redstone overworld pickaxe unbreaking mending elytra raid raids trident ghast enchant enchanted enchants pickaxes seed ladder gate piglin piglins shulker hopper hoppers pillager outpost endermite portal tnt enderman bedrock creeper crossbow crafting stronghold endportal totem dungeon speedrun villager emeralds trades trader chunk chunks chunkloader beacon minions lagback lagging tpahere relog modpack shaders whitelist survival skyblock command commands ban mute unmute kick kicked grief griefer griefers duper dupers unban despawn despawned scoreboard sprint afk autofarm autoclicker anti cheat anticheat timeout cooldown vote voting chatreport loot kit keys egg rankup giveaway alt alts wheres netherstar keyall grinding afking spawnpoint teleporting fps resourcepack shader join joining banned sellall msg wlc welc weba wb wbu wlc wdym wym yall dont im youve werent gonna nt srry stfu hmm tyvm hmm sry okok snitch prolly sorta btw np tpaccept tmrw tmw probs pls ty tysm yey yup yippee woah yoo hoo fyi gtfo pfft singleplayer hes shes whatre fam yay lowkey recipe nicknames",
+	fr="allo allô bienvenue re coucou slt jsp ouais mdr dsl pk ptn stp svp merci frère frere frero frérot non nn viens venez rejoindre serveur survie diamant épée spawn vite allez joue jouer aide veux peux quel quoi chez",
+	tr="kardeşim kardesim iyiyim selamlar hoşgeldin hosgeldin merhabalar nasılsınız nasilsiniz kankam kankalar veriyorum veriyom gidiyorum gidiyom yaa ben geldim geliyom geliyor musun geliyosun oyuncu sunucu elmas lütfen lutfenn yapıyorsun yapiyorsun nasilsin alabilir tşk teşekkürler maalesef tamam naber olurmu nasılsın nasıl hile hileci oynayalım oyun",
+	de="danke bitte moin hallo servus guten spielt spielen jemand spieler kaufen dias diamant komme spaeter tschüss danke willkommen fick",
+	es="hola holaaa holaa buenas gracias si sí vale porfa porfavor amigos servidor jugador juego jugar conmigo diamante diamantes entra sale puedo quiero ayuda quien alguien dale chao gracias gracias",
+	pt="oi olá ola pfv pf obg obrigado blz alguem alguém você vc vcs mano cara agora bora valeu diamante jogo jogar ajuda posso quero servidor entrar galera",
+	it="ciao ragazzi grazie scusa bro raga ciao gioco giocare qualcuno come posso perche perché entra",
+	pl="witam cześć czesc siemka siema co jak się sie itp ktos ktoś proszę prosze dzięki dzieki masz nie grać grac gdzie",
+	nl="hallo hoi bedankt nee graag welkom iemand spelen spelen speler goed dankje",
+)
