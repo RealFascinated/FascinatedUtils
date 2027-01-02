@@ -23,7 +23,6 @@
 - No version-range folders, no preprocessor (Stonecutter), no `mc/` directories. A difference between versions is a per-version class behind a shared contract.
 - Mixins only hook and delegate: capture or change a vanilla call, then forward to a shared class. Logic lives in `core` or `common`.
 - Prefer Fabric API events, vanilla code, or a maintained library over code we write ourselves. Check existing dependencies first.
-- Adding a version: see [docs/multiversion/README.md](docs/multiversion/README.md).
 
 ## Build and verify
 
