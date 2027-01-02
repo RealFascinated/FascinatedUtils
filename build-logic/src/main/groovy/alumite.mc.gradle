@@ -278,6 +278,7 @@ configurations {
 dependencies {
     devRuntimeMods "maven.modrinth:iris:${project.iris_modrinth_version}"
     devRuntimeMods "maven.modrinth:sodium:${project.sodium_modrinth_version}"
+    devRuntimeMods "maven.modrinth:no-chat-restrictions:${project.no_chat_restrictions_modrinth_version}"
 }
 
 tasks.register('syncDevRuntimeMods', Copy) {
