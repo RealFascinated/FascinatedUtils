@@ -11,6 +11,7 @@ import cc.fascinated.fascinatedutils.platform.environment.Translator;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.systems.chat.SenderPrefix;
 import cc.fascinated.fascinatedutils.systems.chat.translate.ChatTranslator;
+import cc.fascinated.fascinatedutils.systems.chat.translate.SpacedRuns;
 import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationLanguage;
 import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationPriority;
 import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationResult;
@@ -69,8 +70,7 @@ public class TranslationModule extends Module {
     private final BooleanSetting serverList = BooleanSetting.builder().id("server_list").defaultValue(true).categoryDisplayKey(SERVER_LIST_CATEGORY_DISPLAY_KEY).build();
 
     private final ChatTranslator chatTranslator = new ChatTranslator();
-    @Getter(AccessLevel.NONE)
-    private final Translator translations;
+    private final SpacedRuns spacedRuns = new SpacedRuns();
     @Getter(AccessLevel.NONE)
     private final ChatLog chatLog;
     @Getter(AccessLevel.NONE)
@@ -113,7 +113,6 @@ public class TranslationModule extends Module {
      */
     public TranslationModule(Translator translator, ChatLog chatLog, ChatDecorator chatDecorator, ClientView clientView) {
         super(translator, ModuleId.TRANSLATION, ModUiTextures.MESSAGE_CIRCLE, ModuleCategory.GENERAL, true);
-        this.translations = translator;
         this.chatLog = chatLog;
         this.chatDecorator = chatDecorator;
         this.clientView = clientView;
@@ -201,7 +200,7 @@ public class TranslationModule extends Module {
         recentLine.claimTranslation();
         pendingReplacements.schedule(translateBody(recentLine.getBodyRuns(), targetLanguage.getValue(), TranslationPriority.LIVE), (result) -> {
             switch (result) {
-                case TranslationResult.Translated translated -> applyTranslation(recentLine, chatModule, translated.text());
+                case TranslationResult.Translated translated -> applyTranslation(recentLine, chatModule, translated);
                 case TranslationResult.Untranslated untranslated -> {
                 }
                 case TranslationResult.Failed failed -> recentLine.releaseTranslation();
@@ -324,8 +323,8 @@ public class TranslationModule extends Module {
                 untranslatedLines.add(recentLine);
             }
         }
-        chatBackfill.start(untranslatedLines, (bodyRuns) -> translateBody(bodyRuns, target, TranslationPriority.BACKFILL), (recentLine, translatedBody) ->
-                applyTranslation(recentLine, chatModule, translatedBody));
+        chatBackfill.start(untranslatedLines, (bodyRuns) -> translateBody(bodyRuns, target, TranslationPriority.BACKFILL), (recentLine, translated) ->
+                applyTranslation(recentLine, chatModule, translated));
     }
 
     /**
@@ -339,7 +338,7 @@ public class TranslationModule extends Module {
      */
     private CompletableFuture<TranslationResult> translateBody(List<String> bodyRuns, TranslationLanguage target, TranslationPriority priority) {
         if (bodyRuns.size() > 1) {
-            return chatTranslator.translateHtmlRuns(bodyRuns, target, priority);
+            return chatTranslator.translateHtmlRuns(spacedRuns.sentTexts(bodyRuns), target, priority);
         }
         return chatTranslator.translate(String.join("", bodyRuns), target, priority);
     }
@@ -348,17 +347,18 @@ public class TranslationModule extends Module {
      * Swaps the shown line for its translated form. Does nothing when the line is no longer shown, or when the reply lost the
      * runs of the body, so the line keeps its original text. Runs on the client tick.
      *
-     * @param recentLine     the shown line, with the decorations it had and the prefix kept untranslated
-     * @param chatModule     the chat module whose saved history and stacking state follow the replacement
-     * @param translatedBody the translation of the text after the prefix, which is HTML when the body has several runs
+     * @param recentLine the shown line, with the decorations it had and the prefix kept untranslated
+     * @param chatModule the chat module whose saved history and stacking state follow the replacement
+     * @param translated the translation of the text after the prefix, which is HTML when the body has several runs, with the
+     *                   language the server detected it as
      */
-    private void applyTranslation(RecentChatLine recentLine, ChatModule chatModule, String translatedBody) {
-        Optional<List<String>> translatedRuns = recentLine.translatedRuns(translatedBody);
+    private void applyTranslation(RecentChatLine recentLine, ChatModule chatModule, TranslationResult.Translated translated) {
+        Optional<List<String>> translatedRuns = recentLine.translatedRuns(translated.text());
         if (translatedRuns.isEmpty()) {
             return;
         }
-        String marker = showTranslatedTag.isEnabled() ? translations.translate("alumite.module.translation.chat.translated_marker") : "";
-        TextLine translatedLine = chatDecorator.translated(recentLine.getOriginal(), recentLine.getPrefixLength(), translatedRuns.get(), marker);
+        String sourceLanguage = targetLanguage.getValue().nameOf(translated.sourceCode()).orElse(null);
+        TextLine translatedLine = chatDecorator.translated(recentLine.getOriginal(), recentLine.getPrefixLength(), translatedRuns.get(), showTranslatedTag.isEnabled(), sourceLanguage);
         TextLine replacement = chatModule.decorate(translatedLine, recentLine.getDecoration());
         TextLine shown = recentLine.getShown();
         if (chatLog.replaceLine(shown, replacement)) {

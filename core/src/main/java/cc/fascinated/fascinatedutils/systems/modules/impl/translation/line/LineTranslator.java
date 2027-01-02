@@ -3,6 +3,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.translation.line;
 import cc.fascinated.fascinatedutils.common.collection.LRUCache;
 import cc.fascinated.fascinatedutils.systems.chat.translate.ChatTranslator;
 import cc.fascinated.fascinatedutils.systems.chat.translate.HtmlRuns;
+import cc.fascinated.fascinatedutils.systems.chat.translate.SpacedRuns;
 import cc.fascinated.fascinatedutils.systems.chat.translate.StyledSegment;
 import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationLanguage;
 import cc.fascinated.fascinatedutils.systems.chat.translate.TranslationPriority;
@@ -46,11 +47,13 @@ public class LineTranslator {
      */
     private final LRUCache<String, Optional<String>> memo = new LRUCache<>(MAXIMUM_MEMO_ENTRIES);
     /**
-     * The result of each component that needed no request, so a surface that is drawn every frame does not parse it again.
-     * Results that waited on a request are not kept, so the next call can send the request again.
+     * The result of each component that needed no request, so a surface that is drawn every frame does not parse it again. A
+     * translated result is stored as its component, and an unchanged one as empty, so a later call answers with the instance it
+     * was passed. Results that waited on a request are not kept, so the next call can send the request again.
      */
-    private final LRUCache<Component, Component> resultByInput = new LRUCache<>(MAXIMUM_RESULT_ENTRIES);
+    private final LRUCache<Component, Optional<Component>> resultByInput = new LRUCache<>(MAXIMUM_RESULT_ENTRIES);
     private final HtmlRuns htmlRuns = new HtmlRuns();
+    private final SpacedRuns spacedRuns = new SpacedRuns();
     /**
      * Memo keys with a request in flight, so a line that is set again is not sent twice.
      */
@@ -110,9 +113,10 @@ public class LineTranslator {
      * @return the component to show, the same instance as {@code original} when no line changed
      */
     public Component translate(Component original, TranslationLanguage target) {
-        Component remembered = resultByInput.get(original);
+        Optional<Component> remembered = resultByInput.get(original);
         if (remembered != null) {
-            return remembered;
+            // The caller's instance is returned for an unchanged line, since an equal instance from an earlier frame would not be the same one.
+            return remembered.orElse(original);
         }
         Optional<List<List<StyledSegment<Style>>>> parsedLines = linesOf(original);
         if (parsedLines.isEmpty()) {
@@ -124,24 +128,58 @@ public class LineTranslator {
         List<List<StyledSegment<Style>>> shownLines = new ArrayList<>(lines.size());
         for (List<StyledSegment<Style>> line : lines) {
             Optional<List<StyledSegment<Style>>> translatedLine = translateLine(line, target);
-            if (translatedLine.isPresent()) {
+            // A reply with the same visible text is not a translation, so the component keeps the game's instance.
+            if (translatedLine.isPresent() && !sameVisibleText(line, translatedLine.get())) {
                 shownLines.add(translatedLine.get());
                 changed = true;
             } else {
                 shownLines.add(line);
             }
         }
-        Component result = changed ? componentOf(shownLines) : original;
+        if (!changed) {
+            if (!requestedDuringTranslate) {
+                resultByInput.put(original, Optional.empty());
+            }
+            return original;
+        }
+        Component result = componentOf(shownLines);
         if (!requestedDuringTranslate) {
-            resultByInput.put(original, result);
+            resultByInput.put(original, Optional.of(result));
         }
         return result;
     }
 
     /**
+     * Checks whether two lines hold the same words, ignoring their styles. Spacing, case and punctuation are not compared, the
+     * same rule the chat translator uses to drop replies that did not translate anything.
+     *
+     * @param original   the segments of the line as the game sent it
+     * @param translated the segments of the translated line
+     * @return true when the joined text of both lines has the same letters and digits in the same order
+     */
+    private static boolean sameVisibleText(List<StyledSegment<Style>> original, List<StyledSegment<Style>> translated) {
+        return ChatTranslator.hasSameWords(joinedText(original), joinedText(translated));
+    }
+
+    /**
+     * Joins the text of every segment of a line, dropping the styles.
+     *
+     * @param segments the segments of the line
+     * @return the text of the line
+     */
+    private static String joinedText(List<StyledSegment<Style>> segments) {
+        StringBuilder text = new StringBuilder();
+        for (StyledSegment<Style> segment : segments) {
+            text.append(segment.text());
+        }
+        return text.toString();
+    }
+
+    /**
      * Returns the translated form of one line when it is known, and requests it when it is not. A line with one style is
-     * translated as plain text, and a line with several styles is translated run by run so every run keeps its style. Leading and
-     * trailing spaces of each run are not sent, and are put back around its translation.
+     * translated as plain text, and a line with several styles is translated run by run so every run keeps its style. Each run is
+     * sent with its own spaces, and a run that is only spaces is sent with the run before it, so the language check and the
+     * translator see the words apart. Runs are put back with their own spaces and style.
      *
      * @param line   the segments of the line
      * @param target the language the line is translated into
@@ -154,8 +192,7 @@ public class LineTranslator {
         }
         LineTemplate lineTemplate = LineTemplate.of(runs.stream().map(StyledSegment::text).toList());
         List<String> templatedRuns = lineTemplate.templatedRuns();
-        List<RunEdges> edges = templatedRuns.stream().map(RunEdges::of).toList();
-        List<String> sentRuns = edges.stream().map(RunEdges::core).filter((core) -> !core.isEmpty()).toList();
+        List<String> sentRuns = spacedRuns.sentTexts(templatedRuns);
         boolean plain = runs.size() == 1;
         String memoKey = plain ? sentRuns.getFirst() : htmlRuns.build(sentRuns);
 
@@ -163,7 +200,7 @@ public class LineTranslator {
         if (knownTranslation.isPresent()) {
             return knownTranslation.get()
                     .flatMap((translatedSent) -> translatedRunsOf(translatedSent, plain, sentRuns.size()))
-                    .flatMap((translatedSentRuns) -> lineTemplate.restore(reattachEdges(edges, translatedSentRuns)))
+                    .flatMap((translatedSentRuns) -> lineTemplate.restore(spacedRuns.restore(templatedRuns, translatedSentRuns)))
                     .map((texts) -> StyledSegment.withTexts(runs, texts));
         }
         requestTranslation(memoKey, () -> plain
@@ -185,28 +222,6 @@ public class LineTranslator {
             return Optional.of(List.of(translatedSent));
         }
         return htmlRuns.parse(translatedSent, sentRunCount);
-    }
-
-    /**
-     * Puts the leading and trailing spaces of each run back around its translation. A run that was only spaces was not sent, so
-     * it is returned as it was.
-     *
-     * @param edges              the runs of the line with their spaces
-     * @param translatedSentRuns the translated text of each run that was sent, in order
-     * @return the text of every run, ready for the template to restore its numbers
-     */
-    private static List<String> reattachEdges(List<RunEdges> edges, List<String> translatedSentRuns) {
-        List<String> runTexts = new ArrayList<>(edges.size());
-        int sentIndex = 0;
-        for (RunEdges runEdges : edges) {
-            if (runEdges.core().isEmpty()) {
-                runTexts.add(runEdges.original());
-            } else {
-                runTexts.add(runEdges.wrap(translatedSentRuns.get(sentIndex)));
-                sentIndex++;
-            }
-        }
-        return runTexts;
     }
 
     /**
@@ -240,43 +255,6 @@ public class LineTranslator {
                 }
             }
         });
-    }
-
-    /**
-     * The spaces around the text of one run. Only the text between them is sent to the translator.
-     *
-     * @param original the run's text as the line has it
-     * @param leading  the spaces before the text
-     * @param core     the text without its leading and trailing spaces, empty when the run is only spaces
-     * @param trailing the spaces after the text
-     */
-    private record RunEdges(String original, String leading, String core, String trailing) {
-        /**
-         * Splits a run into its spaces and the text between them.
-         *
-         * @param text the run's text
-         * @return the run's edges
-         */
-        static RunEdges of(String text) {
-            String core = text.strip();
-            if (core.isEmpty()) {
-                return new RunEdges(text, "", "", "");
-            }
-            int leadingLength = text.length() - text.stripLeading().length();
-            String leading = text.substring(0, leadingLength);
-            String trailing = text.substring(leadingLength + core.length());
-            return new RunEdges(text, leading, core, trailing);
-        }
-
-        /**
-         * Puts the spaces back around a translation of the text.
-         *
-         * @param translatedCore the translated text, which may carry spaces of its own
-         * @return the translation with the run's leading and trailing spaces
-         */
-        String wrap(String translatedCore) {
-            return leading + translatedCore.strip() + trailing;
-        }
     }
 
     /**

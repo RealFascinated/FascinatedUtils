@@ -10,6 +10,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +23,15 @@ import java.util.function.BiConsumer;
  * {@link #visitSegments(Component, BiConsumer)}.
  */
 public abstract class AbstractMinecraftChatDecorator implements ChatDecorator {
+    /**
+     * Translation key of the tooltip label of a translation whose source language is unknown.
+     */
+    private static final String TRANSLATED_TOOLTIP_KEY = "alumite.module.translation.chat.translated_tooltip";
+    /**
+     * Translation key of the tooltip label of a translation, which names the language it was translated from.
+     */
+    private static final String TRANSLATED_FROM_TOOLTIP_KEY = "alumite.module.translation.chat.translated_from_tooltip";
+
     @Override
     public TextLine decorate(TextLine message, String timestamp, int duplicateCount, String mention, int mentionColor) {
         Component original = ((MinecraftTextLine) message).getContents();
@@ -47,9 +57,9 @@ public abstract class AbstractMinecraftChatDecorator implements ChatDecorator {
     }
 
     @Override
-    public TextLine translated(TextLine original, int prefixLength, List<String> translatedRuns, String marker) {
+    public TextLine translated(TextLine original, int prefixLength, List<String> translatedRuns, boolean showMarker, @Nullable String sourceLanguage) {
         Component contents = ((MinecraftTextLine) original).getContents();
-        HoverEvent originalHover = new HoverEvent.ShowText(contents);
+        HoverEvent tooltipHover = new HoverEvent.ShowText(translatedTooltip(contents, sourceLanguage));
         MutableComponent result = Component.empty();
         int[] consumed = {0};
         visitSegments(contents, (style, text) -> {
@@ -62,18 +72,36 @@ public abstract class AbstractMinecraftChatDecorator implements ChatDecorator {
         });
         List<StyledSegment<Style>> bodyRuns = StyledSegment.afterPrefix(segmentsOf(contents), prefixLength);
         for (StyledSegment<Style> bodyRun : StyledSegment.withTexts(bodyRuns, translatedRuns)) {
-            // With a marker, the original text is shown only on the marker so the body keeps its own hover and click styles.
-            // Without one, a run with no hover of its own carries the original text.
-            Style runStyle = marker.isEmpty() && bodyRun.style().getHoverEvent() == null
-                    ? bodyRun.style().withHoverEvent(originalHover)
+            // With a marker, the tooltip is only on the marker so the body keeps its own hover and click styles.
+            // Without one, a run with no hover of its own carries the tooltip.
+            Style runStyle = !showMarker && bodyRun.style().getHoverEvent() == null
+                    ? bodyRun.style().withHoverEvent(tooltipHover)
                     : bodyRun.style();
             result.append(Component.literal(bodyRun.text()).setStyle(runStyle));
         }
-        if (!marker.isEmpty()) {
+        if (showMarker) {
             result.append(Component.literal(" ").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
-            result.append(Component.literal(marker).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withHoverEvent(originalHover)));
+            result.append(Component.literal(TranslatedTooltip.GLOBE).setStyle(Style.EMPTY.withFont(TranslatedTooltip.GLOBE_FONT).withColor(ChatFormatting.GRAY).withHoverEvent(tooltipHover)));
         }
         return new MinecraftTextLine(result);
+    }
+
+    /**
+     * Builds the tooltip of a translated message: the header naming the language it was translated from, a blank line, then the
+     * original message with its own styles, so the player can read what was sent.
+     *
+     * @param original       the message as the game sent it
+     * @param sourceLanguage the name of the language the message was detected as, or null when it is unknown
+     * @return the tooltip
+     */
+    private static Component translatedTooltip(Component original, @Nullable String sourceLanguage) {
+        MutableComponent label = sourceLanguage == null
+                ? Component.translatable(TRANSLATED_TOOLTIP_KEY)
+                : Component.translatable(TRANSLATED_FROM_TOOLTIP_KEY, sourceLanguage);
+        return Component.empty()
+                .append(TranslatedTooltip.header(label))
+                .append(Component.literal("\n\n"))
+                .append(original);
     }
 
     /**

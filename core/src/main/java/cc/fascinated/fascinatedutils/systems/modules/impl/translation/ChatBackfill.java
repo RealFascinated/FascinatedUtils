@@ -34,7 +34,7 @@ public class ChatBackfill {
      */
     private int generation;
     private Function<List<String>, CompletableFuture<TranslationResult>> translator;
-    private BiConsumer<RecentChatLine, String> applier;
+    private BiConsumer<RecentChatLine, TranslationResult.Translated> applier;
 
     /**
      * Creates an idle backfill.
@@ -50,9 +50,9 @@ public class ChatBackfill {
      *
      * @param lines      the lines to translate, newest first
      * @param translator the function that starts a translation of a line's body, given the body's runs of one style each
-     * @param applier    the action that shows a translated line, given its translated body, run on the client tick
+     * @param applier    the action that shows a translated line, given its translation, run on the client tick
      */
-    public void start(List<RecentChatLine> lines, Function<List<String>, CompletableFuture<TranslationResult>> translator, BiConsumer<RecentChatLine, String> applier) {
+    public void start(List<RecentChatLine> lines, Function<List<String>, CompletableFuture<TranslationResult>> translator, BiConsumer<RecentChatLine, TranslationResult.Translated> applier) {
         stop();
         this.translator = translator;
         this.applier = applier;
@@ -109,7 +109,7 @@ public class ChatBackfill {
                 return;
             }
             switch (result) {
-                case TranslationResult.Translated translated -> applier.accept(line, translated.text());
+                case TranslationResult.Translated translated -> applier.accept(line, translated);
                 case TranslationResult.Untranslated untranslated -> {
                 }
                 case TranslationResult.Failed failed -> retryQueue.addLast(line);

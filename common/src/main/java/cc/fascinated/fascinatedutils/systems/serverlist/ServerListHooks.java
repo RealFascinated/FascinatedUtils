@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.systems.serverlist;
 
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.client.runtime.AlumiteRuntime;
+import cc.fascinated.fascinatedutils.platform.chat.TranslatedTooltip;
 import cc.fascinated.fascinatedutils.platform.gui.text.AdventureText;
 import cc.fascinated.fascinatedutils.platform.gui.text.MinecraftTextLine;
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
@@ -29,7 +30,7 @@ public class ServerListHooks {
     /** Side length in pixels of the translated indicator. */
     private static final int INDICATOR_SIZE = 9;
     /** Gap in pixels between the left edge of a row and the translated indicator drawn outside it. */
-    private static final int INDICATOR_GAP = 2;
+    private static final int INDICATOR_GAP = 7;
     /** Grey tint of the indicator, the same grey the server list uses for its secondary text. */
     private static final int INDICATOR_TINT = 0xFF808080;
     /** Translation key of the label the indicator's tooltip starts with. */
@@ -81,7 +82,9 @@ public class ServerListHooks {
     }
 
     /**
-     * Draws the translated indicator just left of a row, vertically centred on the row's content.
+     * Draws the translated indicator just left of a row, vertically centred on the row's content. It is drawn as a GUI sprite
+     * rather than a texture, because the sprite path samples the atlas with nearest filtering and the texture path samples
+     * linearly, which blurs the 9x9 icon.
      *
      * @param canvas        the canvas bound to the row's draw context
      * @param contentX      the left edge of the row's content
@@ -89,7 +92,7 @@ public class ServerListHooks {
      * @param contentHeight the height of the row's content
      */
     public void drawIndicator(Renderer2D canvas, int contentX, int contentY, int contentHeight) {
-        canvas.texture(ModUiTextures.TRANSLATE.texture(), indicatorX(contentX), indicatorY(contentY, contentHeight), INDICATOR_SIZE, INDICATOR_SIZE, INDICATOR_TINT);
+        canvas.sprite(ModUiTextures.TRANSLATE.sprite(), indicatorX(contentX), indicatorY(contentY, contentHeight), INDICATOR_SIZE, INDICATOR_SIZE, INDICATOR_TINT);
     }
 
     /**
@@ -110,19 +113,21 @@ public class ServerListHooks {
     }
 
     /**
-     * Builds the indicator's tooltip: a "Translated" label followed by each line of the original description, so the player
-     * can read what the server actually sent.
+     * Builds the indicator's tooltip: the translated header, a blank line, then each line of the original description, so the
+     * player can read what the server actually sent.
      *
-     * @param font the font the tooltip is drawn with, used to split the original description into lines
+     * @param font the font the tooltip is drawn with, used to split the tooltip into lines
      * @param motd the description as the game sent it, before translation
      * @return the tooltip lines
      */
     public List<FormattedCharSequence> translatedTooltip(Font font, FormattedText motd) {
-        List<FormattedCharSequence> lines = new ArrayList<>();
-        lines.add(Component.translatable(TRANSLATED_TOOLTIP_KEY).getVisualOrderText());
-        // An unbounded width splits the original only at its own line breaks, so it is never re-wrapped.
-        lines.addAll(font.split(motd, Integer.MAX_VALUE));
-        return lines;
+        FormattedText tooltip = FormattedText.composite(List.<FormattedText>of(
+                TranslatedTooltip.header(Component.translatable(TRANSLATED_TOOLTIP_KEY)),
+                FormattedText.of("\n\n"),
+                motd
+        ));
+        // An unbounded width splits the tooltip only at its own line breaks, so the original is never re-wrapped.
+        return font.split(tooltip, Integer.MAX_VALUE);
     }
 
     /**

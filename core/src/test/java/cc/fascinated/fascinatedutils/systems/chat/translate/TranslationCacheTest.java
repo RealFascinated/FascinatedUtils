@@ -33,26 +33,26 @@ class TranslationCacheTest {
 	@Test
 	void estimatesTwoBytesPerCharacterPlusEntryOverhead() {
 		TranslationCache cache = new TranslationCache();
-		cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, "hola", Optional.of("hey"));
+		cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, "hola", Optional.of(new TranslationResult.Translated("hey", "es")));
 
-		Assertions.assertEquals((4 + 3) * 2 + 64, cache.estimatedBytes());
+		Assertions.assertEquals((4 + 3 + 2) * 2 + 64, cache.estimatedBytes());
 	}
 
 	@Test
 	void replacingResultUpdatesEstimateInsteadOfAddingToIt() {
 		TranslationCache cache = new TranslationCache();
-		cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, "hola", Optional.of("hey"));
-		cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, "hola", Optional.of("hello world"));
+		cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, "hola", Optional.of(new TranslationResult.Translated("hey", "es")));
+		cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, "hola", Optional.of(new TranslationResult.Translated("hello world", "es")));
 
 		Assertions.assertEquals(1, cache.size());
-		Assertions.assertEquals((4 + 11) * 2 + 64, cache.estimatedBytes());
+		Assertions.assertEquals((4 + 11 + 2) * 2 + 64, cache.estimatedBytes());
 	}
 
 	@Test
 	void staysWithinCapacityWhenStoredFromManyThreads() {
 		TranslationCache cache = new TranslationCache();
 		IntStream.range(0, 2_000).parallel().forEach((index) ->
-				cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, largeText(index), Optional.of("translated " + index)));
+				cache.store(TranslationLanguage.ENGLISH, TranslationFormat.TEXT, largeText(index), Optional.of(new TranslationResult.Translated("translated " + index, "es"))));
 
 		Assertions.assertTrue(cache.estimatedBytes() <= CAPACITY_BYTES);
 		Assertions.assertTrue(cache.size() > 0);

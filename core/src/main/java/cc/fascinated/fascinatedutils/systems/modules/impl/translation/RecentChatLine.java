@@ -2,6 +2,7 @@ package cc.fascinated.fascinatedutils.systems.modules.impl.translation;
 
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
 import cc.fascinated.fascinatedutils.systems.chat.translate.HtmlRuns;
+import cc.fascinated.fascinatedutils.systems.chat.translate.SpacedRuns;
 import cc.fascinated.fascinatedutils.systems.modules.impl.chat.ChatModule;
 import lombok.Getter;
 
@@ -40,6 +41,10 @@ public class RecentChatLine {
      * Reads the HTML reply of a body with several runs.
      */
     private final HtmlRuns htmlRuns = new HtmlRuns();
+    /**
+     * Sends the runs with their spaces and puts each translated run back with its own spaces and style.
+     */
+    private final SpacedRuns spacedRuns = new SpacedRuns();
     /**
      * Whether a translation request has been started for this line.
      */
@@ -82,16 +87,18 @@ public class RecentChatLine {
      * original text.
      *
      * @param translatedBody the translated text the translator replied with, which is HTML for a body with several runs
-     * @return the translated text of each run in order, or empty when the reply does not hold every run
+     * @return the translated text of each run in order, or empty when the reply does not hold every run or repeats the body's text
      */
     public Optional<List<String>> translatedRuns(String translatedBody) {
         if (bodyRuns.isEmpty()) {
             return Optional.empty();
         }
-        if (bodyRuns.size() == 1) {
-            return Optional.of(List.of(translatedBody));
-        }
-        return htmlRuns.parse(translatedBody, bodyRuns.size());
+        Optional<List<String>> translatedRuns = bodyRuns.size() == 1
+                ? Optional.of(List.of(translatedBody))
+                : htmlRuns.parse(translatedBody, spacedRuns.sentTexts(bodyRuns).size())
+                .map((sentRuns) -> spacedRuns.restore(bodyRuns, sentRuns));
+        // A reply that repeats the body's visible text changes nothing, so the line keeps its own look and no marker is added.
+        return translatedRuns.filter((runs) -> !String.join("", runs).equals(String.join("", bodyRuns)));
     }
 
     /**

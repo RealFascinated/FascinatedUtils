@@ -166,7 +166,7 @@ public class ChatTranslator {
     private CompletableFuture<TranslationResult> requestTranslation(TranslationFormat format, List<String> runs, TranslationLanguage target, TranslationPriority priority) {
         String plainText = String.join("", runs);
         String sentText = format == TranslationFormat.HTML ? htmlRuns.build(runs) : plainText;
-        Optional<Optional<String>> cachedTranslation = translationCache.find(target, format, sentText);
+        Optional<Optional<TranslationResult.Translated>> cachedTranslation = translationCache.find(target, format, sentText);
         if (cachedTranslation.isPresent()) {
             statistics.recordCachedHit();
             return CompletableFuture.completedFuture(resultOf(cachedTranslation.get()));
@@ -263,7 +263,7 @@ public class ChatTranslator {
             statistics.recordFailed();
             return new TranslationResult.Failed();
         }
-        Optional<String> translation = translationFor(detectedTranslation, translatedPlainText.get(), key.target(), pendingTranslation.plainText());
+        Optional<TranslationResult.Translated> translation = translationFor(detectedTranslation, translatedPlainText.get(), key.target(), pendingTranslation.plainText());
         translationCache.store(key.target(), key.format(), pendingTranslation.pendingKey().text(), translation);
         return resultOf(translation);
     }
@@ -286,11 +286,11 @@ public class ChatTranslator {
     /**
      * Turns a translation that was found or decided on into an outcome.
      *
-     * @param translation the translated text, or empty when the message should be shown as it was sent
+     * @param translation the translation with its detected language, or empty when the message should be shown as it was sent
      * @return the translated outcome, or the untranslated outcome when there is no text
      */
-    private static TranslationResult resultOf(Optional<String> translation) {
-        return translation.<TranslationResult>map(TranslationResult.Translated::new).orElseGet(TranslationResult.Untranslated::new);
+    private static TranslationResult resultOf(Optional<TranslationResult.Translated> translation) {
+        return translation.<TranslationResult>map((translated) -> translated).orElseGet(TranslationResult.Untranslated::new);
     }
 
     /**
@@ -380,31 +380,45 @@ public class ChatTranslator {
      * @param detectedTranslation the fields read from the server response
      * @param translatedPlainText the plain text of the translation, with any span markup removed
      * @param target              the language the message was translated into
-     * @param originalPlainText   the plain text of the message that was sent, used to skip translations that only differ in case or spacing
-     * @return the translated text as the server sent it, or empty when the translation should be hidden
+     * @param originalPlainText   the plain text of the message that was sent, used to skip translations that only differ in case, spacing or punctuation
+     * @return the translation as the server sent it with its detected language, or empty when the translation should be hidden
      */
-    Optional<String> translationFor(DetectedTranslation detectedTranslation, String translatedPlainText, TranslationLanguage target, String originalPlainText) {
+    Optional<TranslationResult.Translated> translationFor(DetectedTranslation detectedTranslation, String translatedPlainText, TranslationLanguage target, String originalPlainText) {
         if (detectedTranslation.detectedCode().equalsIgnoreCase(target.getCode())) {
             return Optional.empty();
         }
         if (detectedTranslation.confidence() < MINIMUM_CONFIDENCE) {
             return Optional.empty();
         }
-        if (ignoringCaseAndSpacing(translatedPlainText).equals(ignoringCaseAndSpacing(originalPlainText))) {
+        if (hasSameWords(translatedPlainText, originalPlainText)) {
             return Optional.empty();
         }
-        return Optional.of(detectedTranslation.translatedText());
+        return Optional.of(new TranslationResult.Translated(detectedTranslation.translatedText(), detectedTranslation.detectedCode()));
     }
 
     /**
-     * Reduces text to lowercase letters and symbols with all whitespace removed, so two texts compare equal when they differ
-     * only in case or spacing.
+     * Checks whether two texts hold the same words, so a reply that only re-cases, re-spaces or re-punctuates a message is not
+     * a translation. Only letters and digits are compared, so a changed number is still a change.
      *
-     * @param text the text to normalise
-     * @return the normalised text
+     * @param first  the text to compare
+     * @param second the text to compare against the first
+     * @return true when both texts hold the same letters and digits in the same order, ignoring case
      */
-    private static String ignoringCaseAndSpacing(String text) {
-        return text.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
+    public static boolean hasSameWords(String first, String second) {
+        return lettersAndDigits(first).equals(lettersAndDigits(second));
+    }
+
+    /**
+     * Keeps only the letters and digits of a text, lowercased, so the text can be compared without its spacing, case and
+     * punctuation.
+     *
+     * @param text the text to reduce
+     * @return the letters and digits of the text in order
+     */
+    private static String lettersAndDigits(String text) {
+        StringBuilder kept = new StringBuilder(text.length());
+        text.toLowerCase(Locale.ROOT).codePoints().filter(Character::isLetterOrDigit).forEach(kept::appendCodePoint);
+        return kept.toString();
     }
 
     /**
@@ -474,7 +488,7 @@ public class ChatTranslator {
      *
      * @param pendingKey     the key the message is in flight under, whose text is the message as it is sent
      * @param ownFuture      completed with the message's outcome
-     * @param plainText      the message's text without its markup, used to skip translations that only differ in case or spacing
+     * @param plainText      the message's text without its markup, used to skip translations that only differ in case, spacing or punctuation
      * @param runCount       the number of runs the message was sent with
      */
     private record PendingTranslation(PendingKey pendingKey, CompletableFuture<TranslationResult> ownFuture, String plainText, int runCount) {

@@ -26,7 +26,7 @@ class ChatBackfillTest {
 		fixture.backfill.pump();
 		Assertions.assertEquals(List.of("one", "two", "three", "four"), fixture.sentBodies(), "no more than four requests are outstanding");
 
-		fixture.futures.getFirst().complete(new TranslationResult.Translated("uno"));
+		fixture.futures.getFirst().complete(new TranslationResult.Translated("uno", "es"));
 		fixture.backfill.pump();
 		Assertions.assertEquals(5, fixture.sentBodies().size(), "a finished request frees a slot for the next line");
 	}
@@ -40,7 +40,7 @@ class ChatBackfillTest {
 		Assertions.assertEquals(List.of("newest", "middle", "oldest"), fixture.sentBodies());
 
 		for (CompletableFuture<TranslationResult> future : fixture.futures) {
-			future.complete(new TranslationResult.Translated("translated"));
+			future.complete(new TranslationResult.Translated("translated", "es"));
 		}
 		fixture.pendingReplacements.drain();
 		Assertions.assertEquals(List.of("newest", "middle", "oldest"), fixture.appliedBodies());
@@ -82,7 +82,7 @@ class ChatBackfillTest {
 		fixture.backfill.pump();
 		Assertions.assertEquals(List.of("one", "two"), fixture.sentBodies(), "stopped lines are not sent");
 
-		fixture.futures.getFirst().complete(new TranslationResult.Translated("uno"));
+		fixture.futures.getFirst().complete(new TranslationResult.Translated("uno", "es"));
 		fixture.pendingReplacements.drain();
 		Assertions.assertEquals(List.of(), fixture.appliedBodies(), "a reply to a stopped run must not be applied");
 	}
@@ -98,7 +98,7 @@ class ChatBackfillTest {
 		fixture.backfill.pump();
 		Assertions.assertEquals(List.of("only", "only"), fixture.sentBodies(), "a failed line is sent again");
 
-		fixture.futures.getLast().complete(new TranslationResult.Translated("seul"));
+		fixture.futures.getLast().complete(new TranslationResult.Translated("seul", "fr"));
 		fixture.pendingReplacements.drain();
 		Assertions.assertEquals(List.of("only"), fixture.appliedBodies());
 	}
@@ -129,7 +129,7 @@ class ChatBackfillTest {
 			futures.add(future);
 			return future;
 		};
-		private final BiConsumer<RecentChatLine, String> applier = (line, translatedBody) -> applied.add(String.join("", line.getBodyRuns()));
+		private final BiConsumer<RecentChatLine, TranslationResult.Translated> applier = (line, translated) -> applied.add(String.join("", line.getBodyRuns()));
 
 		/**
 		 * Builds recorded lines in the given order, which is newest first.

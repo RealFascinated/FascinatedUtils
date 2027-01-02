@@ -1,5 +1,7 @@
 package cc.fascinated.fascinatedutils.systems.chat.translate;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Optional;
 
 /**
@@ -22,9 +24,10 @@ public sealed interface TranslationResult permits TranslationResult.Translated, 
     /**
      * The server translated the message.
      *
-     * @param text the translated message
+     * @param text       the translated message
+     * @param sourceCode the ISO code of the language the server detected in the message, or null when the reply gave none
      */
-    record Translated(String text) implements TranslationResult {
+    record Translated(String text, @Nullable String sourceCode) implements TranslationResult {
     }
 
     /**

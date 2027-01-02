@@ -11,12 +11,15 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Pins that a text line with several coloured runs keeps every run's colour when it is translated, and that a reply that
@@ -88,6 +91,51 @@ class LineTranslatorTest {
     }
 
     /**
+     * Pins that a multi-coloured line is sent with the spaces of each run, so the language check and the translator see the words apart.
+     */
+    @Test
+    void sentLineKeepsTheSpacesAroundEachRun() {
+        AtomicReference<String> sentRequest = new AtomicReference<>();
+        ChatTranslator chatTranslator = new ChatTranslator((requestBody) -> {
+            sentRequest.compareAndSet(null, requestBody);
+            return echoingFrenchServer(requestBody);
+        });
+        PendingLineReplacements pendingReplacements = new PendingLineReplacements();
+        translateUntilChanged(new LineTranslator(chatTranslator, pendingReplacements), pendingReplacements, FRENCH_HEADER);
+        Assertions.assertTrue(sentRequest.get().contains("Ping: "), sentRequest.get());
+        Assertions.assertTrue(sentRequest.get().contains(" - En ligne: "), sentRequest.get());
+        Assertions.assertTrue(sentRequest.get().contains(" - TPS: "), sentRequest.get());
+    }
+
+    /**
+     * Pins that a run of only spaces between two differently coloured words is sent with the word before it, so the words stay
+     * apart, and is put back as the game drew it, whether or not the translator's reply keeps the spaces of the first word.
+     *
+     * @param translatedHtml the translator's reply for the two words, with or without the trailing space of the first word
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"<span id=\"0\">Hello </span><span id=\"1\">World</span>", "<span id=\"0\">Hello</span><span id=\"1\">World</span>"})
+    void spaceOnlyRunBetweenColouredWordsIsSentWithItsWordAndKeptAsDrawn(String translatedHtml) {
+        AtomicReference<String> sentMarkup = new AtomicReference<>();
+        ChatTranslator chatTranslator = new ChatTranslator((requestBody) -> {
+            sentMarkup.compareAndSet(null, JsonParser.parseString(requestBody).getAsJsonObject().getAsJsonArray("q").get(0).getAsString());
+            return CompletableFuture.completedFuture(new ChatTranslator.ServerReply(200, reply(translatedHtml)));
+        });
+        PendingLineReplacements pendingReplacements = new PendingLineReplacements();
+        Component line = Component.text("Bonjour", NamedTextColor.RED)
+                .append(Component.text(" ", NamedTextColor.WHITE))
+                .append(Component.text("Monde", NamedTextColor.BLUE));
+        Component shown = translateUntilChanged(new LineTranslator(chatTranslator, pendingReplacements), pendingReplacements, line);
+
+        Assertions.assertEquals("<span id=\"0\">Bonjour </span><span id=\"1\">Monde</span>", sentMarkup.get());
+        List<Component> runs = shown.children();
+        Assertions.assertEquals(3, runs.size());
+        assertRun(runs.get(0), "Hello", NamedTextColor.RED);
+        assertRun(runs.get(1), " ", NamedTextColor.WHITE);
+        assertRun(runs.get(2), "World", NamedTextColor.BLUE);
+    }
+
+    /**
      * Pins that a single red reason line, such as the server's restart notice on the disconnect screen, keeps its red colour
      * once its translation arrives.
      */
@@ -116,6 +164,36 @@ class LineTranslatorTest {
         Component reason = Component.translatable("disconnect.timeout");
         Assertions.assertSame(reason, translator.translate(reason, TranslationLanguage.ENGLISH));
         Assertions.assertEquals(0, requestCount.get());
+    }
+
+    /**
+     * Pins that a line the translator leaves unchanged is answered with the instance the caller passed, not one cached from an
+     * earlier call. The game rebuilds the line on every frame, so returning an older instance would make the caller think the
+     * line was translated and draw the translated marker beside a line that reads the same.
+     */
+    @Test
+    void unchangedLineIsAnsweredWithTheCallersInstanceEvenWhenAnEqualLineWasRemembered() throws InterruptedException {
+        PendingLineReplacements pendingReplacements = new PendingLineReplacements();
+        AtomicInteger requestCount = new AtomicInteger();
+        ChatTranslator chatTranslator = new ChatTranslator((requestBody) -> {
+            requestCount.incrementAndGet();
+            return CompletableFuture.completedFuture(new ChatTranslator.ServerReply(200, reply("Le serveur redémarre !")));
+        });
+        LineTranslator translator = new LineTranslator(chatTranslator, pendingReplacements);
+        Component firstFrame = Component.text("Le serveur redémarre !", NamedTextColor.LIGHT_PURPLE);
+        awaitCondition(() -> {
+            pendingReplacements.drain();
+            translator.translate(firstFrame, TranslationLanguage.ENGLISH);
+            return requestCount.get() == 1;
+        });
+        // The reply arrives on a later tick and is remembered as unchanged once it is applied.
+        for (int tick = 0; tick < 50; tick++) {
+            Thread.sleep(10);
+            pendingReplacements.drain();
+            translator.translate(firstFrame, TranslationLanguage.ENGLISH);
+        }
+        Component nextFrame = Component.text("Le serveur redémarre !", NamedTextColor.LIGHT_PURPLE);
+        Assertions.assertSame(nextFrame, translator.translate(nextFrame, TranslationLanguage.ENGLISH));
     }
 
     /**

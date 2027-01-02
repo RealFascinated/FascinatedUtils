@@ -24,7 +24,7 @@ public class TranslationCache {
      */
     private static final long ENTRY_OVERHEAD_BYTES = 64;
 
-    private final Map<Key, Optional<String>> entries = new LinkedHashMap<>(16, 0.75F, true);
+    private final Map<Key, Optional<TranslationResult.Translated>> entries = new LinkedHashMap<>(16, 0.75F, true);
     private long estimatedBytes;
 
     /**
@@ -36,7 +36,7 @@ public class TranslationCache {
      * @return the stored result, where an empty inner optional means the server found nothing to show; the outer optional is
      * empty when nothing is stored
      */
-    public synchronized Optional<Optional<String>> find(TranslationLanguage target, TranslationFormat format, String text) {
+    public synchronized Optional<Optional<TranslationResult.Translated>> find(TranslationLanguage target, TranslationFormat format, String text) {
         return Optional.ofNullable(entries.get(new Key(target, format, text)));
     }
 
@@ -47,11 +47,11 @@ public class TranslationCache {
      * @param target      the language the message was translated into
      * @param format      the markup the message was sent in
      * @param text        the message that was translated, as it was sent
-     * @param translation the translated text, or empty when the translation should not be shown
+     * @param translation the translation with the language it was detected as, or empty when the translation should not be shown
      */
-    public synchronized void store(TranslationLanguage target, TranslationFormat format, String text, Optional<String> translation) {
+    public synchronized void store(TranslationLanguage target, TranslationFormat format, String text, Optional<TranslationResult.Translated> translation) {
         Key key = new Key(target, format, text);
-        Optional<String> previousTranslation = entries.put(key, translation);
+        Optional<TranslationResult.Translated> previousTranslation = entries.put(key, translation);
         if (previousTranslation != null) {
             estimatedBytes -= estimateBytes(key, previousTranslation);
         }
@@ -81,23 +81,26 @@ public class TranslationCache {
      * Removes the least recently used results until the estimated memory is back within {@link #CAPACITY_BYTES}.
      */
     private void evictOverCapacity() {
-        Iterator<Map.Entry<Key, Optional<String>>> iterator = entries.entrySet().iterator();
+        Iterator<Map.Entry<Key, Optional<TranslationResult.Translated>>> iterator = entries.entrySet().iterator();
         while (estimatedBytes > CAPACITY_BYTES && iterator.hasNext()) {
-            Map.Entry<Key, Optional<String>> eldestEntry = iterator.next();
+            Map.Entry<Key, Optional<TranslationResult.Translated>> eldestEntry = iterator.next();
             estimatedBytes -= estimateBytes(eldestEntry.getKey(), eldestEntry.getValue());
             iterator.remove();
         }
     }
 
     /**
-     * Estimates the memory one stored result takes, counting the message and the translation at two bytes per character.
+     * Estimates the memory one stored result takes, counting the message, the translation and the detected language code at two
+     * bytes per character.
      *
      * @param key         the message and language the result is stored under
      * @param translation the stored result
      * @return the estimated size in bytes
      */
-    private static long estimateBytes(Key key, Optional<String> translation) {
-        long translationCharacters = translation.map(String::length).orElse(0);
+    private static long estimateBytes(Key key, Optional<TranslationResult.Translated> translation) {
+        long translationCharacters = translation
+                .map((translated) -> translated.text().length() + (translated.sourceCode() == null ? 0 : translated.sourceCode().length()))
+                .orElse(0);
         return (key.text().length() + translationCharacters) * BYTES_PER_CHARACTER + ENTRY_OVERHEAD_BYTES;
     }
 

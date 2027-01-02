@@ -55,6 +55,19 @@ class ChatTranslatorTest {
 	}
 
 	@Test
+	void hidesTranslationThatOnlyDiffersInPunctuation() {
+		// The server wraps an English server description's quotes in other punctuation, which is not a translation.
+		String response = batchReply(List.of("\"hola\""), 90.0, "es");
+		Assertions.assertEquals(Optional.empty(), translate("\u00ab hola \u00bb", TranslationLanguage.ENGLISH, response, new AtomicInteger()));
+	}
+
+	@Test
+	void hidesHtmlReplyWhosePlainTextOnlyDiffersInPunctuation() {
+		String reply = "<span id=\"0\">\"hola\"</span><span id=\"1\">!</span>";
+		Assertions.assertEquals(Optional.empty(), translateRuns(List.of("\u00ab hola \u00bb", "!"), reply));
+	}
+
+	@Test
 	void hidesMalformedResponseWithoutCaching() {
 		AtomicInteger sendCount = new AtomicInteger();
 		ChatTranslator translator = new ChatTranslator((requestBody) -> {
@@ -93,6 +106,12 @@ class ChatTranslatorTest {
 		});
 		Assertions.assertEquals(Optional.empty(), translator.translate("hello everyone how are you", TranslationLanguage.ENGLISH, TranslationPriority.LIVE).join().translatedText());
 		Assertions.assertEquals(0, sendCount.get());
+	}
+
+	@Test
+	void translationCarriesTheDetectedLanguageCode() {
+		ChatTranslator translator = new ChatTranslator((requestBody) -> CompletableFuture.completedFuture(new ChatTranslator.ServerReply(200, SPANISH_RESPONSE)));
+		Assertions.assertEquals(new TranslationResult.Translated("hey", "es"), translator.translate("hola", TranslationLanguage.ENGLISH, TranslationPriority.LIVE).join());
 	}
 
 	@Test

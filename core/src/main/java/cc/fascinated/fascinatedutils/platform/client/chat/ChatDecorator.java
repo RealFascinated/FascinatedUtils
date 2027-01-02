@@ -1,6 +1,7 @@
 package cc.fascinated.fascinatedutils.platform.client.chat;
 
 import cc.fascinated.fascinatedutils.platform.gui.text.TextLine;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -32,14 +33,16 @@ public interface ChatDecorator {
     /**
      * Builds the translated form of a chat message. The leading sender prefix keeps its original styling and text. Each translated
      * run keeps the style of the run it replaces, including its colour, formatting, links and hover. The translated text is
-     * followed by the marker when one is given, and hovering the marker shows the original message. Without a marker, each run
-     * that has no hover of its own shows the original message on hover.
+     * followed by a globe marker when one is shown, and hovering the marker shows the original message. Without a marker, each
+     * run that has no hover of its own shows the original message on hover. Either way the hover leads with a header naming the
+     * detected language, so it is the same tooltip everywhere.
      *
      * @param original the game-authored message that was translated
      * @param prefixLength the number of leading characters of the message kept untranslated
      * @param translatedRuns the translation of each run after the prefix, in the order {@link #bodyRuns} returned them
-     * @param marker the text appended after the translation to show that it was translated, or an empty string to omit it
+     * @param showMarker whether the globe marker is appended after the translation
+     * @param sourceLanguage the name of the language the message was detected as, in the target language, or null when it is unknown
      * @return the translated message
      */
-    TextLine translated(TextLine original, int prefixLength, List<String> translatedRuns, String marker);
+    TextLine translated(TextLine original, int prefixLength, List<String> translatedRuns, boolean showMarker, @Nullable String sourceLanguage);
 }

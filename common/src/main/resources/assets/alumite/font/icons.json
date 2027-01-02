@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "alumite:gui/sprites/ui/translate.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [ "\uE000" ]
+    }
+  ]
+}

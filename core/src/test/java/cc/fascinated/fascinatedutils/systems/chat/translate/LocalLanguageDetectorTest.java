@@ -26,6 +26,17 @@ class LocalLanguageDetectorTest {
 		Assertions.assertFalse(detector.isAlreadyIn(text, TranslationLanguage.ENGLISH));
 	}
 
+	/**
+	 * Pins that the French status line is not skipped as English, whether its runs are sent with their spaces or glued together.
+	 *
+	 * @param text the status line, spaced or glued
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = {"Ping: 17ms - En ligne: 11/100 - TPS: 20.0", "Ping:17ms- En ligne:11/100- TPS:20.0"})
+	void sendsFrenchStatusLineInSpacedAndGluedForm(String text) {
+		Assertions.assertFalse(detector.isAlreadyIn(text, TranslationLanguage.ENGLISH));
+	}
+
 	@ParameterizedTest
 	@MethodSource("oneSentencePerLatinLanguage")
 	void skipsSentenceInItsLatinLanguage(TranslationLanguage language, String text) {

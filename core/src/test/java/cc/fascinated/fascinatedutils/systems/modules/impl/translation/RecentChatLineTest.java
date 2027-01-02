@@ -22,6 +22,20 @@ class RecentChatLineTest {
 	}
 
 	@Test
+	void keepsASpaceOnlyRunBetweenTranslatedRunsAsDrawn() {
+		RecentChatLine line = lineWithRuns(List.of("hola", " ", "amigo"));
+
+		Assertions.assertEquals(
+				List.of("hello", " ", "friend"),
+				line.translatedRuns("<span id=\"0\">hello </span><span id=\"1\">friend</span>").orElseThrow()
+		);
+		Assertions.assertEquals(
+				List.of("hello", " ", "friend"),
+				line.translatedRuns("<span id=\"0\">hello</span><span id=\"1\">friend</span>").orElseThrow()
+		);
+	}
+
+	@Test
 	void rejectsAMultiRunReplyThatLostARun() {
 		RecentChatLine line = lineWithRuns(List.of("hola ", "amigo"));
 
@@ -33,6 +47,13 @@ class RecentChatLineTest {
 		RecentChatLine line = lineWithRuns(List.of("hola amigo"));
 
 		Assertions.assertEquals(List.of("hello friend"), line.translatedRuns("hello friend").orElseThrow());
+	}
+
+	@Test
+	void ignoresAReplyThatRepeatsTheBodyText() {
+		RecentChatLine line = lineWithRuns(List.of("hello friend"));
+
+		Assertions.assertTrue(line.translatedRuns("hello friend").isEmpty(), "a reply with the same text is not a translation");
 	}
 
 	@Test
