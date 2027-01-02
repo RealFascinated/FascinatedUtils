@@ -38,6 +38,8 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
     private final AnimHandle hoverAnim = new AnimHandle(0f);
     private Supplier<ButtonVariant> variantSupplier = () -> ButtonVariant.DEFAULT;
     private boolean leftAlignLabel;
+    private boolean active;
+    private boolean focusRingShown = true;
     private ToIntFunction<UiTheme> labelColorResolver;
     private ToIntFunction<UiTheme> fillResolver;
     private TextureRef leftIcon;
@@ -82,7 +84,8 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
     }
 
     /**
-     * Sets an icon at the right edge, such as a chevron. The label then starts at the left edge.
+     * Sets an icon at the right edge, such as a chevron. The label then starts at the left edge and is cut with an
+     * ellipsis where it would run into the icon.
      *
      * @param rightIcon the icon to draw, or null for none
      * @return this button
@@ -151,6 +154,28 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         return this;
     }
 
+    /**
+     * Keeps the button highlighted as if hovered, with a brighter border, while the menu it opened is showing.
+     *
+     * @param active whether the button's menu is open
+     * @return this button
+     */
+    public ButtonNode setActive(boolean active) {
+        this.active = active;
+        return this;
+    }
+
+    /**
+     * Turns the keyboard focus ring off for rows inside a menu, where the hover fill already marks the focused row and
+     * the ring would be cut off by the menu's scrolling viewport.
+     *
+     * @return this button
+     */
+    public ButtonNode hideFocusRing() {
+        this.focusRingShown = false;
+        return this;
+    }
+
     public ButtonNode setIconCenter(TextureRef centerIcon) {
         this.centerIcon = centerIcon;
         return this;
@@ -214,7 +239,7 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
         boolean disabled = isDisabled();
         UiTheme theme = renderFrame.theme();
         ButtonVariant variant = variantSupplier.get();
-        hoverAnim.target(!disabled && (isHovered() || isFocusVisible()) ? 1f : 0f);
+        hoverAnim.target(!disabled && (active || isHovered() || isFocusVisible()) ? 1f : 0f);
         hoverAnim.tick(deltaSeconds);
         float hover = hoverAnim.value();
         boolean held = !disabled && isPressed() && isHovered();
@@ -260,9 +285,11 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
             renderFrame.drawRoundedRect(positionX, positionY, width, height, cornerRadius, Argb.srgbLerp(hover, theme.buttonFill(), theme.buttonFillHover()));
         }
         if (bordered) {
-            renderFrame.drawRoundedRectFrame(positionX, positionY, width, height, cornerRadius, theme.controlBorder(), 0, BORDER_THICKNESS);
+            renderFrame.drawRoundedRectFrame(positionX, positionY, width, height, cornerRadius, active ? theme.buttonBorderHover() : theme.controlBorder(), 0, BORDER_THICKNESS);
         }
-        drawFocusRing(renderFrame, positionX, positionY, width, height, cornerRadius);
+        if (focusRingShown) {
+            drawFocusRing(renderFrame, positionX, positionY, width, height, cornerRadius);
+        }
 
         String label = label();
         int iconY = positionY + (height - iconSize) / 2;
@@ -279,6 +306,12 @@ public class ButtonNode extends InteractiveNode<ButtonNode> {
             return;
         }
         int textWidth = renderFrame.measureTextWidth(label, false, textSize);
+        if (rightIcon != null) {
+            int availableWidth = width - 2 * horizontalPadding - iconSize - UiMetrics.SPACE_XS - (leftIcon != null ? iconSize + ICON_GAP : 0);
+            if (textWidth > availableWidth) {
+                label = renderFrame.wrapLines(label, availableWidth / textSize.getScale(), false, 1).getFirst();
+            }
+        }
         int leftTextInset = leftIcon != null ? horizontalPadding + iconSize + ICON_GAP : 0;
         int textAreaWidth = Math.max(0, width - leftTextInset);
         int textX;

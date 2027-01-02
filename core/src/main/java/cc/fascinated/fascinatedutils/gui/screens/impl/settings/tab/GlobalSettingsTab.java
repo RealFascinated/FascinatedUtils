@@ -54,7 +54,7 @@ public class GlobalSettingsTab implements SettingsTab {
                     setting.setValue(newColor);
                     save.run();
                 }),
-                context.getState().expandedSettings(), "");
+                context.getDropdown(), context.getState().expandedSettings(), "");
         PositionedNode<?> sectionsNode = sections.build(
                 SettingCategoryGrouper.topLevelInRegistrationOrder(allSettings),
                 SettingCategoryGrouper.categoriesInRegistrationOrder(allSettings));

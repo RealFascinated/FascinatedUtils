@@ -8,6 +8,8 @@ import cc.fascinated.fascinatedutils.common.setting.impl.ColorSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.EnumSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.KeybindSetting;
 import cc.fascinated.fascinatedutils.common.setting.impl.SliderSetting;
+import cc.fascinated.fascinatedutils.gui.components.DropdownButtonNode;
+import cc.fascinated.fascinatedutils.gui.components.DropdownController;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.content.ColorField;
 import cc.fascinated.fascinatedutils.gui.core.state.UiState;
@@ -48,6 +50,7 @@ public class SettingSectionsBuilder {
     private final Runnable save;
     private final Runnable refresh;
     private final Consumer<ColorSetting> openColorPicker;
+    private final DropdownController dropdown;
     private final UiState<Set<Setting<?>>> expandedSettings;
     private final String searchLower;
 
@@ -57,15 +60,17 @@ public class SettingSectionsBuilder {
      * @param save            persists the owning module or registry after a setting changed
      * @param refresh         rebuilds the screen when a change alters which rows are visible
      * @param openColorPicker opens the shared color picker for a color setting
+     * @param dropdown        opens the dropdown list for an enum setting that opts into one
      * @param expandedSettings parents whose sub-settings are unfolded
      * @param searchLower      lowercased search query that unfolds parents of matching sub-settings, empty when not searching
      */
     public SettingSectionsBuilder(Translator translator, Runnable save, Runnable refresh, Consumer<ColorSetting> openColorPicker,
-                                  UiState<Set<Setting<?>>> expandedSettings, String searchLower) {
+                                  DropdownController dropdown, UiState<Set<Setting<?>>> expandedSettings, String searchLower) {
         this.translator = translator;
         this.save = save;
         this.refresh = refresh;
         this.openColorPicker = openColorPicker;
+        this.dropdown = dropdown;
         this.expandedSettings = expandedSettings;
         this.searchLower = searchLower;
     }
@@ -191,7 +196,7 @@ public class SettingSectionsBuilder {
     }
 
     private PositionedNode<?> buildRow(Setting<?> setting, int depth, boolean expandable, boolean expanded) {
-        PositionedNode<?> row = new PositionedNode<>().setKey(setting).fullWidth().height(ROW_HEIGHT).rowGap(IconSlot.ROW_GAP);
+        PositionedNode<?> row = new PositionedNode<>().setKey(setting).fullWidth().height(ROW_HEIGHT).rowGap(0);
         row.left(ROW_PADDING + depth * SUB_SETTING_INDENT).right(ROW_PADDING);
         TextNode label = new TextNode(() -> setting.getName(translator))
                 .setColorResolver(theme -> depth > 0 ? theme.textMuted() : theme.textPrimary());
@@ -202,25 +207,29 @@ public class SettingSectionsBuilder {
         else {
             row.addChild(label);
         }
+        // Everything after the spacer brings its own gap. A row gap would also apply before the spacer, which costs
+        // narrow rows a second gap.
         row.addChild(new SpacerNode());
-        row.addChild(resetControl(setting));
+        row.addChild(resetControl(setting).left(IconSlot.ROW_GAP));
 
         switch (setting) {
-            case BooleanSetting booleanSetting -> row.addChild(booleanControl(booleanSetting));
+            case BooleanSetting booleanSetting -> row.addChild(booleanControl(booleanSetting).left(IconSlot.ROW_GAP));
             case SliderSetting sliderSetting -> {
-                row.addChild(sliderControl(sliderSetting));
+                row.addChild(sliderControl(sliderSetting).left(IconSlot.ROW_GAP));
                 row.addChild(new SliderValueNode(sliderSetting)
                         .setColorResolver(UiTheme::textMuted)
                         .setTextAlign(1f, 0.5f)
-                        .alignY(0.5f));
+                        .alignY(0.5f)
+                        .left(IconSlot.ROW_GAP));
             }
-            case EnumSetting<?> enumSetting -> row.addChild(enumControl(enumSetting));
+            case EnumSetting<?> enumSetting -> row.addChild(enumControl(enumSetting).left(IconSlot.ROW_GAP));
             case KeybindSetting keybindSetting ->
-                    row.addChild(new KeybindNode(keybindSetting).height(UiMetrics.COMPACT_CONTROL_HEIGHT).alignY(0.5f));
+                    row.addChild(new KeybindNode(keybindSetting).height(UiMetrics.COMPACT_CONTROL_HEIGHT).alignY(0.5f).left(IconSlot.ROW_GAP));
             case ColorSetting colorSetting -> row.addChild(new ColorField(colorSetting::getResolvedArgb,
                     () -> Colors.rgbHex(colorSetting.getValue().getPackedArgb()),
                     () -> openColorPicker.accept(colorSetting), UiMetrics.COMPACT_CONTROL_HEIGHT)
-                    .alignY(0.5f));
+                    .alignY(0.5f)
+                    .left(IconSlot.ROW_GAP));
             default -> {
             }
         }
@@ -266,9 +275,18 @@ public class SettingSectionsBuilder {
         return slider;
     }
 
+    /**
+     * Builds the control of an enum setting: a dropdown list when the setting opts in, otherwise a button that cycles
+     * through the constants.
+     *
+     * @param setting the enum setting the row edits
+     * @return the control, the same height as the other compact controls
+     */
     private ButtonNode enumControl(EnumSetting<?> setting) {
-        ButtonNode button = new ButtonNode(setting::formatValueForDisplay)
-                .setOnPress(() -> {
+        ButtonNode button = setting.isDropdown()
+                ? new DropdownButtonNode<>(setting, dropdown, save, renderFrame ->
+                        renderFrame.measureTextWidth(setting.getName(translator), false) + IconSlot.WIDTH + 2 * IconSlot.ROW_GAP)
+                : new ButtonNode(setting::formatValueForDisplay).setOnPress(() -> {
                     setting.cycleNextConstant();
                     save.run();
                 });

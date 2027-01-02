@@ -139,11 +139,20 @@ public class UiFocusManager {
             nextIndex = (currentIndex - 1 + focusableNodes.size()) % focusableNodes.size();
         }
         UiNode nextNode = focusableNodes.get(nextIndex);
+        focusAndReveal(nextNode);
+        return true;
+    }
+
+    /**
+     * Focuses a node and scrolls it into view in every column around it.
+     *
+     * @param nextNode the node to focus
+     */
+    private void focusAndReveal(UiNode nextNode) {
         focus(nextNode);
         for (UiNode ancestor = nextNode.parent(); ancestor != null; ancestor = ancestor.parent()) {
             ancestor.revealDescendant(nextNode);
         }
-        return true;
     }
 
     /**
@@ -162,7 +171,7 @@ public class UiFocusManager {
     }
 
     /**
-     * Focuses the first focusable node in the given subtree.
+     * Focuses the first focusable node in the given subtree and scrolls it into view.
      *
      * @param scopeNode the subtree root
      */
@@ -173,7 +182,7 @@ public class UiFocusManager {
             clearFocus();
             return;
         }
-        focus(focusableNodes.get(0));
+        focusAndReveal(focusableNodes.get(0));
     }
 
     private static void collectFocusable(UiNode node, List<UiNode> output) {

@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 
@@ -12,11 +13,13 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
 
     private final Class<T> enumType;
     private @Nullable Function<T, String> valueFormatter;
+    private final boolean dropdown;
 
     private EnumSetting(Builder<T> builder) {
         super(builder);
         this.enumType = builder.enumType != null ? builder.enumType : inferEnumType(getDefaultValue());
         this.valueFormatter = builder.valueFormatter;
+        this.dropdown = builder.dropdown;
     }
 
     public static <E extends Enum<E>> Builder<E> builder() {
@@ -25,6 +28,24 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
 
     private static <T extends Enum<T>> Class<T> inferEnumType(T defaultEnumValue) {
         return defaultEnumValue.getDeclaringClass();
+    }
+
+    /**
+     * Whether the settings screen shows this setting as a dropdown list instead of a cycle button.
+     *
+     * @return true when the setting opens a dropdown list
+     */
+    public boolean isDropdown() {
+        return dropdown;
+    }
+
+    /**
+     * The constants this setting can take, in declaration order.
+     *
+     * @return the immutable list of every constant of the enum
+     */
+    public List<T> getConstants() {
+        return List.of(enumType.getEnumConstants());
     }
 
     /**
@@ -114,6 +135,7 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
     public static class Builder<T extends Enum<T>> extends Setting.Builder<T, Builder<T>> {
         private @Nullable Class<T> enumType;
         private @Nullable Function<T, String> valueFormatter;
+        private boolean dropdown;
 
         public Builder<T> enumType(Class<T> enumType) {
             this.enumType = enumType;
@@ -122,6 +144,17 @@ public class EnumSetting<T extends Enum<T>> extends Setting<T> {
 
         public Builder<T> valueFormatter(@Nullable Function<T, String> valueFormatter) {
             this.valueFormatter = valueFormatter;
+            return this;
+        }
+
+        /**
+         * Shows the setting as a dropdown list on the settings screen instead of a cycle button.
+         *
+         * @param dropdown true to open a dropdown list when the setting is clicked
+         * @return this builder
+         */
+        public Builder<T> dropdown(boolean dropdown) {
+            this.dropdown = dropdown;
             return this;
         }
 

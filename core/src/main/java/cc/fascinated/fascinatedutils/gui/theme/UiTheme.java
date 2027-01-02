@@ -13,6 +13,7 @@ public class UiTheme {
 
     private static final int PANEL = 0xC4131313;
     private static final int POPUP = 0xF51B1B1B;
+    private static final int MENU = 0xFF1F1F1F;
     private static final int PANEL_BORDER = 0x42FFFFFF;
     private static final int INPUT_FILL = 0x52080808;
     private static final int SURFACE_CARD = 0x0DFFFFFF;
@@ -59,6 +60,15 @@ public class UiTheme {
      */
     public int popupFill() {
         return POPUP;
+    }
+
+    /**
+     * Opaque fill of dropdown menus, which float over settings text that must not show through.
+     *
+     * @return packed ARGB
+     */
+    public int menuFill() {
+        return MENU;
     }
 
     /**

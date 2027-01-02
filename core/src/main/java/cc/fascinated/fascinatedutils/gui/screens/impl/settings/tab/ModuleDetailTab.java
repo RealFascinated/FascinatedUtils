@@ -110,7 +110,7 @@ public class ModuleDetailTab implements SettingsTab {
                     setting.setValue(newColor);
                     save.run();
                 }),
-                context.getState().expandedSettings(), filtering ? searchLower : "");
+                context.getDropdown(), context.getState().expandedSettings(), filtering ? searchLower : "");
         PositionedNode<?> sectionsNode = sections.build(topLevel, categories);
         int listHeight = context.getLayout().getContentHeight();
         if (!fitsSearchInHeader()) {

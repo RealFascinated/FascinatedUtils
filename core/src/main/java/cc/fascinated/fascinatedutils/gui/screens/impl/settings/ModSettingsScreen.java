@@ -4,6 +4,7 @@ import cc.fascinated.fascinatedutils.client.branding.ModBranding;
 import cc.fascinated.fascinatedutils.client.branding.ModUiTextures;
 import cc.fascinated.fascinatedutils.gui.components.IconGhostButton;
 import cc.fascinated.fascinatedutils.gui.components.ColorPickerController;
+import cc.fascinated.fascinatedutils.gui.components.DropdownController;
 import cc.fascinated.fascinatedutils.gui.components.IconSlot;
 import cc.fascinated.fascinatedutils.gui.components.PanelCard;
 import cc.fascinated.fascinatedutils.gui.core.compose.UiNode;
@@ -79,6 +80,7 @@ public class ModSettingsScreen extends UiScreen {
     private final boolean fromHudEditor;
     private final SettingsState settingsState;
     private final ColorPickerController colorPicker;
+    private final DropdownController dropdown;
 
     /**
      * Creates the settings screen.
@@ -97,6 +99,7 @@ public class ModSettingsScreen extends UiScreen {
         this.hudManager = hudManager;
         this.settings = settings;
         this.colorPicker = new ColorPickerController(translator, textInput, stateStore, "color.picker.open");
+        this.dropdown = new DropdownController(stateStore, "dropdown.open");
         this.buildInfo = buildInfo;
         this.fromHudEditor = screens.isOpen(HudEditorScreen.class);
         this.settingsState = new SettingsState(stateStore, navigateToModule, navigateToModule != null ? SettingsTabType.MODULES : lastTab);
@@ -117,7 +120,7 @@ public class ModSettingsScreen extends UiScreen {
         UiState<Integer> revision = settingsState.revision();
         Runnable refresh = () -> revision.set(revision.get() + 1);
         SettingsLayout layout = new SettingsLayout(scale);
-        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, translator, textInput, this.context.textService());
+        SettingsTabContext context = new SettingsTabContext(stateStore, settingsState, layout, refresh, colorPicker, dropdown, translator, textInput, this.context.textService());
         SettingsTab tab = settingsState.tab().get().create(context, settings);
 
         PositionedNode<?> root = new PositionedNode<>().full();
@@ -152,12 +155,19 @@ public class ModSettingsScreen extends UiScreen {
         if (colorPickerPopup != null) {
             root.addChild(colorPickerPopup);
         }
+        UiNode dropdownPopup = dropdown.popupOrNull(scale.screenWidth(), scale.screenHeight());
+        if (dropdownPopup != null) {
+            root.addChild(dropdownPopup);
+        }
         return root;
     }
 
     @Override
     public void onEscape(Screens screens) {
-        if (colorPicker.isOpen()) {
+        if (dropdown.isOpen()) {
+            dropdown.close();
+        }
+        else if (colorPicker.isOpen()) {
             colorPicker.close();
         }
         else if (settingsState.moduleReset().get()) {

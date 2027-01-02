@@ -83,6 +83,20 @@ public class ScrollColumnNode extends UiNode {
         return this;
     }
 
+    /**
+     * Sets the offset a newly shown column starts at, such as the one that brings the selected row into view. A column
+     * that replaces an earlier one on recompose keeps the earlier offset. The offset is limited to the content on layout.
+     *
+     * @param initialOffset the offset in pixels
+     * @return this node
+     */
+    public ScrollColumnNode startScrolledTo(int initialOffset) {
+        this.scrollOffset = Math.max(0, initialOffset);
+        this.visualOffset = scrollOffset;
+        markLayoutDirty();
+        return this;
+    }
+
     public int maxScrollOffset() {
         return Math.max(0, contentHeight - bounds().height());
     }
@@ -212,13 +226,13 @@ public class ScrollColumnNode extends UiNode {
         int trackY = bounds().positionY() + SCROLLBAR_VERTICAL_PADDING;
         int trackH = scrollbarTrackHeight(bounds().height());
 
-        renderFrame.drawRoundedRect(trackX, trackY, barWidth, trackH, barWidth / 2, renderFrame.theme().scrollbarTrack());
+        renderFrame.drawRoundedRect(trackX, trackY, barWidth, trackH, barWidth / 2f, renderFrame.theme().scrollbarTrack());
 
         int thumbH = thumbHeight(trackH, bounds().height());
         int thumbY = trackY + thumbOffset(trackH, thumbH);
         int thumbColor = scrollbarDragging ? renderFrame.theme().accent()
                 : scrollbarHovered ? renderFrame.theme().textMuted() : renderFrame.theme().scrollbarThumb();
-        renderFrame.drawRoundedRect(trackX, thumbY, barWidth, thumbH, barWidth / 2, thumbColor);
+        renderFrame.drawRoundedRect(trackX, thumbY, barWidth, thumbH, barWidth / 2f, thumbColor);
     }
 
     private int thumbHeight(int trackH, int viewportH) {
