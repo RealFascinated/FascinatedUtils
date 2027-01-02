@@ -5,6 +5,7 @@
 ### Highlights
 - **Translation:** a new module translates chat written in other languages into yours. It is on by default and sends those messages to translate.fascinated.cc
 - **Translation:** tab list headers and footers, disconnect reasons and server descriptions are translated too
+- **Server list:** opening the multiplayer screen no longer crashes the game `26.4.1`
 
 ### Other changes
 - **Translation:** translated chat and servers show a globe icon; hover it to see the original text
