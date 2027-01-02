@@ -27,7 +27,7 @@ public class OnlineServerEntryMixin {
     }
 
     @Inject(method = "extractContent", at = @At("TAIL"))
-    private void alumite$drawTranslatedIndicator(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo callbackInfo) {
+    private void alumite$drawTranslatedIndicator(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo callbackInfo) {
         ServerSelectionList.OnlineServerEntry entry = (ServerSelectionList.OnlineServerEntry) (Object) this;
         FormattedText motd = entry.getServerData().motd;
         if (!ALUMITE$SERVER_LIST.isTranslated(motd)) {
@@ -39,9 +39,9 @@ public class OnlineServerEntryMixin {
         Renderer2D indicatorCanvas = ALUMITE$SERVER_LIST.indicatorCanvas();
         indicatorCanvas.rebind(graphics);
         ALUMITE$SERVER_LIST.drawIndicator(indicatorCanvas, contentX, contentY, contentHeight);
-        if (ALUMITE$SERVER_LIST.isIndicatorHovered(contentX, contentY, contentHeight, mouseX, mouseY)) {
+        if (ALUMITE$SERVER_LIST.isIndicatorHovered(contentX, contentY, contentHeight, graphics.mouseX(), graphics.mouseY())) {
             Font font = Minecraft.getInstance().font;
-            graphics.setTooltipForNextFrame(font, ALUMITE$SERVER_LIST.translatedTooltip(font, motd), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, ALUMITE$SERVER_LIST.translatedTooltip(font, motd), graphics.mouseX(), graphics.mouseY());
         }
     }
 }

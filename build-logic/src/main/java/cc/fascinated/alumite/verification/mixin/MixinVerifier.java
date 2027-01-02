@@ -51,6 +51,8 @@ public class MixinVerifier implements AutoCloseable {
 	private static final String ACCESSOR_ANNOTATION = "Lorg/spongepowered/asm/mixin/gen/Accessor;";
 	private static final String INVOKER_ANNOTATION = "Lorg/spongepowered/asm/mixin/gen/Invoker;";
 	private static final String OVERWRITE_ANNOTATION = "Lorg/spongepowered/asm/mixin/Overwrite;";
+	private static final String INJECT_ANNOTATION = "Lorg/spongepowered/asm/mixin/injection/Inject;";
+	private static final String CALLBACK_INFO_DESCRIPTOR_PREFIX = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo";
 	private static final String MIXIN_PACKAGE_DESCRIPTOR = "Lorg/spongepowered/asm/mixin/";
 	private static final String MIXIN_EXTRAS_PACKAGE_DESCRIPTOR = "Lcom/llamalad7/mixinextras/";
 	private static final String LOCAL_ANNOTATION_SUFFIX = "/sugar/Local;";
@@ -203,6 +205,9 @@ public class MixinVerifier implements AutoCloseable {
 		List<MethodNode> matchedMethods = checkSelectedMethods(simpleName, mixinInternalName, target, selectors, handler);
 		if (matchedMethods.isEmpty()) {
 			return;
+		}
+		if (INJECT_ANNOTATION.equals(injector.desc)) {
+			checkInjectParameters(simpleName, handler, matchedMethods);
 		}
 		for (AnnotationNode point : points) {
 			checkPoint(simpleName, point, matchedMethods);
@@ -369,6 +374,39 @@ public class MixinVerifier implements AutoCloseable {
 				memberCount++;
 			}
 		}
+	}
+
+	/**
+	 * Checks an {@code @Inject} handler captures the target's parameters exactly, or none of them. A handler may declare only its
+	 * callback, which Mixin allows for any target. Parameters of type {@code CallbackInfo} or {@code CallbackInfoReturnable} and
+	 * parameters annotated {@code @Local} are not captured arguments, so they are left out of the comparison.
+	 *
+	 * @param simpleName the mixin's simple class name, for failure messages
+	 * @param handler the {@code @Inject} handler method
+	 * @param matchedMethods the target methods the injector matched
+	 */
+	private void checkInjectParameters(String simpleName, MethodNode handler, List<MethodNode> matchedMethods) {
+		Type[] handlerArgumentTypes = Type.getArgumentTypes(handler.desc);
+		List<List<AnnotationNode>> handlerParameterAnnotations = parameterAnnotations(handler, handlerArgumentTypes.length);
+		List<Type> capturedTypes = new ArrayList<>();
+		for (int parameterIndex = 0; parameterIndex < handlerArgumentTypes.length; parameterIndex++) {
+			Type parameterType = handlerArgumentTypes[parameterIndex];
+			boolean callbackInfo = parameterType.getDescriptor().startsWith(CALLBACK_INFO_DESCRIPTOR_PREFIX);
+			boolean localCapture = handlerParameterAnnotations.get(parameterIndex).stream().anyMatch(annotation -> annotation.desc.endsWith(LOCAL_ANNOTATION_SUFFIX));
+			if (!callbackInfo && !localCapture) {
+				capturedTypes.add(parameterType);
+			}
+		}
+		if (capturedTypes.isEmpty()) {
+			return;
+		}
+		for (MethodNode matched : matchedMethods) {
+			List<Type> targetTypes = List.of(Type.getArgumentTypes(matched.desc));
+			if (!capturedTypes.equals(targetTypes)) {
+				fail(simpleName, "@Inject handler " + handler.name + handler.desc + " captures " + capturedTypes + " but " + matched.name + matched.desc + " takes " + targetTypes);
+			}
+		}
+		memberCount++;
 	}
 
 	/**
