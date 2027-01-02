@@ -292,6 +292,32 @@ tasks.matching { it.name == 'runClient' }.configureEach { task ->
     task.dependsOn 'syncDevRuntimeMods'
 }
 
+// DevAuth signs the dev client in to a Microsoft account. Its config file may default to enabled, so every runClient
+// passes devauth.enabled explicitly: off unless the run is started with -Ddevauth.enabled=true, which also adds the mod
+// to the dev client. Smoke and other runs leave it off and never prompt for a login.
+boolean devAuthEnabled = System.getProperty('devauth.enabled') == 'true'
+if (devAuthEnabled) {
+    repositories {
+        // DevAuth is published only on its own Azure feed; the exclusive filter keeps every other group off it.
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
+                }
+            }
+            filter {
+                includeGroup "me.djtheredstoner"
+            }
+        }
+    }
+    dependencies {
+        devRuntimeMods "me.djtheredstoner:DevAuth-fabric:${project.devauth_version}"
+    }
+}
+tasks.matching { it.name == 'runClient' }.configureEach { task ->
+    task.systemProperty 'devauth.enabled', devAuthEnabled ? 'true' : 'false'
+}
+
 // The release check boots the shipped jar on Loom's production client, the way a player's client runs it. Obfuscated
 // targets run the remapped jar on intermediary names; unobfuscated targets run the plain jar on Mojang names. The dev
 // client cannot prove a shipped jar: it puts the project's own classes on its classpath instead.
