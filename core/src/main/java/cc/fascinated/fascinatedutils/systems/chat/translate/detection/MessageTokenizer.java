@@ -22,7 +22,15 @@ public class MessageTokenizer {
 	 * Commands, tokens with digits or underscores such as player names and amounts, and text emoticons.
 	 */
 	private static final Pattern IGNORED_TOKEN = Pattern.compile("\\.?/.*|@.*|[:;=]-?[a-zA-Z]");
-	private static final Pattern NAME_OR_AMOUNT = Pattern.compile("\\.\\p{L}.*|.*\\p{IsLatin}.*[\\p{Nd}_].*|.*[\\p{Nd}_].*\\p{IsLatin}.*");
+	/**
+	 * A whitespace-separated token that starts with a dot and a Latin name, such as a player's name written as {@code .Notch}.
+	 */
+	private static final Pattern LEADING_DOT_NAME = Pattern.compile("\\.\\p{IsLatin}.*");
+	private static final Pattern NAME_OR_AMOUNT = Pattern.compile(".*\\p{IsLatin}.*[\\p{Nd}_].*|.*[\\p{Nd}_].*\\p{IsLatin}.*");
+	/**
+	 * Splits a token at punctuation, so a name or amount glued to a word, such as {@code Ping:17ms}, does not take the word with it.
+	 */
+	private static final Pattern PIECE_SEPARATOR = Pattern.compile("[^\\p{L}\\p{M}\\p{N}_]+");
 	private static final Pattern NON_LATIN = Pattern.compile("[\\p{L}&&[^\\p{IsLatin}]]");
 	private static final Pattern NAME_CAPITALS = Pattern.compile("\\p{Ll}\\p{Lu}\\p{Ll}");
 	private static final String EAST_ASIAN = "[\\p{IsHan}\\p{IsKatakana}\\p{IsHiragana}\\p{IsHangul}]";
@@ -54,10 +62,10 @@ public class MessageTokenizer {
 	public List<String> words(String text) {
 		List<String> words = new ArrayList<>();
 		for (String token : LINK_OR_BRACKETED.matcher(text).replaceAll(" ").split("\\s+")) {
-			if (IGNORED_TOKEN.matcher(token).matches() || looksLikeNameOrAmount(token)) {
+			if (IGNORED_TOKEN.matcher(token).matches() || LEADING_DOT_NAME.matcher(token).matches()) {
 				continue;
 			}
-			String lowercase = token.replace('İ', 'i').toLowerCase(Locale.ROOT);
+			String lowercase = keptPieces(token).replace('İ', 'i').toLowerCase(Locale.ROOT);
 			for (String word : WORD_SEPARATOR.split(lowercase)) {
 				if (word.isEmpty() || words.size() >= MAXIMUM_WORDS) {
 					continue;
@@ -78,6 +86,23 @@ public class MessageTokenizer {
 			words.removeIf(loans::contains);
 		}
 		return words;
+	}
+
+	/**
+	 * Splits a whitespace-separated token at punctuation and joins the pieces that are not names or amounts with spaces, so the
+	 * words around a name or amount survive.
+	 *
+	 * @param token the token to split
+	 * @return the kept pieces joined with single spaces, empty when every piece is a name or amount
+	 */
+	private String keptPieces(String token) {
+		List<String> keptPieces = new ArrayList<>();
+		for (String piece : PIECE_SEPARATOR.split(token)) {
+			if (!looksLikeNameOrAmount(piece)) {
+				keptPieces.add(piece);
+			}
+		}
+		return String.join(" ", keptPieces);
 	}
 
 	private boolean looksLikeNameOrAmount(String token) {
